@@ -1,0 +1,25 @@
+{
+    "name": "Poinpy.Editor",
+    "rootNamespace": "Poinpy.Editor",
+    "references": [
+        "Poinpy.Runtime",
+        "Cinemachine",
+        "Unity.2D.Sprite.Editor",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro",
+        "UnityEditor.TestRunner",
+        "Unity.2D.Tilemap.Editor",
+        "UnityEngine.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

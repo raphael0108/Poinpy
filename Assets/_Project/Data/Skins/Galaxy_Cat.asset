@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adb8201d904116d4e8f8100fb679084f, type: 3}
+  m_Name: Galaxy_Cat
+  m_EditorClassIdentifier: 
+  skinId: Galaxy_Cat
+  nameKey: skin.Galaxy_Cat.name
+  rarity: 2
+  order: 5
+  overrideController: {fileID: 22100000, guid: 6341d6eb35a330d4796de8dcbf4bd950, type: 2}
+  idleFrames:
+  - {fileID: -1410420056, guid: f96a3ef04e4fc1a498cfa43977b99ee3, type: 3}
+  - {fileID: 1439815407, guid: f96a3ef04e4fc1a498cfa43977b99ee3, type: 3}
+  - {fileID: 7294426, guid: f96a3ef04e4fc1a498cfa43977b99ee3, type: 3}
+  - {fileID: 897925471, guid: f96a3ef04e4fc1a498cfa43977b99ee3, type: 3}
+  idleFps: 6
+  footOffset: 0.40789473
+  poseSprite: {fileID: 21300000, guid: cce87f7a0ae417049a3d0f65e2fe1263, type: 3}
+  revealFrames:
+  - {fileID: 21300000, guid: ea3ab95b83854034e8f75b73429d0f51, type: 3}
+  - {fileID: 21300000, guid: cf7b3eb787551714d8f31249439d3e6d, type: 3}
+  - {fileID: 21300000, guid: 8e60aafb90ca4324b96ae2e347ddd1cb, type: 3}
+  - {fileID: 21300000, guid: 741002fc1e8c9bf47877219ddb470a03, type: 3}
+  - {fileID: 21300000, guid: f2fc9fca22533de4b938a05a608b35ed, type: 3}
+  - {fileID: 21300000, guid: 8261818d510401b46ad00844350c1ab8, type: 3}
+  - {fileID: 21300000, guid: e13a886628522a44d8608b4a02f6023f, type: 3}
+  - {fileID: 21300000, guid: 218e91f63cf0ec941a1235dcdcc1adce, type: 3}
+  - {fileID: 21300000, guid: bb8b22dac1eae3c45881280f3ba85a76, type: 3}
+  - {fileID: 21300000, guid: 3b7c880a2c3ff214bb524d4af2471dbf, type: 3}
+  revealFps: 12
+  cardSprite: {fileID: 21300000, guid: e98c9dd6d63de73428665c62e6477845, type: 3}

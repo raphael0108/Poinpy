@@ -1,0 +1,18 @@
+{
+    "name": "Poinpy.Runtime",
+    "rootNamespace": "Poinpy",
+    "references": [
+        "Cinemachine",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

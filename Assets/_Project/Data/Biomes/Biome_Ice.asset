@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 61c49b8a9474b994c93b2cf4cc8ee853, type: 3}
+  m_Name: Biome_Ice
+  m_EditorClassIdentifier: 
+  biomeId: Ice
+  nameKey: biome.ice
+  skyColor: {r: 0.45, g: 0.62, b: 0.85, a: 1}
+  tiles:
+    groundTop: {fileID: 11400000, guid: d14642c48e7ec9745a3f3243f09f1960, type: 2}
+    groundFill: {fileID: 11400000, guid: c5752e1beb4564646b826e6cdb84f1a1, type: 2}
+    platformTop: {fileID: 11400000, guid: 3d0ee1b48563a8749875a333cefcdac3, type: 2}
+    wall: {fileID: 11400000, guid: 4b9ecde304410f04a9f6ffb2d6dc1433, type: 2}
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    gradientMap: 1
+    gradientShadow: {r: 0.3, g: 0.5, b: 0.78, a: 1}
+    gradientLight: {r: 0.95, g: 0.99, b: 1, a: 1}
+    decorSaturation: 0.5
+    decorBrightness: 0.7
+  parallaxFar:
+  - {fileID: 21300000, guid: dc1e950a4b7e135418b51025ca60d634, type: 3}
+  - {fileID: 21300000, guid: e9b7cc2b2ca0b0741a2ec3b88455323e, type: 3}
+  - {fileID: 21300000, guid: 8daa7cb98d9e9da409e37de5e4cc843e, type: 3}
+  - {fileID: 21300000, guid: d4d814bdb8527d34987e70611c826af2, type: 3}
+  parallaxNear:
+  - {fileID: 21300000, guid: 590c15e389dc90f4e82b904922cb1fed, type: 3}
+  - {fileID: 21300000, guid: 715988b8862b3604ab858b27ff7c3fe6, type: 3}
+  - {fileID: 21300000, guid: 9a902767f87fa1344a571e53af78ff4a, type: 3}
+  - {fileID: 21300000, guid: 51023238ce64ee64c87a510fd6b1bc4e, type: 3}
+  parallaxFarTint: {r: 1, g: 1, b: 1, a: 0.6}
+  parallaxNearTint: {r: 1, g: 1, b: 1, a: 0.85}
+  portalIdle: {fileID: 21300000, guid: fa84bd4c911095d44b6ac13c3d50146b, type: 3}
+  portalActive: {fileID: 21300000, guid: 9676147a0ed4a6c4196b15b427e55a70, type: 3}
+  portalBoss: {fileID: 21300000, guid: b8a6279aea15f2846ab5f4c79a8d1845, type: 3}
+  enemyPrefabs:
+  - {fileID: 2036625930982296275, guid: 065074763b607ae49a3d87ff106da2a8, type: 3}
+  - {fileID: 2476312498426832395, guid: 66a3b93b25ccc4b4eb9b9e084e8021a5, type: 3}
+  - {fileID: 943095457072897698, guid: 82a2973783098fa4bba103f1dfecd1ea, type: 3}
+  staticHazardPrefabs:
+  - {fileID: 1194749508387242248, guid: f59f1fed1f3b99040ace6eb8f92c9c02, type: 3}
+  movingHazardPrefabs:
+  - {fileID: 5484546843408743923, guid: c4a17ed34d1e0674f811fbcecebdcf49, type: 3}
+  boss: {fileID: 11400000, guid: 3052e339a284ed84989e84cd18a264f0, type: 2}

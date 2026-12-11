@@ -1,0 +1,242 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: acc64a4f056cec44488aeb2c6a6dfc0d, type: 3}
+  m_Name: GameBalance
+  m_EditorClassIdentifier: 
+  maxLaunches: 2
+  maxLaunchHeight: 7
+  minLaunchHeight: 1.5
+  maxDragDistance: 3
+  aimSlowMoScale: 0.2
+  launchRefillOnKill: 1
+  landingNormalThreshold: 0.5
+  landingMaxVerticalSpeed: 0.05
+  landingSurfaceTolerance: 0.05
+  restLandingMaxSpeed: 0.1
+  restLandingSeconds: 0.1
+  restProbeDistance: 0.08
+  rescueMaxSpeed: 0.15
+  rescueIdleSeconds: 0.75
+  rescueCharges: 1
+  wallBounceFactor: 0.6
+  stompNormalThreshold: 0.5
+  stompBounceVelocity: 6
+  groundLaunchConsumesCharge: 1
+  minDragDistance: 0.3
+  tapMaxDuration: 0.2
+  diveSpeed: 20
+  playerGravityScale: 2
+  playerMass: 1
+  trajectoryPoints: 15
+  trajectoryTimeStep: 0.05
+  itemClearance: 1
+  slimeMoveSpeed: 1
+  cameraOrthoSize: 9
+  levelWidth: 12
+  cameraWidthMargin: 0.4
+  comboBaseMultiplier: 1
+  comboStartLaunches: 5
+  comboStartMultiplier: 1.5
+  comboMaxLaunches: 10
+  comboMaxMultiplier: 2
+  fruitPoints: 10
+  enemyKillPoints: 25
+  fruitCoinPoints: 0
+  heightPointsPerUnit: 1
+  stagesPerRun: 4
+  stages:
+  - type: 0
+    heightToPortal: 150
+    fruitRate: 100
+    enemyRate: 0
+    hazardRate: 0
+  - type: 1
+    heightToPortal: 250
+    fruitRate: 10
+    enemyRate: 50
+    hazardRate: 40
+  - type: 2
+    heightToPortal: 300
+    fruitRate: 50
+    enemyRate: 25
+    hazardRate: 25
+  - type: 3
+    heightToPortal: 150
+    fruitRate: 40
+    enemyRate: 30
+    hazardRate: 30
+  spawnIntervalY: 5
+  speedRushTimeLimit: 90
+  speedRushReviveBonusSeconds: 15
+  checkpointSpacing: 50
+  bossWidthRatio: 0.42
+  bossHudReserveRatio: 0.08
+  bossPortalClearance: 4
+  bossPlayerScreenY: 0.3
+  bossSwayRange: 0.8
+  bossSwaySpeed: 0.6
+  bossIntensityBonus: 0.25
+  bossMaxShockwaveRows: 2
+  bossMaxMinions: 2
+  bossMinPlayerGap: 6
+  bossWallMargin: 0.5
+  bossLaneWidth: 1.6
+  bossMaxProjectiles: 4
+  bossMaxColumns: 3
+  bossDiveSpeed: 14
+  reviveCountdownSeconds: 5
+  reviveInvulnerableSeconds: 2
+  adRevivesPerRun: 1
+  reviveOverlayAlpha: 0.6
+  reviveOverlayAlphaMin: 0.5
+  reviveOverlayAlphaMax: 0.7
+  shieldBlocksFall: 0
+  shieldBreakInvulnerableSeconds: 1
+  shieldBreakBounceVelocity: 6
+  pointsPerFruitCoin: 100
+  fullRunCoinMultiplier: 2
+  badgesPerFullRun: 1
+  lossCoinKeepRatio: 1
+  singlePullCost: 500
+  tenPullCost: 4500
+  tenPullCount: 10
+  gachaRates:
+    common: 70
+    rare: 20
+    epic: 9
+    legendary: 1
+  pityPulls: 50
+  duplicateRefundRatio: 0.5
+  shopPrices:
+    common: 2000
+    rare: 4000
+    epic: 7000
+    legendary: 10000
+  defaultSkinId: Classic_Cat
+  skinBuffs:
+  - rarity: 0
+    coinBonus: 0
+    launchHeightBonus: 0
+    extraLaunches: 0
+    shieldsPerStage: 0
+  - rarity: 1
+    coinBonus: 0.05
+    launchHeightBonus: 0
+    extraLaunches: 0
+    shieldsPerStage: 0
+  - rarity: 2
+    coinBonus: 0.05
+    launchHeightBonus: 0.05
+    extraLaunches: 0
+    shieldsPerStage: 0
+  - rarity: 3
+    coinBonus: 0.1
+    launchHeightBonus: 0
+    extraLaunches: 1
+    shieldsPerStage: 1
+  skinRarities:
+  - skinId: Classic_Cat
+    rarity: 0
+  - skinId: Panda_Poinpy
+    rarity: 0
+  - skinId: Dino_Poinpy
+    rarity: 0
+  - skinId: Sakura_Cat
+    rarity: 1
+  - skinId: Angel_Poinpy
+    rarity: 1
+  - skinId: Galaxy_Cat
+    rarity: 2
+  - skinId: Devil_Poinpy
+    rarity: 2
+  - skinId: Golden_King
+    rarity: 3
+  roguelikeLaunchHeightBonus: 1
+  roguelikeFruitMagnetRadius: 2.5
+  roguelikeFruitMagnetPullSpeed: 10
+  roguelikeExtraLaunches: 1
+  roguelikeExtraLaunchesCap: 2
+  roguelikeCoinBonus: 0.2
+  roguelikeRopeRangeBonus: 0.2
+  roguelikeExtraLifeCount: 1
+  buffChoicesPerStage: 3
+  roguelikeBuffsStack: 1
+  chunkWidthCells: 10
+  maxPlatformGap: 5
+  wallBounceEveryHeight: 60
+  safeLandingCells: 3
+  hazardSplits:
+  - type: 0
+    movingShare: 0
+  - type: 1
+    movingShare: 0.5
+  - type: 2
+    movingShare: 0.3
+  - type: 3
+    movingShare: 0.3
+  movingHazardSpeed: 1.5
+  movingHazardTravelCells: 2
+  stageFadeSeconds: 0.35
+  cameraFallMargin: 1.5
+  flyerSpeed: 1.2
+  flyerWaveAmplitude: 0.5
+  birdSpeed: 1.8
+  birdWaveAmplitude: 0.35
+  stationaryExtraLandingCells: 1
+  speedRushWarningSeconds: 10
+  bosses:
+  - bossId: King_Slime
+    telegraphSeconds: 1.4
+    skillCooldownSeconds: 3.5
+    attackSeconds: 1
+    projectileSpeed: 5
+    projectileCount: 5
+    columnCount: 3
+    minionCount: 2
+    shockwaveSpeed: 6
+    shockwaveCount: 1
+  - bossId: Bat_King
+    telegraphSeconds: 1.4
+    skillCooldownSeconds: 3.5
+    attackSeconds: 1
+    projectileSpeed: 5
+    projectileCount: 3
+    columnCount: 1
+    minionCount: 2
+    shockwaveSpeed: 6
+    shockwaveCount: 1
+  - bossId: Lava_Golem
+    telegraphSeconds: 1.4
+    skillCooldownSeconds: 3.5
+    attackSeconds: 1
+    projectileSpeed: 8
+    projectileCount: 3
+    columnCount: 2
+    minionCount: 2
+    shockwaveSpeed: 6
+    shockwaveCount: 1
+  noRepeatBiomeMinUnlocked: 2
+  tutorialMinStepSeconds: 1
+  tutorialNoteSeconds: 2.5
+  tutorialPromptTimeScale: 0.05
+  tutorialDiveSlowMoScale: 0.45
+  tutorialDiveHintMaxRiseSpeed: 3
+  tutorialRespawnFadeSeconds: 0.3
+  tutorialRespawnInvulnerableSeconds: 1
+  tutorialHazardWarnSeconds: 1
+  tutorialPanelSwitchSeconds: 1
+  tutorialReadySeconds: 2
+  stageGoalHoldSeconds: 2.5
+  stageGoalFadeSeconds: 0.6
+  teamRescueBonusPerSave: 0.1
+  teamMultiplierCap: 1.5
+  coopLoseOnlyWhenBothFall: 1

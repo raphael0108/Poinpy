@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e4938f2d8ea8934384c2894de99f8da, type: 3}
+  m_Name: Boss_Lava_Golem
+  m_EditorClassIdentifier: 
+  bossId: Lava_Golem
+  nameKey: boss.lava_golem
+  prefab: {fileID: 2514785689277138896, guid: deea41c7452f7d0499f974346ed2fc92, type: 3}
+  minionPrefab: {fileID: 0}
+  skills: 0400000005000000

@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adb8201d904116d4e8f8100fb679084f, type: 3}
+  m_Name: Sakura_Cat
+  m_EditorClassIdentifier: 
+  skinId: Sakura_Cat
+  nameKey: skin.Sakura_Cat.name
+  rarity: 1
+  order: 3
+  overrideController: {fileID: 22100000, guid: c4036176f1fd2c64294390a506076657, type: 2}
+  idleFrames:
+  - {fileID: -1405163194, guid: dfdd27f17402a0e43a9deb3268364881, type: 3}
+  - {fileID: 1523841789, guid: dfdd27f17402a0e43a9deb3268364881, type: 3}
+  - {fileID: 1283882864, guid: dfdd27f17402a0e43a9deb3268364881, type: 3}
+  - {fileID: 1041658140, guid: dfdd27f17402a0e43a9deb3268364881, type: 3}
+  idleFps: 6
+  footOffset: 0.40789473
+  poseSprite: {fileID: 21300000, guid: 956fcad85ebef614997ef5ab91553af3, type: 3}
+  revealFrames:
+  - {fileID: 21300000, guid: 6afc3297c7473174dbca6de77d290e64, type: 3}
+  - {fileID: 21300000, guid: 6a4693b428c2b184a8b4a33a87ccf816, type: 3}
+  - {fileID: 21300000, guid: 9c5892b2ee85927489740235015ba6b4, type: 3}
+  - {fileID: 21300000, guid: 8f48d9eadc31f9745aec79c84889558a, type: 3}
+  - {fileID: 21300000, guid: 81077ada0b7d1d04d9c0887a756336ac, type: 3}
+  - {fileID: 21300000, guid: 790e5cd6a66ac71488cf4eeb1586bde0, type: 3}
+  - {fileID: 21300000, guid: 7319103b9db4c4a45a76034c3eaf58f3, type: 3}
+  - {fileID: 21300000, guid: b50fd8b0a4ba6d14bab3b30916e6b8b9, type: 3}
+  - {fileID: 21300000, guid: a149baae2eb62674d82d1d1b4d2bf54b, type: 3}
+  - {fileID: 21300000, guid: 40ee73101588ce743a14ca82d88aa888, type: 3}
+  revealFps: 12
+  cardSprite: {fileID: 21300000, guid: 0eaf2ae67ad092c458a38bb3a6737e4d, type: 3}

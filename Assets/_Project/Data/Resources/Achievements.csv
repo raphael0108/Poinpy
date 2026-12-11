@@ -1,0 +1,18 @@
+# Thành tựu + số thưởng xu. MỘT chỗ để chỉnh số – sửa rồi chạy lại game, không cần dựng lại scene.
+# stat: RunsPlayed, RunsWon, Fruits, Stomps, BestCombo, BestHeight, BiomesUnlocked, BossBiomesCleared, GachaPulls, LegendaryOwned, SkinsOwned
+# Tên + mô tả: strings.csv (ach.<id>.name / ach.<id>.desc).
+id,stat,threshold,reward
+first_run,RunsPlayed,1,100
+first_win,RunsWon,1,500
+fruit_100,Fruits,100,200
+fruit_1000,Fruits,1000,800
+stomp_50,Stomps,50,200
+stomp_500,Stomps,500,800
+combo_10,BestCombo,10,300
+height_300,BestHeight,300,300
+biome_ice,BiomesUnlocked,2,300
+biome_lava,BiomesUnlocked,3,500
+boss_all,BossBiomesCleared,3,1000
+gacha_10,GachaPulls,10,200
+legendary,LegendaryOwned,1,500
+collector,SkinsOwned,7,2000

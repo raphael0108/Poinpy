@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7536691e00f2d3349a1ba89bf72c1bc9, type: 3}
+  m_Name: BiomeCatalog
+  m_EditorClassIdentifier: 
+  biomes:
+  - {fileID: 11400000, guid: de26eeaeabc534744ae225fe038db689, type: 2}
+  - {fileID: 11400000, guid: a2a53f5040b85dd4dbfe07239cfcdb97, type: 2}
+  - {fileID: 11400000, guid: 8bfe0493033c75147b4696eeb2b4d79f, type: 2}

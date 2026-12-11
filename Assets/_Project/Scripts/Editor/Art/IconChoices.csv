@@ -1,0 +1,8 @@
+slot,candidate,notes
+Buff_LaunchHeight,12,"cánh trắng = bay cao hơn (ITM_R2_C5)"
+Buff_FruitMagnet,5,"nam châm (ITM_R1_C5)"
+Buff_ExtraLife,20,"tim hồng = mạng dự phòng (ITM_R3_C6)"
+Buff_ExtraLaunch,13,"sao vàng bứt tốc = thêm lượt phóng (ITM_R2_C6)"
+Buff_CoinBonus,33,"đồng xu (ITM_R2_C1)"
+Buff_RopeRange,40,"phao/vòng (ITM_R3_C1) – chỉ Co-op, chưa hiện trong Solo"
+Shield,14,"huy hiệu xanh (ITM_R2_C7) – icon chip khiên ở HUD; bong bóng trong trận vẫn vẽ bằng code"

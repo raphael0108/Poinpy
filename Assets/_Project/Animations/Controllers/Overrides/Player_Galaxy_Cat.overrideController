@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Player_Galaxy_Cat
+  m_Controller: {fileID: 9100000, guid: 23f21bc1328bbb640b4473f4a3f5d822, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: 7400000, guid: 0d073a0e21e4f524293232947a49b3cd, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: fd2aa500791a36045831acb708868c8e, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 0384c725e9cd66c42959fdf5b1967afb, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 9e18110a00a53cf4eb73d3b5043b1df9, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 5b31f8f8b57062349a493df38c0ba4e1, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: afa9d1ee380ff1e4c9ff6e48d0ad7100, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 227146b30120a0447a6894232a726dec, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 0d6f0ff8e40b03e4ebdcb23bae4da8e2, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: cfe8ed85d8e538944b3ae3aa60ccbbde, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 0434d5da6e1bbe149bb8583ed857ae36, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: d693f00d208413b4ebba1cc55f8f9ce0, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 68ebc12598d5c0549985d0e8f4bfa5c0, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: a81af7928d4db36439a039709d12a094, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 843ed8d69999f144cbf96ec770ccaa0c, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: f2cf119521f453b44953bdd3eb7d4579, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 358525fbfa902df4ea4f115816ad2c98, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: fbba35c8ac62fbb44bc11c91052d8e34, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 0e565a865210944459b174c73a7d0310, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 244d9e1b677ae774c921c2352179558b, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: bc06082a2c0760b4aadf4e8a600eb214, type: 2}

@@ -1,0 +1,236 @@
+key,vi,en
+# HUD
+hud.score,Điểm,Score
+hud.coins,Coin,Coins
+hud.launches,Lượt phóng,Launches
+hud.pause,Tạm dừng,Pause
+hud.combo,Combo x{0},Combo x{0}
+float.coin,+Coin,+Coin
+float.points,+{0},+{0}
+# Tạm dừng
+pause.title,Tạm dừng,Paused
+pause.resume,Tiếp tục,Resume
+pause.restart,Chơi lại,Restart
+pause.home,Về sảnh,Home
+# Bảng hồi sinh
+revive.fall,Bạn đã rơi xuống vực!,You fell into the abyss!
+revive.enemy,Bạn đã bị quái vật hạ!,A monster got you!
+revive.hazard,Bạn chạm phải bẫy!,You hit a trap!
+revive.boss,Bạn trúng đạn của boss!,You were hit by the boss!
+revive.timeup,Hết giờ!,Time's up!
+revive.watch,Hồi sinh (Xem video),Revive (Watch video)
+revive.noad,Chưa có quảng cáo,No ad available
+revive.restart,Chơi lại từ đầu,Restart from the beginning
+revive.home,Về sảnh,Home
+ad.watching,Đang xem video...,Watching video...
+# Game Over
+gameover.title,Game Over,Game Over
+gameover.score,Tổng điểm,Total score
+gameover.coins,Coin nhận được,Coins earned
+gameover.restart,Chơi lại,Play again
+gameover.home,Về sảnh,Home
+# Sảnh
+hub.play,Chơi,Play
+hub.settings,Cài đặt,Settings
+mode.title,Chọn chế độ,Select mode
+mode.solo,1 Người chơi,1 Player
+mode.coop,2 Người chơi,2 Players
+mode.coming_soon,Sắp ra mắt,Coming soon
+common.close,Đóng,Close
+# Ải / Biome / Boss
+stage.speedrush,Đua tốc độ,Speed Rush
+stage.survival,Sinh tồn,Survival
+stage.hybrid,Hỗn hợp,Hybrid
+stage.boss,Trùm cuối,Boss
+hud.stage,Ải {0}/{1}: {2},Stage {0}/{1}: {2}
+biome.garden,Khu Vườn,Garden
+biome.ice,Băng Tuyết,Frozen Realm
+biome.lava,Dung Nham,Lava Land
+boss.king_slime,Vua Slime,King Slime
+boss.bat_king,Vua Dơi,Bat King
+boss.lava_golem,Golem Dung Nham,Lava Golem
+# Buff roguelike ({0} = độ lớn lấy từ GameBalance)
+buff.choose.title,Chọn 1 sức mạnh,Pick a power-up
+buff.launchheight.name,Phóng cao hơn,Higher Launch
+buff.launchheight.desc,+{0} độ cao phóng tối đa,+{0} max launch height
+buff.fruitmagnet.name,Nam châm trái cây,Fruit Magnet
+buff.fruitmagnet.desc,Hút quả và Fruit Coin trong bán kính {0},Pulls fruit and Fruit Coins within {0} units
+buff.extralife.name,Mạng dự phòng,Spare Life
+buff.extralife.desc,Chết một lần được hồi sinh tại checkpoint,Revive once at the checkpoint after dying
+buff.extralaunch.name,Thêm lượt phóng,Extra Launch
+buff.extralaunch.desc,+{0} lượt phóng,+{0} launch
+buff.coinbonus.name,Thợ săn coin,Coin Hunter
+buff.coinbonus.desc,+{0}% coin cuối run khi thắng,+{0}% coins at the end of a winning run
+buff.roperange.name,Dây dài hơn,Longer Rope
+buff.roperange.desc,+{0}% phạm vi dây (Co-op),+{0}% rope range (Co-op)
+# HUD ải + màn thắng run
+hud.stage_label,{0} – Ải {1}/{2},{0} – Stage {1}/{2}
+runcomplete.title,Hoàn thành!,Run complete!
+runcomplete.score,Tổng điểm: {0},Total score: {0}
+runcomplete.coins,Coin nhận được: {0},Coins earned: {0}
+runcomplete.badges,Huy hiệu: +{0},Badges: +{0}
+runcomplete.restart,Chơi lại,Play again
+runcomplete.home,Về sảnh,Home
+# Skin, độ hiếm, buff skin
+skin.Classic_Cat.name,Mèo Cổ Điển,Classic Cat
+skin.Sakura_Cat.name,Mèo Anh Đào,Sakura Cat
+skin.Galaxy_Cat.name,Mèo Thiên Hà,Galaxy Cat
+skin.Golden_King.name,Vua Vàng,Golden King
+skin.Panda_Poinpy.name,Gấu Trúc,Panda Poinpy
+skin.Dino_Poinpy.name,Khủng Long,Dino Poinpy
+skin.Devil_Poinpy.name,Mèo Quỷ,Devil Poinpy
+skin.Angel_Poinpy.name,Mèo Thiên Thần,Angel Poinpy
+rarity.common,Thường,Common
+rarity.rare,Hiếm,Rare
+rarity.epic,Sử thi,Epic
+rarity.legendary,Huyền thoại,Legendary
+buff.skin.coin,+{0}% Fruit Coin,+{0}% Fruit Coin
+buff.skin.height,+{0}% độ cao phóng,+{0}% launch height
+buff.skin.launch,+{0} lượt phóng,+{0} launch
+buff.skin.shield,+{0} khiên mỗi ải,+{0} shield per stage
+buff.skin.none,Không có buff,No buff
+# Hub / Gacha / Shop / Tủ đồ
+hub.gacha,Gacha,Gacha
+hub.shop,Shop,Shop
+hub.wardrobe,Tủ đồ,Wardrobe
+hub.ranking,Xếp hạng,Ranking
+hub.coming_soon,Sắp ra mắt,Coming soon
+hub.badges,Huy hiệu,Badges
+gacha.pull1,Quay x1,Pull x1
+gacha.pull10,Quay x10,Pull x10
+gacha.pity,Bảo đảm: {0}/{1},Pity: {0}/{1}
+gacha.pity_next,Lượt sau chắc chắn Huyền thoại,Next pull is a guaranteed Legendary
+gacha.rates,Tỷ lệ,Rates
+gacha.rates_guarantee,Legendary {0}% – Bảo đảm ở lượt {1},Legendary {0}% – Guaranteed at pull {1}
+gacha.rates_refund,Trùng skin hoàn {0}% giá lượt,Duplicates refund {0}% of the pull price
+gacha.tap_to_flip,Chạm để lật,Tap to flip
+gacha.new,MỚI!,NEW!
+gacha.dup_refund,Trùng +{0} xu,Duplicate +{0} coins
+gacha.skip,Bỏ qua,Skip
+gacha.flip_all,Lật hết,Flip all
+gacha.guaranteed,Bảo đảm,Guaranteed
+gacha.legendary,HUYỀN THOẠI!,LEGENDARY!
+gacha.total_refund,Tổng hoàn: {0} xu,Total refund: {0} coins
+shop.owned,Đã sở hữu,Owned
+shop.buy,Mua,Buy
+shop.not_enough,Thiếu {0} xu,Need {0} more coins
+shop.confirm,Mua {0} với {1} xu?,Buy {0} for {1} coins?
+shop.bought,Đã mua!,Purchased!
+wardrobe.equip,Trang bị,Equip
+wardrobe.equip_now,Trang bị ngay,Equip now
+wardrobe.equipped,Đang mặc,Equipped
+wardrobe.locked,Chưa sở hữu,Locked
+common.yes,Có,Yes
+common.no,Không,No
+common.ok,OK,OK
+common.back,Quay lại,Back
+gacha.new_count,Skin mới: {0},New skins: {0}
+
+# Tutorial / FTUE
+tut.skip,Bỏ qua,Skip
+tut.skip_confirm,Bỏ qua hướng dẫn? Bạn có thể xem lại trong Cài đặt.,Skip the tutorial? You can replay it in Settings.
+tut.exit_lesson_confirm,Thoát bài luyện tập?,Leave this practice?
+tut.start,Bắt đầu,Start
+tut.continue,Tiếp tục,Continue
+tut.stage_label,Hướng dẫn,Tutorial
+tut.step.welcome.title,Chào mừng!,Welcome!
+tut.step.welcome.body,Leo thật cao và tới Cổng dịch chuyển.,Climb high and reach the Portal.
+tut.step.launch.title,Phóng,Launch
+tut.step.launch.body,Chạm giữ rồi KÉO ngược hướng muốn bay. Thả tay để phóng lên bục sáng.,Hold and DRAG away from where you want to go. Release to launch onto the glowing ledge.
+tut.step.charges.title,Lượt phóng,Launches
+tut.step.charges.body,Bạn có 2 lượt. Phóng tiếp trên không rồi ĐÁP xuống bục để hồi lượt.,You have 2 launches. Launch again in the air then LAND to refill.
+tut.hint.pass_through,Bay xuyên bục không hồi lượt!,Flying through a ledge does not refill!
+tut.step.wall.title,Nảy tường,Wall bounce
+tut.step.wall.body,Va vào tường để nảy sang bên kia.,Hit the wall to bounce across.
+tut.step.dive.title,Dậm xuống,Dive
+tut.step.dive.body,"Khi đang bay, chạm nhanh màn hình (hoặc phím S) để dậm xuống","While airborne, tap the screen quickly (or press S) to dive"
+tut.step.fruit.title,Trái cây,Fruit
+tut.step.fruit.body,Ăn trái cây để ghi điểm. Fruit Coin là tiền mua skin.,Collect fruit for points. Fruit Coins buy skins.
+tut.step.combo.title,Combo,Combo
+tut.step.combo.body,Phóng liên tiếp không chạm đất để tăng Combo. Liên tục 5 lần không chạm đất: x1.5,Launch again without landing to build Combo. 5 in a row without landing: x1.5
+tut.step.stomp.title,Dẫm quái,Stomp
+tut.step.stomp.body,Đáp lên ĐẦU quái để hạ nó và được +1 lượt.,Land on an enemy's HEAD to defeat it and get +1 launch.
+tut.hint.enemy_side,Chạm cạnh quái là thua! Hãy đáp từ trên xuống.,Touching the side is fatal! Land from above.
+tut.step.hazard.title,Né bẫy,Hazards
+tut.step.hazard.body,Bẫy chạm vào là thua. Canh thời điểm rồi né qua.,Hazards are fatal. Time it and slip past.
+tut.step.portal.title,Cổng dịch chuyển,Portal
+tut.step.portal.body,Chạm Cổng dịch chuyển để qua ải rồi chọn 1 trong 3 phần thưởng.,Touch the Portal to clear the stage then pick 1 of 3 rewards.
+tut.step.complete.title,Bạn đã sẵn sàng!,You are ready!
+tut.step.complete.body,Chạm để tiếp tục,Tap to continue
+tut.hub.title,Hướng dẫn,Tutorial
+tut.hub.subtitle,Chọn một bài để luyện tập,Pick a lesson to practice
+tut.hub.play_all,Chơi toàn bộ,Play all
+tut.lesson.1.title,Di chuyển,Movement
+tut.lesson.1.desc,Chạm kéo thả để phóng,Touch drag release to launch
+tut.lesson.2.title,Phóng nhảy,Jumping
+tut.lesson.2.desc,Lượt phóng nảy tường dậm xuống,Launches wall bounce and dive
+tut.lesson.3.title,Thu thập,Collecting
+tut.lesson.3.desc,Trái cây Fruit Coin và combo,Fruit Fruit Coins and combo
+tut.lesson.4.title,Tránh bẫy,Dangers
+tut.lesson.4.desc,Dẫm quái và né bẫy,Stomp enemies and dodge hazards
+tut.lesson.5.title,Buff và Portal,Buffs and Portal
+tut.lesson.5.desc,Chọn buff và qua cổng,Pick a buff and enter the portal
+settings.replay_tutorial,Xem lại hướng dẫn,Replay tutorial
+settings.music,Nhạc,Music
+settings.sfx,Hiệu ứng,Effects
+settings.language,Ngôn ngữ,Language
+settings.lang_vi,Tiếng Việt,Tiếng Việt
+settings.lang_en,English,English
+settings.show_stage_goal,Hiện mục tiêu ải,Show stage goals
+settings.screen_shake,Rung màn hình,Screen shake
+settings.graphics,Đồ hoạ,Graphics
+settings.quality_low,Thấp,Low
+settings.quality_medium,Vừa,Medium
+settings.quality_high,Cao,High
+settings.on,Bật,On
+settings.off,Tắt,Off
+# Dòng mục tiêu đầu ải
+stage.goal.speedrush,Về đích trước khi hết giờ!,Reach the finish before time runs out!
+stage.goal.survival,Né bẫy và vượt chướng ngại để về đích!,Dodge traps and clear obstacles to reach the finish!
+stage.goal.hybrid,"Ăn quả, né bẫy và về đích!","Collect fruit, dodge traps and reach the finish!"
+stage.goal.boss,Né đòn của Boss và về đích!,Dodge the Boss's attacks and reach the finish!
+# Xếp hạng + Thành tựu
+record.new,Kỷ lục mới!,New record!
+rank.title,Xếp hạng & Thành tựu,Ranking & Achievements
+rank.tab.board,Xếp hạng,Ranking
+rank.tab.ach,Thành tựu,Achievements
+rank.empty,Chưa có run nào.\nHãy chơi một run!,No runs yet.\nPlay a run!
+rank.won,Thắng,Won
+rank.lost,Thua,Lost
+rank.latest,Vừa chơi,Latest
+rank.more,Chơi thêm để lấp đầy bảng!,Play more to fill the board!
+rank.stats,Độ cao cao nhất: {0}m  ·  Combo cao nhất: {1},Best height: {0}m  ·  Best combo: {1}
+rank.line,{0} · {1} · {2},{0} · {1} · {2}
+ach.popup,Đạt thành tựu!,Achievement unlocked!
+ach.claim,Nhận,Claim
+ach.claimed,Đã nhận,Claimed
+ach.progress,{0}/{1},{0}/{1}
+ach.claimed_toast,Nhận được +{0} xu,You received +{0} coins
+ach.first_run.name,Khởi đầu,First Steps
+ach.first_run.desc,Chơi xong 1 run,Finish 1 run
+ach.first_win.name,Chiến thắng đầu tiên,First Victory
+ach.first_win.desc,Thắng trọn 1 run,Win a full run
+ach.fruit_100.name,Hái quả,Fruit Picker
+ach.fruit_100.desc,Ăn 100 quả,Collect 100 fruits
+ach.fruit_1000.name,Vua trái cây,Fruit King
+ach.fruit_1000.desc,"Ăn 1.000 quả","Collect 1,000 fruits"
+ach.stomp_50.name,Thợ săn quái,Monster Hunter
+ach.stomp_50.desc,Dẫm 50 quái,Stomp 50 enemies
+ach.stomp_500.name,Kẻ hủy diệt,Stomp Master
+ach.stomp_500.desc,Dẫm 500 quái,Stomp 500 enemies
+ach.combo_10.name,Chuỗi combo,Combo Chain
+ach.combo_10.desc,Đạt combo 10 lần phóng liên tiếp,Reach a 10-launch combo
+ach.height_300.name,Chạm mây,Sky High
+ach.height_300.desc,Leo 300m trong một ải,Climb 300m in one stage
+ach.biome_ice.name,Đến Băng Tuyết,Frozen Explorer
+ach.biome_ice.desc,Mở khoá Băng Tuyết,Unlock the Frozen Realm
+ach.biome_lava.name,Đến Dung Nham,Lava Explorer
+ach.biome_lava.desc,Mở khoá Dung Nham,Unlock Lava Land
+ach.boss_all.name,Diệt cả ba Boss,Boss Slayer
+ach.boss_all.desc,Vượt ải Boss của cả 3 biome,Beat the boss of all 3 biomes
+ach.gacha_10.name,Mê Gacha,Gacha Fan
+ach.gacha_10.desc,Quay Gacha 10 lượt,Pull the Gacha 10 times
+ach.legendary.name,Huyền thoại,Legend
+ach.legendary.desc,Sở hữu 1 skin Legendary,Own a Legendary skin
+ach.collector.name,Nhà sưu tập,Collector
+ach.collector.desc,Sở hữu 7 skin,Own 7 skins

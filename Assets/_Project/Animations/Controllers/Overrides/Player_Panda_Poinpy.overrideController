@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Player_Panda_Poinpy
+  m_Controller: {fileID: 9100000, guid: 23f21bc1328bbb640b4473f4a3f5d822, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: 7400000, guid: 0d073a0e21e4f524293232947a49b3cd, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: e3e11013bee612d43bb4b516bda6d489, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 0384c725e9cd66c42959fdf5b1967afb, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 950f72a8990435f44a23d03465e00594, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 5b31f8f8b57062349a493df38c0ba4e1, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 292029a49d0d3ce4eb495042e2620961, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 227146b30120a0447a6894232a726dec, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: d46c1728de11f8249a9e04ab3812c63e, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: cfe8ed85d8e538944b3ae3aa60ccbbde, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 6ad342e8023d87f43b7fa1e177d56410, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: d693f00d208413b4ebba1cc55f8f9ce0, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 479714adc16bf5245b25429b13db8cb7, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: a81af7928d4db36439a039709d12a094, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 2600117144ab2034096f0dad94412d52, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: f2cf119521f453b44953bdd3eb7d4579, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 35af36ee3b9efd84587d075a8d4e46db, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: fbba35c8ac62fbb44bc11c91052d8e34, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 0a1f52a92dbb2da4482cb12bdc0ae98d, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 244d9e1b677ae774c921c2352179558b, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 52b8ca2a30a81d544b7a27de037844c3, type: 2}

@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adb8201d904116d4e8f8100fb679084f, type: 3}
+  m_Name: Golden_King
+  m_EditorClassIdentifier: 
+  skinId: Golden_King
+  nameKey: skin.Golden_King.name
+  rarity: 3
+  order: 7
+  overrideController: {fileID: 22100000, guid: 58954c35781dc7b45a9cc7653609239e, type: 2}
+  idleFrames:
+  - {fileID: 951147349, guid: 976db3ec3c2b80f449ee4bcc8f7cad08, type: 3}
+  - {fileID: 1664781286, guid: 976db3ec3c2b80f449ee4bcc8f7cad08, type: 3}
+  - {fileID: -1020501248, guid: 976db3ec3c2b80f449ee4bcc8f7cad08, type: 3}
+  - {fileID: -159057069, guid: 976db3ec3c2b80f449ee4bcc8f7cad08, type: 3}
+  idleFps: 6
+  footOffset: 0.40789473
+  poseSprite: {fileID: 21300000, guid: d68fdbd00bfd4c545802c17be94081e1, type: 3}
+  revealFrames:
+  - {fileID: 21300000, guid: 6bb2e23dd6df43c4ab501532a2bb3d68, type: 3}
+  - {fileID: 21300000, guid: 759e33af116e4d2448ff5d570a321a60, type: 3}
+  - {fileID: 21300000, guid: 307ef58a8ebe1624e85daa52430a8fb8, type: 3}
+  - {fileID: 21300000, guid: d535647335078e743ae9fed6773ad31e, type: 3}
+  - {fileID: 21300000, guid: f92c2bb7dfbec894d995290ba9061f42, type: 3}
+  - {fileID: 21300000, guid: 7a6f3226b98077c4aa41702676e166aa, type: 3}
+  - {fileID: 21300000, guid: cea0c2471ae70164cbb983c418306d6e, type: 3}
+  - {fileID: 21300000, guid: fdb865a57fadb3744803e09929a0bde8, type: 3}
+  - {fileID: 21300000, guid: ea04f1cf656b8744793bdd382347b0a6, type: 3}
+  - {fileID: 21300000, guid: 9746f73a06c8bd3468cf77584cf7b1f0, type: 3}
+  revealFps: 12
+  cardSprite: {fileID: 21300000, guid: a9ddffe07a4cf3947b74a3af848ce21a, type: 3}

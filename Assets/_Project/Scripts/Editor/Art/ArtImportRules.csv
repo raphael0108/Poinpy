@@ -1,0 +1,30 @@
+folder,ppu,pivot,mode,source
+Animation_Strips,manifest,manifest,Strip,Strips_Manifest.csv (ppu/pivot per row)
+Tutorial/Animations,100,manifest,TutorialStrip,Tutorial_Animation_Manifest.csv (pivot/cell per row)
+Tutorial,100,Center,Single,ASSET_MAP Tutorial UI
+Player_Animations/Skins,76,BottomCenter,Single,ASSET_MAP + UNITY_IMPORT_GUIDE v3
+Player_Animations/Coop_Rope,92,Center,Single,ASSET_MAP
+Player_Animations/Cards,100,Center,Single,ASSET_MAP default E (UI)
+Player_Animations/Portraits,100,Center,Single,ASSET_MAP default E (UI)
+Player_Animations/Large_Poses,100,Center,Single,ASSET_MAP default E (UI)
+Enemies,38,BottomCenter,Single,ASSET_MAP
+Bosses,38,BottomCenter,Single,ASSET_MAP
+Portals,38,BottomCenter,Single,ASSET_MAP
+Tiles_Environment/Props,38,BottomCenter,Single,ASSET_MAP
+Items_Fruits,38,Center,Single,ASSET_MAP
+VFX,38,Center,Single,ASSET_MAP
+Tiles_Environment/Tiles_Original,38,Center,Single,ASSET_MAP
+Tiles_Environment/Tiles_32x32,32,Center,Single,ASSET_MAP
+UI_Buttons,100,Center,Single,ASSET_MAP UI
+HUD,100,Center,Single,ASSET_MAP UI
+Joystick,100,Center,Single,ASSET_MAP UI
+Gacha_Shop,100,Center,Single,ASSET_MAP UI
+Popups,100,Center,Single,ASSET_MAP UI
+Menus,100,Center,Single,ASSET_MAP UI
+Panels,100,Center,Single,ASSET_MAP UI
+Icons,100,Center,Single,ASSET_MAP UI
+Extra_v1,38,Center,Single,ASSET_MAP default E
+Extra_v1/Portraits,100,Center,Single,ASSET_MAP default E (UI)
+Extra_v1/Rarity_Cards,100,Center,Single,ASSET_MAP (UI)
+Extra_v1/Rope_Coop,92,Center,Single,ASSET_MAP (như Player_Animations/Coop_Rope)
+Extra_v1/UI_Icons,100,Center,Single,ASSET_MAP default (UI)

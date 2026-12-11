@@ -1,0 +1,205 @@
+file,frames,cell_w,cell_h,strip_w,strip_h,pivot,fps,loop,ppu
+HUD/Coin/HUD_Coin_Spin_Strip_5f_48px.png,5,48,48,240,48,Center,10,loop,100
+HUD/Heart/HUD_Heart_Big_Strip_5f_48px.png,5,48,48,240,48,Center,8,once,100
+HUD/Heart/HUD_Heart_Small_Strip_5f_32px.png,5,32,32,160,32,Center,8,once,100
+HUD/Timer/HUD_Timer_Tick_Strip_4f_48px.png,4,48,48,192,48,Center,8,once,100
+UI_Buttons/States/BTN_01_States_Strip_4f_112px.png,4,112,112,448,112,Center,-,once,100
+UI_Buttons/States/BTN_02_States_Strip_4f_48px.png,4,48,48,192,48,Center,-,once,100
+UI_Buttons/States/BTN_03_States_Strip_4f_48px.png,4,48,48,192,48,Center,-,once,100
+UI_Buttons/States/BTN_04_States_Strip_4f_48px.png,4,48,48,192,48,Center,-,once,100
+UI_Buttons/States/BTN_05_States_Strip_4f_48px.png,4,48,48,192,48,Center,-,once,100
+UI_Buttons/States/BTN_06_States_Strip_4f_48px.png,4,48,48,192,48,Center,-,once,100
+Player/Classic_Cat/PLR_Classic_Cat_ShootFX_Strip_4f_112px.png,4,112,112,448,112,Center,12,loop,38
+Player/Classic_Cat/PLR_Classic_Cat_Crouch_Strip_4f_144px.png,4,144,144,576,144,Bottom Center,6,loop,76
+Player/Classic_Cat/PLR_Classic_Cat_Dizzy_Strip_4f_144px.png,4,144,144,576,144,Bottom Center,8,loop,76
+Player/Classic_Cat/PLR_Classic_Cat_Fly_Strip_4f_144px.png,4,144,144,576,144,Bottom Center,10,loop,76
+Player/Classic_Cat/PLR_Classic_Cat_Idle_Strip_4f_144px.png,4,144,144,576,144,Bottom Center,6,loop,76
+Player/Classic_Cat/PLR_Classic_Cat_Jump_Strip_4f_144px.png,4,144,144,576,144,Bottom Center,10,once,76
+Player/Classic_Cat/PLR_Classic_Cat_JumpFull_Strip_12f_144px.png,12,144,144,1728,144,Bottom Center,10,once,76
+Player/Classic_Cat/PLR_Classic_Cat_Land_Strip_4f_144px.png,4,144,144,576,144,Bottom Center,10,once,76
+Player/Classic_Cat/PLR_Classic_Cat_Run_Strip_4f_144px.png,4,144,144,576,144,Bottom Center,10,loop,76
+Player/Classic_Cat/PLR_Classic_Cat_Slide_Strip_4f_144px.png,4,144,144,576,144,Bottom Center,10,loop,76
+Player/Classic_Cat/PLR_Classic_Cat_Win_Strip_4f_144px.png,4,144,144,576,144,Bottom Center,8,loop,76
+Player/Classic_Cat/PLR_Classic_Cat_Fall_Strip_5f_144px.png,5,144,144,720,144,Bottom Center,10,once,76
+Player/Classic_Cat/PLR_Classic_Cat_Shoot_Strip_4f_144px.png,4,144,144,576,144,Bottom Center,10,once,76
+Player/Classic_Cat/PLR_Classic_Cat_Hurt_Strip_5f_144px.png,5,144,144,720,144,Bottom Center,12,once,76
+Player/Classic_Cat/PLR_Classic_Cat_Die_Strip_4f_144px.png,4,144,144,576,144,Bottom Center,8,once,76
+Player/Classic_Cat/PLR_Classic_Cat_Hook_Strip_6f_288px.png,6,288,288,1728,288,Bottom Center,10,once,76
+Player/Sakura_Cat/PLR_Sakura_Cat_ShootFX_Strip_4f_96px.png,4,96,96,384,96,Center,12,loop,38
+Player/Sakura_Cat/PLR_Sakura_Cat_Crouch_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,6,loop,76
+Player/Sakura_Cat/PLR_Sakura_Cat_Dizzy_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,8,loop,76
+Player/Sakura_Cat/PLR_Sakura_Cat_Fly_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,10,loop,76
+Player/Sakura_Cat/PLR_Sakura_Cat_Idle_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,6,loop,76
+Player/Sakura_Cat/PLR_Sakura_Cat_Jump_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,10,once,76
+Player/Sakura_Cat/PLR_Sakura_Cat_JumpFull_Strip_12f_160px.png,12,160,160,1920,160,Bottom Center,10,once,76
+Player/Sakura_Cat/PLR_Sakura_Cat_Land_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,10,once,76
+Player/Sakura_Cat/PLR_Sakura_Cat_Run_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,10,loop,76
+Player/Sakura_Cat/PLR_Sakura_Cat_Slide_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,10,loop,76
+Player/Sakura_Cat/PLR_Sakura_Cat_Win_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,8,loop,76
+Player/Sakura_Cat/PLR_Sakura_Cat_Fall_Strip_5f_160px.png,5,160,160,800,160,Bottom Center,10,once,76
+Player/Sakura_Cat/PLR_Sakura_Cat_Shoot_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,10,once,76
+Player/Sakura_Cat/PLR_Sakura_Cat_Hurt_Strip_5f_160px.png,5,160,160,800,160,Bottom Center,12,once,76
+Player/Sakura_Cat/PLR_Sakura_Cat_Die_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,8,once,76
+Player/Sakura_Cat/PLR_Sakura_Cat_Hook_Strip_6f_272px.png,6,272,272,1632,272,Bottom Center,10,once,76
+Player/Galaxy_Cat/PLR_Galaxy_Cat_ShootFX_Strip_4f_112px.png,4,112,112,448,112,Center,12,loop,38
+Player/Galaxy_Cat/PLR_Galaxy_Cat_Crouch_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,6,loop,76
+Player/Galaxy_Cat/PLR_Galaxy_Cat_Dizzy_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,8,loop,76
+Player/Galaxy_Cat/PLR_Galaxy_Cat_Fly_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,10,loop,76
+Player/Galaxy_Cat/PLR_Galaxy_Cat_Idle_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,6,loop,76
+Player/Galaxy_Cat/PLR_Galaxy_Cat_Jump_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,10,once,76
+Player/Galaxy_Cat/PLR_Galaxy_Cat_JumpFull_Strip_12f_160px.png,12,160,160,1920,160,Bottom Center,10,once,76
+Player/Galaxy_Cat/PLR_Galaxy_Cat_Land_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,10,once,76
+Player/Galaxy_Cat/PLR_Galaxy_Cat_Run_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,10,loop,76
+Player/Galaxy_Cat/PLR_Galaxy_Cat_Slide_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,10,loop,76
+Player/Galaxy_Cat/PLR_Galaxy_Cat_Win_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,8,loop,76
+Player/Galaxy_Cat/PLR_Galaxy_Cat_Fall_Strip_5f_160px.png,5,160,160,800,160,Bottom Center,10,once,76
+Player/Galaxy_Cat/PLR_Galaxy_Cat_Shoot_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,10,once,76
+Player/Galaxy_Cat/PLR_Galaxy_Cat_Hurt_Strip_5f_160px.png,5,160,160,800,160,Bottom Center,12,once,76
+Player/Galaxy_Cat/PLR_Galaxy_Cat_Die_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,8,once,76
+Player/Galaxy_Cat/PLR_Galaxy_Cat_Hook_Strip_6f_288px.png,6,288,288,1728,288,Bottom Center,10,once,76
+Player/Golden_King/PLR_Golden_King_ShootFX_Strip_4f_96px.png,4,96,96,384,96,Center,12,loop,38
+Player/Golden_King/PLR_Golden_King_Crouch_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,6,loop,76
+Player/Golden_King/PLR_Golden_King_Dizzy_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,8,loop,76
+Player/Golden_King/PLR_Golden_King_Fly_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,10,loop,76
+Player/Golden_King/PLR_Golden_King_Idle_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,6,loop,76
+Player/Golden_King/PLR_Golden_King_Jump_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,10,once,76
+Player/Golden_King/PLR_Golden_King_JumpFull_Strip_12f_160px.png,12,160,160,1920,160,Bottom Center,10,once,76
+Player/Golden_King/PLR_Golden_King_Land_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,10,once,76
+Player/Golden_King/PLR_Golden_King_Run_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,10,loop,76
+Player/Golden_King/PLR_Golden_King_Slide_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,10,loop,76
+Player/Golden_King/PLR_Golden_King_Win_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,8,loop,76
+Player/Golden_King/PLR_Golden_King_Fall_Strip_5f_160px.png,5,160,160,800,160,Bottom Center,10,once,76
+Player/Golden_King/PLR_Golden_King_Shoot_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,10,once,76
+Player/Golden_King/PLR_Golden_King_Hurt_Strip_5f_160px.png,5,160,160,800,160,Bottom Center,12,once,76
+Player/Golden_King/PLR_Golden_King_Die_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,8,once,76
+Player/Golden_King/PLR_Golden_King_Hook_Strip_6f_272px.png,6,272,272,1632,272,Bottom Center,10,once,76
+Player/Panda_Poinpy/PLR_Panda_Poinpy_ShootFX_Strip_4f_112px.png,4,112,112,448,112,Center,12,loop,38
+Player/Panda_Poinpy/PLR_Panda_Poinpy_Crouch_Strip_4f_144px.png,4,144,144,576,144,Bottom Center,6,loop,76
+Player/Panda_Poinpy/PLR_Panda_Poinpy_Dizzy_Strip_4f_144px.png,4,144,144,576,144,Bottom Center,8,loop,76
+Player/Panda_Poinpy/PLR_Panda_Poinpy_Fly_Strip_4f_144px.png,4,144,144,576,144,Bottom Center,10,loop,76
+Player/Panda_Poinpy/PLR_Panda_Poinpy_Idle_Strip_4f_144px.png,4,144,144,576,144,Bottom Center,6,loop,76
+Player/Panda_Poinpy/PLR_Panda_Poinpy_Jump_Strip_4f_144px.png,4,144,144,576,144,Bottom Center,10,once,76
+Player/Panda_Poinpy/PLR_Panda_Poinpy_JumpFull_Strip_12f_144px.png,12,144,144,1728,144,Bottom Center,10,once,76
+Player/Panda_Poinpy/PLR_Panda_Poinpy_Land_Strip_4f_144px.png,4,144,144,576,144,Bottom Center,10,once,76
+Player/Panda_Poinpy/PLR_Panda_Poinpy_Run_Strip_4f_144px.png,4,144,144,576,144,Bottom Center,10,loop,76
+Player/Panda_Poinpy/PLR_Panda_Poinpy_Slide_Strip_4f_144px.png,4,144,144,576,144,Bottom Center,10,loop,76
+Player/Panda_Poinpy/PLR_Panda_Poinpy_Win_Strip_4f_144px.png,4,144,144,576,144,Bottom Center,8,loop,76
+Player/Panda_Poinpy/PLR_Panda_Poinpy_Fall_Strip_5f_144px.png,5,144,144,720,144,Bottom Center,10,once,76
+Player/Panda_Poinpy/PLR_Panda_Poinpy_Shoot_Strip_4f_144px.png,4,144,144,576,144,Bottom Center,10,once,76
+Player/Panda_Poinpy/PLR_Panda_Poinpy_Hurt_Strip_5f_144px.png,5,144,144,720,144,Bottom Center,12,once,76
+Player/Panda_Poinpy/PLR_Panda_Poinpy_Die_Strip_4f_144px.png,4,144,144,576,144,Bottom Center,8,once,76
+Player/Panda_Poinpy/PLR_Panda_Poinpy_Hook_Strip_6f_288px.png,6,288,288,1728,288,Bottom Center,10,once,76
+Player/Dino_Poinpy/PLR_Dino_Poinpy_ShootFX_Strip_4f_128px.png,4,128,128,512,128,Center,12,loop,38
+Player/Dino_Poinpy/PLR_Dino_Poinpy_Crouch_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,6,loop,76
+Player/Dino_Poinpy/PLR_Dino_Poinpy_Dizzy_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,8,loop,76
+Player/Dino_Poinpy/PLR_Dino_Poinpy_Fly_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,10,loop,76
+Player/Dino_Poinpy/PLR_Dino_Poinpy_Idle_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,6,loop,76
+Player/Dino_Poinpy/PLR_Dino_Poinpy_Jump_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,10,once,76
+Player/Dino_Poinpy/PLR_Dino_Poinpy_JumpFull_Strip_12f_160px.png,12,160,160,1920,160,Bottom Center,10,once,76
+Player/Dino_Poinpy/PLR_Dino_Poinpy_Land_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,10,once,76
+Player/Dino_Poinpy/PLR_Dino_Poinpy_Run_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,10,loop,76
+Player/Dino_Poinpy/PLR_Dino_Poinpy_Slide_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,10,loop,76
+Player/Dino_Poinpy/PLR_Dino_Poinpy_Win_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,8,loop,76
+Player/Dino_Poinpy/PLR_Dino_Poinpy_Fall_Strip_5f_160px.png,5,160,160,800,160,Bottom Center,10,once,76
+Player/Dino_Poinpy/PLR_Dino_Poinpy_Shoot_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,10,once,76
+Player/Dino_Poinpy/PLR_Dino_Poinpy_Hurt_Strip_5f_160px.png,5,160,160,800,160,Bottom Center,12,once,76
+Player/Dino_Poinpy/PLR_Dino_Poinpy_Die_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,8,once,76
+Player/Dino_Poinpy/PLR_Dino_Poinpy_Hook_Strip_6f_304px.png,6,304,304,1824,304,Bottom Center,10,once,76
+Player/Devil_Poinpy/PLR_Devil_Poinpy_ShootFX_Strip_4f_112px.png,4,112,112,448,112,Center,12,loop,38
+Player/Devil_Poinpy/PLR_Devil_Poinpy_Crouch_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,6,loop,76
+Player/Devil_Poinpy/PLR_Devil_Poinpy_Dizzy_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,8,loop,76
+Player/Devil_Poinpy/PLR_Devil_Poinpy_Fly_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,10,loop,76
+Player/Devil_Poinpy/PLR_Devil_Poinpy_Idle_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,6,loop,76
+Player/Devil_Poinpy/PLR_Devil_Poinpy_Jump_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,10,once,76
+Player/Devil_Poinpy/PLR_Devil_Poinpy_JumpFull_Strip_12f_160px.png,12,160,160,1920,160,Bottom Center,10,once,76
+Player/Devil_Poinpy/PLR_Devil_Poinpy_Land_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,10,once,76
+Player/Devil_Poinpy/PLR_Devil_Poinpy_Run_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,10,loop,76
+Player/Devil_Poinpy/PLR_Devil_Poinpy_Slide_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,10,loop,76
+Player/Devil_Poinpy/PLR_Devil_Poinpy_Win_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,8,loop,76
+Player/Devil_Poinpy/PLR_Devil_Poinpy_Fall_Strip_5f_160px.png,5,160,160,800,160,Bottom Center,10,once,76
+Player/Devil_Poinpy/PLR_Devil_Poinpy_Shoot_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,10,once,76
+Player/Devil_Poinpy/PLR_Devil_Poinpy_Hurt_Strip_5f_160px.png,5,160,160,800,160,Bottom Center,12,once,76
+Player/Devil_Poinpy/PLR_Devil_Poinpy_Die_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,8,once,76
+Player/Devil_Poinpy/PLR_Devil_Poinpy_Hook_Strip_6f_272px.png,6,272,272,1632,272,Bottom Center,10,once,76
+Player/Angel_Poinpy/PLR_Angel_Poinpy_ShootFX_Strip_4f_128px.png,4,128,128,512,128,Center,12,loop,38
+Player/Angel_Poinpy/PLR_Angel_Poinpy_Crouch_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,6,loop,76
+Player/Angel_Poinpy/PLR_Angel_Poinpy_Dizzy_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,8,loop,76
+Player/Angel_Poinpy/PLR_Angel_Poinpy_Fly_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,10,loop,76
+Player/Angel_Poinpy/PLR_Angel_Poinpy_Idle_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,6,loop,76
+Player/Angel_Poinpy/PLR_Angel_Poinpy_Jump_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,10,once,76
+Player/Angel_Poinpy/PLR_Angel_Poinpy_JumpFull_Strip_12f_160px.png,12,160,160,1920,160,Bottom Center,10,once,76
+Player/Angel_Poinpy/PLR_Angel_Poinpy_Land_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,10,once,76
+Player/Angel_Poinpy/PLR_Angel_Poinpy_Run_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,10,loop,76
+Player/Angel_Poinpy/PLR_Angel_Poinpy_Slide_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,10,loop,76
+Player/Angel_Poinpy/PLR_Angel_Poinpy_Win_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,8,loop,76
+Player/Angel_Poinpy/PLR_Angel_Poinpy_Fall_Strip_5f_160px.png,5,160,160,800,160,Bottom Center,10,once,76
+Player/Angel_Poinpy/PLR_Angel_Poinpy_Shoot_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,10,once,76
+Player/Angel_Poinpy/PLR_Angel_Poinpy_Hurt_Strip_5f_160px.png,5,160,160,800,160,Bottom Center,12,once,76
+Player/Angel_Poinpy/PLR_Angel_Poinpy_Die_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,8,once,76
+Player/Angel_Poinpy/PLR_Angel_Poinpy_Hook_Strip_6f_272px.png,6,272,272,1632,272,Bottom Center,10,once,76
+Gacha_Shop/GACHA_Classic_Cat_Reveal_Strip_10f_208px.png,10,208,208,2080,208,Center,12,once,100
+Gacha_Shop/GACHA_Sakura_Cat_Reveal_Strip_10f_208px.png,10,208,208,2080,208,Center,12,once,100
+Gacha_Shop/GACHA_Galaxy_Cat_Reveal_Strip_10f_208px.png,10,208,208,2080,208,Center,12,once,100
+Gacha_Shop/GACHA_Golden_King_Reveal_Strip_10f_208px.png,10,208,208,2080,208,Center,12,once,100
+Gacha_Shop/GACHA_Panda_Poinpy_Reveal_Strip_10f_208px.png,10,208,208,2080,208,Center,12,once,100
+Gacha_Shop/GACHA_Dino_Poinpy_Reveal_Strip_10f_208px.png,10,208,208,2080,208,Center,12,once,100
+Gacha_Shop/GACHA_Devil_Poinpy_Reveal_Strip_10f_208px.png,10,208,208,2080,208,Center,12,once,100
+Gacha_Shop/GACHA_Angel_Poinpy_Reveal_Strip_10f_208px.png,10,208,208,2080,208,Center,12,once,100
+Enemies/Bat/ENM_Bat_Idle_Strip_4f_80px.png,4,80,80,320,80,Bottom Center,6,loop,38
+Enemies/Bat/ENM_Bat_Move_Strip_4f_80px.png,4,80,80,320,80,Bottom Center,8,loop,38
+Enemies/Bat/ENM_Bat_Attack_Strip_6f_80px.png,6,80,80,480,80,Bottom Center,10,once,38
+Enemies/Bat/ENM_Bat_Hurt_Strip_5f_80px.png,5,80,80,400,80,Bottom Center,12,once,38
+Enemies/Bat/ENM_Bat_Die_Strip_5f_80px.png,5,80,80,400,80,Bottom Center,10,once,38
+Enemies/Bird/ENM_Bird_Idle_Strip_4f_80px.png,4,80,80,320,80,Bottom Center,6,loop,38
+Enemies/Bird/ENM_Bird_Move_Strip_4f_80px.png,4,80,80,320,80,Bottom Center,8,loop,38
+Enemies/Bird/ENM_Bird_Attack_Strip_6f_80px.png,6,80,80,480,80,Bottom Center,10,once,38
+Enemies/Bird/ENM_Bird_Hurt_Strip_5f_80px.png,5,80,80,400,80,Bottom Center,12,once,38
+Enemies/Bird/ENM_Bird_Die_Strip_5f_80px.png,5,80,80,400,80,Bottom Center,10,once,38
+Enemies/Cactus/ENM_Cactus_Idle_Strip_4f_80px.png,4,80,80,320,80,Bottom Center,6,loop,38
+Enemies/Cactus/ENM_Cactus_Move_Strip_4f_80px.png,4,80,80,320,80,Bottom Center,8,loop,38
+Enemies/Cactus/ENM_Cactus_Attack_Strip_6f_80px.png,6,80,80,480,80,Bottom Center,10,once,38
+Enemies/Cactus/ENM_Cactus_Hurt_Strip_5f_80px.png,5,80,80,400,80,Bottom Center,12,once,38
+Enemies/Cactus/ENM_Cactus_Die_Strip_5f_80px.png,5,80,80,400,80,Bottom Center,10,once,38
+Enemies/Flower/ENM_Flower_Idle_Strip_4f_64px.png,4,64,64,256,64,Bottom Center,6,loop,38
+Enemies/Flower/ENM_Flower_Move_Strip_4f_64px.png,4,64,64,256,64,Bottom Center,8,loop,38
+Enemies/Flower/ENM_Flower_Attack_Strip_6f_64px.png,6,64,64,384,64,Bottom Center,10,once,38
+Enemies/Flower/ENM_Flower_Hurt_Strip_5f_64px.png,5,64,64,320,64,Bottom Center,12,once,38
+Enemies/Flower/ENM_Flower_Die_Strip_5f_64px.png,5,64,64,320,64,Bottom Center,10,once,38
+Enemies/Ghost/ENM_Ghost_Idle_Strip_4f_64px.png,4,64,64,256,64,Bottom Center,6,loop,38
+Enemies/Ghost/ENM_Ghost_Move_Strip_4f_64px.png,4,64,64,256,64,Bottom Center,8,loop,38
+Enemies/Ghost/ENM_Ghost_Attack_Strip_6f_64px.png,6,64,64,384,64,Bottom Center,10,once,38
+Enemies/Ghost/ENM_Ghost_Hurt_Strip_5f_64px.png,5,64,64,320,64,Bottom Center,12,once,38
+Enemies/Ghost/ENM_Ghost_Die_Strip_5f_64px.png,5,64,64,320,64,Bottom Center,10,once,38
+Enemies/Mushroom/ENM_Mushroom_Idle_Strip_4f_64px.png,4,64,64,256,64,Bottom Center,6,loop,38
+Enemies/Mushroom/ENM_Mushroom_Move_Strip_4f_64px.png,4,64,64,256,64,Bottom Center,8,loop,38
+Enemies/Mushroom/ENM_Mushroom_Attack_Strip_6f_64px.png,6,64,64,384,64,Bottom Center,10,once,38
+Enemies/Mushroom/ENM_Mushroom_Hurt_Strip_5f_64px.png,5,64,64,320,64,Bottom Center,12,once,38
+Enemies/Mushroom/ENM_Mushroom_Die_Strip_5f_64px.png,5,64,64,320,64,Bottom Center,10,once,38
+Enemies/Slime/ENM_Slime_Idle_Strip_4f_64px.png,4,64,64,256,64,Bottom Center,6,loop,38
+Enemies/Slime/ENM_Slime_Move_Strip_4f_64px.png,4,64,64,256,64,Bottom Center,8,loop,38
+Enemies/Slime/ENM_Slime_Attack_Strip_6f_64px.png,6,64,64,384,64,Bottom Center,10,once,38
+Enemies/Slime/ENM_Slime_Hurt_Strip_5f_64px.png,5,64,64,320,64,Bottom Center,12,once,38
+Enemies/Slime/ENM_Slime_Die_Strip_5f_64px.png,5,64,64,320,64,Bottom Center,10,once,38
+Enemies/Snail/ENM_Snail_Idle_Strip_4f_80px.png,4,80,80,320,80,Bottom Center,6,loop,38
+Enemies/Snail/ENM_Snail_Move_Strip_4f_80px.png,4,80,80,320,80,Bottom Center,8,loop,38
+Enemies/Snail/ENM_Snail_Attack_Strip_6f_80px.png,6,80,80,480,80,Bottom Center,10,once,38
+Enemies/Snail/ENM_Snail_Hurt_Strip_5f_80px.png,5,80,80,400,80,Bottom Center,12,once,38
+Enemies/Snail/ENM_Snail_Die_Strip_5f_80px.png,5,80,80,400,80,Bottom Center,10,once,38
+Bosses/King_Slime/BOSS_King_Slime_Idle_Strip_6f_224px.png,6,224,224,1344,224,Bottom Center,8,loop,38
+Bosses/King_Slime/BOSS_King_Slime_Move_Strip_4f_224px.png,4,224,224,896,224,Bottom Center,8,loop,38
+Bosses/King_Slime/BOSS_King_Slime_Attack_Strip_6f_224px.png,6,224,224,1344,224,Bottom Center,10,once,38
+Bosses/King_Slime/BOSS_King_Slime_Hurt_Strip_5f_224px.png,5,224,224,1120,224,Bottom Center,12,once,38
+Bosses/King_Slime/BOSS_King_Slime_Die_Strip_6f_224px.png,6,224,224,1344,224,Bottom Center,8,once,38
+Bosses/King_Slime/BOSS_King_Slime_Telegraph_Strip_4f_224px.png,4,224,224,896,224,Bottom Center,10,once,38
+Bosses/Bat_King/BOSS_Bat_King_Idle_Strip_6f_160px.png,6,160,160,960,160,Bottom Center,8,loop,38
+Bosses/Bat_King/BOSS_Bat_King_Move_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,8,loop,38
+Bosses/Bat_King/BOSS_Bat_King_Attack_Strip_6f_160px.png,6,160,160,960,160,Bottom Center,10,once,38
+Bosses/Bat_King/BOSS_Bat_King_Hurt_Strip_5f_160px.png,5,160,160,800,160,Bottom Center,12,once,38
+Bosses/Bat_King/BOSS_Bat_King_Die_Strip_6f_160px.png,6,160,160,960,160,Bottom Center,8,once,38
+Bosses/Bat_King/BOSS_Bat_King_Telegraph_Strip_4f_160px.png,4,160,160,640,160,Bottom Center,10,once,38
+Bosses/Lava_Golem/BOSS_Lava_Golem_Idle_Strip_6f_176px.png,6,176,176,1056,176,Bottom Center,8,loop,38
+Bosses/Lava_Golem/BOSS_Lava_Golem_Move_Strip_4f_176px.png,4,176,176,704,176,Bottom Center,8,loop,38
+Bosses/Lava_Golem/BOSS_Lava_Golem_Attack_Strip_6f_176px.png,6,176,176,1056,176,Bottom Center,10,once,38
+Bosses/Lava_Golem/BOSS_Lava_Golem_Hurt_Strip_5f_176px.png,5,176,176,880,176,Bottom Center,12,once,38
+Bosses/Lava_Golem/BOSS_Lava_Golem_Die_Strip_6f_176px.png,6,176,176,1056,176,Bottom Center,8,once,38
+Bosses/Lava_Golem/BOSS_Lava_Golem_Telegraph_Strip_4f_176px.png,4,176,176,704,176,Bottom Center,10,once,38

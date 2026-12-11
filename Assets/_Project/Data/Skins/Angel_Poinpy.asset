@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adb8201d904116d4e8f8100fb679084f, type: 3}
+  m_Name: Angel_Poinpy
+  m_EditorClassIdentifier: 
+  skinId: Angel_Poinpy
+  nameKey: skin.Angel_Poinpy.name
+  rarity: 1
+  order: 4
+  overrideController: {fileID: 22100000, guid: 6b6b8c05ea6a4bc41bc4a42a03f35140, type: 2}
+  idleFrames:
+  - {fileID: 377265100, guid: 90b9c346471100347a1f3841711cc30d, type: 3}
+  - {fileID: -651263933, guid: 90b9c346471100347a1f3841711cc30d, type: 3}
+  - {fileID: 535618095, guid: 90b9c346471100347a1f3841711cc30d, type: 3}
+  - {fileID: -2021963160, guid: 90b9c346471100347a1f3841711cc30d, type: 3}
+  idleFps: 6
+  footOffset: 0.40789473
+  poseSprite: {fileID: 21300000, guid: bf2f72fa9debe42429b8ffd14646e319, type: 3}
+  revealFrames:
+  - {fileID: 21300000, guid: 4f393cf2bf6dd8e478f6b71afa63fa9e, type: 3}
+  - {fileID: 21300000, guid: 0431b944f90f31548a3ad3b6806e5a20, type: 3}
+  - {fileID: 21300000, guid: 9c4efa8ead857184b96bd91430e9e1bd, type: 3}
+  - {fileID: 21300000, guid: b2227f920f13739438729f981483ca12, type: 3}
+  - {fileID: 21300000, guid: ac90bf3efee9bfd4f91a819e8d937ea2, type: 3}
+  - {fileID: 21300000, guid: 8be416e4373deae4d87525a5565a4d71, type: 3}
+  - {fileID: 21300000, guid: b3f2324b3f0328745944454dc15f0a2b, type: 3}
+  - {fileID: 21300000, guid: a91f9157d526fc64e9a9e93615228fde, type: 3}
+  - {fileID: 21300000, guid: 24be74183d57e8242b4858bb7afaf579, type: 3}
+  - {fileID: 21300000, guid: fec1019f78be165479deaf8a7fa7d269, type: 3}
+  revealFps: 12
+  cardSprite: {fileID: 21300000, guid: 12f940511891e30418d2519c3edee116, type: 3}

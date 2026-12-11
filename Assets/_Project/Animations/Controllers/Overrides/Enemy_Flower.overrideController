@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Enemy_Flower
+  m_Controller: {fileID: 9100000, guid: a6508fca9b80e4f48b2b7ddaf5703fdd, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: 7400000, guid: db5c4de426e179246a4f6a1971640567, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 4109238c0aa29fb469ef0aca57a52a50, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: ac8d8460b4bce8a4e8b1a509a666b780, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 13e4865f13d92404ea9aab56e7c8f04d, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: ca17a64a7989a2b4c8969d2221246f75, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: ef081d762517d044fb1517b525e3292a, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 64c177f92c30fc148abadc79d5969d29, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 7f8ebf2ca1e47d44aa377ab06f9c4da6, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 731f7b1615ddab84d817c820387a3083, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: e08ff84d4af14eb4783719a2aacb6c77, type: 2}

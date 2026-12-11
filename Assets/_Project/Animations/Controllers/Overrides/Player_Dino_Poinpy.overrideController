@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Player_Dino_Poinpy
+  m_Controller: {fileID: 9100000, guid: 23f21bc1328bbb640b4473f4a3f5d822, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: 7400000, guid: 0d073a0e21e4f524293232947a49b3cd, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 4bb3689f1460051488df5ddf396ad995, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 0384c725e9cd66c42959fdf5b1967afb, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: d6986c73b6b3b9847842c396a5c1ce8a, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 5b31f8f8b57062349a493df38c0ba4e1, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: a2623c25391dd4642a402875245af3d8, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 227146b30120a0447a6894232a726dec, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: d9e9ee2a1cbefd84d8e56e5fe9c78f58, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: cfe8ed85d8e538944b3ae3aa60ccbbde, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 5d0396f81800ed544935773ec83af227, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: d693f00d208413b4ebba1cc55f8f9ce0, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 3e3fcec0278c717458728fe06fb5f1db, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: a81af7928d4db36439a039709d12a094, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: e3c2c071ac4cd8c43b841b5cbbc4766d, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: f2cf119521f453b44953bdd3eb7d4579, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: e3e6ef806e46d2b4dacc20bc1c32bf78, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: fbba35c8ac62fbb44bc11c91052d8e34, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: e32b064e22fdf8543b2a07e78085fbe2, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 244d9e1b677ae774c921c2352179558b, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 07e4cad6b182e544cbfe48ba8adf034c, type: 2}

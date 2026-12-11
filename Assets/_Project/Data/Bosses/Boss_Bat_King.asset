@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e4938f2d8ea8934384c2894de99f8da, type: 3}
+  m_Name: Boss_Bat_King
+  m_EditorClassIdentifier: 
+  bossId: Bat_King
+  nameKey: boss.bat_king
+  prefab: {fileID: 2892302562082916205, guid: 539484a9a5da72944b62ba1918bd8f5f, type: 3}
+  minionPrefab: {fileID: 0}
+  skills: 0200000003000000

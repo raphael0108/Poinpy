@@ -1,0 +1,84 @@
+MAKE2D1 – UNITY READY SPRITES – HƯỚNG DẪN IMPORT
+==================================================
+
+Tất cả PNG là RGBA nền trong suốt, mỗi sprite có viền an toàn 6px (frame đã cắt sẵn thì giữ nguyên).
+Thiết lập chung cho MỌI texture:
+  Texture Type  : Sprite (2D and UI)
+  Sprite Mode   : Single  (dải _Strips/*.png -> Multiple, Grid By Cell Size = chiều rộng 1 frame)
+  Filter Mode   : Point (no filter)
+  Compression   : None
+  Generate Mip Maps : Off
+  Wrap Mode     : Clamp
+
+THANG TỶ LỆ
+-----------
+Art nguồn là bảng tham chiếu đã raster hoá: 1 ô tile "16x16" trong ảnh nguồn rộng khoảng 38px.
+Đặt PPU như bảng dưới thì 1 ô tile = 1 Unity unit và nhân vật/quái/vật phẩm khớp tỉ lệ với tile.
+
+THƯ MỤC              | PPU | PIVOT          | GHI CHÚ
+---------------------|-----|----------------|--------------------------------------------------
+Player_Animations/   |     |                |
+  Skins/             | 38  | Bottom Center  | 4 skin x Idle/Jump/Land; mỗi hành động chung 1 canvas
+  Supplement/        | 92  | Bottom Center  | 48 frame 128x128 sao chép NGUYÊN VẸN từ gói gốc
+  Coop_Rope/         | 92  | Center         | sheet 3x2 gốc + 6 frame tách theo lưới chính xác
+Enemies/             | 38  | Bottom Center  | [Tên]/ENM_[Tên]_Idle_F##.png, chung canvas
+Bosses/              | 38  | Bottom Center  | King_Slime (atlas), Bat_King & Lava_Golem (crop riêng)
+Items_Fruits/        | 38  | Center         | ITM_R{hàng}_C{cột}.png theo lưới 7x4 của atlas
+Tiles_Environment/   |     |                |
+  Tiles_32x32/       | 32  | Center         | khối tile chuẩn hoá 32x32 – dùng cho Tilemap/Tile Palette
+  Tiles_Original/    | 38  | Center         | khối tile kích thước gốc (tham chiếu)
+  Props/             | 38  | Bottom Center  | cây, hoa, pha lê… canvas là bội số 16px
+Portals/             | 38  | Bottom Center  |
+VFX/                 | 38  | Center         | giữ quầng sáng (alpha mềm); Material: Sprites-Default
+                     |     |                | hoặc Additive cho hiệu ứng phát sáng
+UI_Buttons/, HUD/,   | 100 | Center         | dùng trên Canvas (Image), Canvas Scaler: Scale With
+Joystick/, Gacha_Shop/,    |                | Screen Size; bật "Set Native Size"
+Popups/, Menus/,     |     |                |
+Panels/, Icons/      |     |                |
+
+QUY ƯỚC TÊN
+-----------
+Group_Asset_Animation_F##.png (đánh số từ 00) – theo 17_Unity_Metadata/UNITY_IMPORT_AND_ANIMATION_GUIDE_VI.md.
+_Strips/*_Strip_Nf.png = cùng chuỗi frame nối ngang (tiện slice nhanh).
+UI_Buttons/States/BTN_##_{Normal|Hover|Pressed|Disabled}.png -> gán vào Selectable Transition = Sprite Swap.
+
+ANIMATOR (theo Animation_Clip_Manifest)
+---------------------------------------
+Player Idle 8 FPS loop · Jump 10 FPS · Land 12 FPS · Enemy Idle 6 FPS loop · Boss 10 FPS.
+Kéo các frame F## của 1 hành động vào Scene -> Unity tạo clip; đặt Samples theo FPS trên.
+
+_QA_Previews/  ảnh kiểm tra khung đỏ cho từng atlas (không cần import vào Unity).
+_Metadata/     manifest & hướng dẫn gốc của gói.
+
+ANIMATION_STRIPS/ (mới)
+-----------------------
+Mỗi hành động được nối thành 1 dải ngang: frame VUÔNG cùng cỡ (bội số 16), nối liền, nền trong suốt.
+Tên: <Clip>_Strip_<số frame>f_<cạnh ô>px.png – Sprite Mode Multiple, Slice Grid By Cell Size = <cạnh ô>.
+Pivot & FPS từng dải: Animation_Strips/Strips_Manifest.csv. Frame lẻ *_F##.png vẫn được giữ.
+
+
+=== CẬP NHẬT v3 ===========================================================
+PLAYER = POINPY (8 skin): Classic_Cat, Sakura_Cat, Galaxy_Cat, Golden_King, Panda_Poinpy,
+  Dino_Poinpy, Devil_Poinpy, Angel_Poinpy.  Bộ thỏ Make2D1 cũ -> _Legacy_Make2D1_Bunny/.
+  Player_Animations/Skins/<Skin>/Frames/PLR_<Skin>_<Action>_F##.png
+  Hành động: Idle, Run, Crouch, Jump, Fly, Land, Slide, Dizzy, Win, JumpFull
+           + Fall, Shoot, ShootFX, Hook, Hurt, Die (từ bộ Legacy, phóng x2 nearest cho khớp cỡ).
+  PPU 76 (mèo cao ~90px ≈ 1.2 ô tile, cùng tỉ lệ với tile PPU 38/32). Pivot Bottom Center.
+  Player_Animations/Cards, Portraits, Large_Poses, Coop_Rope/COOP_Rope_Poinpy.png.
+GACHA: Gacha_Shop/Skin_Cards (8 thẻ nhân vật + 4 thẻ độ hiếm), Card_Back/, Reveal/<Skin>/
+  (lật thẻ 10 frame: mặt sau -> xoay -> thẻ Poinpy loé sáng). PPU 100 (UI), pivot Center.
+QUÁI (8 loại): Idle 4 · Move 4 · Attack 6 (lấy đà -> nhảy tới -> tiếp đất) · Hurt 5 · Die 5.
+  Bat/Bird/Ghost dùng bộ bay (nhún lơ lửng, lao xuống, rơi xoay khi chết).
+BOSS (King_Slime, Bat_King, Lava_Golem): Idle 6 · Move 4 · Telegraph 4 · Attack 6 · Hurt 5 · Die 6.
+  Thứ tự dùng: Telegraph -> Attack -> Idle. Mảnh pose/hiệu ứng gốc giữ trong _Source_Poses/.
+DẢI: Animation_Strips/<Player|Enemies|Bosses|Gacha_Shop>/... – MỖI NHÂN VẬT DÙNG CHUNG 1 Ô VUÔNG
+  cho mọi hành động (đổi clip không lệch vị trí). Hook có ô riêng (dây dài).
+  Cột ppu/fps/pivot: Animation_Strips/Strips_Manifest.csv.
+LƯU Ý: frame bổ sung của quái/boss được dựng bằng biến hình (co giãn, nhảy, nghiêng, loé màu, mờ dần)
+  từ sprite gốc – không phải tư thế vẽ tay mới.
+
+=== CẬP NHẬT UI (Menus / Panels / Popups / HUD) ===
+Nhân vật thỏ trong 13 sprite UI đã thay bằng mèo Poinpy (Classic_Cat; Co-op dùng Sakura_Cat;
+bảng xếp hạng dùng icon Classic / Sakura / Galaxy). Bản gốc: _Legacy_Make2D1_Bunny/UI_Originals/.
+Chữ trong ảnh (logo "Make2D1", tên "Bunny/Poinpy/Make2D1" trên bảng xếp hạng) vẫn là chữ vẽ sẵn –
+nên hiển thị tên người chơi bằng TextMeshPro đè lên thay vì dùng chữ trong sprite.

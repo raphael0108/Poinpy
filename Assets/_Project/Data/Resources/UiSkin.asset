@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ec6616bbc76e30543a52baf9596f31f5, type: 3}
+  m_Name: UiSkin
+  m_EditorClassIdentifier: 
+  slots:
+  - {fileID: 21300000, guid: 18463c30fdf58544abda10318cb20319, type: 3}
+  - {fileID: 21300000, guid: c911821e4187ded408ce4aca9b0c43bb, type: 3}
+  - {fileID: 21300000, guid: 533e29b2714de3d428331bb764151119, type: 3}
+  - {fileID: 21300000, guid: a41d3dd65d0441f459aa1c13740dc0bb, type: 3}
+  - {fileID: 21300000, guid: 007742ec5585cea4ebacaae66695ca62, type: 3}
+  - {fileID: 21300000, guid: d848c0fac2bd5b2409593673c3a26026, type: 3}
+  - {fileID: 21300000, guid: 33447b938f6fadc43b41d73b1a73eeeb, type: 3}
+  - {fileID: 21300000, guid: 3c78b87e4197e664f9495ae0d3116cc6, type: 3}
+  - {fileID: 21300000, guid: 8d66d6295b3c18b4cb209ef662bda95d, type: 3}
+  - {fileID: 21300000, guid: bb50f11cf9a315b43a42677c66efbe90, type: 3}
+  - {fileID: 21300000, guid: 9590df49c1cb4e94eb40a50c6aff6341, type: 3}
+  - {fileID: 21300000, guid: cd2bcefd2f154da46a5c11c7bf8530fb, type: 3}
+  - {fileID: 21300000, guid: fe9c9316109f47b4f86b22d08851cbcb, type: 3}
+  - {fileID: 21300000, guid: dbb2da3bf1e2795408b34b2c6f866033, type: 3}
+  - {fileID: 21300000, guid: 5172f4f18f78d234eb6bfa590607e2b2, type: 3}
+  largeButtons:
+  - normal: {fileID: 21300000, guid: e05b640006aa6d546a9d3cdb0184cae2, type: 3}
+    pressed: {fileID: 21300000, guid: 894bba4a6fa89c746bf62fbbcc2afa73, type: 3}
+    disabled: {fileID: 21300000, guid: 06320642976444645aecbab788384a1d, type: 3}
+  - normal: {fileID: 21300000, guid: 39edde2289cf8c14d8419da0bd2dc2d3, type: 3}
+    pressed: {fileID: 21300000, guid: 96abcaf43aaeb1d4080d06b01e391e2d, type: 3}
+    disabled: {fileID: 21300000, guid: c87f1c2177e4376458c4ddba88a7c5f2, type: 3}
+  - normal: {fileID: 21300000, guid: 03fe8fbd6d4c963408dfc0c15e703f96, type: 3}
+    pressed: {fileID: 21300000, guid: a6623222f9e6f314a9c44e6d6bd8e6fa, type: 3}
+    disabled: {fileID: 21300000, guid: 306809f858c2c34458b10af4dbfe8ace, type: 3}
+  - normal: {fileID: 21300000, guid: b7f1478797891784da9839f919946d28, type: 3}
+    pressed: {fileID: 21300000, guid: 71735a7ea1f380f45aa60c02241fa8aa, type: 3}
+    disabled: {fileID: 21300000, guid: 8f77b2ebc32f93345bc7a55d4c51d2dd, type: 3}
+  - normal: {fileID: 21300000, guid: 25cbbe9ac9c594e488a58cb9cd251c2f, type: 3}
+    pressed: {fileID: 21300000, guid: 94cfe718ae900cf4193baee32e841513, type: 3}
+    disabled: {fileID: 21300000, guid: 3744309e253f9b0498f79a9a38a486e9, type: 3}
+  iconButtons:
+  - normal: {fileID: 21300000, guid: c80f277cfa1e0dd4fadc1b63bfe90b51, type: 3}
+    pressed: {fileID: 21300000, guid: 4363338114ba60b4388731e8b9f201c5, type: 3}
+    disabled: {fileID: 21300000, guid: 2d28bffa77ebd4447953c963a9c3209b, type: 3}
+  - normal: {fileID: 21300000, guid: a0085d8b65975dd419d613aaef4f5b8f, type: 3}
+    pressed: {fileID: 21300000, guid: 4d1c1472713aea548870a44b81e6fdbc, type: 3}
+    disabled: {fileID: 21300000, guid: dcb6eed89aded6f4e91d8fbcfdcf4f83, type: 3}
+  - normal: {fileID: 21300000, guid: af47eb246eee2db41897fab29b900d29, type: 3}
+    pressed: {fileID: 21300000, guid: 64c023b54db67984081b1c3a5e26a130, type: 3}
+    disabled: {fileID: 21300000, guid: 375db55ba7df6ca4f8e6f6c3e6612c7c, type: 3}
+  - normal: {fileID: 21300000, guid: 3714920343536dd4cba69409eff88284, type: 3}
+    pressed: {fileID: 21300000, guid: be96e3a52b683304d93f20870d3a0d87, type: 3}
+    disabled: {fileID: 21300000, guid: 64f03b3240c8c514eab5bed79dd39c96, type: 3}
+  - normal: {fileID: 21300000, guid: d28b26d0123bfa34096ef563b6845a6e, type: 3}
+    pressed: {fileID: 21300000, guid: ddf274c944a460848a142b5f56aa6d3f, type: 3}
+    disabled: {fileID: 21300000, guid: 51d5b1927ddf21341b8b4d8fe2383f74, type: 3}

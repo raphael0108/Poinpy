@@ -1,0 +1,281 @@
+﻿Group,Asset,AnimationName,States_or_FrameOrder,FPS,Loop,ReferenceStatus,ImplementationNotes
+Player_Skins,Common_White,PLR_Common_White_Idle,00-05,8,true,Visible frame sequence in reference atlas,Use matching skin row; loop while grounded and not moving.
+Player_Skins,Common_White,PLR_Common_White_Jump,00-03,10,false,Visible pose sequence in reference atlas,Use on launch/ascent; tune to launch arc.
+Player_Skins,Common_White,PLR_Common_White_Land,00-02,12,false,Visible pose sequence in reference atlas,Play on landing; return to Idle.
+Player_Skins,Rare_Blue,PLR_Rare_Blue_Idle,00-05,8,true,Visible frame sequence in reference atlas,Use matching skin row; loop while grounded and not moving.
+Player_Skins,Rare_Blue,PLR_Rare_Blue_Jump,00-03,10,false,Visible pose sequence in reference atlas,Use on launch/ascent; tune to launch arc.
+Player_Skins,Rare_Blue,PLR_Rare_Blue_Land,00-02,12,false,Visible pose sequence in reference atlas,Play on landing; return to Idle.
+Player_Skins,Epic_Pink,PLR_Epic_Pink_Idle,00-05,8,true,Visible frame sequence in reference atlas,Use matching skin row; loop while grounded and not moving.
+Player_Skins,Epic_Pink,PLR_Epic_Pink_Jump,00-03,10,false,Visible pose sequence in reference atlas,Use on launch/ascent; tune to launch arc.
+Player_Skins,Epic_Pink,PLR_Epic_Pink_Land,00-02,12,false,Visible pose sequence in reference atlas,Play on landing; return to Idle.
+Player_Skins,Legendary_Gold,PLR_Legendary_Gold_Idle,00-05,8,true,Visible frame sequence in reference atlas,Use matching skin row; loop while grounded and not moving.
+Player_Skins,Legendary_Gold,PLR_Legendary_Gold_Jump,00-03,10,false,Visible pose sequence in reference atlas,Use on launch/ascent; tune to launch arc.
+Player_Skins,Legendary_Gold,PLR_Legendary_Gold_Land,00-02,12,false,Visible pose sequence in reference atlas,Play on landing; return to Idle.
+Enemies,Slime,ENM_Slime_Idle,00-02,6,true,Multiple poses visible; exact frame isolation required,Ground enemies idle in place; flying enemies may bob/flap.
+Enemies,Slime,ENM_Slime_ApproachJumpAttack,00-05,10,false,Gameplay behavior specified; full attack frames not all visible,Ground enemy jumps toward player when player enters aggro range; create missing anticipation/air/landing frames.
+Enemies,Mushroom,ENM_Mushroom_Idle,00-02,6,true,Multiple poses visible; exact frame isolation required,Ground enemies idle in place; flying enemies may bob/flap.
+Enemies,Mushroom,ENM_Mushroom_ApproachJumpAttack,00-05,10,false,Gameplay behavior specified; full attack frames not all visible,Ground enemy jumps toward player when player enters aggro range; create missing anticipation/air/landing frames.
+Enemies,Bird,ENM_Bird_Idle,00-02,6,true,Multiple poses visible; exact frame isolation required,Ground enemies idle in place; flying enemies may bob/flap.
+Enemies,Bird,ENM_Bird_ApproachJumpAttack,00-05,10,false,Gameplay behavior specified; full attack frames not all visible,Ground enemy jumps toward player when player enters aggro range; create missing anticipation/air/landing frames.
+Enemies,Cactus,ENM_Cactus_Idle,00-02,6,true,Multiple poses visible; exact frame isolation required,Ground enemies idle in place; flying enemies may bob/flap.
+Enemies,Cactus,ENM_Cactus_ApproachJumpAttack,00-05,10,false,Gameplay behavior specified; full attack frames not all visible,Ground enemy jumps toward player when player enters aggro range; create missing anticipation/air/landing frames.
+Enemies,Bat,ENM_Bat_Idle,00-02,6,true,Multiple poses visible; exact frame isolation required,Ground enemies idle in place; flying enemies may bob/flap.
+Enemies,Bat,ENM_Bat_ApproachJumpAttack,00-05,10,false,Gameplay behavior specified; full attack frames not all visible,Ground enemy jumps toward player when player enters aggro range; create missing anticipation/air/landing frames.
+Enemies,Flower,ENM_Flower_Idle,00-02,6,true,Multiple poses visible; exact frame isolation required,Ground enemies idle in place; flying enemies may bob/flap.
+Enemies,Flower,ENM_Flower_ApproachJumpAttack,00-05,10,false,Gameplay behavior specified; full attack frames not all visible,Ground enemy jumps toward player when player enters aggro range; create missing anticipation/air/landing frames.
+Enemies,Ghost,ENM_Ghost_Idle,00-02,6,true,Multiple poses visible; exact frame isolation required,Ground enemies idle in place; flying enemies may bob/flap.
+Enemies,Ghost,ENM_Ghost_ApproachJumpAttack,00-05,10,false,Gameplay behavior specified; full attack frames not all visible,Ground enemy jumps toward player when player enters aggro range; create missing anticipation/air/landing frames.
+Enemies,Snail,ENM_Snail_Idle,00-02,6,true,Multiple poses visible; exact frame isolation required,Ground enemies idle in place; flying enemies may bob/flap.
+Enemies,Snail,ENM_Snail_ApproachJumpAttack,00-05,10,false,Gameplay behavior specified; full attack frames not all visible,Ground enemy jumps toward player when player enters aggro range; create missing anticipation/air/landing frames.
+Bosses,King_Slime,BOSS_King_Slime_Idle,00-05,10,true,Pose/effect references visible,Boss skill timing and hitbox timing should be synchronized.
+Bosses,King_Slime,BOSS_King_Slime_Jump,00-05,10,false,Pose/effect references visible,Boss skill timing and hitbox timing should be synchronized.
+Bosses,King_Slime,BOSS_King_Slime_Attack_Split,00-05,10,false,Pose/effect references visible,Boss skill timing and hitbox timing should be synchronized.
+Bosses,King_Slime,BOSS_King_Slime_Special_Meteor,00-05,10,false,Pose/effect references visible,Boss skill timing and hitbox timing should be synchronized.
+Bosses,King_Slime,BOSS_King_Slime_Telegraph_Split,00-03,10,false,Additional telegraph frames required,Telegraph should precede attack for readable dodge timing.
+Bosses,King_Slime,BOSS_King_Slime_Telegraph_Meteor,00-03,10,false,Additional telegraph frames required,Telegraph should precede attack for readable dodge timing.
+Bosses,King_Slime,BOSS_King_Slime_Projectile_Impact,00-03,10,false,Additional telegraph frames required,Boss skill timing and hitbox timing should be synchronized.
+Bosses,Bat_King,BOSS_Bat_King_Idle,00-05,10,true,Pose/effect references visible,Boss skill timing and hitbox timing should be synchronized.
+Bosses,Bat_King,BOSS_Bat_King_Fly,00-05,10,true,Pose/effect references visible,Boss skill timing and hitbox timing should be synchronized.
+Bosses,Bat_King,BOSS_Bat_King_Shoot,00-05,10,false,Pose/effect references visible,Boss skill timing and hitbox timing should be synchronized.
+Bosses,Bat_King,BOSS_Bat_King_Dive,00-05,10,false,Pose/effect references visible,Boss skill timing and hitbox timing should be synchronized.
+Bosses,Bat_King,BOSS_Bat_King_Rain_Attack,00-05,10,false,Pose/effect references visible,Boss skill timing and hitbox timing should be synchronized.
+Bosses,Bat_King,BOSS_Bat_King_Telegraph_Shoot,00-03,10,false,Additional telegraph frames required,Telegraph should precede attack for readable dodge timing.
+Bosses,Bat_King,BOSS_Bat_King_Telegraph_Dive,00-03,10,false,Additional telegraph frames required,Telegraph should precede attack for readable dodge timing.
+Bosses,Bat_King,BOSS_Bat_King_Telegraph_Rain,00-03,10,false,Additional telegraph frames required,Telegraph should precede attack for readable dodge timing.
+Bosses,Lava_Golem,BOSS_Lava_Golem_Idle,00-05,10,true,Pose/effect references visible,Boss skill timing and hitbox timing should be synchronized.
+Bosses,Lava_Golem,BOSS_Lava_Golem_Punch,00-05,10,false,Pose/effect references visible,Boss skill timing and hitbox timing should be synchronized.
+Bosses,Lava_Golem,BOSS_Lava_Golem_Ground_Slam,00-05,10,false,Pose/effect references visible,Boss skill timing and hitbox timing should be synchronized.
+Bosses,Lava_Golem,BOSS_Lava_Golem_Fire_Beam,00-05,10,false,Pose/effect references visible,Boss skill timing and hitbox timing should be synchronized.
+Bosses,Lava_Golem,BOSS_Lava_Golem_Meteor_Rain,00-05,10,false,Pose/effect references visible,Boss skill timing and hitbox timing should be synchronized.
+Bosses,Lava_Golem,BOSS_Lava_Golem_Telegraph_Punch,00-03,10,false,Additional telegraph frames required,Telegraph should precede attack for readable dodge timing.
+Bosses,Lava_Golem,BOSS_Lava_Golem_Telegraph_Slam,00-03,10,false,Additional telegraph frames required,Telegraph should precede attack for readable dodge timing.
+Bosses,Lava_Golem,BOSS_Lava_Golem_Telegraph_Beam,00-03,10,false,Additional telegraph frames required,Telegraph should precede attack for readable dodge timing.
+Bosses,Lava_Golem,BOSS_Lava_Golem_Telegraph_Meteor,00-03,10,false,Additional telegraph frames required,Telegraph should precede attack for readable dodge timing.
+Items_Fruits,Strawberry,ITM_Strawberry_Idle,00-03,6,true,Static item art; animation frames need authoring,Recommended subtle bob/shine; do not alter pickup collider.
+Items_Fruits,Strawberry,ITM_Strawberry_Collect,00-05,12,false,Collection VFX shown separately; item-specific frames need authoring,"Scale pop, sparkle burst, then despawn."
+Items_Fruits,Grape,ITM_Grape_Idle,00-03,6,true,Static item art; animation frames need authoring,Recommended subtle bob/shine; do not alter pickup collider.
+Items_Fruits,Grape,ITM_Grape_Collect,00-05,12,false,Collection VFX shown separately; item-specific frames need authoring,"Scale pop, sparkle burst, then despawn."
+Items_Fruits,Orange,ITM_Orange_Idle,00-03,6,true,Static item art; animation frames need authoring,Recommended subtle bob/shine; do not alter pickup collider.
+Items_Fruits,Orange,ITM_Orange_Collect,00-05,12,false,Collection VFX shown separately; item-specific frames need authoring,"Scale pop, sparkle burst, then despawn."
+Items_Fruits,Watermelon,ITM_Watermelon_Idle,00-03,6,true,Static item art; animation frames need authoring,Recommended subtle bob/shine; do not alter pickup collider.
+Items_Fruits,Watermelon,ITM_Watermelon_Collect,00-05,12,false,Collection VFX shown separately; item-specific frames need authoring,"Scale pop, sparkle burst, then despawn."
+Items_Fruits,Fruit_Coin,ITM_Fruit_Coin_Idle,00-03,6,true,Static item art; animation frames need authoring,Recommended subtle bob/shine; do not alter pickup collider.
+Items_Fruits,Fruit_Coin,ITM_Fruit_Coin_Collect,00-05,12,false,Collection VFX shown separately; item-specific frames need authoring,"Scale pop, sparkle burst, then despawn."
+Items_Fruits,Coin,ITM_Coin_Idle,00-03,6,true,Static item art; animation frames need authoring,Recommended subtle bob/shine; do not alter pickup collider.
+Items_Fruits,Coin,ITM_Coin_Collect,00-05,12,false,Collection VFX shown separately; item-specific frames need authoring,"Scale pop, sparkle burst, then despawn."
+Items_Fruits,Gem,ITM_Gem_Idle,00-03,6,true,Static item art; animation frames need authoring,Recommended subtle bob/shine; do not alter pickup collider.
+Items_Fruits,Gem,ITM_Gem_Collect,00-05,12,false,Collection VFX shown separately; item-specific frames need authoring,"Scale pop, sparkle burst, then despawn."
+Items_Fruits,Star,ITM_Star_Idle,00-03,6,true,Static item art; animation frames need authoring,Recommended subtle bob/shine; do not alter pickup collider.
+Items_Fruits,Star,ITM_Star_Collect,00-05,12,false,Collection VFX shown separately; item-specific frames need authoring,"Scale pop, sparkle burst, then despawn."
+Items_Fruits,Heart,ITM_Heart_Idle,00-03,6,true,Static item art; animation frames need authoring,Recommended subtle bob/shine; do not alter pickup collider.
+Items_Fruits,Heart,ITM_Heart_Collect,00-05,12,false,Collection VFX shown separately; item-specific frames need authoring,"Scale pop, sparkle burst, then despawn."
+Items_Fruits,Wing,ITM_Wing_Idle,00-03,6,true,Static item art; animation frames need authoring,Recommended subtle bob/shine; do not alter pickup collider.
+Items_Fruits,Wing,ITM_Wing_Collect,00-05,12,false,Collection VFX shown separately; item-specific frames need authoring,"Scale pop, sparkle burst, then despawn."
+Items_Fruits,Crown,ITM_Crown_Idle,00-03,6,true,Static item art; animation frames need authoring,Recommended subtle bob/shine; do not alter pickup collider.
+Items_Fruits,Crown,ITM_Crown_Collect,00-05,12,false,Collection VFX shown separately; item-specific frames need authoring,"Scale pop, sparkle burst, then despawn."
+Items_Fruits,Magnet,ITM_Magnet_Idle,00-03,6,true,Static item art; animation frames need authoring,Recommended subtle bob/shine; do not alter pickup collider.
+Items_Fruits,Magnet,ITM_Magnet_Collect,00-05,12,false,Collection VFX shown separately; item-specific frames need authoring,"Scale pop, sparkle burst, then despawn."
+Items_Fruits,Hourglass,ITM_Hourglass_Idle,00-03,6,true,Static item art; animation frames need authoring,Recommended subtle bob/shine; do not alter pickup collider.
+Items_Fruits,Hourglass,ITM_Hourglass_Collect,00-05,12,false,Collection VFX shown separately; item-specific frames need authoring,"Scale pop, sparkle burst, then despawn."
+Items_Fruits,Potion,ITM_Potion_Idle,00-03,6,true,Static item art; animation frames need authoring,Recommended subtle bob/shine; do not alter pickup collider.
+Items_Fruits,Potion,ITM_Potion_Collect,00-05,12,false,Collection VFX shown separately; item-specific frames need authoring,"Scale pop, sparkle burst, then despawn."
+Items_Fruits,Shield,ITM_Shield_Idle,00-03,6,true,Static item art; animation frames need authoring,Recommended subtle bob/shine; do not alter pickup collider.
+Items_Fruits,Shield,ITM_Shield_Collect,00-05,12,false,Collection VFX shown separately; item-specific frames need authoring,"Scale pop, sparkle burst, then despawn."
+Items_Fruits,Chest,ITM_Chest_Idle,00-03,6,true,Static item art; animation frames need authoring,Recommended subtle bob/shine; do not alter pickup collider.
+Items_Fruits,Chest,ITM_Chest_Collect,00-05,12,false,Collection VFX shown separately; item-specific frames need authoring,"Scale pop, sparkle burst, then despawn."
+Items_Fruits,Gift,ITM_Gift_Idle,00-03,6,true,Static item art; animation frames need authoring,Recommended subtle bob/shine; do not alter pickup collider.
+Items_Fruits,Gift,ITM_Gift_Collect,00-05,12,false,Collection VFX shown separately; item-specific frames need authoring,"Scale pop, sparkle burst, then despawn."
+Items_Fruits,Key,ITM_Key_Idle,00-03,6,true,Static item art; animation frames need authoring,Recommended subtle bob/shine; do not alter pickup collider.
+Items_Fruits,Key,ITM_Key_Collect,00-05,12,false,Collection VFX shown separately; item-specific frames need authoring,"Scale pop, sparkle burst, then despawn."
+Tiles_Environment,Garden,ENV_Garden_Tile_Idle,00,1,true,Static tile art visible,Tile is static; animate only optional ambient overlays.
+Tiles_Environment,Garden,ENV_Garden_Ambient,00-03,6,true,Additional ambient frames required,Optional wind/snow/embers/flowers; keep collision tiles static.
+Tiles_Environment,Ice,ENV_Ice_Tile_Idle,00,1,true,Static tile art visible,Tile is static; animate only optional ambient overlays.
+Tiles_Environment,Ice,ENV_Ice_Ambient,00-03,6,true,Additional ambient frames required,Optional wind/snow/embers/flowers; keep collision tiles static.
+Tiles_Environment,Lava,ENV_Lava_Tile_Idle,00,1,true,Static tile art visible,Tile is static; animate only optional ambient overlays.
+Tiles_Environment,Lava,ENV_Lava_Ambient,00-03,6,true,Additional ambient frames required,Optional wind/snow/embers/flowers; keep collision tiles static.
+Tiles_Environment,Tree,ENV_Tree_Idle,00-03,6,true,Static or multiple variants visible; sequence needs authoring,Separate decorative animation from collision geometry.
+Tiles_Environment,Bush,ENV_Bush_Idle,00-03,6,true,Static or multiple variants visible; sequence needs authoring,Separate decorative animation from collision geometry.
+Tiles_Environment,Flower,ENV_Flower_Idle,00-03,6,true,Static or multiple variants visible; sequence needs authoring,Separate decorative animation from collision geometry.
+Tiles_Environment,Crystal,ENV_Crystal_Idle,00-03,6,true,Static or multiple variants visible; sequence needs authoring,Separate decorative animation from collision geometry.
+Tiles_Environment,Spike,ENV_Spike_Idle,00-03,6,true,Static or multiple variants visible; sequence needs authoring,Separate decorative animation from collision geometry.
+Tiles_Environment,Moving_Platform,ENV_Moving_Platform_Idle,00-03,6,true,Static or multiple variants visible; sequence needs authoring,Separate decorative animation from collision geometry.
+Tiles_Environment,Breakable_Block,ENV_Breakable_Block_Idle,00-03,6,true,Static or multiple variants visible; sequence needs authoring,Separate decorative animation from collision geometry.
+Portals_Checkpoints,Blue_Portal,PRT_Blue_Portal_Idle,00-03,6,true,Portal idle art visible; frame sequence needs authoring,Portal glow and checkpoint flag should remain separate layers.
+Portals_Checkpoints,Blue_Portal,PRT_Blue_Portal_Charge,00-05,12,false,Additional charge frames required,Portal glow and checkpoint flag should remain separate layers.
+Portals_Checkpoints,Blue_Portal,PRT_Blue_Portal_Open_Activate,00-05,12,false,Portal/checkpoint activation frames required,Portal glow and checkpoint flag should remain separate layers.
+Portals_Checkpoints,Blue_Portal,PRT_Blue_Portal_Close_Deactivate,00-04,12,false,Additional close/deactivate frames required,Portal glow and checkpoint flag should remain separate layers.
+Portals_Checkpoints,Pink_Portal,PRT_Pink_Portal_Idle,00-03,6,true,Portal idle art visible; frame sequence needs authoring,Portal glow and checkpoint flag should remain separate layers.
+Portals_Checkpoints,Pink_Portal,PRT_Pink_Portal_Charge,00-05,12,false,Additional charge frames required,Portal glow and checkpoint flag should remain separate layers.
+Portals_Checkpoints,Pink_Portal,PRT_Pink_Portal_Open_Activate,00-05,12,false,Portal/checkpoint activation frames required,Portal glow and checkpoint flag should remain separate layers.
+Portals_Checkpoints,Pink_Portal,PRT_Pink_Portal_Close_Deactivate,00-04,12,false,Additional close/deactivate frames required,Portal glow and checkpoint flag should remain separate layers.
+Portals_Checkpoints,Gold_Portal,PRT_Gold_Portal_Idle,00-03,6,true,Portal idle art visible; frame sequence needs authoring,Portal glow and checkpoint flag should remain separate layers.
+Portals_Checkpoints,Gold_Portal,PRT_Gold_Portal_Charge,00-05,12,false,Additional charge frames required,Portal glow and checkpoint flag should remain separate layers.
+Portals_Checkpoints,Gold_Portal,PRT_Gold_Portal_Open_Activate,00-05,12,false,Portal/checkpoint activation frames required,Portal glow and checkpoint flag should remain separate layers.
+Portals_Checkpoints,Gold_Portal,PRT_Gold_Portal_Close_Deactivate,00-04,12,false,Additional close/deactivate frames required,Portal glow and checkpoint flag should remain separate layers.
+Portals_Checkpoints,Purple_Portal,PRT_Purple_Portal_Idle,00-03,6,true,Portal idle art visible; frame sequence needs authoring,Portal glow and checkpoint flag should remain separate layers.
+Portals_Checkpoints,Purple_Portal,PRT_Purple_Portal_Charge,00-05,12,false,Additional charge frames required,Portal glow and checkpoint flag should remain separate layers.
+Portals_Checkpoints,Purple_Portal,PRT_Purple_Portal_Open_Activate,00-05,12,false,Portal/checkpoint activation frames required,Portal glow and checkpoint flag should remain separate layers.
+Portals_Checkpoints,Purple_Portal,PRT_Purple_Portal_Close_Deactivate,00-04,12,false,Additional close/deactivate frames required,Portal glow and checkpoint flag should remain separate layers.
+Portals_Checkpoints,Checkpoint_Flag,PRT_Checkpoint_Flag_Idle,00-03,6,true,Portal idle art visible; frame sequence needs authoring,Portal glow and checkpoint flag should remain separate layers.
+Portals_Checkpoints,Checkpoint_Flag,PRT_Checkpoint_Flag_Charge,00-05,12,false,Additional charge frames required,Portal glow and checkpoint flag should remain separate layers.
+Portals_Checkpoints,Checkpoint_Flag,PRT_Checkpoint_Flag_Open_Activate,00-05,12,false,Portal/checkpoint activation frames required,Portal glow and checkpoint flag should remain separate layers.
+Portals_Checkpoints,Checkpoint_Flag,PRT_Checkpoint_Flag_Close_Deactivate,00-04,12,false,Additional close/deactivate frames required,Portal glow and checkpoint flag should remain separate layers.
+Portals_Checkpoints,Checkpoint_Post,PRT_Checkpoint_Post_Idle,00-03,6,true,Portal idle art visible; frame sequence needs authoring,Portal glow and checkpoint flag should remain separate layers.
+Portals_Checkpoints,Checkpoint_Post,PRT_Checkpoint_Post_Charge,00-05,12,false,Additional charge frames required,Portal glow and checkpoint flag should remain separate layers.
+Portals_Checkpoints,Checkpoint_Post,PRT_Checkpoint_Post_Open_Activate,00-05,12,false,Portal/checkpoint activation frames required,Portal glow and checkpoint flag should remain separate layers.
+Portals_Checkpoints,Checkpoint_Post,PRT_Checkpoint_Post_Close_Deactivate,00-04,12,false,Additional close/deactivate frames required,Portal glow and checkpoint flag should remain separate layers.
+Portals_Checkpoints,Signpost,PRT_Signpost_Idle,00-03,6,true,Portal idle art visible; frame sequence needs authoring,Portal glow and checkpoint flag should remain separate layers.
+Portals_Checkpoints,Signpost,PRT_Signpost_Charge,00-05,12,false,Additional charge frames required,Portal glow and checkpoint flag should remain separate layers.
+Portals_Checkpoints,Signpost,PRT_Signpost_Open_Activate,00-05,12,false,Portal/checkpoint activation frames required,Portal glow and checkpoint flag should remain separate layers.
+Portals_Checkpoints,Signpost,PRT_Signpost_Close_Deactivate,00-04,12,false,Additional close/deactivate frames required,Portal glow and checkpoint flag should remain separate layers.
+VFX,Jump_Dust,VFX_Jump_Dust,00-05,12,false,Effect references visible; exact frame extraction/cleanup required,Use additive blending only if project render pipeline supports it.
+VFX,Hit_Spark,VFX_Hit_Spark,00-05,12,false,Effect references visible; exact frame extraction/cleanup required,Use additive blending only if project render pipeline supports it.
+VFX,Collect_Sparkle,VFX_Collect_Sparkle,00-05,12,false,Effect references visible; exact frame extraction/cleanup required,Use additive blending only if project render pipeline supports it.
+VFX,Explosion,VFX_Explosion,00-05,12,false,Effect references visible; exact frame extraction/cleanup required,Use additive blending only if project render pipeline supports it.
+VFX,Magic_Ring,VFX_Magic_Ring,00-05,12,false,Effect references visible; exact frame extraction/cleanup required,Use additive blending only if project render pipeline supports it.
+VFX,Trail,VFX_Trail,00-05,12,false,Effect references visible; exact frame extraction/cleanup required,Use additive blending only if project render pipeline supports it.
+VFX,Rope_Trail,VFX_Rope_Trail,00-05,12,false,Effect references visible; exact frame extraction/cleanup required,Use additive blending only if project render pipeline supports it.
+VFX,Shield,VFX_Shield,00-05,12,false,Effect references visible; exact frame extraction/cleanup required,Use additive blending only if project render pipeline supports it.
+VFX,Heal,VFX_Heal,00-05,12,false,Effect references visible; exact frame extraction/cleanup required,Use additive blending only if project render pipeline supports it.
+VFX,Combo,VFX_Combo,00-05,12,false,Effect references visible; exact frame extraction/cleanup required,Use additive blending only if project render pipeline supports it.
+VFX,Boss_Projectile,VFX_Boss_Projectile,00-05,12,false,Effect references visible; exact frame extraction/cleanup required,Use additive blending only if project render pipeline supports it.
+VFX,Meteor,VFX_Meteor,00-05,12,false,Effect references visible; exact frame extraction/cleanup required,Use additive blending only if project render pipeline supports it.
+VFX,Fire_Beam,VFX_Fire_Beam,00-05,12,false,Effect references visible; exact frame extraction/cleanup required,Use additive blending only if project render pipeline supports it.
+VFX,Level_Up,VFX_Level_Up,00-05,12,false,Effect references visible; exact frame extraction/cleanup required,Use additive blending only if project render pipeline supports it.
+UI_Kit,Primary_Button,UI_Primary_Button_Normal,00,1,true,Normal state visible in UI reference,
+UI_Kit,Primary_Button,UI_Primary_Button_Hover,00,1,true,Hover state visible in UI reference,
+UI_Kit,Primary_Button,UI_Primary_Button_Pressed,00,1,true,Pressed state visible in UI reference,
+UI_Kit,Primary_Button,UI_Primary_Button_Disabled,00,1,true,Disabled state visible in UI reference,
+UI_Kit,Primary_Button,UI_Primary_Button_ClickPulse,00-03,12,false,Additional transition frames required,Optional scale punch on activation.
+UI_Kit,Secondary_Button,UI_Secondary_Button_Normal,00,1,true,Normal state visible in UI reference,
+UI_Kit,Secondary_Button,UI_Secondary_Button_Hover,00,1,true,Hover state visible in UI reference,
+UI_Kit,Secondary_Button,UI_Secondary_Button_Pressed,00,1,true,Pressed state visible in UI reference,
+UI_Kit,Secondary_Button,UI_Secondary_Button_Disabled,00,1,true,Disabled state visible in UI reference,
+UI_Kit,Secondary_Button,UI_Secondary_Button_ClickPulse,00-03,12,false,Additional transition frames required,Optional scale punch on activation.
+UI_Kit,Play_Icon,UI_Play_Icon_Normal,00,1,true,Normal state visible in UI reference,
+UI_Kit,Play_Icon,UI_Play_Icon_Hover,00,1,true,Hover state visible in UI reference,
+UI_Kit,Play_Icon,UI_Play_Icon_Pressed,00,1,true,Pressed state visible in UI reference,
+UI_Kit,Play_Icon,UI_Play_Icon_Disabled,00,1,true,Disabled state visible in UI reference,
+UI_Kit,Play_Icon,UI_Play_Icon_ClickPulse,00-03,12,false,Additional transition frames required,Optional scale punch on activation.
+UI_Kit,Pause_Icon,UI_Pause_Icon_Normal,00,1,true,Normal state visible in UI reference,
+UI_Kit,Pause_Icon,UI_Pause_Icon_Hover,00,1,true,Hover state visible in UI reference,
+UI_Kit,Pause_Icon,UI_Pause_Icon_Pressed,00,1,true,Pressed state visible in UI reference,
+UI_Kit,Pause_Icon,UI_Pause_Icon_Disabled,00,1,true,Disabled state visible in UI reference,
+UI_Kit,Pause_Icon,UI_Pause_Icon_ClickPulse,00-03,12,false,Additional transition frames required,Optional scale punch on activation.
+UI_Kit,Home_Icon,UI_Home_Icon_Normal,00,1,true,Normal state visible in UI reference,
+UI_Kit,Home_Icon,UI_Home_Icon_Hover,00,1,true,Hover state visible in UI reference,
+UI_Kit,Home_Icon,UI_Home_Icon_Pressed,00,1,true,Pressed state visible in UI reference,
+UI_Kit,Home_Icon,UI_Home_Icon_Disabled,00,1,true,Disabled state visible in UI reference,
+UI_Kit,Home_Icon,UI_Home_Icon_ClickPulse,00-03,12,false,Additional transition frames required,Optional scale punch on activation.
+UI_Kit,Settings_Icon,UI_Settings_Icon_Normal,00,1,true,Normal state visible in UI reference,
+UI_Kit,Settings_Icon,UI_Settings_Icon_Hover,00,1,true,Hover state visible in UI reference,
+UI_Kit,Settings_Icon,UI_Settings_Icon_Pressed,00,1,true,Pressed state visible in UI reference,
+UI_Kit,Settings_Icon,UI_Settings_Icon_Disabled,00,1,true,Disabled state visible in UI reference,
+UI_Kit,Settings_Icon,UI_Settings_Icon_ClickPulse,00-03,12,false,Additional transition frames required,Optional scale punch on activation.
+UI_Kit,Shop_Icon,UI_Shop_Icon_Normal,00,1,true,Normal state visible in UI reference,
+UI_Kit,Shop_Icon,UI_Shop_Icon_Hover,00,1,true,Hover state visible in UI reference,
+UI_Kit,Shop_Icon,UI_Shop_Icon_Pressed,00,1,true,Pressed state visible in UI reference,
+UI_Kit,Shop_Icon,UI_Shop_Icon_Disabled,00,1,true,Disabled state visible in UI reference,
+UI_Kit,Shop_Icon,UI_Shop_Icon_ClickPulse,00-03,12,false,Additional transition frames required,Optional scale punch on activation.
+UI_Kit,Trophy_Icon,UI_Trophy_Icon_Normal,00,1,true,Normal state visible in UI reference,
+UI_Kit,Trophy_Icon,UI_Trophy_Icon_Hover,00,1,true,Hover state visible in UI reference,
+UI_Kit,Trophy_Icon,UI_Trophy_Icon_Pressed,00,1,true,Pressed state visible in UI reference,
+UI_Kit,Trophy_Icon,UI_Trophy_Icon_Disabled,00,1,true,Disabled state visible in UI reference,
+UI_Kit,Trophy_Icon,UI_Trophy_Icon_ClickPulse,00-03,12,false,Additional transition frames required,Optional scale punch on activation.
+HUD,HUD,HUD_Heart_Full,00,1,true,Full heart icon visible,
+HUD,HUD,HUD_Heart_Lost,00-03,10,false,Full/half/empty heart states visible; transition frames required,
+HUD,HUD,HUD_Heart_Damage_Flash,00-04,12,false,Damage flash sequence needs authoring,
+HUD,HUD,HUD_Coin_Idle,00-02,6,true,Coin variants visible; rotation frames need authoring,
+HUD,HUD,HUD_Coin_Collect,00-05,12,false,Coin pickup animation needs authoring,
+HUD,HUD,HUD_Combo_Fill,00-05,10,false,Progress bar visual shown; fill interpolation is runtime UI,
+HUD,HUD,HUD_Combo_Max,00-04,12,false,Max combo pulse needs authoring,
+HUD,HUD,HUD_Timer_Tick,00-03,4,true,Timer states visible; tick transition needs authoring,
+HUD,HUD,HUD_HUD_Damage_Shake,00-03,12,false,Runtime transform animation needed,
+Joystick,Joystick,JOY_Idle,00,1,true,Idle joystick visible,
+Joystick,Joystick,JOY_Touch_Down,00-02,12,false,Touch state art visible; transition frames need authoring,
+Joystick,Joystick,JOY_Drag_Directions,00-07,12,true,Directional control represented; runtime position driven by input,
+Joystick,Joystick,JOY_Release_Return,00-02,12,false,Release animation needs authoring,
+Joystick,Joystick,JOY_Jump_Button_Press,00-02,12,false,Pressed control state visible; transition frames need authoring,
+Gacha_Shop,Gacha_Machine,GACHA_Machine_Idle,00-03,6,true,Idle machine visual shown,"Keep result rarity color, sound cue and reward data synchronized."
+Gacha_Shop,Gacha_Machine,GACHA_Machine_Shake,00-05,12,false,Shaking state shown; individual frames need extraction,"Keep result rarity color, sound cue and reward data synchronized."
+Gacha_Shop,Gacha_Machine,GACHA_Capsule_Spin,00-07,12,true,Spinning visual shown; intermediate frames need authoring,"Keep result rarity color, sound cue and reward data synchronized."
+Gacha_Shop,Gacha_Machine,GACHA_Capsule_Eject,00-05,12,false,Ejection sequence needs authoring,"Keep result rarity color, sound cue and reward data synchronized."
+Gacha_Shop,Gacha_Machine,GACHA_Capsule_Open,00-05,12,false,Opening sequence needs authoring,"Keep result rarity color, sound cue and reward data synchronized."
+Gacha_Shop,Gacha_Machine,GACHA_Reveal_Common,00-05,12,false,Result cards shown; reveal transition needs authoring,"Keep result rarity color, sound cue and reward data synchronized."
+Gacha_Shop,Gacha_Machine,GACHA_Reveal_Rare,00-05,12,false,Result cards shown; reveal transition needs authoring,"Keep result rarity color, sound cue and reward data synchronized."
+Gacha_Shop,Gacha_Machine,GACHA_Reveal_Epic,00-07,12,false,Result cards shown; rarity burst needs authoring,"Keep result rarity color, sound cue and reward data synchronized."
+Gacha_Shop,Gacha_Machine,GACHA_Reveal_Legendary,00-09,12,false,Result cards shown; legendary burst needs authoring,"Keep result rarity color, sound cue and reward data synchronized."
+Gacha_Shop,Gacha_Machine,GACHA_Ten_Pull_Results,00-09,8,false,Ten-pull layout/result presentation needs authoring,"Keep result rarity color, sound cue and reward data synchronized."
+Gacha_Shop,Shop,SHOP_Shop_Idle,00,1,true,Shop screen shown,
+Gacha_Shop,Shop,SHOP_Tab_Switch,00-03,10,false,Tab transition needs authoring,
+Gacha_Shop,Shop,SHOP_Buy_Button_Press,00-02,12,false,Button states shown,
+Gacha_Shop,Shop,SHOP_Purchase_Success,00-05,12,false,Success feedback needs authoring,
+Gacha_Shop,Shop,SHOP_Insufficient_Currency,00-04,12,false,Error feedback needs authoring,
+Gacha_Shop,Shop,SHOP_Skin_Equip,00-05,12,false,Equipped skin highlight needs authoring,
+Popups,Confirm,POP_Confirm_Enter,00-04,12,false,Popup art visible; entrance frames need authoring,
+Popups,Confirm,POP_Confirm_Idle,00,1,true,Static popup reference,
+Popups,Confirm,POP_Confirm_Confirm,00-03,12,false,Button state visible; confirmation transition needs authoring,
+Popups,Confirm,POP_Confirm_Dismiss,00-03,12,false,Dismiss transition needs authoring,
+Popups,Reward,POP_Reward_Enter,00-04,12,false,Popup art visible; entrance frames need authoring,
+Popups,Reward,POP_Reward_Idle,00,1,true,Static popup reference,
+Popups,Reward,POP_Reward_Confirm,00-03,12,false,Button state visible; confirmation transition needs authoring,
+Popups,Reward,POP_Reward_Dismiss,00-03,12,false,Dismiss transition needs authoring,
+Popups,Get_New_Skin,POP_Get_New_Skin_Enter,00-04,12,false,Popup art visible; entrance frames need authoring,
+Popups,Get_New_Skin,POP_Get_New_Skin_Idle,00,1,true,Static popup reference,
+Popups,Get_New_Skin,POP_Get_New_Skin_Confirm,00-03,12,false,Button state visible; confirmation transition needs authoring,
+Popups,Get_New_Skin,POP_Get_New_Skin_Dismiss,00-03,12,false,Dismiss transition needs authoring,
+Popups,Revive,POP_Revive_Enter,00-04,12,false,Popup art visible; entrance frames need authoring,
+Popups,Revive,POP_Revive_Idle,00,1,true,Static popup reference,
+Popups,Revive,POP_Revive_Confirm,00-03,12,false,Button state visible; confirmation transition needs authoring,
+Popups,Revive,POP_Revive_Dismiss,00-03,12,false,Dismiss transition needs authoring,
+Popups,Level_Up,POP_Level_Up_Enter,00-04,12,false,Popup art visible; entrance frames need authoring,
+Popups,Level_Up,POP_Level_Up_Idle,00,1,true,Static popup reference,
+Popups,Level_Up,POP_Level_Up_Confirm,00-03,12,false,Button state visible; confirmation transition needs authoring,
+Popups,Level_Up,POP_Level_Up_Dismiss,00-03,12,false,Dismiss transition needs authoring,
+Popups,Achievement,POP_Achievement_Enter,00-04,12,false,Popup art visible; entrance frames need authoring,
+Popups,Achievement,POP_Achievement_Idle,00,1,true,Static popup reference,
+Popups,Achievement,POP_Achievement_Confirm,00-03,12,false,Button state visible; confirmation transition needs authoring,
+Popups,Achievement,POP_Achievement_Dismiss,00-03,12,false,Dismiss transition needs authoring,
+Popups,Notification,POP_Notification_Enter,00-04,12,false,Popup art visible; entrance frames need authoring,
+Popups,Notification,POP_Notification_Idle,00,1,true,Static popup reference,
+Popups,Notification,POP_Notification_Confirm,00-03,12,false,Button state visible; confirmation transition needs authoring,
+Popups,Notification,POP_Notification_Dismiss,00-03,12,false,Dismiss transition needs authoring,
+Popups,Tip,POP_Tip_Enter,00-04,12,false,Popup art visible; entrance frames need authoring,
+Popups,Tip,POP_Tip_Idle,00,1,true,Static popup reference,
+Popups,Tip,POP_Tip_Confirm,00-03,12,false,Button state visible; confirmation transition needs authoring,
+Popups,Tip,POP_Tip_Dismiss,00-03,12,false,Dismiss transition needs authoring,
+Popups,Quest,POP_Quest_Enter,00-04,12,false,Popup art visible; entrance frames need authoring,
+Popups,Quest,POP_Quest_Idle,00,1,true,Static popup reference,
+Popups,Quest,POP_Quest_Confirm,00-03,12,false,Button state visible; confirmation transition needs authoring,
+Popups,Quest,POP_Quest_Dismiss,00-03,12,false,Dismiss transition needs authoring,
+Menus_UI,HUB_Main_Menu,SCR_HUB_Main_Menu_Enter,00-04,10,false,Screen/control is visible; transition frames need authoring,
+Menus_UI,HUB_Main_Menu,SCR_HUB_Main_Menu_Idle,00-04,10,false,Screen/control is visible; transition frames need authoring,
+Menus_UI,HUB_Main_Menu,SCR_HUB_Main_Menu_Play_Button_Press,00-04,10,false,Screen/control is visible; transition frames need authoring,
+Menus_UI,HUB_Main_Menu,SCR_HUB_Main_Menu_Open_Shop,00-04,10,false,Screen/control is visible; transition frames need authoring,
+Menus_UI,HUB_Main_Menu,SCR_HUB_Main_Menu_Open_Gacha,00-04,10,false,Screen/control is visible; transition frames need authoring,
+Menus_UI,HUB_Main_Menu,SCR_HUB_Main_Menu_Open_Skin,00-04,10,false,Screen/control is visible; transition frames need authoring,
+Menus_UI,HUB_Main_Menu,SCR_HUB_Main_Menu_Open_Settings,00-04,10,false,Screen/control is visible; transition frames need authoring,
+Menus_UI,Mode_Select,SCR_Mode_Select_Enter,00-04,10,false,Screen/control is visible; transition frames need authoring,
+Menus_UI,Mode_Select,SCR_Mode_Select_Solo_Select,00-04,10,false,Screen/control is visible; transition frames need authoring,
+Menus_UI,Mode_Select,SCR_Mode_Select_Coop_Select,00-04,10,false,Screen/control is visible; transition frames need authoring,
+Menus_UI,Mode_Select,SCR_Mode_Select_Back,00-04,10,false,Screen/control is visible; transition frames need authoring,
+Menus_UI,Pause_Menu,SCR_Pause_Menu_Enter,00-04,10,false,Screen/control is visible; transition frames need authoring,
+Menus_UI,Pause_Menu,SCR_Pause_Menu_Resume,00-04,10,false,Screen/control is visible; transition frames need authoring,
+Menus_UI,Pause_Menu,SCR_Pause_Menu_Restart,00-04,10,false,Screen/control is visible; transition frames need authoring,
+Menus_UI,Pause_Menu,SCR_Pause_Menu_Main_Menu,00-04,10,false,Screen/control is visible; transition frames need authoring,
+Menus_UI,Game_Over,SCR_Game_Over_Enter,00-04,10,false,Screen/control is visible; transition frames need authoring,
+Menus_UI,Game_Over,SCR_Game_Over_Score_Count,00-04,10,false,Screen/control is visible; transition frames need authoring,
+Menus_UI,Game_Over,SCR_Game_Over_Retry,00-04,10,false,Screen/control is visible; transition frames need authoring,
+Menus_UI,Game_Over,SCR_Game_Over_Back_To_Menu,00-04,10,false,Screen/control is visible; transition frames need authoring,
+Menus_UI,Settings,SCR_Settings_Slider_Drag,00-04,10,false,Screen/control is visible; transition frames need authoring,
+Menus_UI,Settings,SCR_Settings_Toggle_On,00-04,10,false,Screen/control is visible; transition frames need authoring,
+Menus_UI,Settings,SCR_Settings_Toggle_Off,00-04,10,false,Screen/control is visible; transition frames need authoring,
+Menus_UI,Settings,SCR_Settings_Apply,00-04,10,false,Screen/control is visible; transition frames need authoring,
+Menus_UI,Settings,SCR_Settings_Reset,00-04,10,false,Screen/control is visible; transition frames need authoring,
+Menus_UI,Leaderboard,SCR_Leaderboard_Tab_Friends,00-04,10,false,Screen/control is visible; transition frames need authoring,
+Menus_UI,Leaderboard,SCR_Leaderboard_Tab_Global,00-04,10,false,Screen/control is visible; transition frames need authoring,
+Menus_UI,Leaderboard,SCR_Leaderboard_Page_Next,00-04,10,false,Screen/control is visible; transition frames need authoring,
+Menus_UI,Leaderboard,SCR_Leaderboard_Page_Previous,00-04,10,false,Screen/control is visible; transition frames need authoring,
+Menus_UI,Leaderboard,SCR_Leaderboard_Rank_Reward,00-04,10,false,Screen/control is visible; transition frames need authoring,
+Menus_UI,Achievement,SCR_Achievement_Unlock,00-04,10,false,Screen/control is visible; transition frames need authoring,
+Menus_UI,Achievement,SCR_Achievement_Claim_Reward,00-04,10,false,Screen/control is visible; transition frames need authoring,

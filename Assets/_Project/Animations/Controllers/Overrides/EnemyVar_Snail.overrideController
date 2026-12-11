@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: EnemyVar_Snail
+  m_Controller: {fileID: 9100000, guid: a6508fca9b80e4f48b2b7ddaf5703fdd, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: 7400000, guid: db5c4de426e179246a4f6a1971640567, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: a82e15ec50e2b82478c00bf378fddc61, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: ac8d8460b4bce8a4e8b1a509a666b780, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: abf3ad98f77fe0a41b40d0f6bd24e3cc, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: ca17a64a7989a2b4c8969d2221246f75, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: af781877dcbdef748838d5b10c51c4a9, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 64c177f92c30fc148abadc79d5969d29, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 5b2c2a54f768936428bb3147f7186c50, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 731f7b1615ddab84d817c820387a3083, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 2f2055b9c80726048a6ffd3054bacc57, type: 2}

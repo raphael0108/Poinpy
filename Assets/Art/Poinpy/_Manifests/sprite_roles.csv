@@ -1,0 +1,142 @@
+folder,file,role,notes
+HUD/Kit,HUD_Element_01,,heart pink (HUD - bo he mau)
+HUD/Kit,HUD_Element_02,,heart pink alt
+HUD/Kit,HUD_Element_03,,heart red
+HUD/Kit,HUD_Element_04,,heart half
+HUD/Kit,HUD_Element_05,,heart empty
+HUD/Kit,HUD_Element_06,,blue cat mascot
+HUD/Kit,HUD_Element_07,UI_Icon_Coin,coin icon vang
+HUD/Kit,HUD_Element_08,UI_Icon_Star,star icon
+HUD/Kit,HUD_Element_09,,COMBO bar (chu ve san - phien 2)
+HUD/Kit,HUD_Element_10,,flower/gear badge
+Items_Fruits,ITM_R1_C1,Fruit_Strawberry,
+Items_Fruits,ITM_R1_C2,Fruit_Grape,
+Items_Fruits,ITM_R1_C3,Fruit_Orange,
+Items_Fruits,ITM_R1_C4,Fruit_Watermelon,UNSURE: co vet xanh dam (mu?) goc trai tren - co the la art loi
+Items_Fruits,ITM_R1_C5,,magnet (buff hut trai cay?)
+Items_Fruits,ITM_R1_C6,,feather
+Items_Fruits,ITM_R1_C7,UI_Icon_Ranking,crown - icon Xep hang (bottom bar Hub)
+Items_Fruits,ITM_R2_C1,FruitCoin_Static,coin tinh; coin xoay dung strip HUD_Coin_Spin
+Items_Fruits,ITM_R2_C2,,diamond (khong co kim cuong)
+Items_Fruits,ITM_R2_C3,,white star
+Items_Fruits,ITM_R2_C4,,fire heart
+Items_Fruits,ITM_R2_C5,,wing
+Items_Fruits,ITM_R2_C6,,star burst
+Items_Fruits,ITM_R2_C7,,blue badge / shield? (khien Legendary?)
+Items_Fruits,ITM_R3_C1,,donut / lifebuoy
+Items_Fruits,ITM_R3_C2,,hourglass (+thoi gian Speed Rush?)
+Items_Fruits,ITM_R3_C3,,blue potion
+Items_Fruits,ITM_R3_C4,,gold Y-shape (khong ro)
+Items_Fruits,ITM_R3_C5,,gold star
+Items_Fruits,ITM_R3_C6,,pink heart (+1 mang?)
+Items_Fruits,ITM_R3_C7,,angry star
+Items_Fruits,ITM_R4_C1,,gift box
+Items_Fruits,ITM_R4_C2,,pink castle
+Items_Fruits,ITM_R4_C3,,ice cube
+Items_Fruits,ITM_R4_C4,,star potion
+Items_Fruits,ITM_R4_C5,,purple star
+Items_Fruits,ITM_R4_C6,,gold star
+Items_Fruits,ITM_R4_C7,,purple star
+Popups,POPUP_Atlas_01,,
+Popups,POPUP_Atlas_02,,
+Popups,POPUP_State_01,,
+Popups,POPUP_State_02,,
+Portals,PORTAL_Atlas_01,Portal_Garden_Idle,UNSURE: cong vang - chon cho Khu Vuon vi khong co cong xanh la
+Portals,PORTAL_Atlas_02,Portal_Ice_Idle,cong xanh duong
+Portals,PORTAL_Atlas_03,Portal_Lava_Idle,UNSURE: cong tim cho Dung Nham?
+Portals,PORTAL_Atlas_04,,co hong tren be xanh (checkpoint Bang Tuyet?)
+Portals,PORTAL_Atlas_05,,bien go
+Portals,PORTAL_Atlas_06,,cot go
+Portals,PORTAL_Atlas_07,,cot go 2
+Portals/States,PORTAL_State_01,Portal_Ice_Active,cong xanh phat sang
+Portals/States,PORTAL_State_02,Portal_Lava_Active,UNSURE: cong tim phat sang
+Portals/States,PORTAL_State_03,Portal_Garden_Active,UNSURE: cong vang phat sang
+Portals/States,PORTAL_State_04,Portal_Boss,UNSURE: cong tron xoay + pha le
+Portals/States,PORTAL_State_05,Checkpoint_Active,UNSURE: co do lon - trang thai da kich hoat?
+Portals/States,PORTAL_State_06,,bien tho (diem bat dau / tutorial?)
+Portals/States,PORTAL_State_07,Checkpoint_Inactive,UNSURE: co do nho - trang thai chua kich hoat?
+Tiles_Environment/Tiles_32x32,ENV_Environment_Tile_01,,crystal rock (Bang Tuyet)
+Tiles_Environment/Tiles_32x32,ENV_Environment_Tile_02,,ice
+Tiles_Environment/Tiles_32x32,ENV_Environment_Tile_03,Tile_Garden_Alt1,UNSURE: co + dat - bien the mat dat
+Tiles_Environment/Tiles_32x32,ENV_Environment_Tile_04,,ice
+Tiles_Environment/Tiles_32x32,ENV_Environment_Tile_05,,khung go / cong
+Tiles_Environment/Tiles_32x32,ENV_Environment_Tile_06,,ice top
+Tiles_Environment/Tiles_32x32,ENV_Environment_Tile_07,,ice top
+Tiles_Environment/Tiles_32x32,ENV_Environment_Tile_08,,ice top
+Tiles_Environment/Tiles_32x32,ENV_Environment_Tile_09,Tile_Garden_Wall,UNSURE: khoi co/dat lon - dung lam tuong hai ben
+Tiles_Environment/Tiles_32x32,ENV_Environment_Tile_10,,khoi hoa do/xanh (trang tri?)
+Tiles_Environment/Tiles_32x32,ENV_Environment_Tile_11,,ice
+Tiles_Environment/Tiles_32x32,ENV_Environment_Tile_12,,ice
+Tiles_Environment/Tiles_32x32,ENV_Environment_Tile_13,,lava rock
+Tiles_Environment/Tiles_32x32,ENV_Platforms_Tile_01,Tile_Garden_GroundTop,
+Tiles_Environment/Tiles_32x32,ENV_Platforms_Tile_02,Tile_Garden_Alt2,UNSURE: co + dat cam
+Tiles_Environment/Tiles_32x32,ENV_Platforms_Tile_03,Tile_Garden_GroundFill,dat khong co
+Tiles_Environment/Tiles_32x32,ENV_Platforms_Tile_04,,lava top
+Tiles_Environment/Tiles_32x32,ENV_Platforms_Tile_05,,lava
+Tiles_Environment/Tiles_32x32,ENV_Platforms_Tile_06,Tile_Garden_Alt3,UNSURE: gach dat
+Tiles_Environment/Tiles_32x32,ENV_Platforms_Tile_07,Tile_Garden_PlatformTop,platform noi (one-way)
+Tiles_Environment/Tiles_32x32,ENV_Platforms_Tile_08,Tile_Garden_Alt4,UNSURE: co + soi trang
+Tiles_Environment/Tiles_32x32,ENV_Platforms_Tile_09,,ice brick
+Tiles_Environment/Tiles_32x32,ENV_Platforms_Tile_10,,ice brick
+Tiles_Environment/Tiles_32x32,ENV_Platforms_Tile_11,,thang/khung go
+Tiles_Environment/Props,ENV_Environment_Prop_01,BG_Garden_Far1,UNSURE: khong co anh nen - cay xanh lam lop parallax xa
+Tiles_Environment/Props,ENV_Environment_Prop_02,BG_Garden_Far2,UNSURE: cay hong lam lop parallax xa
+Tiles_Environment/Props,ENV_Environment_Prop_03,,cay tuyet
+Tiles_Environment/Props,ENV_Environment_Prop_04,,pha le bang
+Tiles_Environment/Props,ENV_Environment_Prop_05,,pha le bang
+Tiles_Environment/Props,ENV_Environment_Prop_06,,pha le bang
+Tiles_Environment/Props,ENV_Environment_Prop_07,,hoa nho
+Tiles_Environment/Props,ENV_Environment_Prop_08,,hoa hong mo
+Tiles_Environment/Props,ENV_Environment_Prop_09,Hazard_Ice,UNSURE: bang nhon (bay Bang Tuyet?)
+Tiles_Environment/Props,ENV_Environment_Prop_10,,bui cay
+Tiles_Environment/Props,ENV_Environment_Prop_11,BG_Garden_Near1,UNSURE: hoa tim lam lop parallax gan
+Tiles_Environment/Props,ENV_Environment_Prop_12,BG_Garden_Near2,UNSURE: hoa hong lam lop parallax gan
+Tiles_Environment/Props,ENV_Environment_Prop_13,Hazard_Garden,UNSURE: bui co (bay gai Khu Vuon? khong ro)
+Tiles_Environment/Props,ENV_Environment_Prop_14,,tan cay hong
+Tiles_Environment/Props,ENV_Environment_Prop_15,,hoa heo
+Tiles_Environment/Props,ENV_Environment_Prop_16,BG_Garden_Near3,UNSURE: hoa tim lam lop parallax gan
+Tiles_Environment/Props,ENV_Environment_Prop_17,,hoa hong doi
+Tiles_Environment/Props,ENV_Environment_Prop_18,,hoa hong doi nho
+Tiles_Environment/Props,ENV_Environment_Prop_19,,hoa trang
+Tiles_Environment/Props,ENV_Environment_Prop_20,,hoa trang nho
+Tiles_Environment/Props,ENV_Environment_Prop_21,,cay xanh duong (Bang Tuyet)
+Tiles_Environment/Props,ENV_Environment_Prop_22,Hazard_Lava,UNSURE: lua (Dung Nham)
+Tiles_Environment/Props,ENV_Environment_Prop_23,,lua (Dung Nham)
+Tiles_Environment/Props,ENV_Environment_Prop_24,,lua (Dung Nham)
+Tiles_Environment/Props,ENV_Platforms_Prop_01,HazardMoving_Lava,UNSURE: khoi dung nham (bay Dung Nham)
+Tiles_Environment/Props,ENV_Platforms_Prop_02,,platform co nho
+Tiles_Environment/Props,ENV_Platforms_Prop_03,,khoi co bang
+Tiles_Environment/Props,ENV_Platforms_Prop_04,,bui co dat
+Tiles_Environment/Props,ENV_Platforms_Prop_05,,cay xanh + co
+Tiles_Environment/Props,ENV_Platforms_Prop_06,BG_Garden_Far3,UNSURE: cay xanh lam lop parallax xa
+Tiles_Environment/Props,ENV_Platforms_Prop_07,BG_Garden_Far4,UNSURE: cay hong lam lop parallax xa
+Tiles_Environment/Props,ENV_Platforms_Prop_08,,bui hoa trang
+Tiles_Environment/Props,ENV_Platforms_Prop_09,BG_Garden_Near4,UNSURE: hoa do doi lam lop parallax gan
+Tiles_Environment/Props,ENV_Platforms_Prop_10,,hoa nho rai
+Tiles_Environment/Props,ENV_Platforms_Prop_11,,bui co cam
+Tiles_Environment/Props,ENV_Platforms_Prop_12,,hoa hong lon
+Tiles_Environment/Props,ENV_Platforms_Prop_13,,platform co dai
+VFX/InGame_Effects,VFX_InGame_01,,no sang (va cham)
+VFX/InGame_Effects,VFX_InGame_02,,no sang 2
+VFX/InGame_Effects,VFX_InGame_03,,sao nho
+VFX/InGame_Effects,VFX_InGame_04,,sao lon
+VFX/InGame_Effects,VFX_InGame_05,,lap lanh vang (thu thap?)
+VFX/InGame_Effects,VFX_InGame_06,,khoi tim (quai chet?)
+VFX/InGame_Effects,VFX_InGame_07,,mat tho
+VFX/InGame_Effects,VFX_InGame_08,,lap lanh do
+VFX/InGame_Effects,VFX_InGame_09,,lap lanh cum
+VFX/InGame_Effects,VFX_InGame_10,,lap lanh xanh la
+VFX/InGame_Effects,VFX_InGame_11,,lap lanh do 2
+VFX/InGame_Effects,VFX_InGame_12,,lap lanh nho
+VFX/InGame_Effects,VFX_InGame_13,,lap lanh cam
+VFX/InGame_Effects,VFX_InGame_14,,tim pha le
+VFX/InGame_Effects,VFX_InGame_15,,LEVEL UP (chu ve san)
+UI_Buttons/Kit,UI_Button_02,UI_Icon_Play,nut play cam
+UI_Buttons/Kit,UI_Button_03,UI_Icon_Pause,nut pause cam
+UI_Buttons/Kit,UI_Button_04,UI_Icon_HomeAlt,nut home tim (khong dung)
+UI_Buttons/Kit,UI_Button_05,UI_Icon_Home,nut home xanh
+UI_Buttons/Kit,UI_Button_08,UI_Icon_Video,nut play/video tim - icon quang cao
+UI_Buttons/Kit,UI_Button_11,UI_Icon_Settings,nut banh rang tim
+Extra_v1/Items,08_mystery_box,UI_Icon_Gacha,hop bi an - icon Gacha (bottom bar Hub)
+Extra_v1/Items,05_coin,UI_Icon_Shop,dong xu - icon Shop (bottom bar Hub)
+Extra_v1/UI_Icons,01_head_classic,UI_Icon_Wardrobe,dau Poinpy - icon Tu do (bottom bar Hub)

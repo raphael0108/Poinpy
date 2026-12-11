@@ -1,0 +1,1 @@
+Nguồn duy nhất: ảnh Make2D1 sprite overview do người dùng tải lên ở lượt hiện tại. Các vùng được crop từ ảnh gốc; không vẽ thêm frame không có trong nguồn.

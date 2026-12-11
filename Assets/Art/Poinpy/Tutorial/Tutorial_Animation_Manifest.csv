@@ -1,0 +1,6 @@
+asset,frames,cell_px,fps,loop,pivot
+TUT_Tap,6,96,8,true,Center
+TUT_Drag,8,96,10,true,Center
+TUT_Fruit_Collect,6,64,12,false,Center
+TUT_Hazard_Warning,4,64,6,true,Center
+TUT_Stage_Clear,6,96,10,false,Center

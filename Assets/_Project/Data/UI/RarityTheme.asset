@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ff92b23848af6348a72f215841aa53d, type: 3}
+  m_Name: RarityTheme
+  m_EditorClassIdentifier: 
+  styles:
+  - rarity: 0
+    frameColor: {r: 0.6039216, g: 0.6392157, b: 0.6784314, a: 1}
+    glowColor: {r: 0.6039216, g: 0.6392157, b: 0.6784314, a: 1}
+    glowAlpha: 0.15
+    glowScale: 1.05
+    glowPulseSpeed: 0.8
+    nameKey: rarity.common
+    glowBuildSeconds: 0.5
+  - rarity: 1
+    frameColor: {r: 0.24705882, g: 0.63529414, b: 1, a: 1}
+    glowColor: {r: 0.24705882, g: 0.63529414, b: 1, a: 1}
+    glowAlpha: 0.35
+    glowScale: 1.15
+    glowPulseSpeed: 1.2
+    nameKey: rarity.rare
+    glowBuildSeconds: 0.7
+  - rarity: 2
+    frameColor: {r: 0.63529414, g: 0.35686275, b: 1, a: 1}
+    glowColor: {r: 0.63529414, g: 0.35686275, b: 1, a: 1}
+    glowAlpha: 0.6
+    glowScale: 1.3
+    glowPulseSpeed: 1.8
+    nameKey: rarity.epic
+    glowBuildSeconds: 0.9
+  - rarity: 3
+    frameColor: {r: 1, g: 0.77254903, b: 0.19215687, a: 1}
+    glowColor: {r: 1, g: 0.77254903, b: 0.19215687, a: 1}
+    glowAlpha: 1
+    glowScale: 1.55
+    glowPulseSpeed: 2.6
+    nameKey: rarity.legendary
+    glowBuildSeconds: 1.4
+  machineShakeSeconds: 0.6
+  machineSpinSeconds: 0.8
+  gridFlipInterval: 0.12

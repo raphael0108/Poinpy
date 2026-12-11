@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b798d3316717bf64e86693b8762b9d3b, type: 3}
+  m_Name: SkinCatalog
+  m_EditorClassIdentifier: 
+  skins:
+  - {fileID: 11400000, guid: a021d8865a1baf148957de43d4f04276, type: 2}
+  - {fileID: 11400000, guid: c5d08898b2926ec4dbe93116d510b56a, type: 2}
+  - {fileID: 11400000, guid: 4c0d3334d0b39f74293ba3e3ff9ad0e1, type: 2}
+  - {fileID: 11400000, guid: ac17df16613af6c4e9f9d53b916d7ae3, type: 2}
+  - {fileID: 11400000, guid: 9fbd20e4f7362344e9537f96252ae5e8, type: 2}
+  - {fileID: 11400000, guid: a0554a5f16f713440909a3e785abf3b0, type: 2}
+  - {fileID: 11400000, guid: 2d51b02635eefaf4fb2e99016f0fb786, type: 2}
+  - {fileID: 11400000, guid: 9dc0299a84a7e2742834f436080fe430, type: 2}
