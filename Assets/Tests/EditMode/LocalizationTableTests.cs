@@ -88,5 +88,50 @@ namespace Poinpy.Tests
             Assert.Greater(t.Count("vi"), 0);
             Assert.AreEqual(t.Count("vi"), t.Count("en"), "mỗi key phải có cả vi và en");
         }
+
+        private static LocalizationTable LoadShipped()
+        {
+            var asset = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.TextAsset>(
+                "Assets/_Project/Data/Resources/Localization/strings.csv");
+            Assert.IsNotNull(asset, "thiếu strings.csv");
+            return LocalizationTable.Parse(asset.text);
+        }
+
+        [TestCase("tut.lesson.1.desc", "Chạm, kéo, thả để phóng", "Touch, drag, release to launch")]
+        [TestCase("tut.lesson.2.desc", "Lượt phóng, nảy tường, dậm xuống", "Launches, wall bounce and dive")]
+        [TestCase("tut.lesson.3.desc", "Trái cây, coin và combo", "Fruit, Fruit Coins and combo")]
+        public void ShippedCsv_LessonDescriptions_KeepCommasInsideTheirCell(string key, string vi, string en)
+        {
+            var t = LoadShipped();
+            Assert.IsTrue(t.TryGet("vi", key, out var gotVi));
+            Assert.IsTrue(t.TryGet("en", key, out var gotEn));
+            Assert.AreEqual(vi, gotVi);
+            Assert.AreEqual(en, gotEn);
+        }
+
+        [Test]
+        public void ShippedCsv_ReviveBoss_SaysHitByBoss()
+        {
+            var t = LoadShipped();
+            Assert.IsTrue(t.TryGet("vi", "revive.boss", out var vi));
+            Assert.AreEqual("Bạn trúng đòn của boss!", vi);
+        }
+
+        [Test]
+        public void ShippedCsv_Vietnamese_UsesConsistentTerms()
+        {
+            var asset = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.TextAsset>(
+                "Assets/_Project/Data/Resources/Localization/strings.csv");
+            var t = LocalizationTable.Parse(asset.text);
+            foreach (var line in asset.text.Split('\n'))
+            {
+                var key = line.Split(',')[0].Trim();
+                if (key.Length == 0 || key[0] == '#' || !t.TryGet("vi", key, out var vi)) continue;
+                Assert.IsFalse(System.Text.RegularExpressions.Regex.IsMatch(vi, @"\bxu\b"), key + ": dùng coin thay xu");
+                StringAssert.DoesNotContain("Fruit Coin", vi, key);
+                StringAssert.DoesNotContain("Legendary", vi, key);
+                StringAssert.DoesNotContain("Portal", vi, key);
+            }
+        }
     }
 }

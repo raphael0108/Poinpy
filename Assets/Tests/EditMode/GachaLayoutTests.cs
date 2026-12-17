@@ -57,9 +57,10 @@ namespace Poinpy.Tests
                 Assert.Greater(rate.yMin, pull1.yMax, $"Tỷ lệ chồng hàng nút ({size})");
                 Assert.Less(machine.yMax, pity.yMin, $"Máy chồng pity ({size})");
 
-                // 4) Máy ≥ 1.5× bản cũ (600) và cụm [máy + Tỷ lệ] cân giữa pity ↔ hàng nút.
+                // 4) Máy ≥ 1.5× bản cũ (600) và cụm [máy + Tỷ lệ] cân giữa đáy NextLabel (dưới pity) ↔ hàng nút.
                 Assert.GreaterOrEqual(machine.height, 899f, $"Máy phải phóng ~1.5× ({size})");
-                var gapTop = pity.yMin - machine.yMax;
+                var nextLabel = RectOf(screen, "PityBar", "NextLabel"); // vùng NextLabel treo dưới pity luôn được chừa chỗ
+                var gapTop = nextLabel.yMin - machine.yMax;
                 var gapBottom = rate.yMin - pull1.yMax;
                 Assert.AreEqual(gapTop, gapBottom, 2f, $"Cụm máy phải cân giữa ({size})");
                 Assert.Greater(gapTop, 0f);

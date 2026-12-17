@@ -56,6 +56,10 @@ namespace Poinpy.Tests.PlayMode
         {
             var save = CleanRecordSave();
             yield return EnterGameReady();
+            // Popup thành tựu của test trước (singleton qua scene) có thể còn trong hàng đợi và sẽ chiếm tiêu đề popup: chờ hiện xong rồi mới đo.
+            var leftover = Object.FindObjectOfType<AchievementPopupLayer>();
+            if (leftover != null)
+                yield return WaitUntil(() => !leftover.IsShowing && leftover.QueueCount == 0, "popup thành tựu của test trước không hết.");
             var life = Object.FindObjectOfType<PlayerLife>();
             var flow = Object.FindObjectOfType<GameFlowController>();
             var gameOver = Object.FindObjectOfType<GameOverPanel>(true);

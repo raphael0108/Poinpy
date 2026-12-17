@@ -105,7 +105,7 @@ BoxCollider2D:
     adaptiveTiling: 0
   m_AutoTiling: 0
   serializedVersion: 2
-  m_Size: {x: 3, y: 2.556522}
+  m_Size: {x: 3, y: 2.5384617}
   m_EdgeRadius: 0
 --- !u!114 &8445407481716242183
 MonoBehaviour:
@@ -123,7 +123,7 @@ MonoBehaviour:
   spriteRenderer: {fileID: 5381353818029591540}
   colliders:
   - {fileID: 4950052658701941443}
-  bodyExtents: {x: 1.5, y: 1.278261}
+  bodyExtents: {x: 1.5, y: 1.2692308}
 --- !u!1 &3966653675100104832
 GameObject:
   m_ObjectHideFlags: 0
@@ -151,8 +151,8 @@ Transform:
   m_GameObject: {fileID: 3966653675100104832}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.013043547, y: -1.3304348, z: 0}
-  m_LocalScale: {x: 0.9913044, y: 0.9913044, z: 0.9913044}
+  m_LocalPosition: {x: -0.012820464, y: -1.3205129, z: 0}
+  m_LocalScale: {x: 0.974359, y: 0.974359, z: 0.974359}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 75060928898418552}

@@ -16,6 +16,35 @@ namespace Poinpy.Tests
         }
 
         [Test]
+        public void ResolveReal_WebGL_IsFixedFolderBesideUrlHashFolder()
+        {
+            Assert.AreEqual("/idbfs/poinpy_save_v1", SavePaths.ResolveReal(true, "/idbfs/0123456789abcdef0123456789abcdef"));
+            Assert.AreEqual("/idbfs/poinpy_save_v1", SavePaths.ResolveReal(true, "/idbfs/ffffffffffffffffffffffffffffffff/"),
+                "đổi URL (đổi hash) vẫn ra cùng một thư mục");
+        }
+
+        [Test]
+        public void ResolveReal_NotWebGL_KeepsPersistentDataPath()
+        {
+            Assert.AreEqual("C:/Users/x/AppData/LocalLow/Co/Poinpy", SavePaths.ResolveReal(false, "C:/Users/x/AppData/LocalLow/Co/Poinpy"));
+            Assert.AreEqual("/storage/emulated/0/Android/data/com.co.poinpy/files",
+                SavePaths.ResolveReal(false, "/storage/emulated/0/Android/data/com.co.poinpy/files"));
+        }
+
+        [Test]
+        public void ResolveReal_WebGL_NoParent_FallsBackToPersistentDataPath()
+        {
+            Assert.AreEqual("/abc", SavePaths.ResolveReal(true, "/abc"));
+            Assert.IsNull(SavePaths.ParentOf(null));
+        }
+
+        [Test]
+        public void RealDirectory_InEditor_IsStillPersistentDataPath()
+        {
+            Assert.AreEqual(Application.persistentDataPath, SavePaths.RealDirectory);
+        }
+
+        [Test]
         public void IsRunningTests_DetectsBatchArgAndEditorFlag()
         {
             Assert.IsTrue(SavePaths.IsRunningTests(new[] { "Unity.exe", "-batchmode", "-runTests", "-testPlatform", "PlayMode" }, false));

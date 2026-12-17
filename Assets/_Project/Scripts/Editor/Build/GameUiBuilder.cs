@@ -266,18 +266,25 @@ namespace Poinpy.Editor.Build
             return hud;
         }
 
-        private const float BuffChipSize = 88f;
+        /// <summary>Icon buff nhỏ (60px): tối đa 3 buff + khiên = 4 icon → hàng rộng 4×60 + 3×8 = 264px.</summary>
+        private const float BuffChipSize = 60f;
+        private const float BuffRowSpacing = 8f;
+        private const float BuffRowWidth = 4f * BuffChipSize + 3f * BuffRowSpacing + 6f;
 
-        /// <summary>Hàng icon buff nhỏ trên ô lượt phóng (trái dưới) + mẫu icon (tắt sẵn) để HudView nhân bản.</summary>
+        /// <summary>
+        /// Hàng icon buff nhỏ ở góc trên trái, ngay dưới thanh tên ải, cùng hàng với đồng hồ (bên trái đồng hồ) + mẫu icon (tắt sẵn)
+        /// để HudView nhân bản. Không còn ở góc dưới trái nên không che bục/quái ở vùng chơi. Chiều rộng ≤ 270 để không chạm
+        /// TimerPlate ở canvas hẹp nhất (≈ 920px: đồng hồ bắt đầu từ x≈310).
+        /// </summary>
         private static void BuildBuffRow(RectTransform safeArea, HudView hud)
         {
             var row = UiFactory.Rect(safeArea, "BuffRow");
-            UiFactory.Place(row, new Vector2(0f, 0f), new Vector2(30f, 30f + 110f + 14f), new Vector2(620f, BuffChipSize));
+            UiFactory.Place(row, new Vector2(0f, 1f), new Vector2(30f, -(266f + (110f - BuffChipSize) * 0.5f)), new Vector2(BuffRowWidth, BuffChipSize));
             var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.childAlignment = TextAnchor.LowerLeft;
+            layout.childAlignment = TextAnchor.MiddleLeft;
             layout.childControlWidth = layout.childControlHeight = false;
             layout.childForceExpandWidth = layout.childForceExpandHeight = false;
-            layout.spacing = 12f;
+            layout.spacing = BuffRowSpacing;
 
             var template = BuildChip(row, "BuffChipTemplate");
             EditorSerialized.Set(hud, "buffRow", row);
@@ -300,7 +307,10 @@ namespace Poinpy.Editor.Build
             icon.raycastTarget = false;
             UiFactory.Place(icon.rectTransform, Center, Vector2.zero, Vector2.one * (BuffChipSize - 16f));
             var count = UiFactory.Text(chip.transform, "Count", null, 32, Color.white, TextAlignmentOptions.BottomRight);
-            UiFactory.Place(count.rectTransform, new Vector2(1f, 0f), new Vector2(-6f, 4f), new Vector2(BuffChipSize, 40f));
+            UiFactory.Place(count.rectTransform, new Vector2(1f, 0f), new Vector2(-4f, 2f), new Vector2(BuffChipSize, 30f));
+            count.enableAutoSizing = true;
+            count.fontSizeMax = 26;
+            count.fontSizeMin = 16;
             chip.gameObject.SetActive(false);
             return chip;
         }

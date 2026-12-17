@@ -20,7 +20,17 @@ namespace Poinpy.Core
         /// <summary>Test/tool inject thư mục riêng (ưu tiên cao nhất). null = tự chọn.</summary>
         public static string DirectoryOverride { get; set; }
 
-        public static string RealDirectory => Application.persistentDataPath;
+        /// <summary>
+        /// Thư mục cố định của bản WebGL, nằm cạnh thư mục theo hash URL trong <c>/idbfs</c>. Đã phát hành thì KHÔNG đổi tên.
+        /// </summary>
+        public const string WebGLFolderName = "poinpy_save_v1";
+
+        /// <summary>WebGL: <c>/idbfs/poinpy_save_v1</c> (không phụ thuộc URL trang). Nền tảng khác: <c>persistentDataPath</c>.</summary>
+        public static string RealDirectory => ResolveReal(IsWebGLPlayer, Application.persistentDataPath);
+
+        /// <summary>Thư mục chứa các thư mục save theo hash URL (WebGL: <c>/idbfs</c>); null nếu không suy ra được.</summary>
+        public static string WebGLSearchRoot => ParentOf(Application.persistentDataPath);
+
         public static string TestDirectory => Path.Combine(Application.temporaryCachePath, TestFolderName);
 
         public static bool IsTestRun => IsRunningTests(Environment.GetCommandLineArgs(), EditorTestRunActive);
@@ -32,6 +42,23 @@ namespace Poinpy.Core
         {
             if (!string.IsNullOrEmpty(overrideDirectory)) return overrideDirectory;
             return isTestRun ? testDirectory : realDirectory;
+        }
+
+        public static string ResolveReal(bool isWebGL, string persistentDataPath)
+        {
+            if (!isWebGL) return persistentDataPath;
+            var root = ParentOf(persistentDataPath);
+            return string.IsNullOrEmpty(root) ? persistentDataPath : root + "/" + WebGLFolderName;
+        }
+
+        /// <summary>Thư mục cha, dùng dấu '/', không có '/' cuối; null nếu không có.</summary>
+        public static string ParentOf(string path)
+        {
+            if (string.IsNullOrEmpty(path)) return null;
+            var parent = Path.GetDirectoryName(path.Replace('\\', '/').TrimEnd('/'));
+            if (string.IsNullOrEmpty(parent)) return null;
+            parent = parent.Replace('\\', '/').TrimEnd('/');
+            return parent.Length == 0 ? null : parent;
         }
 
         public static bool IsRunningTests(string[] commandLineArgs, bool editorTestRunActive)
@@ -52,6 +79,18 @@ namespace Poinpy.Core
 
         private static string Normalize(string path) =>
             Path.GetFullPath(path).Replace('\\', '/').TrimEnd('/');
+
+        private static bool IsWebGLPlayer
+        {
+            get
+            {
+#if UNITY_WEBGL && !UNITY_EDITOR
+                return true;
+#else
+                return false;
+#endif
+            }
+        }
 
         private static bool EditorTestRunActive
         {

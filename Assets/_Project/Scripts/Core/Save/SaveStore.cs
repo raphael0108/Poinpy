@@ -23,12 +23,15 @@ namespace Poinpy.Core
         private readonly string directory;
         private readonly IPrefs prefs;
         private readonly string defaultSkinId;
+        private readonly Action afterWrite;
 
-        public SaveStore(string directory, IPrefs prefs, string defaultSkinId = SaveData.DefaultSkinId)
+        /// <param name="afterWrite">Gọi sau mỗi lần <see cref="Save"/> ghi xong (sau cả <c>prefs.Flush()</c>); WebGL dùng để đồng bộ IndexedDB. Lỗi của nó chỉ được log, không làm Save thất bại.</param>
+        public SaveStore(string directory, IPrefs prefs, string defaultSkinId = SaveData.DefaultSkinId, Action afterWrite = null)
         {
             this.directory = directory;
             this.prefs = prefs;
             this.defaultSkinId = defaultSkinId;
+            this.afterWrite = afterWrite;
         }
 
         public string FilePath => Path.Combine(directory, FileName);
@@ -71,6 +74,12 @@ namespace Poinpy.Core
             {
                 prefs.SetInt(FtuePrefsKey, data.ftueCompleted ? 1 : 0);
                 prefs.Flush();
+            }
+
+            if (afterWrite != null)
+            {
+                try { afterWrite(); }
+                catch (Exception e) { Debug.LogError($"[SaveStore] Đồng bộ sau khi ghi thất bại: {e}"); }
             }
         }
 

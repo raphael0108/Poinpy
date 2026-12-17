@@ -75,6 +75,17 @@ namespace Poinpy.Tests
         }
 
         [Test]
+        public void ShippedBalance_HudReserveClearsLevelNameBar_AndBossKeepsGapAbovePlayer()
+        {
+            var balance = UnityEditor.AssetDatabase.LoadAssetAtPath<Poinpy.Core.GameBalance>("Assets/_Project/Data/GameBalance.asset");
+            Assert.IsNotNull(balance);
+            Assert.AreEqual(0.14f, balance.bossHudReserveRatio, 1e-5f);
+            const float view = 22f, bossH = 4f, head = 87.3f;
+            var camY = BossLayout.MinCameraYForGap(head, balance.bossMinPlayerGap, view, balance.bossHudReserveRatio, bossH);
+            Assert.AreEqual(head + balance.bossMinPlayerGap, BossLayout.BottomY(camY, view, balance.bossHudReserveRatio, bossH), 1e-3f);
+        }
+
+        [Test]
         public void ScaleCount_GrowsWithProgressAndRespectsCap()
         {
             Assert.AreEqual(2, BossLayout.Scale(2, 0f, 0.5f, 4));

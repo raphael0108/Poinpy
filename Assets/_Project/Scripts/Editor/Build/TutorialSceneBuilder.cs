@@ -199,25 +199,38 @@ namespace Poinpy.Editor.Build
 
             var panelImage = UiFactory.Popup(safe, "InstructionPanel");
             panelImage.raycastTarget = false;
-            UiFactory.Place(panelImage.rectTransform, new Vector2(0.5f, 0.2f), Vector2.zero, PanelSize);
-            panelImage.rectTransform.pivot = new Vector2(0.5f, 0.5f); // anchor = TÂM khung (TutorialOverlay dời anchor theo khe)
+            // Rộng theo anchor (4%–96% vùng an toàn), cao cố định: không tràn mép khi canvas hẹp. TutorialOverlay dời anchor Y theo khe.
+            var panelRect = panelImage.rectTransform;
+            panelRect.anchorMin = new Vector2(TutorialPanelPlacement.PanelXMin, 0.2f);
+            panelRect.anchorMax = new Vector2(TutorialPanelPlacement.PanelXMax, 0.2f);
+            panelRect.pivot = new Vector2(0.5f, 0.5f); // anchor = TÂM khung
+            panelRect.anchoredPosition = Vector2.zero;
+            panelRect.sizeDelta = new Vector2(0f, PanelSize.y);
             var noteButton = panelImage.gameObject.AddComponent<Button>();
             noteButton.targetGraphic = panelImage;
             noteButton.transition = Selectable.Transition.None;
             var panel = panelImage.rectTransform;
 
             var title = UiFactory.Text(panel, "Title", null, 54, new Color(1f, 0.85f, 0.3f), TextAlignmentOptions.TopLeft);
-            UiFactory.Place(title.rectTransform, new Vector2(0f, 1f), new Vector2(0f, -16f), new Vector2(660f, 70f));
-            title.rectTransform.pivot = new Vector2(0f, 1f);
-            title.rectTransform.anchoredPosition = new Vector2(34f, -16f);
+            // Trái 34px; phải chừa chỗ nút Bỏ qua (200 + lề 18 + khe 16).
+            var titleRect = title.rectTransform;
+            titleRect.anchorMin = new Vector2(0f, 1f);
+            titleRect.anchorMax = new Vector2(1f, 1f);
+            titleRect.pivot = new Vector2(0f, 1f);
+            titleRect.offsetMin = new Vector2(34f, -(16f + 70f));
+            titleRect.offsetMax = new Vector2(-(18f + 200f + 16f), -16f);
             var titleText = title.gameObject.AddComponent<LocalizedText>();
             title.enableAutoSizing = true;
             title.fontSizeMax = 54;
             title.fontSizeMin = 34;
 
             var body = UiFactory.Text(panel, "Body", null, 40, Color.white, TextAlignmentOptions.Top);
-            UiFactory.Place(body.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -92f), new Vector2(890f, 124f));
-            body.rectTransform.pivot = new Vector2(0.5f, 1f);
+            var bodyRect = body.rectTransform;
+            bodyRect.anchorMin = new Vector2(0f, 1f);
+            bodyRect.anchorMax = new Vector2(1f, 1f);
+            bodyRect.pivot = new Vector2(0.5f, 1f);
+            bodyRect.offsetMin = new Vector2(UiFactory.PopupInset, -(92f + 124f));
+            bodyRect.offsetMax = new Vector2(-UiFactory.PopupInset, -92f);
             var bodyText = body.gameObject.AddComponent<LocalizedText>();
             body.enableWordWrapping = true;
             body.enableAutoSizing = true;
@@ -225,8 +238,12 @@ namespace Poinpy.Editor.Build
             body.fontSizeMin = 26;
 
             var hint = UiFactory.Text(panel, "HintLine", null, 36, new Color(1f, 0.6f, 0.5f));
-            UiFactory.Place(hint.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 12f), new Vector2(890f, 52f));
-            hint.rectTransform.pivot = new Vector2(0.5f, 0f);
+            var hintRect = hint.rectTransform;
+            hintRect.anchorMin = new Vector2(0f, 0f);
+            hintRect.anchorMax = new Vector2(1f, 0f);
+            hintRect.pivot = new Vector2(0.5f, 0f);
+            hintRect.offsetMin = new Vector2(UiFactory.PopupInset, 12f);
+            hintRect.offsetMax = new Vector2(-UiFactory.PopupInset, 12f + 52f);
             var hintText = hint.gameObject.AddComponent<LocalizedText>();
             hint.enableAutoSizing = true;
             hint.fontSizeMax = 36;

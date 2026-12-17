@@ -29,8 +29,8 @@ namespace Poinpy.UI
 
         public void Show(int score, int coins, bool newRecord = false)
         {
-            scoreText.text = $"{Localization.Get("gameover.score")}: {score}";
-            coinsText.text = $"{Localization.Get("gameover.coins")}: {coins}";
+            scoreText.text = $"{Localization.Get("gameover.score")}: {CoinFormat.Short(score)}";
+            coinsText.text = $"{Localization.Get("gameover.coins")}: {CoinFormat.Short(coins)}";
             if (newRecordBadge != null) newRecordBadge.SetActive(newRecord);
             gameObject.SetActive(true);
         }

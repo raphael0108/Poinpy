@@ -27,12 +27,26 @@ namespace Poinpy.UI
 
         private static readonly Color Gold = new Color(1f, 0.85f, 0.3f, 1f);
 
+        private static int holds;
+
+        /// <summary>Có bảng toàn màn (vd. thắng run) đang mở: popup nằm chờ trong hàng đợi, không hiện đè lên bảng.</summary>
+        public static bool IsHeld => holds > 0;
+
+        /// <summary>Bảng mở → giữ popup trong hàng đợi. Mỗi lần gọi phải có một <see cref="Release"/> tương ứng.</summary>
+        public static void Hold() => holds++;
+
+        public static void Release() => holds = Mathf.Max(0, holds - 1);
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() => holds = 0;
+
         private readonly Queue<AchievementDef> queue = new Queue<AchievementDef>();
         private RectTransform panel;
         private CanvasGroup group;
         private TMP_Text header;
         private TMP_Text title;
         private Canvas canvas;
+        private AchievementDef current;
         private float timer;
         private int phase; // 0 rảnh, 1 trượt vào, 2 giữ, 3 trượt ra
 
@@ -110,18 +124,20 @@ namespace Poinpy.UI
         {
             if (def == null) return;
             queue.Enqueue(def);
-            if (phase == 0) StartNext();
+            if (phase == 0 && !IsHeld) StartNext();
         }
 
         private void StartNext()
         {
-            if (queue.Count == 0)
+            current = null;
+            if (queue.Count == 0 || IsHeld)
             {
                 phase = 0;
                 panel.gameObject.SetActive(false);
                 return;
             }
             var def = queue.Dequeue();
+            current = def;
             header.text = Localization.Get("ach.popup");
             title.text = Localization.Get(def.NameKey);
             panel.gameObject.SetActive(true);
@@ -132,7 +148,29 @@ namespace Poinpy.UI
 
         private void Update()
         {
-            if (phase == 0) return;
+            if (IsHeld)
+            {
+                // Bảng vừa mở: trả popup đang hiện về đầu hàng đợi (hiện lại sau khi đóng bảng).
+                if (phase != 0)
+                {
+                    if (current != null)
+                    {
+                        var rest = queue.ToArray();
+                        queue.Clear();
+                        queue.Enqueue(current);
+                        foreach (var d in rest) queue.Enqueue(d);
+                        current = null;
+                    }
+                    phase = 0;
+                    panel.gameObject.SetActive(false);
+                }
+                return;
+            }
+            if (phase == 0)
+            {
+                if (queue.Count > 0) StartNext();
+                return;
+            }
             timer += Time.unscaledDeltaTime;
             switch (phase)
             {

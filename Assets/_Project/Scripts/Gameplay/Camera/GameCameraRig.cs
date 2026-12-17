@@ -65,6 +65,9 @@ namespace Poinpy.Gameplay
             vcam.m_Lens.OrthographicSize = CameraFraming.OrthoSize(balance.levelWidth, balance.cameraWidthMargin, aspect);
         }
 
+        /// <summary>Tỉ lệ khung đang dùng để tính cỡ ortho (ép bằng <see cref="SetAspectOverride"/> hoặc theo màn hình).</summary>
+        public float Aspect => aspectOverride ?? (Screen.height > 0 ? (float)Screen.width / Screen.height : 9f / 16f);
+
         /// <summary>Test: ép tỉ lệ khung (vd. dọc 9:16 khi chạy batch với cửa sổ ngang). <c>null</c> = theo màn hình.</summary>
         public void SetAspectOverride(float? aspect)
         {

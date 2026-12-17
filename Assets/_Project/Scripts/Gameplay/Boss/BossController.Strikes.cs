@@ -153,28 +153,28 @@ namespace Poinpy.Gameplay
                 {
                     case BossSkillKind.DiveStrike:
                         AddStrike(new Vector2(w.X, top - 0.5f), new Vector2(0f, -balance.bossDiveSpeed),
-                            new Vector2(w.Width * 0.9f, DiveHeight), StrikeLifetime, new Color(0.75f, 0.35f, 1f, 0.95f));
+                            new Vector2(w.Width * 0.9f, DiveHeight), StrikeLifetime, new Color(0.75f, 0.35f, 1f, 0.95f), BossStrikeArtKind.Dive);
                         break;
                     case BossSkillKind.ProjectileRain:
                         for (var i = 0; i < RainDropsPerLane; i++)
                             AddStrike(new Vector2(w.X, top - 0.3f - i * RainDropGap), new Vector2(0f, -data.projectileSpeed),
-                                new Vector2(RainSize, RainSize), StrikeLifetime, new Color(0.75f, 0.35f, 1f, 0.95f));
+                                new Vector2(RainSize, RainSize), StrikeLifetime, new Color(0.75f, 0.35f, 1f, 0.95f), BossStrikeArtKind.Rain);
                         break;
                     case BossSkillKind.FireColumn:
                         AddStrike(new Vector2(w.X, cam.transform.position.y), Vector2.zero,
-                            new Vector2(w.Width * 0.9f, ColumnHeight), data.attackSeconds, new Color(1f, 0.5f, 0.1f, 0.9f));
+                            new Vector2(w.Width * 0.9f, ColumnHeight), data.attackSeconds, new Color(1f, 0.5f, 0.1f, 0.9f), BossStrikeArtKind.FireColumn);
                         break;
                     case BossSkillKind.MeteorRain:
                         var vy = Mathf.Max(0.1f, data.projectileSpeed);
                         AddStrike(new Vector2(BossLanes.MeteorStartX(w.X, w.Vx, vy, top, w.Y), top - 0.3f), new Vector2(w.Vx, -vy),
-                            new Vector2(MeteorSize, MeteorSize), StrikeLifetime, new Color(1f, 0.3f, 0.05f, 0.95f));
+                            new Vector2(MeteorSize, MeteorSize), StrikeLifetime, new Color(1f, 0.3f, 0.05f, 0.95f), BossStrikeArtKind.Meteor);
                         break;
                 }
             }
         }
 
-        private void AddStrike(Vector2 position, Vector2 velocity, Vector2 size, float lifetime, Color color) =>
-            strikes.Add(BossStrike.Spawn(transform.parent, position, velocity, size, lifetime, cam, life, color));
+        private void AddStrike(Vector2 position, Vector2 velocity, Vector2 size, float lifetime, Color color, BossStrikeArtKind art) =>
+            strikes.Add(BossStrike.Spawn(transform.parent, position, velocity, size, lifetime, cam, life, color, art));
 
         private void ClearStrikes()
         {

@@ -36,7 +36,7 @@ namespace Poinpy.Core
         private static SaveStore CreateStore(string defaultSkinId)
         {
             var directory = SavePaths.Current;
-            if (!SavePaths.IsTestRun) return new SaveStore(directory, new UnityPrefs(), defaultSkinId);
+            if (!SavePaths.IsTestRun) return CreateRealStore(directory, defaultSkinId);
 
             if (SavePaths.SamePath(directory, SavePaths.RealDirectory))
                 throw new InvalidOperationException($"[SaveSystem] Test không được dùng thư mục save thật: {directory}");
@@ -53,6 +53,31 @@ namespace Poinpy.Core
             }
             Debug.Log($"[SaveSystem] Chạy test → save riêng tại {directory} (không đụng save thật).");
             return new SaveStore(directory, null, defaultSkinId);
+        }
+
+        /// <summary>
+        /// Android/Editor/Standalone: như cũ. WebGL: chuyển save cũ (thư mục theo hash URL) sang thư mục cố định rồi đồng bộ
+        /// IndexedDB sau mỗi lần ghi. Lỗi ở bước WebGL chỉ được log, game vẫn chạy (như người chơi mới nếu không chuyển được).
+        /// </summary>
+        private static SaveStore CreateRealStore(string directory, string defaultSkinId)
+        {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            Action afterWrite = null;
+            try
+            {
+                WebGLSaveMigration.TryMigrate(directory, SavePaths.WebGLSearchRoot, out _);
+                var sync = WebGLFsSync.Create();
+                afterWrite = sync.Request;
+                sync.Request(); // đẩy bản vừa chuyển (nếu có) xuống IndexedDB ngay
+            }
+            catch (Exception e)
+            {
+                Debug.LogError($"[SaveSystem] Không khởi tạo được lưu cố định WebGL: {e}");
+            }
+            return new SaveStore(directory, new UnityPrefs(), defaultSkinId, afterWrite);
+#else
+            return new SaveStore(directory, new UnityPrefs(), defaultSkinId);
+#endif
         }
 
         /// <summary>Tách ra để test/tool có thể inject store riêng.</summary>

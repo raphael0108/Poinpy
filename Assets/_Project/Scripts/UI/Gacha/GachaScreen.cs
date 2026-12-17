@@ -165,7 +165,7 @@ namespace Poinpy.UI
             {
                 RefreshControls();
                 AudioManager.Play(SfxId.NotEnoughCoins);
-                HubController.Current?.Toast.Show(Localization.Format("shop.not_enough", Config(b).Cost(kind) - save.Data.coins));
+                HubController.Current?.Toast.Show(Localization.Format("shop.not_enough", CoinFormat.Short(Config(b).Cost(kind) - save.Data.coins)));
                 return false;
             }
 
@@ -262,7 +262,7 @@ namespace Poinpy.UI
 
             // 5) Kết quả.
             SetTopBarFrozen(false);
-            resultLabel.text = pull.IsNew ? Localization.Get("gacha.new") : Localization.Format("gacha.dup_refund", pull.Refund);
+            resultLabel.text = pull.IsNew ? Localization.Get("gacha.new") : Localization.Format("gacha.dup_refund", CoinFormat.Short(pull.Refund));
             resultLabel.color = pull.IsNew ? NewColor : DuplicateColor;
             var data = SaveSystem.Instance != null ? SaveSystem.Instance.Data : null;
             if (data != null) pityBar.Refresh(data.gachaPity, Config(Balance).PityPulls);
@@ -376,7 +376,7 @@ namespace Poinpy.UI
             var parts = new System.Collections.Generic.List<string>(2);
             var fresh = GachaResultGrid.CountNew(report.Pulls);
             if (fresh > 0) parts.Add(Localization.Format("gacha.new_count", fresh));
-            if (report.TotalRefund > 0) parts.Add(Localization.Format("gacha.total_refund", report.TotalRefund));
+            if (report.TotalRefund > 0) parts.Add(Localization.Format("gacha.total_refund", CoinFormat.Short(report.TotalRefund)));
             return string.Join("  ·  ", parts);
         }
 

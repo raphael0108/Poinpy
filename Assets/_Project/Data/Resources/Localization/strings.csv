@@ -16,7 +16,7 @@ pause.home,Về sảnh,Home
 revive.fall,Bạn đã rơi xuống vực!,You fell into the abyss!
 revive.enemy,Bạn đã bị quái vật hạ!,A monster got you!
 revive.hazard,Bạn chạm phải bẫy!,You hit a trap!
-revive.boss,Bạn trúng đạn của boss!,You were hit by the boss!
+revive.boss,Bạn trúng đòn của boss!,You were hit by the boss!
 revive.timeup,Hết giờ!,Time's up!
 revive.watch,Hồi sinh (Xem video),Revive (Watch video)
 revive.noad,Chưa có quảng cáo,No ad available
@@ -54,7 +54,7 @@ buff.choose.title,Chọn 1 sức mạnh,Pick a power-up
 buff.launchheight.name,Phóng cao hơn,Higher Launch
 buff.launchheight.desc,+{0} độ cao phóng tối đa,+{0} max launch height
 buff.fruitmagnet.name,Nam châm trái cây,Fruit Magnet
-buff.fruitmagnet.desc,Hút quả và Fruit Coin trong bán kính {0},Pulls fruit and Fruit Coins within {0} units
+buff.fruitmagnet.desc,Hút quả và coin trong bán kính {0},Pulls fruit and Fruit Coins within {0} units
 buff.extralife.name,Mạng dự phòng,Spare Life
 buff.extralife.desc,Chết một lần được hồi sinh tại checkpoint,Revive once at the checkpoint after dying
 buff.extralaunch.name,Thêm lượt phóng,Extra Launch
@@ -84,7 +84,7 @@ rarity.common,Thường,Common
 rarity.rare,Hiếm,Rare
 rarity.epic,Sử thi,Epic
 rarity.legendary,Huyền thoại,Legendary
-buff.skin.coin,+{0}% Fruit Coin,+{0}% Fruit Coin
+buff.skin.coin,+{0}% coin,+{0}% Fruit Coin
 buff.skin.height,+{0}% độ cao phóng,+{0}% launch height
 buff.skin.launch,+{0} lượt phóng,+{0} launch
 buff.skin.shield,+{0} khiên mỗi ải,+{0} shield per stage
@@ -101,20 +101,20 @@ gacha.pull10,Quay x10,Pull x10
 gacha.pity,Bảo đảm: {0}/{1},Pity: {0}/{1}
 gacha.pity_next,Lượt sau chắc chắn Huyền thoại,Next pull is a guaranteed Legendary
 gacha.rates,Tỷ lệ,Rates
-gacha.rates_guarantee,Legendary {0}% – Bảo đảm ở lượt {1},Legendary {0}% – Guaranteed at pull {1}
+gacha.rates_guarantee,Huyền thoại {0}% – Bảo đảm ở lượt {1},Legendary {0}% – Guaranteed at pull {1}
 gacha.rates_refund,Trùng skin hoàn {0}% giá lượt,Duplicates refund {0}% of the pull price
 gacha.tap_to_flip,Chạm để lật,Tap to flip
 gacha.new,MỚI!,NEW!
-gacha.dup_refund,Trùng +{0} xu,Duplicate +{0} coins
+gacha.dup_refund,Trùng +{0} coin,Duplicate +{0} coins
 gacha.skip,Bỏ qua,Skip
 gacha.flip_all,Lật hết,Flip all
 gacha.guaranteed,Bảo đảm,Guaranteed
 gacha.legendary,HUYỀN THOẠI!,LEGENDARY!
-gacha.total_refund,Tổng hoàn: {0} xu,Total refund: {0} coins
+gacha.total_refund,Tổng hoàn: {0} coin,Total refund: {0} coins
 shop.owned,Đã sở hữu,Owned
 shop.buy,Mua,Buy
-shop.not_enough,Thiếu {0} xu,Need {0} more coins
-shop.confirm,Mua {0} với {1} xu?,Buy {0} for {1} coins?
+shop.not_enough,Thiếu {0} coin,Need {0} more coins
+shop.confirm,Mua {0} với {1} coin?,Buy {0} for {1} coins?
 shop.bought,Đã mua!,Purchased!
 wardrobe.equip,Trang bị,Equip
 wardrobe.equip_now,Trang bị ngay,Equip now
@@ -145,7 +145,7 @@ tut.step.wall.body,Va vào tường để nảy sang bên kia.,Hit the wall to b
 tut.step.dive.title,Dậm xuống,Dive
 tut.step.dive.body,"Khi đang bay, chạm nhanh màn hình (hoặc phím S) để dậm xuống","While airborne, tap the screen quickly (or press S) to dive"
 tut.step.fruit.title,Trái cây,Fruit
-tut.step.fruit.body,Ăn trái cây để ghi điểm. Fruit Coin là tiền mua skin.,Collect fruit for points. Fruit Coins buy skins.
+tut.step.fruit.body,Ăn trái cây để ghi điểm. Coin là tiền mua skin.,Collect fruit for points. Fruit Coins buy skins.
 tut.step.combo.title,Combo,Combo
 tut.step.combo.body,Phóng liên tiếp không chạm đất để tăng Combo. Liên tục 5 lần không chạm đất: x1.5,Launch again without landing to build Combo. 5 in a row without landing: x1.5
 tut.step.stomp.title,Dẫm quái,Stomp
@@ -161,14 +161,14 @@ tut.hub.title,Hướng dẫn,Tutorial
 tut.hub.subtitle,Chọn một bài để luyện tập,Pick a lesson to practice
 tut.hub.play_all,Chơi toàn bộ,Play all
 tut.lesson.1.title,Di chuyển,Movement
-tut.lesson.1.desc,Chạm kéo thả để phóng,Touch drag release to launch
+tut.lesson.1.desc,"Chạm, kéo, thả để phóng","Touch, drag, release to launch"
 tut.lesson.2.title,Phóng nhảy,Jumping
-tut.lesson.2.desc,Lượt phóng nảy tường dậm xuống,Launches wall bounce and dive
+tut.lesson.2.desc,"Lượt phóng, nảy tường, dậm xuống","Launches, wall bounce and dive"
 tut.lesson.3.title,Thu thập,Collecting
-tut.lesson.3.desc,Trái cây Fruit Coin và combo,Fruit Fruit Coins and combo
+tut.lesson.3.desc,"Trái cây, coin và combo","Fruit, Fruit Coins and combo"
 tut.lesson.4.title,Tránh bẫy,Dangers
 tut.lesson.4.desc,Dẫm quái và né bẫy,Stomp enemies and dodge hazards
-tut.lesson.5.title,Buff và Portal,Buffs and Portal
+tut.lesson.5.title,Buff và Cổng,Buffs and Portal
 tut.lesson.5.desc,Chọn buff và qua cổng,Pick a buff and enter the portal
 settings.replay_tutorial,Xem lại hướng dẫn,Replay tutorial
 settings.music,Nhạc,Music
@@ -205,7 +205,7 @@ ach.popup,Đạt thành tựu!,Achievement unlocked!
 ach.claim,Nhận,Claim
 ach.claimed,Đã nhận,Claimed
 ach.progress,{0}/{1},{0}/{1}
-ach.claimed_toast,Nhận được +{0} xu,You received +{0} coins
+ach.claimed_toast,Nhận được +{0} coin,You received +{0} coins
 ach.first_run.name,Khởi đầu,First Steps
 ach.first_run.desc,Chơi xong 1 run,Finish 1 run
 ach.first_win.name,Chiến thắng đầu tiên,First Victory
@@ -231,6 +231,6 @@ ach.boss_all.desc,Vượt ải Boss của cả 3 biome,Beat the boss of all 3 bi
 ach.gacha_10.name,Mê Gacha,Gacha Fan
 ach.gacha_10.desc,Quay Gacha 10 lượt,Pull the Gacha 10 times
 ach.legendary.name,Huyền thoại,Legend
-ach.legendary.desc,Sở hữu 1 skin Legendary,Own a Legendary skin
+ach.legendary.desc,Sở hữu 1 skin Huyền thoại,Own a Legendary skin
 ach.collector.name,Nhà sưu tập,Collector
 ach.collector.desc,Sở hữu 7 skin,Own 7 skins

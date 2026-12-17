@@ -79,7 +79,7 @@ MonoBehaviour:
   speedRushReviveBonusSeconds: 15
   checkpointSpacing: 50
   bossWidthRatio: 0.42
-  bossHudReserveRatio: 0.08
+  bossHudReserveRatio: 0.14
   bossPortalClearance: 4
   bossPlayerScreenY: 0.3
   bossSwayRange: 0.8

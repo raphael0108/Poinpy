@@ -31,6 +31,8 @@ namespace Poinpy.Gameplay
             wave.width = 1f;
             sr.transform.localScale = new Vector3(wave.width, height, 1f);
             sr.transform.position = new Vector3(startX, y, 0f);
+            BossStrikeArt.Attach(sr.transform, BossStrikeArtKind.Shockwave, new Vector2(wave.width, height), sr.sortingOrder, 0f, wave.direction < 0f);
+            sr.enabled = false;
             return wave;
         }
 

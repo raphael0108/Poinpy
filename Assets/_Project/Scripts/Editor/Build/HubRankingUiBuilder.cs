@@ -154,15 +154,19 @@ namespace Poinpy.Editor.Build
 
             var rank = UiFactory.Text(row.transform, "Rank", null, 60, Color.white);
             rank.fontStyle = FontStyles.Bold;
-            UiFactory.Place(rank.rectTransform, new Vector2(0f, 0.5f), new Vector2(20f, 0f), new Vector2(120f, 90f));
+            // Cột hạng rộng 150 (tới x=170) + tự co chữ cho "#10"/"#100"; điểm/thông tin bắt đầu từ x=190 → có khe ≥ 20px.
+            rank.enableAutoSizing = true;
+            rank.fontSizeMax = 60;
+            rank.fontSizeMin = 34;
+            UiFactory.Place(rank.rectTransform, new Vector2(0f, 0.5f), new Vector2(20f, 0f), new Vector2(150f, 90f));
             var score = UiFactory.Text(row.transform, "Score", null, 58, Color.white, TextAlignmentOptions.MidlineLeft);
             score.fontStyle = FontStyles.Bold;
-            UiFactory.Place(score.rectTransform, new Vector2(0f, 1f), new Vector2(150f, -12f), new Vector2(330f, 66f));
+            UiFactory.Place(score.rectTransform, new Vector2(0f, 1f), new Vector2(190f, -12f), new Vector2(330f, 66f));
             var info = UiFactory.Text(row.transform, "Info", null, 32, Soft, TextAlignmentOptions.MidlineLeft);
             info.enableAutoSizing = true;
             info.fontSizeMax = 32;
             info.fontSizeMin = 20;
-            UiFactory.Place(info.rectTransform, new Vector2(0f, 0f), new Vector2(150f, 14f), new Vector2(500f, 44f));
+            UiFactory.Place(info.rectTransform, new Vector2(0f, 0f), new Vector2(190f, 14f), new Vector2(450f, 44f));
             var outcome = UiFactory.Text(row.transform, "Outcome", null, 44, Color.white, TextAlignmentOptions.MidlineRight);
             outcome.fontStyle = FontStyles.Bold;
             UiFactory.Place(outcome.rectTransform, new Vector2(1f, 1f), new Vector2(-24f, -24f), new Vector2(190f, 56f));

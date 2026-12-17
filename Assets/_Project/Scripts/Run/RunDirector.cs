@@ -191,6 +191,7 @@ namespace Poinpy.Run
             }
 
             if (fader != null) yield return fader.FadeIn(FadeSeconds);
+            life.EndPortalProtection(); // ải mới đã hiện xong: hết bảo vệ Cổng (bật từ lúc chạm Cổng, xem PlayerLife.Freeze)
             launcher.InputEnabled = true;
             Transitioning = false;
             GameEvents.RaiseStageRevealed();
@@ -258,7 +259,7 @@ namespace Poinpy.Run
             var prefab = Biome != null && Biome.boss != null ? Biome.boss.prefab : null;
             var controller = prefab != null ? prefab.GetComponent<BossController>() : null;
             if (controller == null) return StageFraming.TopAbovePortal;
-            var aspect = Screen.height > 0 ? (float)Screen.width / Screen.height : 9f / 16f;
+            var aspect = cameraRig != null ? cameraRig.Aspect : Screen.height > 0 ? (float)Screen.width / Screen.height : 9f / 16f;
             var viewHeight = 2f * CameraFraming.OrthoSize(balance.levelWidth, balance.cameraWidthMargin, aspect);
             return BossLayout.TopAbovePortal(viewHeight, balance.bossHudReserveRatio, controller.ScaledHeight(balance), balance.bossPortalClearance);
         }

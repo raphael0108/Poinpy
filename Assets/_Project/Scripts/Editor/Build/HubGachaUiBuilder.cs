@@ -18,6 +18,8 @@ namespace Poinpy.Editor.Build
     {
         public const float BottomRowHeight = 150f;
         public const float PityHeight = 90f;
+        /// <summary>NextLabel ("Lượt sau chắc chắn Huyền thoại") treo dưới thanh pity: 6px cách + 46px cao → sân khấu phải bắt đầu dưới nó.</summary>
+        public const float PityNextLabelSpace = 6f + 46f;
         public const float RateWidth = 340f;          // nhỏ hơn nút Quay (mỗi nút ~500)
         public const float RateHeight = 100f;
         public const float MachineSize = 900f;        // 1.5× bản x1 đầu (600)
@@ -66,7 +68,7 @@ namespace Poinpy.Editor.Build
             stage.anchorMin = Vector2.zero;
             stage.anchorMax = Vector2.one;
             stage.offsetMin = new Vector2(0f, 24f + BottomRowHeight + 24f);
-            stage.offsetMax = new Vector2(0f, -(pityTop + PityHeight + 24f));
+            stage.offsetMax = new Vector2(0f, -(pityTop + PityHeight + PityNextLabelSpace + 24f)); // lề trên = lề dưới (24) → cụm máy cân giữa
 
             var machine = BuildMachine(stage);
             var rate = BuildRateButton(stage);

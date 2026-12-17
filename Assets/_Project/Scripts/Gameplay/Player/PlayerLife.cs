@@ -22,6 +22,11 @@ namespace Poinpy.Gameplay
 
         public bool IsDead { get; private set; }
         public bool IsInvulnerable { get; private set; }
+        /// <summary>
+        /// Từ lúc chạm Cổng (<see cref="Freeze"/>) tới khi ải mới hiện xong (<see cref="EndPortalProtection"/>): mọi đòn đều vô hiệu,
+        /// kể cả rơi vực/hết giờ, và không tốn khiên hay mạng dự phòng. Khác bất tử hồi sinh (không nhấp nháy).
+        /// </summary>
+        public bool IsPortalProtected { get; private set; }
         public DeathCause LastCause { get; private set; }
 
         /// <summary>Khiên (nếu có) được hỏi sau bất tử, trước khi chết thật.</summary>
@@ -38,7 +43,7 @@ namespace Poinpy.Gameplay
         /// <returns>true nếu thật sự chết (không bị bất tử chặn).</returns>
         public bool Die(DeathCause cause)
         {
-            if (IsDead) return false;
+            if (IsDead || IsPortalProtected) return false; // bảo vệ Cổng chặn trước cả khiên: khiên không bị tiêu
             if (IsInvulnerable && cause != DeathCause.Fall && cause != DeathCause.TimeUp) return false;
             if (DeathGuard != null && DeathGuard.TryBlock(cause)) return false;
 
@@ -76,12 +81,19 @@ namespace Poinpy.Gameplay
             IsDead = false;
         }
 
-        /// <summary>Qua Portal: đứng yên, tắt vật lý tới khi <see cref="ResetForStage"/> (không chết, không phát event).</summary>
+        /// <summary>
+        /// Qua Portal: đứng yên, tắt vật lý tới khi <see cref="ResetForStage"/> (không chết, không phát event) và bật
+        /// <see cref="IsPortalProtected"/> tới khi gọi <see cref="EndPortalProtection"/> (RunDirector gọi khi ải mới hiện xong).
+        /// </summary>
         public void Freeze()
         {
+            IsPortalProtected = true;
             rb.velocity = Vector2.zero;
             rb.simulated = false;
         }
+
+        /// <summary>Ải mới đã hiện xong: tắt bảo vệ Cổng. <see cref="ResetForStage"/> không tắt nó (ải còn đang dựng dưới màn đen).</summary>
+        public void EndPortalProtection() => IsPortalProtected = false;
 
         public void SetInvulnerable(float seconds)
         {

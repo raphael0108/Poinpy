@@ -20,7 +20,7 @@ namespace Poinpy.Gameplay
         private float lifetime;
 
         public static BossStrike Spawn(Transform parent, Vector2 position, Vector2 velocity, Vector2 size, float lifetime,
-            Camera camera, PlayerLife life, Color color)
+            Camera camera, PlayerLife life, Color color, BossStrikeArtKind? art = null)
         {
             var sr = BossWarning.CreateBlock("BossStrike", parent, color, 20);
             var strike = sr.gameObject.AddComponent<BossStrike>();
@@ -32,8 +32,19 @@ namespace Poinpy.Gameplay
             strike.lifetime = lifetime;
             sr.transform.localScale = new Vector3(size.x, size.y, 1f);
             sr.transform.position = new Vector3(position.x, position.y, 0f);
+            if (art.HasValue)
+            {
+                // Hình ở object con; khối màu của cha tắt đi. Cha giữ nguyên scale/vị trí nên hộp va chạm không đổi.
+                var rotation = art.Value == BossStrikeArtKind.Meteor ? ArtRotation(velocity) : 0f;
+                BossStrikeArt.Attach(sr.transform, art.Value, size, sr.sortingOrder, rotation);
+                sr.enabled = false;
+            }
             return strike;
         }
+
+        /// <summary>Góc xoay (độ) của hình vẽ mũi chỉ xuống để mũi trùng hướng bay.</summary>
+        public static float ArtRotation(Vector2 velocity) =>
+            velocity.sqrMagnitude < 0.0001f ? 0f : Mathf.Atan2(velocity.y, velocity.x) * Mathf.Rad2Deg + 90f;
 
         /// <summary>Hộp <paramref name="center"/>/<paramref name="size"/> có chạm collider player không (so 2D, bỏ trục z).</summary>
         public static bool TouchesPlayer(Collider2D playerCollider, Vector2 center, Vector2 size)

@@ -179,6 +179,14 @@ namespace Poinpy.UI
             HideHintLine();
         }
 
+        /// <summary>Bảng chọn buff mở: ẩn thẻ hướng dẫn (và gợi ý) để không chồng lên tiêu đề "Chọn 1 sức mạnh". Bước kế dựng lại thẻ qua <see cref="ShowStep"/>.</summary>
+        public void HideForBuffChoice()
+        {
+            ClearVisuals();
+            if (panel != null) panel.gameObject.SetActive(false);
+            if (skipPopup != null) skipPopup.Close();
+        }
+
         /// <summary>Tắt toàn bộ lớp hướng dẫn (hết bước / kết thúc).</summary>
         public void HideAll()
         {
@@ -269,7 +277,9 @@ namespace Poinpy.UI
 
             var targetY = centered ? 0.5f : TutorialPanelPlacement.SlotRect(slot).center.y;
             panelY = Mathf.Lerp(panelY, targetY, 1f - Mathf.Exp(-PanelFollowRate * Time.unscaledDeltaTime));
-            panel.anchorMin = panel.anchorMax = new Vector2(0.5f, panelY);
+            // Rộng theo khe (co theo canvas), chỉ cao cố định → không tràn mép ở tỉ lệ hẹp.
+            panel.anchorMin = new Vector2(TutorialPanelPlacement.PanelXMin, panelY);
+            panel.anchorMax = new Vector2(TutorialPanelPlacement.PanelXMax, panelY);
             panel.anchoredPosition = Vector2.zero;
         }
     }

@@ -73,7 +73,7 @@ namespace Poinpy.Tests
         [TestCase(1080, 1920)]
         [TestCase(1080, 2340)]
         [TestCase(1080, 2400)]
-        public void GameHud_ShieldChip_IsFirstItemOfBuffRow_AboveLaunchBox(int screenWidth, int screenHeight)
+        public void GameHud_ShieldChip_IsFirstItemOfBuffRow_UnderStageLabel_NotOverGameplay(int screenWidth, int screenHeight)
         {
             var scene = EditorSceneManager.OpenScene(SceneLoader.GetScenePath(SceneId.Game), OpenSceneMode.Additive);
             try
@@ -86,6 +86,8 @@ namespace Poinpy.Tests
                 var chip = FindChild(hud, "ShieldChip");
                 var template = FindChild(hud, "BuffChipTemplate");
                 var launch = FindChild(hud, "LaunchBox");
+                var stagePlate = FindChild(hud, "StagePlate");
+                var timerPlate = FindChild(hud, "TimerPlate");
                 Assert.IsNotNull(row, "Thiếu BuffRow.");
                 Assert.IsNotNull(chip, "Thiếu ShieldChip.");
                 Assert.IsNotNull(launch, "Thiếu LaunchBox.");
@@ -100,8 +102,12 @@ namespace Poinpy.Tests
                 LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)row);
                 var chipRect = WorldRect((RectTransform)chip);
                 var launchRect = WorldRect((RectTransform)launch);
-                Assert.GreaterOrEqual(chipRect.yMin, launchRect.yMax, "Khiên phải nằm phía trên ô Lượt phóng.");
                 Assert.IsFalse(chipRect.Overlaps(launchRect));
+                // Hàng buff ở góc trên trái dưới thanh tên ải: không còn che bục/quái ở góc dưới trái.
+                Assert.LessOrEqual(chipRect.yMax, WorldRect((RectTransform)stagePlate).yMin, "Hàng buff phải nằm dưới thanh tên ải.");
+                Assert.Greater(chipRect.yMin, canvasRt.rect.center.y, "Hàng buff phải ở nửa trên màn, không che vùng chơi phía dưới.");
+                var rowRect = WorldRect((RectTransform)row);
+                Assert.IsFalse(rowRect.Overlaps(WorldRect((RectTransform)timerPlate)), "Hàng buff không được chạm đồng hồ.");
                 Assert.LessOrEqual(chipRect.xMax, canvasRt.rect.xMax - 100f, "Khiên không được chạm mép/thanh độ cao bên phải.");
                 chip.gameObject.SetActive(wasActive);
             }

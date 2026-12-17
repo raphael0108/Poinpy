@@ -640,7 +640,7 @@ namespace Poinpy.Tests.PlayMode
             }
             Assert.AreEqual(report.TotalRefund, refund, "Tổng hoàn = tổng nhãn +225.");
             if (report.TotalRefund > 0)
-                StringAssert.Contains(Localization.Format("gacha.total_refund", report.TotalRefund), screen.SummaryLabel);
+                StringAssert.Contains(Localization.Format("gacha.total_refund", Short(report.TotalRefund)), screen.SummaryLabel);
             var anyNew = GachaResultGrid.BestNewIndex(report.Pulls) >= 0;
             Assert.AreEqual(anyNew, screen.EquipNowVisible, "\"Trang bị ngay\" chỉ khi có skin mới.");
             Assert.AreEqual(Short(save.Data.coins), CoinsLabel(), "Mở khoá top bar khi có kết quả.");

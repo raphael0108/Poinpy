@@ -480,6 +480,7 @@ namespace Poinpy.Run
             var choices = new List<RoguelikeBuff>(buffs);
             RoguelikeBuff picked = null;
             buffOpen = true;
+            if (overlay != null) overlay.HideForBuffChoice();
             RefreshPause();
             buffPanel.Show(choices, buffRules, b => picked = b);
             while (picked == null) yield return null;

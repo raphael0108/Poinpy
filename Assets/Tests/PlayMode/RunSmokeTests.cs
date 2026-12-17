@@ -18,6 +18,7 @@ namespace Poinpy.Tests.PlayMode
     public partial class RunSmokeTests
     {
         private const float RunSeconds = 3f;
+        private const float PortraitAspect = 1080f / 1920f;
 
         private readonly List<string> errors = new List<string>();
         private string realSavePath;
@@ -55,6 +56,7 @@ namespace Poinpy.Tests.PlayMode
             savedAdMode = Poinpy.Core.MockAdService.Mode;
             Poinpy.Core.MockAdService.Mode = Poinpy.Core.MockAdMode.AlwaysSucceed;
             errors.Clear();
+            DeathProbe.Start();
             FtueRouter.TestOverride = SceneId.Hub; // save test mới có ftueCompleted = false → Boot sẽ vào Tutorial
             LogAssert.ignoreFailingMessages = true; // tự gom lỗi bên dưới để báo gộp, đủ nội dung
             Application.logMessageReceived += OnLog;
@@ -68,6 +70,7 @@ namespace Poinpy.Tests.PlayMode
         public void TearDown()
         {
             Application.logMessageReceived -= OnLog;
+            DeathProbe.Stop();
             Poinpy.Core.MockAdService.Mode = savedAdMode;
             FtueRouter.TestOverride = null;
             LogAssert.ignoreFailingMessages = false;
@@ -157,6 +160,9 @@ namespace Poinpy.Tests.PlayMode
             yield return EnterGameFromHub();
             Director = Object.FindObjectOfType<RunDirector>();
             Assert.IsNotNull(Director, "Scene Game không có RunDirector.");
+            // Cửa sổ test batch nằm ngang (640x480) làm giới hạn đẩy camera ở ải Boss không giữ nổi khoảng cách đáy boss ↔ đầu player
+            // (thân boss chạm mèo). Game là dọc → ép khung 9:16 (1080x1920) như máy thật, trước khi ải đầu dựng xong.
+            Object.FindObjectOfType<GameCameraRig>()?.SetAspectOverride(PortraitAspect);
             var ad = Object.FindObjectOfType<MockAdService>();
             if (ad != null)
                 typeof(MockAdService).GetField("watchSeconds", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
@@ -324,7 +330,7 @@ namespace Poinpy.Tests.PlayMode
                 }
             }
 
-            Assert.IsTrue(director.Run.Won, "Qua Portal ải cuối mà run không ở trạng thái thắng.");
+            Assert.IsTrue(director.Run.Won, "Qua Portal ải cuối mà run không ở trạng thái thắng." + DeathProbe.Report());
             yield return null;
             yield return null;
             AssertNoErrors();
@@ -664,7 +670,7 @@ namespace Poinpy.Tests.PlayMode
                     $"chưa sang ải {expected}.");
                 yield return null;
             }
-            Assert.IsTrue(director.Run.Won);
+            Assert.IsTrue(director.Run.Won, "Run không thắng sau Portal ải cuối." + DeathProbe.Report());
             // Portal hút player ~0.4s rồi mới chốt thắng run → chờ chốt thưởng.
             yield return WaitUntil(() => save.Data.badges != badgesBefore, "thắng run không chốt Huy hiệu.");
             Assert.AreEqual(badgesBefore + Bootstrap.Balance.badgesPerFullRun, save.Data.badges, "thắng run phải cộng Huy hiệu (vào save test).");

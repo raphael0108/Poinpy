@@ -107,10 +107,10 @@ namespace Poinpy.UI
             if (missing > 0)
             {
                 AudioManager.Play(SfxId.NotEnoughCoins);
-                hub.Toast.Show(Localization.Format("shop.not_enough", missing));
+                hub.Toast.Show(Localization.Format("shop.not_enough", CoinFormat.Short(missing)));
                 return;
             }
-            hub.Confirm.Show(Localization.Format("shop.confirm", Localization.Get(skin.nameKey), price), () => Buy(skin));
+            hub.Confirm.Show(Localization.Format("shop.confirm", Localization.Get(skin.nameKey), CoinFormat.Short(price)), () => Buy(skin));
         }
 
         private void Buy(SkinDefinition skin)
@@ -129,7 +129,7 @@ namespace Poinpy.UI
             else if (result == ShopResult.NotEnoughCoins)
             {
                 AudioManager.Play(SfxId.NotEnoughCoins);
-                hub.Toast.Show(Localization.Format("shop.not_enough", shop.Price(skin.rarity) - save.Data.coins));
+                hub.Toast.Show(Localization.Format("shop.not_enough", CoinFormat.Short(shop.Price(skin.rarity) - save.Data.coins)));
             }
         }
 

@@ -225,6 +225,49 @@ namespace Poinpy.Tests
         }
 
         [Test]
+        public void Save_CallsAfterWrite_AfterPrefsFlush()
+        {
+            var order = new List<string>();
+            var orderedPrefs = new OrderedPrefs(order);
+            var withHook = new SaveStore(dir, orderedPrefs, SaveData.DefaultSkinId, () => order.Add("sync"));
+
+            withHook.Save(withHook.Load());
+
+            CollectionAssert.AreEqual(new[] { "flush", "sync" }, order, "đồng bộ phải sau prefs.Flush()");
+        }
+
+        [Test]
+        public void Save_AfterWriteNull_StillSaves()
+        {
+            var d = store.Load();
+            d.coins = 12;
+            Assert.DoesNotThrow(() => store.Save(d));
+            Assert.AreEqual(12, new SaveStore(dir, prefs).Load().coins);
+        }
+
+        [Test]
+        public void Save_AfterWriteThrows_IsLogged_AndSaveSurvives()
+        {
+            var withHook = new SaveStore(dir, prefs, SaveData.DefaultSkinId, () => throw new System.InvalidOperationException("sync hỏng"));
+            var d = withHook.Load();
+            d.coins = 33;
+
+            UnityEngine.TestTools.LogAssert.Expect(LogType.Error, new System.Text.RegularExpressions.Regex("sync hỏng"));
+            Assert.DoesNotThrow(() => withHook.Save(d));
+            Assert.AreEqual(33, new SaveStore(dir, prefs).Load().coins);
+        }
+
+        private class OrderedPrefs : IPrefs
+        {
+            private readonly List<string> order;
+            public OrderedPrefs(List<string> order) { this.order = order; }
+            public bool HasKey(string key) => false;
+            public int GetInt(string key, int defaultValue) => defaultValue;
+            public void SetInt(string key, int value) { }
+            public void Flush() => order.Add("flush");
+        }
+
+        [Test]
         public void CustomDefaultSkin_IsUsed()
         {
             var custom = new SaveStore(dir, prefs, "Panda_Poinpy");

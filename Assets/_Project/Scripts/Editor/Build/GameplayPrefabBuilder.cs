@@ -594,13 +594,17 @@ namespace Poinpy.Editor.Build
             foreach (var biome in HazardBiomes)
             {
                 var sprite = SpriteRoles.RequireAt(roles, $"Hazard_{biome}");
-                BuildHazard(HazardPrefab(biome, false), $"Hazard_{biome}", sprite, 1f, moving: false);
+                // Khu Vườn: hình có viền sáng (bản dẫn xuất, PNG gốc giữ nguyên) nhưng hộp va chạm vẫn tính từ sprite GỐC.
+                var glow = biome == "Garden" ? HazardGlowBuilder.EnsureGardenGlow() : null;
+                BuildHazard(HazardPrefab(biome, false), $"Hazard_{biome}", sprite, 1f, moving: false, glow);
                 var movingSprite = biome == "Lava" ? SpriteRoles.RequireAt(roles, "HazardMoving_Lava") : sprite;
-                BuildHazard(HazardPrefab(biome, true), $"MovingHazard_{biome}", movingSprite, biome == "Lava" ? MovingLavaScale : 1f, moving: true);
+                BuildHazard(HazardPrefab(biome, true), $"MovingHazard_{biome}", movingSprite, biome == "Lava" ? MovingLavaScale : 1f, moving: true, glow);
             }
         }
 
-        private static void BuildHazard(string path, string name, Sprite sprite, float scale, bool moving)
+        /// <param name="sprite">Sprite GỐC: nguồn của hộp va chạm và của vị trí hình.</param>
+        /// <param name="glowSprite">Sprite hiển thị thay cho <paramref name="sprite"/> (bản có viền, cùng pivot nội dung); null = dùng sprite gốc.</param>
+        private static void BuildHazard(string path, string name, Sprite sprite, float scale, bool moving, Sprite glowSprite = null)
         {
             var root = new GameObject(name) { layer = LayerSetup.LayerOf(LayerSetup.Hazard) };
             try
@@ -611,7 +615,7 @@ namespace Poinpy.Editor.Build
                 visual.transform.localScale = Vector3.one * scale;
                 visual.transform.localPosition = new Vector3(-bounds.center.x * scale, -bounds.min.y * scale, 0f);
                 var sr = visual.AddComponent<SpriteRenderer>();
-                sr.sprite = sprite;
+                sr.sprite = glowSprite != null ? glowSprite : sprite;
                 sr.sortingOrder = 5;
 
                 var size = (Vector2)bounds.size * scale;

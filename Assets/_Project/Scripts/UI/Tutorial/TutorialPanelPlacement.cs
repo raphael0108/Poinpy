@@ -17,6 +17,9 @@ namespace Poinpy.UI
         /// <summary>Canvas tham chiếu (UiFactory): 1080×1920; kích thước khung tính theo đơn vị này.</summary>
         public const float ReferenceHeight = 1920f;
         public static readonly Vector2 PanelSize = new Vector2(960f, 300f);
+        /// <summary>Khung giãn ngang theo anchor (cùng bề ngang với khe) thay vì rộng cố định; <see cref="PanelSize"/>.y là chiều cao.</summary>
+        public const float PanelXMin = 0.04f;
+        public const float PanelXMax = 0.96f;
         /// <summary>Phải tốt hơn khe hiện tại ít nhất chừng này (diện tích chồng, viewport²) mới đổi.</summary>
         public const float SwitchMargin = 0.004f;
         private const float PlayerWeight = 3f;
