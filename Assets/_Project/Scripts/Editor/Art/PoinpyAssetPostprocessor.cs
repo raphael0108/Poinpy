@@ -5,15 +5,9 @@ using UnityEngine;
 
 namespace Poinpy.Editor.Art
 {
-    /// <summary>
-    /// Áp import settings cho mọi PNG trong Assets/Art/Poinpy theo ArtImportRules.csv + manifest:
-    /// Sprite, Point (icon UI: Bilinear – xem <see cref="ArtImportRules.IsUiSprite"/>), không nén, không mipmap, Clamp, PPU/pivot theo rule; dải animation → Multiple.
-    /// Việc cắt dải (sprite rects) do <see cref="StripSlicer"/> làm (menu Poinpy/Art/Slice Strips).
-    /// </summary>
     public class PoinpyAssetPostprocessor : AssetPostprocessor
     {
-        // Tăng khi đổi logic → Unity tự reimport các texture bị ảnh hưởng.
-        private const uint Version = 3; // 2: sprite icon UI dùng Bilinear; 3: Gacha_Shop (máy, thẻ) trả về Point
+        private const uint Version = 3;
         private const int MaxTextureSize = 4096;
 
         private static ArtImportRules cachedRules;
@@ -23,7 +17,6 @@ namespace Poinpy.Editor.Art
 
         public override int GetPostprocessOrder() => 0;
 
-        /// <summary>Rule + manifest, đọc lại khi một trong các file CSV thay đổi.</summary>
         public static ArtImportRules Rules
         {
             get

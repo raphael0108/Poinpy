@@ -4,12 +4,6 @@ using UnityEngine;
 
 namespace Poinpy.Gameplay
 {
-    /// <summary>
-    /// Nối sự kiện gameplay → hạt / rung màn hình / hit-stop. Code gameplay không tự gọi juice (cùng ý với AudioEventBridge).
-    /// Số liệu ở <see cref="FeelConfig"/>; mật độ hạt theo Chất lượng đồ hoạ (<see cref="VfxQuality"/>); rung theo công tắc Cài đặt.
-    /// Hit-stop dẫm quái: chỉ lần dẫm đầu của chuỗi chưa chạm đất (<see cref="StompChain"/>); chết ~120ms.
-    /// Tự tạo <see cref="VfxPool"/>, gắn <see cref="CameraShake"/> vào camera chính và <see cref="PlayerFeel"/> vào player (không cần sửa prefab).
-    /// </summary>
     public class FeelDirector : MonoBehaviour
     {
         private const float MinImpactDustSpeed = 1.5f;
@@ -25,7 +19,6 @@ namespace Poinpy.Gameplay
 
         public StompChain Chain => stompChain;
 
-        /// <summary>Lớp chớp trắng / vignette đỏ toàn màn (test).</summary>
         public ScreenFxLayer ScreenFx => screenFx;
 
         private void Awake()
@@ -86,11 +79,9 @@ namespace Poinpy.Gameplay
 
         private static int Quality => GraphicsQualityService.Current;
 
-        private void OnQualityChanged(int level) => AttachPortalSwirls(); // Thấp → Vừa/Cao giữa trận: xoáy hiện ngay
+        private void OnQualityChanged(int level) => AttachPortalSwirls();
 
         private Vector3 PlayerFeetFallback => player != null ? player.position : Vector3.zero;
-
-        // ---------- Người chơi ----------
 
         private void OnLaunched(bool fromGround)
         {
@@ -126,13 +117,12 @@ namespace Poinpy.Gameplay
                 return;
             }
 
-            if (fallSpeed < MinImpactDustSpeed) return; // chạm đất nhẹ/đứng yên: không bụi
+            if (fallSpeed < MinImpactDustSpeed) return;
             var scale = Mathf.Lerp(MinDustSpeedFactor, MaxDustSpeedFactor, Mathf.Clamp01(fallSpeed / feel.squashLandRefSpeed));
             Dust(feet, VfxQuality.Count(Mathf.RoundToInt(feel.particlesLand * scale), Quality), scale);
             if (fallSpeed >= feel.shakeHardLandSpeed) CameraShake.Add(feel.shakeHardLand);
         }
 
-        /// <summary>Bụi bốc hai bên chân.</summary>
         private void Dust(Vector3 feet, int count, float strength)
         {
             if (count <= 0) return;
@@ -148,8 +138,6 @@ namespace Poinpy.Gameplay
                 });
             }
         }
-
-        // ---------- Quái / vật phẩm ----------
 
         private void OnStomp(Vector3 position)
         {
@@ -206,13 +194,10 @@ namespace Poinpy.Gameplay
             });
         }
 
-        // ---------- Chết / boss / ải ----------
-
         private void OnDied(DeathCause cause)
         {
             var feel = FeelConfig.Current;
             screenFx.RedVignette(feel.deathVignetteColor, feel.deathVignetteSeconds);
-            // Rơi vực / hết giờ: không hit-stop, không rung, không chớp trắng (không phải "trúng đòn"); vignette đỏ vẫn có.
             if (cause == DeathCause.Fall || cause == DeathCause.TimeUp) return;
             screenFx.Flash(feel.deathFlashColor, feel.deathFlashSeconds);
             TimeScaleService.HitStop(feel.hitStopDeathSeconds);
@@ -221,9 +206,6 @@ namespace Poinpy.Gameplay
 
         private void OnBossSkill(Vector3 position) => CameraShake.Add(FeelConfig.Current.shakeBossSkill);
 
-        // ---------- Khiên / hồi sinh / Portal ----------
-
-        /// <summary>Khiên vỡ: mảnh vỡ xanh bắn ra mọi hướng (+ vòng sóng ở chất lượng Vừa/Cao). Tiếng đã có ở AudioEventBridge.</summary>
         private void OnShieldBroken(Vector3 position)
         {
             var feel = FeelConfig.Current;
@@ -238,7 +220,6 @@ namespace Poinpy.Gameplay
             CameraShake.Add(feel.shakeStomp);
         }
 
-        /// <summary>Hồi sinh: vòng sáng nở ra + cột hạt bay lên (nhấp nháy bất tử do PlayerLife đảm nhiệm).</summary>
         private void OnPlayerRespawned()
         {
             ResetTransient();
@@ -253,7 +234,6 @@ namespace Poinpy.Gameplay
             });
         }
 
-        /// <summary>Chạm Portal: nổ hạt + vòng sáng ở tâm, hình player bị hút vào tâm (chỉ child Visual) trong <c>portalPullSeconds</c>.</summary>
         private void OnPortalReached()
         {
             var portal = FindReachedPortal();
@@ -278,7 +258,7 @@ namespace Poinpy.Gameplay
             seconds = Mathf.Max(0.05f, seconds);
             while (t < seconds)
             {
-                t += Time.unscaledDeltaTime; // chọn buff / Tạm dừng có thể đứng timeScale
+                t += Time.unscaledDeltaTime;
                 playerFeel.SetPull(target, t / seconds);
                 yield return null;
             }
@@ -295,7 +275,6 @@ namespace Poinpy.Gameplay
             return null;
         }
 
-        /// <summary>Xoáy hạt cho mọi Portal chưa có (không có ở Chất lượng Thấp). Gọi lúc vào scene + mỗi khi bắt đầu ải.</summary>
         private void AttachPortalSwirls()
         {
             if (!VfxQuality.ExtrasEnabled(Quality)) return;

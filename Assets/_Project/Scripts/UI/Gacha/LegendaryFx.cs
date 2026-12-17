@@ -5,13 +5,9 @@ using UnityEngine.UI;
 
 namespace Poinpy.UI
 {
-    /// <summary>
-    /// Hiệu ứng riêng cho Legendary: tia sáng xoay sau thẻ, chớp trắng toàn màn lúc lật, rung màn, sao vàng bay ra
-    /// và chữ "HUYỀN THOẠI!". Cấu trúc do builder dựng; script chỉ chạy tween (giờ không scale).
-    /// </summary>
     public class LegendaryFx : MonoBehaviour
     {
-        private const float RaySpin = 40f;       // độ/giây
+        private const float RaySpin = 40f;
         private const float RayFadeIn = 0.8f;
         private const float StarSeconds = 1.1f;
         private const float TitleSeconds = 0.35f;
@@ -30,7 +26,6 @@ namespace Poinpy.UI
         private bool shakeOriginKnown;
 
         public bool IsPlaying => raysOn;
-        // Vị trí gốc của shakeTarget (Stage không nằm ở 0,0): nhớ lần đầu, trước khi có cú rung nào.
         private Vector2 ShakeOrigin
         {
             get
@@ -54,7 +49,6 @@ namespace Poinpy.UI
             rays.alpha = Mathf.Clamp01(raysTime / RayFadeIn);
         }
 
-        /// <summary>Bật tia sáng (lúc thẻ úp đang dâng sáng).</summary>
         public void BeginBuild()
         {
             _ = ShakeOrigin;
@@ -65,7 +59,6 @@ namespace Poinpy.UI
             rays.alpha = 0f;
         }
 
-        /// <summary>Lúc thẻ lật: chớp trắng + rung + sao bay + chữ. Chạy ngầm, không chặn luồng gọi.</summary>
         public void Burst(bool instant)
         {
             _ = ShakeOrigin;
@@ -78,7 +71,6 @@ namespace Poinpy.UI
             running = StartCoroutine(BurstRoutine());
         }
 
-        /// <summary>Lưới x10: tắt chữ/sao/chớp sau cú nổ để không che lưới (tia sáng không bật trong lưới).</summary>
         public void Settle()
         {
             if (running != null) StopCoroutine(running);
@@ -127,25 +119,21 @@ namespace Poinpy.UI
                 t += Time.unscaledDeltaTime;
                 var k = Mathf.Clamp01(t / StarSeconds);
 
-                // Chớp trắng: bật gần như đặc rồi tan trong 0.45s.
                 var fa = Mathf.Clamp01(1f - t / 0.45f);
                 var fc = flash.color;
                 fc.a = fa;
                 flash.color = fc;
                 flash.gameObject.SetActive(fa > 0f);
 
-                // Rung màn tắt dần trong 0.4s.
                 if (shakeTarget != null)
                 {
                     var amp = Mathf.Clamp01(1f - t / 0.4f) * 18f;
                     shakeTarget.anchoredPosition = origin + new Vector2(Mathf.Sin(t * 70f), Mathf.Cos(t * 83f)) * amp;
                 }
 
-                // Chữ phóng to có nảy.
                 var ts = Mathf.Clamp01(t / TitleSeconds);
                 title.rectTransform.localScale = Vector3.one * (1f + Mathf.Sin(ts * Mathf.PI) * 0.25f) * ts;
 
-                // Sao bay toả ra, mờ dần ở cuối.
                 for (var i = 0; i < stars.Length; i++)
                 {
                     var angle = (i / (float)stars.Length) * Mathf.PI * 2f + 0.3f * (i % 3);

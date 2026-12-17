@@ -8,7 +8,6 @@ using UnityEngine;
 
 namespace Poinpy.Tests
 {
-    /// <summary>Khe hẹp 1 ô (lỗi kẹt cứng khi test tay), đồng hồ đứng yên, thông số cứu kẹt trong GameBalance.</summary>
     public class NarrowGapAndRescueTests
     {
         private const int WallL = -6;
@@ -25,8 +24,8 @@ namespace Poinpy.Tests
         [Test]
         public void GapBetweenWallAndPlatform_OneCell_Detected()
         {
-            var gaps = Gaps((-4, 2, 3)); // x=-5 trống 1 ô giữa tường trái (-6) và platform
-            CollectionAssert.AreEqual(new[] { new Vector2Int(-5, 3) }, gaps); // bên phải trống 2 ô (3,4) là hợp lệ
+            var gaps = Gaps((-4, 2, 3));
+            CollectionAssert.AreEqual(new[] { new Vector2Int(-5, 3) }, gaps);
         }
 
         [Test]
@@ -38,17 +37,17 @@ namespace Poinpy.Tests
         [Test]
         public void FlushWithWall_TwoCellGap_OrWide_Allowed()
         {
-            Assert.IsEmpty(Gaps((-5, 2, 3))); // sát tường trái; bên phải trống 2 ô (3,4)
-            Assert.IsEmpty(Gaps((-3, 4, 3))); // trái trống 2 ô (-5,-4); sát tường phải
-            Assert.IsEmpty(Gaps((-5, -3, 3), (0, 4, 3))); // giữa hai platform trống 2 ô (-2,-1)
-            Assert.IsEmpty(Gaps()); // hàng trống: khe giữa hai tường rộng
+            Assert.IsEmpty(Gaps((-5, 2, 3)));
+            Assert.IsEmpty(Gaps((-3, 4, 3)));
+            Assert.IsEmpty(Gaps((-5, -3, 3), (0, 4, 3)));
+            Assert.IsEmpty(Gaps());
         }
 
         [Test]
         public void Validator_FlagsNarrowGap_InLayout()
         {
             var layout = new StageLayout { MinX = -5, MaxX = 4, TotalHeight = 10 };
-            for (var x = -4; x <= 3; x++) layout.AddGround(x, 3, TileKind.Platform); // khe 1 ô mỗi bên
+            for (var x = -4; x <= 3; x++) layout.AddGround(x, 3, TileKind.Platform);
             var errors = new List<string>(NarrowGapFinder.Find(layout.IsSolid, layout.WallLeftX, layout.WallRightX, 0, 9)
                 .Select(c => c.ToString()));
             Assert.AreEqual(2, errors.Count);
@@ -60,7 +59,7 @@ namespace Poinpy.Tests
             var t = new IdleTimer();
             Assert.IsFalse(t.Tick(0.05f, true, 0.1f));
             Assert.IsTrue(t.Tick(0.05f, true, 0.1f));
-            Assert.IsFalse(t.Tick(0.05f, false, 0.1f)); // đứt quãng → về 0
+            Assert.IsFalse(t.Tick(0.05f, false, 0.1f));
             Assert.AreEqual(0f, t.Elapsed);
             Assert.IsFalse(t.Tick(0.05f, true, 0.1f));
         }

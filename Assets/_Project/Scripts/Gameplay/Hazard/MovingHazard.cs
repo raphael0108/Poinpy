@@ -3,10 +3,6 @@ using UnityEngine;
 
 namespace Poinpy.Gameplay
 {
-    /// <summary>
-    /// Chướng ngại di động: bẫy đi qua lại giữa hai đầu. Collider là trigger nên không đẩy player hay xuyên tường;
-    /// <see cref="Hazard"/> trên cùng object lo việc giết. Tốc độ lấy từ <c>GameBalance.movingHazardSpeed</c>.
-    /// </summary>
     [RequireComponent(typeof(Rigidbody2D))]
     public class MovingHazard : MonoBehaviour
     {
@@ -27,7 +23,6 @@ namespace Poinpy.Gameplay
             originLocal = transform.localPosition;
         }
 
-        /// <summary>Gọi ngay sau khi đặt: <paramref name="travelUnits"/> = biên độ (units, mỗi phía) theo trục local của cha.</summary>
         public void Configure(Vector2 travelUnits, float phase01)
         {
             originLocal = transform.localPosition;

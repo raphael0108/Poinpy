@@ -3,15 +3,10 @@ using Poinpy.Core;
 
 namespace Poinpy.Run
 {
-    /// <summary>
-    /// Xếp chồng danh sách chunk cố định thành <see cref="StageLayout"/> của Intro Stage (không dùng ChunkSequencer/RNG),
-    /// rồi để <see cref="SpawnResolver"/> đặt đối tượng như ải thường.
-    /// </summary>
     public static class TutorialStageLayout
     {
         public const int Seed = 4;
 
-        /// <summary>Luật sinh dùng cho Intro Stage: không checkpoint, không ép chunk nảy tường, không tỉ lệ ngẫu nhiên.</summary>
         public static GenerationRules Rules(GameBalance balance)
         {
             var rules = balance != null ? GenerationRules.FromBalance(balance, StageType.SpeedRush) : new GenerationRules();
@@ -26,7 +21,6 @@ namespace Poinpy.Run
             return rules;
         }
 
-        /// <summary>Chunk đầu phải là Start, cuối là Top; lỗi nằm ở <see cref="StageLayout.Errors"/>.</summary>
         public static StageLayout Build(IReadOnlyList<ChunkDefinition> ordered, GenerationRules rules, int biomeIndex = 0)
         {
             var layout = new StageLayout
@@ -61,7 +55,6 @@ namespace Poinpy.Run
             return layout;
         }
 
-        /// <summary>Luật dùng để kiểm tra bằng <see cref="StageLayoutValidator"/> (Portal đúng độ cao thực tế của Intro Stage).</summary>
         public static GenerationRules ValidationRules(GameBalance balance, StageLayout layout)
         {
             var rules = Rules(balance);

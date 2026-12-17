@@ -7,7 +7,6 @@ using UnityEngine;
 
 namespace Poinpy.Editor.Art
 {
-    /// <summary>Tra sprite theo cột <c>role</c> trong sprite_roles.csv, và lấy frame của dải (strip).</summary>
     public static class SpriteRoles
     {
         public static Dictionary<string, string> LoadPaths()
@@ -45,7 +44,6 @@ namespace Poinpy.Editor.Art
             return sprite;
         }
 
-        /// <summary>Các frame của dải, ví dụ "Enemies/Slime/ENM_Slime_Idle_Strip_4f_64px.png", theo thứ tự frame.</summary>
         public static Sprite[] RequireStrip(string relativeStripPath)
         {
             var path = $"{ArtPaths.StripsRoot}/{relativeStripPath}";

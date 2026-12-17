@@ -2,10 +2,6 @@ using System.Collections.Generic;
 
 namespace Poinpy.Editor.Art
 {
-    /// <summary>
-    /// Danh sách ĐÁNH SỐ các sprite ứng viên cho icon buff + khiên. Số thứ tự cố định: 1–28 = <c>Items_Fruits</c> (hàng×7 + cột),
-    /// 29–37 = <c>Extra_v1/Items</c>, 38–43 = <c>Extra_v1/More_Effects</c>. Chọn icon bằng cách sửa số trong <c>IconChoices.csv</c>.
-    /// </summary>
     public static class IconCandidates
     {
         private static readonly string[] ExtraItems =
@@ -16,7 +12,6 @@ namespace Poinpy.Editor.Art
 
         private static List<string> all;
 
-        /// <summary>"thư mục/tên file (không .png)" tính từ <see cref="ArtPaths.ArtRoot"/>; chỉ số 0 ứng với số 1.</summary>
         public static IReadOnlyList<string> All => all ?? (all = Build());
 
         public static int Count => All.Count;
@@ -27,7 +22,6 @@ namespace Poinpy.Editor.Art
 
         public static string AssetPathOf(int number) => $"{ArtPaths.ArtRoot}/{SourceOf(number)}.png";
 
-        /// <summary>Tên ngắn in lên contact sheet, ví dụ "12 R2_C5".</summary>
         public static string Label(int number)
         {
             var source = SourceOf(number);

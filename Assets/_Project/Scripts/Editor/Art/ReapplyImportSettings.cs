@@ -4,7 +4,6 @@ using UnityEngine;
 
 namespace Poinpy.Editor.Art
 {
-    /// <summary>Ép reimport toàn bộ PNG trong Assets/Art/Poinpy (qua PoinpyAssetPostprocessor) rồi cắt dải.</summary>
     public static class ReapplyImportSettings
     {
         [MenuItem("Poinpy/Art/Reapply Import Settings", priority = 10)]

@@ -4,38 +4,26 @@ using UnityEngine;
 
 namespace Poinpy.Core
 {
-    /// <summary>
-    /// Chọn thư mục save. Chạy test (batch <c>-runTests</c> hoặc Test Runner trong editor) → thư mục riêng trong
-    /// <c>Application.temporaryCachePath</c>, KHÔNG BAO GIỜ đụng save thật ở <c>Application.persistentDataPath</c>.
-    /// </summary>
     public static class SavePaths
     {
         public const string TestFolderName = "PoinpyTestSave";
         public const string RunTestsArg = "-runTests";
 #if UNITY_EDITOR
-        /// <summary>SessionState do Poinpy.Editor.TestRunSaveGuard bật khi Test Runner bắt đầu, tắt khi xong.</summary>
         public const string EditorTestRunKey = "Poinpy.TestRunActive";
 #endif
 
-        /// <summary>Test/tool inject thư mục riêng (ưu tiên cao nhất). null = tự chọn.</summary>
         public static string DirectoryOverride { get; set; }
 
-        /// <summary>
-        /// Thư mục cố định của bản WebGL, nằm cạnh thư mục theo hash URL trong <c>/idbfs</c>. Đã phát hành thì KHÔNG đổi tên.
-        /// </summary>
         public const string WebGLFolderName = "poinpy_save_v1";
 
-        /// <summary>WebGL: <c>/idbfs/poinpy_save_v1</c> (không phụ thuộc URL trang). Nền tảng khác: <c>persistentDataPath</c>.</summary>
         public static string RealDirectory => ResolveReal(IsWebGLPlayer, Application.persistentDataPath);
 
-        /// <summary>Thư mục chứa các thư mục save theo hash URL (WebGL: <c>/idbfs</c>); null nếu không suy ra được.</summary>
         public static string WebGLSearchRoot => ParentOf(Application.persistentDataPath);
 
         public static string TestDirectory => Path.Combine(Application.temporaryCachePath, TestFolderName);
 
         public static bool IsTestRun => IsRunningTests(Environment.GetCommandLineArgs(), EditorTestRunActive);
 
-        /// <summary>Thư mục save sẽ dùng cho lần chạy này.</summary>
         public static string Current => Resolve(DirectoryOverride, IsTestRun, RealDirectory, TestDirectory);
 
         public static string Resolve(string overrideDirectory, bool isTestRun, string realDirectory, string testDirectory)
@@ -51,7 +39,6 @@ namespace Poinpy.Core
             return string.IsNullOrEmpty(root) ? persistentDataPath : root + "/" + WebGLFolderName;
         }
 
-        /// <summary>Thư mục cha, dùng dấu '/', không có '/' cuối; null nếu không có.</summary>
         public static string ParentOf(string path)
         {
             if (string.IsNullOrEmpty(path)) return null;
@@ -70,7 +57,6 @@ namespace Poinpy.Core
             return false;
         }
 
-        /// <summary>Hai đường dẫn có cùng là một file/thư mục không (so tuyệt đối, bỏ qua / \ và hoa thường).</summary>
         public static bool SamePath(string a, string b)
         {
             if (string.IsNullOrEmpty(a) || string.IsNullOrEmpty(b)) return false;

@@ -2,10 +2,6 @@ using UnityEngine;
 
 namespace Poinpy.Run
 {
-    /// <summary>
-    /// Đi kèm <see cref="ChunkMarkerAuthoring"/> trên prefab marker: kéo thả trong Scene view tự bắt dính vào giữa ô lưới
-    /// (chỉ chạy trong Editor, ngoài Play Mode). <see cref="enemyPrefab"/>: quái chỉ định (tag được tính lúc Save theo biome).
-    /// </summary>
     [ExecuteAlways]
     [RequireComponent(typeof(ChunkMarkerAuthoring))]
     public class ChunkMarkerSnap : MonoBehaviour

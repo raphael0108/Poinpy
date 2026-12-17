@@ -2,7 +2,6 @@ using UnityEngine;
 
 namespace Poinpy.Gameplay
 {
-    /// <summary>Đường bay coin tới HUD: Bezier bậc 2 (cong lên rồi hút vào icon) + easing.</summary>
     public static class CoinFlyMath
     {
         public static Vector2 Bezier(Vector2 from, Vector2 control, Vector2 to, float t)
@@ -12,7 +11,6 @@ namespace Poinpy.Gameplay
             return u * u * from + 2f * u * t * control + t * t * to;
         }
 
-        /// <summary>Điểm điều khiển: lệch vuông góc đường bay (luôn về phía trên) để đường cong dễ nhìn.</summary>
         public static Vector2 Control(Vector2 from, Vector2 to, float bend)
         {
             var mid = (from + to) * 0.5f;

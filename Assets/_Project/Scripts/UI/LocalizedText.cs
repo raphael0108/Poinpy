@@ -4,7 +4,6 @@ using UnityEngine;
 
 namespace Poinpy.UI
 {
-    /// <summary>Gắn vào TMP_Text: hiện chuỗi theo <see cref="key"/> và tự đổi khi đổi ngôn ngữ.</summary>
     [RequireComponent(typeof(TMP_Text))]
     public class LocalizedText : MonoBehaviour
     {

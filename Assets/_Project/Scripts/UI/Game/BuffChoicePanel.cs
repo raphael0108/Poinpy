@@ -9,10 +9,6 @@ using UnityEngine.UI;
 
 namespace Poinpy.UI
 {
-    /// <summary>
-    /// Màn chọn 1/3 buff sau ải 1–3: 3 thẻ to xếp dọc, chạm thẻ = chọn, không có nút bỏ qua.
-    /// Game đã đóng băng bởi <see cref="RunDirector"/>; panel chỉ hiện thẻ và báo lựa chọn.
-    /// </summary>
     public class BuffChoicePanel : MonoBehaviour
     {
         [Serializable]
@@ -33,21 +29,17 @@ namespace Poinpy.UI
         private Coroutine pickRoutine;
         private Color[] baseColors;
 
-        /// <summary>Thẻ vừa chọn (-1 = chưa chọn) – thẻ đó sáng lên + phóng nhẹ, các thẻ khác mờ đi (test).</summary>
         public int PickedIndex { get; private set; } = -1;
 
-        /// <summary>Độ mờ hiện tại của thẻ i (1 = rõ; test).</summary>
         public float CardAlpha(int index) => cards[index].button.TryGetComponent<CanvasGroup>(out var group) ? group.alpha : 1f;
 
-        /// <summary>Hệ số phóng hiện tại của thẻ i (test).</summary>
         public float CardScale(int index) => cards[index].button.transform.localScale.x;
 
         public IReadOnlyList<RoguelikeBuff> Pool => pool;
-        /// <summary>Buff đang hiện trên các thẻ (theo thứ tự thẻ).</summary>
         public IReadOnlyList<RoguelikeBuff> Shown => shown;
         public int CardCount => cards.Length;
 
-        private void OnEnable() => transform.SetAsLastSibling(); // luôn phủ lên HUD (đồng hồ, nhãn ải)
+        private void OnEnable() => transform.SetAsLastSibling();
 
         private void Awake()
         {
@@ -98,7 +90,7 @@ namespace Poinpy.UI
                 var graphic = cards[i].button.targetGraphic;
                 if (graphic != null)
                 {
-                    if (baseColors[i].a > 0f) graphic.color = baseColors[i]; // khôi phục màu gốc (lần chọn trước đã làm sáng)
+                    if (baseColors[i].a > 0f) graphic.color = baseColors[i];
                     else baseColors[i] = graphic.color;
                 }
                 cards[i].button.transform.localScale = Vector3.one;
@@ -106,15 +98,13 @@ namespace Poinpy.UI
             }
         }
 
-        /// <summary>Chọn thẻ thứ <paramref name="index"/> (nút bấm hoặc test).</summary>
         public void Pick(int index)
         {
             var callback = onPicked;
             if (callback == null || index < 0 || index >= shown.Count) return;
-            onPicked = null; // chống bấm đúp
+            onPicked = null;
             AudioManager.Play(SfxId.BuffPick);
             PickedIndex = index;
-            // Hiệu ứng chọn chạy ~buffPickSeconds (thời gian thật: game đang đứng) rồi mới báo RunDirector.
             pickRoutine = StartCoroutine(PickRoutine(index, callback));
         }
 
@@ -150,7 +140,7 @@ namespace Poinpy.UI
                 groups[i].alpha = chosen ? 1f : Mathf.Lerp(1f, feel.buffDimAlpha, u);
                 cards[i].button.transform.localScale = Vector3.one * (chosen ? Mathf.Lerp(1f, feel.buffPickScale, u) : 1f);
                 var graphic = cards[i].button.targetGraphic;
-                if (chosen && graphic != null) graphic.color = Color.Lerp(baseColors[i], Color.white, 0.5f * u); // "bật sáng"
+                if (chosen && graphic != null) graphic.color = Color.Lerp(baseColors[i], Color.white, 0.5f * u);
             }
         }
     }

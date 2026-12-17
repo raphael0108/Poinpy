@@ -2,10 +2,6 @@ using System;
 
 namespace Poinpy.Core
 {
-    /// <summary>
-    /// Số liệu một boss. Nằm trong <c>GameBalance.bosses[]</c> theo <see cref="bossId"/>
-    /// để chỉnh một chỗ; hành vi boss đọc từ đây, không hard-code.
-    /// </summary>
     [Serializable]
     public class BossBalance
     {

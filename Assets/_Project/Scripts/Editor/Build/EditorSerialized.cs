@@ -3,7 +3,6 @@ using UnityEngine;
 
 namespace Poinpy.Editor.Build
 {
-    /// <summary>Gán field [SerializeField] private của component từ Editor script.</summary>
     internal static class EditorSerialized
     {
         public static void Set(Object target, string field, Object value)

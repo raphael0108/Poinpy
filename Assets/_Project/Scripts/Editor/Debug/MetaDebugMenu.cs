@@ -8,15 +8,9 @@ using UnityEngine;
 
 namespace Poinpy.Editor.DebugTools
 {
-    /// <summary>
-    /// Công cụ thử Skin/Gacha trên save THẬT (xem <see cref="SaveDebugMenu"/>): Poinpy/Debug/Equip Skin/…, Grant All Skins,
-    /// Reset Skins, Set Pity 49, Gacha x1 / x10 (log). Đang Play: đi qua SaveSystem sống; không Play: sửa thẳng file.
-    /// </summary>
     public static class MetaDebugMenu
     {
         private const string EquipRoot = "Poinpy/Debug/Equip Skin/";
-
-        // ---------- Trang bị (cấp luôn nếu chưa có, để thử buff/hình trong trận) ----------
 
         [MenuItem(EquipRoot + "Classic_Cat", priority = 50)] private static void EquipClassic() => Equip("Classic_Cat");
         [MenuItem(EquipRoot + "Panda_Poinpy", priority = 51)] private static void EquipPanda() => Equip("Panda_Poinpy");
@@ -36,8 +30,6 @@ namespace Poinpy.Editor.DebugTools
             });
             Debug.Log($"[MetaDebugMenu] Đã cấp + trang bị {skinId}.");
         }
-
-        // ---------- Có bảo vệ: chỉ tự chạy trên save test, save thật phải xác nhận + được sao lưu ----------
 
         [MenuItem("Poinpy/Debug/Unlock All Skins (test save)", priority = 58)]
         private static void UnlockAllGuarded()
@@ -68,10 +60,6 @@ namespace Poinpy.Editor.DebugTools
             });
         }
 
-        /// <summary>
-        /// Sửa save: đang Play với save TEST (thư mục khác save thật) → sửa luôn; còn lại là save THẬT → hỏi xác nhận,
-        /// sao lưu <c>save.json</c> thành <c>.debug.bak</c> rồi mới sửa.
-        /// </summary>
         internal static void GuardedEdit(string what, Action<SaveData> edit)
         {
             var live = EditorApplication.isPlaying ? SaveSystem.Instance : null;
@@ -126,8 +114,6 @@ namespace Poinpy.Editor.DebugTools
             Debug.Log($"[MetaDebugMenu] Pity = {pulls - 1}: lượt quay kế tiếp chắc chắn Legendary.");
         }
 
-        // ---------- Gacha (in log) ----------
-
         [MenuItem("Poinpy/Debug/Gacha x1 (log)", priority = 63)]
         private static void GachaSingle() => Pull(GachaKind.Single);
 
@@ -165,9 +151,6 @@ namespace Poinpy.Editor.DebugTools
             return sb.ToString();
         }
 
-        // ---------- Giao dịch trên save thật ----------
-
-        /// <summary>Chạy <paramref name="change"/> trên save thật: true → ghi, false → bỏ (giống <see cref="SaveSystem.Transact"/>).</summary>
         private static bool Mutate(Func<SaveData, bool> change)
         {
             var live = SaveDebugMenu.LiveSave();

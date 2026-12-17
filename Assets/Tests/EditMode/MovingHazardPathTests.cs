@@ -13,7 +13,7 @@ namespace Poinpy.Tests
         public void StartsAtLeftEnd_ReachesRightEndAfterLengthOverSpeed()
         {
             var start = MovingHazardPath.Evaluate(Origin, Travel, 2f, 0f, 0f);
-            var end = MovingHazardPath.Evaluate(Origin, Travel, 2f, 2f, 0f); // đoạn dài 4u, 2u/s → 2s
+            var end = MovingHazardPath.Evaluate(Origin, Travel, 2f, 2f, 0f);
             Assert.AreEqual(8f, start.x, 1e-4f);
             Assert.AreEqual(12f, end.x, 1e-4f);
         }

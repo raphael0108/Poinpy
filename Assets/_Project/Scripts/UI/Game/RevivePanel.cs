@@ -7,7 +7,6 @@ using UnityEngine.UI;
 
 namespace Poinpy.UI
 {
-    /// <summary>Bảng hồi sinh: nền đen mờ, dòng báo theo <see cref="DeathCause"/>, đếm ngược, 3 nút.</summary>
     public class RevivePanel : MonoBehaviour
     {
         [SerializeField] private Image overlay;
@@ -34,10 +33,8 @@ namespace Poinpy.UI
             homeButton.onClick.AddListener(() => HomeClicked?.Invoke());
         }
 
-        /// <summary>Nút Hồi sinh đang bấm được (quảng cáo sẵn sàng và không bận).</summary>
         public bool ReviveInteractable => reviveButton.gameObject.activeSelf && reviveButton.interactable;
 
-        /// <summary>Nút Hồi sinh đang hiện chữ "Chưa có quảng cáo".</summary>
         public bool ShowsNoAd => !adReady;
 
         public float RingFill => countdownRing != null ? countdownRing.fillAmount : 1f;
@@ -49,7 +46,6 @@ namespace Poinpy.UI
             overlay.color = c;
             messageText.text = Localization.Get(ReviveRules.MessageKey(cause));
             reviveButton.gameObject.SetActive(canAdRevive);
-            // Hết lượt hồi sinh: không có gì để đếm ngược cho → ẩn vòng + số, thẻ co lại theo số nút còn lại.
             if (countdownRoot != null) countdownRoot.SetActive(canAdRevive);
             this.adReady = adReady;
             SetButtonsInteractable(true);
@@ -57,7 +53,6 @@ namespace Poinpy.UI
             RefreshLayout();
         }
 
-        /// <summary>Đặt chiều cao thẻ vừa các khối đang hiện (VerticalLayoutGroup bỏ qua khối bị tắt nhưng không tự đổi cỡ thẻ).</summary>
         private void RefreshLayout()
         {
             if (card == null) return;
@@ -73,14 +68,12 @@ namespace Poinpy.UI
 
         public void Hide() => gameObject.SetActive(false);
 
-        /// <param name="totalSeconds">Tổng thời gian đếm ngược (&gt; 0 → vòng tròn rút dần theo tỉ lệ còn lại).</param>
         public void SetCountdown(float secondsLeft, float totalSeconds = 0f)
         {
             countdownText.text = Mathf.CeilToInt(secondsLeft).ToString();
             if (countdownRing != null && totalSeconds > 0f) countdownRing.fillAmount = Mathf.Clamp01(secondsLeft / totalSeconds);
         }
 
-        /// <summary>Quảng cáo chưa sẵn sàng → nút Hồi sinh mờ + "Chưa có quảng cáo"; không ảnh hưởng đếm ngược / lượt quảng cáo.</summary>
         public void SetAdReady(bool value)
         {
             if (adReady == value) return;
@@ -88,7 +81,6 @@ namespace Poinpy.UI
             ApplyReviveButton();
         }
 
-        /// <summary>Khoá nút trong lúc quảng cáo đang chạy.</summary>
         public void SetButtonsInteractable(bool value)
         {
             busy = !value;

@@ -4,10 +4,6 @@ using UnityEngine.Tilemaps;
 
 namespace Poinpy.Run
 {
-    /// <summary>
-    /// Palette swap cho biome (Băng Tuyết): thang xám → gradient shadow→light. Hàm <see cref="Map"/> thuần để test;
-    /// <see cref="Sprite"/>/<see cref="Tile"/> tạo bản recolor lúc chạy (cache theo biome) nên không cần shader/URP pass riêng.
-    /// </summary>
     public static class TileRecolor
     {
         private static readonly Dictionary<string, Object> Cache = new Dictionary<string, Object>();
@@ -17,7 +13,7 @@ namespace Poinpy.Run
         public static Color Map(Color c, TileTheme t)
         {
             var lum = Mathf.Clamp01(0.299f * c.r + 0.587f * c.g + 0.114f * c.b);
-            lum = Mathf.Pow(lum, 0.8f); // đẩy sáng
+            lum = Mathf.Pow(lum, 0.8f);
             var o = Color.Lerp(t.gradientShadow, t.gradientLight, lum);
             o.a = c.a;
             return o;
@@ -50,7 +46,6 @@ namespace Poinpy.Run
             return Build(src, $"S|{key}|{src.GetInstanceID()}", key, px => MapPixels(px, t));
         }
 
-        /// <summary>Sprite trang trí đã lùi về nền (palette swap nếu có + giảm bão hoà/sáng, <see cref="DecorTone"/>), cache theo biome.</summary>
         public static Sprite DecorSprite(Sprite src, TileTheme t, string key)
         {
             if (src == null || DecorTone.IsIdentity(t)) return src;
@@ -76,7 +71,6 @@ namespace Poinpy.Run
         private static Color[] ReadPixels(Texture2D tex, int x, int y, int w, int h)
         {
             if (tex.isReadable) return tex.GetPixels(x, y, w, h);
-            // Texture không bật Read/Write: blit qua RenderTexture rồi đọc lại.
             var rt = RenderTexture.GetTemporary(tex.width, tex.height, 0, RenderTextureFormat.ARGB32);
             var prev = RenderTexture.active;
             try

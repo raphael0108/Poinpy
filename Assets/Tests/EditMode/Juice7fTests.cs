@@ -9,11 +9,8 @@ using UnityEngine;
 
 namespace Poinpy.Tests
 {
-    /// <summary>Roll-up xu, thông số chuyển cảnh, và chốt lỗi message (message Unity phải đúng chữ ký).</summary>
     public class Juice7fTests
     {
-        // "Script error: OnPreCull – The message may not have any parameters." ----------
-
         private static readonly string[] ParameterlessMessages =
         {
             "OnPreCull", "OnPreRender", "OnPostRender", "OnRenderObject", "OnWillRenderObject", "OnBecameVisible", "OnBecameInvisible",
@@ -41,7 +38,6 @@ namespace Poinpy.Tests
         [Test]
         public void MonoBehaviours_DoNotUseBuiltInCameraCallbacks_UnderUrp()
         {
-            // URP không gọi OnPreCull/OnPreRender/OnPostRender của MonoBehaviour → dùng RenderPipelineManager.begin/endCameraRendering.
             var names = new[] { "OnPreCull", "OnPreRender", "OnPostRender" };
             var found = RuntimeBehaviours().SelectMany(t => t.GetMethods(Declared).Where(m => names.Contains(m.Name)).Select(m => $"{t.Name}.{m.Name}")).ToList();
             Assert.IsEmpty(found, "Dự án dùng URP: " + string.Join(", ", found));
@@ -57,8 +53,6 @@ namespace Poinpy.Tests
             Assert.IsNotNull(shake.GetMethod("OnEndSrp", Declared), "Rung phải trả vị trí ở endCameraRendering.");
         }
 
-        // ---------- CoinRollup ----------
-
         [Test]
         public void CoinRollup_WaitsForDelay_ThenCountsUpToTarget()
         {
@@ -68,7 +62,7 @@ namespace Poinpy.Tests
             Assert.IsTrue(roll.Rolling);
             Assert.IsFalse(roll.Step(0.3f), "Còn đang chờ coin bay.");
             Assert.AreEqual(0, roll.Shown);
-            roll.Step(0.2f); // hết chờ, đếm 0.1s
+            roll.Step(0.2f);
             Assert.Greater(roll.Shown, 0);
             Assert.Less(roll.Shown, 50);
             roll.Step(1f);
@@ -117,8 +111,6 @@ namespace Poinpy.Tests
             Assert.AreEqual(90, roll.Shown, "Delay âm = không hiệu ứng (scene không có icon đích).");
             Assert.IsFalse(roll.Rolling);
         }
-
-        // ---------- FeelConfig ----------
 
         [Test]
         public void FeelConfig_WipeIsShort_AndJuiceNumbersAreSane()

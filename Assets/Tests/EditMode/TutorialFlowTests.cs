@@ -24,7 +24,7 @@ namespace Poinpy.Tests
             var flow = new TutorialFlow(Two());
             flow.Begin();
             flow.Notify(S(TutorialSignalKind.Confirm));
-            flow.Notify(S(TutorialSignalKind.Landed, 3)); // bục thấp hơn đích (Z7): không tính, không vượt
+            flow.Notify(S(TutorialSignalKind.Landed, 3));
             Assert.AreEqual(0, flow.Index);
             Assert.AreEqual(0, flow.Progress(1));
         }
@@ -45,7 +45,7 @@ namespace Poinpy.Tests
         {
             var flow = new TutorialFlow(Two(ordered: true));
             flow.Begin();
-            flow.Notify(S(TutorialSignalKind.Landed, 7)); // trước Launched: không tính
+            flow.Notify(S(TutorialSignalKind.Landed, 7));
             flow.Notify(S(TutorialSignalKind.Launched));
             Assert.AreEqual(0, flow.Index);
             flow.Notify(S(TutorialSignalKind.Landed, 7));
@@ -175,7 +175,7 @@ namespace Poinpy.Tests
             flow.StepStarted += s => started.Add((int)s.id);
             flow.Begin((int)TutorialStepId.Charges, (int)TutorialStepId.WallBounce);
             Assert.AreEqual(2, flow.Index);
-            flow.Notify(S(TutorialSignalKind.Landed, 3)); // Landed trước Launched trên không: không tính (ordered)
+            flow.Notify(S(TutorialSignalKind.Landed, 3));
             flow.Tick(10f);
             Assert.AreEqual(2, flow.Index);
             flow.Notify(S(TutorialSignalKind.Launched, -1, 0));
@@ -194,7 +194,7 @@ namespace Poinpy.Tests
         {
             var flow = new TutorialFlow(TutorialSteps.CreateDefault());
             flow.Begin((int)TutorialStepId.Charges, (int)TutorialStepId.Charges);
-            flow.Notify(S(TutorialSignalKind.Launched, -1, 1)); // phóng từ đất
+            flow.Notify(S(TutorialSignalKind.Launched, -1, 1));
             flow.Notify(S(TutorialSignalKind.Landed, 3));
             flow.Tick(10f);
             Assert.IsTrue(flow.IsRunning);
@@ -221,8 +221,6 @@ namespace Poinpy.Tests
             }
             CollectionAssert.AreEqual(new[] { false }, finishedSkipped);
         }
-
-        // ---------- Thẻ ghi chú + tự vượt bước ----------
 
         private static TutorialStepSpec Note(TutorialStepId id, float seconds = 2.5f, float minShow = 0.5f, int goalZone = -1) =>
             new TutorialStepSpec
@@ -290,7 +288,7 @@ namespace Poinpy.Tests
             var flow = new TutorialFlow(new List<TutorialStepSpec>
                 { Goal(TutorialStepId.Dive, 5), Note(TutorialStepId.Fruit, goalZone: 6), Note(TutorialStepId.Combo, goalZone: 6) }) { StrictNotes = true };
             flow.Begin();
-            flow.Notify(S(TutorialSignalKind.Landed, 6)); // vượt Dive, đã đứng ở Z6
+            flow.Notify(S(TutorialSignalKind.Landed, 6));
             Assert.AreEqual(1, flow.Index);
             flow.Tick(3f);
             Assert.AreEqual(2, flow.Index);
@@ -301,7 +299,6 @@ namespace Poinpy.Tests
         [Test]
         public void LandingAboveTheGoal_CompletesTheStep_SoTextCannotStick()
         {
-            // Lỗi gốc: nhảy vượt bục đích (Z5 → Z6) thì bước Dậm xuống không bao giờ đạt được nữa, chữ kẹt mãi.
             var started = new List<TutorialStepId>();
             var completed = new List<TutorialStepId>();
             var flow = new TutorialFlow(new List<TutorialStepSpec>
@@ -365,10 +362,10 @@ namespace Poinpy.Tests
             });
             flow.StepCompleted += s => completed.Add(s.id);
             flow.Begin();
-            flow.Notify(S(TutorialSignalKind.HeightReached, -1, 41)); // đáp bục ngang Z9: chưa vượt Hazard
+            flow.Notify(S(TutorialSignalKind.HeightReached, -1, 41));
             CollectionAssert.AreEqual(new[] { TutorialStepId.Stomp }, completed);
             Assert.AreEqual(TutorialStepId.Hazard, flow.Current.id);
-            flow.Notify(S(TutorialSignalKind.HeightReached, -1, 46)); // lên tầng Cổng, không đáp vùng bẫy
+            flow.Notify(S(TutorialSignalKind.HeightReached, -1, 46));
             CollectionAssert.AreEqual(new[] { TutorialStepId.Stomp, TutorialStepId.Hazard }, completed);
             Assert.AreEqual(TutorialStepId.Portal, flow.Current.id, "Portal vẫn phải chạm cổng.");
         }
@@ -396,7 +393,7 @@ namespace Poinpy.Tests
                 Spec(TutorialStepId.Complete, false, 0f, TutorialRequirement.Of(TutorialSignalKind.Confirm)),
             });
             flow.Begin();
-            flow.Notify(S(TutorialSignalKind.PortalReached)); // bay thẳng chạm cổng khi đang ở bước Hazard
+            flow.Notify(S(TutorialSignalKind.PortalReached));
             Assert.AreEqual(TutorialStepId.Portal, flow.Current.id);
             Assert.AreEqual(1, flow.Progress(0), "Lần chạm cổng này đã được tính cho bước Portal.");
             flow.Notify(S(TutorialSignalKind.BuffPicked));

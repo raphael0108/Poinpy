@@ -11,11 +11,6 @@ using UnityEngine;
 
 namespace Poinpy.Tests
 {
-    /// <summary>
-    /// Quái dễ nhận diện hơn trang trí. Painter (viền 1px / tô lại Bird băng + Flower đỏ thẫm), bản variant trên đĩa
-    /// (giữ bản gốc, hitbox y nguyên), prefab dùng variant + luôn có animation, trang trí lùi về nền (giảm bão hoà + tối) và QUY TẮC: trang trí không
-    /// dùng chung sprite / màu chủ đạo với bất kỳ quái nào cùng biome.
-    /// </summary>
     public class EnemyArtAndDecorTests
     {
         private const int W = 16;
@@ -52,8 +47,6 @@ namespace Poinpy.Tests
             return h;
         }
 
-        // ---------- EnemyArtPainter ----------
-
         [Test]
         public void Outline_AddsOnePixelFourWayRing_AroundSolidPixels_AndNothingElse()
         {
@@ -72,10 +65,10 @@ namespace Poinpy.Tests
         [Test]
         public void Outline_StaysInsideItsFrame_NeverBleedsIntoTheNextCell()
         {
-            const int Wide = 32; // hai frame 16×16 cạnh nhau
+            const int Wide = 32;
             var px = new Color32[Wide * H];
             for (var y = 4; y < 8; y++)
-            for (var x = 12; x < 16; x++) px[y * Wide + x] = new Color32(255, 0, 0, 255); // chạm mép phải frame 0
+            for (var x = 12; x < 16; x++) px[y * Wide + x] = new Color32(255, 0, 0, 255);
             EnemyArtPainter.Outline(px, Wide, new RectInt(0, 0, 16, 16), new Color32(0, 0, 0, 255));
             for (var y = 0; y < H; y++) Assert.AreEqual(0, px[y * Wide + 16].a, $"Frame 1 không được dính viền (hàng {y}).");
             Assert.AreEqual(255, px[5 * Wide + 11].a, "Mép trái thân có viền.");
@@ -86,7 +79,7 @@ namespace Poinpy.Tests
         {
             var px = Blank();
             Fill(px, 5, 5, 3, 3, new Color32(200, 40, 40, 255));
-            px[5 * W + 4] = new Color32(200, 40, 40, 60); // viền mờ kề thân
+            px[5 * W + 4] = new Color32(200, 40, 40, 60);
             EnemyArtPainter.Outline(px, W, Frame, new Color32(0, 0, 0, 255));
             Assert.AreEqual(255, px[5 * W + 4].a, "Pixel mờ kề thân → viền đặc.");
             Assert.AreEqual(0, px[5 * W + 4].r);
@@ -109,9 +102,9 @@ namespace Poinpy.Tests
         public void DangerFlower_PetalsGoCrimson_CentreStays_LeavesDarken()
         {
             var px = Blank();
-            px[0] = new Color32(250, 170, 220, 255); // cánh hồng nhạt
-            px[1] = new Color32(255, 214, 40, 255);  // nhụy vàng
-            px[2] = new Color32(70, 190, 90, 255);   // lá xanh
+            px[0] = new Color32(250, 170, 220, 255);
+            px[1] = new Color32(255, 214, 40, 255);
+            px[2] = new Color32(70, 190, 90, 255);
             EnemyArtPainter.DangerFlower(px, W, Frame);
 
             Color.RGBToHSV(px[0], out var h, out var s, out var v);
@@ -123,8 +116,6 @@ namespace Poinpy.Tests
         }
 
         private static float Luma(Color32 c) => EnemyArtPainter.Luminance(c);
-
-        // ---------- Bản variant trên đĩa ----------
 
         [Test]
         public void Variants_ExistForEveryEnemyStrip_SameSizeAsOriginal_OriginalsStillThere()
@@ -161,7 +152,6 @@ namespace Poinpy.Tests
                     Assert.AreEqual(hadSolid, hasSolid, original.AssetPath);
                     if (!hadSolid) continue;
 
-                    // Thân gốc: pixel đặc vẫn đặc (alpha giữ), và nếu không tô lại màu thì giống hệt.
                     var outline = 0;
                     for (var y = frame.yMin; y < frame.yMax; y++)
                     for (var x = frame.xMin; x < frame.xMax; x++)
@@ -178,7 +168,6 @@ namespace Poinpy.Tests
                     }
                     Assert.Greater(outline, 0, $"{spec.Name} {original.FileName}: không có viền.");
 
-                    // Vùng đặc chỉ nở thêm tối đa 1px mỗi phía (viền 1px) và không bao giờ co.
                     Assert.LessOrEqual(bodyAfter.xMin, bodyBefore.xMin);
                     Assert.GreaterOrEqual(bodyAfter.xMin, System.Math.Max(frame.xMin, bodyBefore.xMin - 1));
                     Assert.LessOrEqual(bodyAfter.xMax, System.Math.Min(frame.xMax, bodyBefore.xMax + 1));
@@ -237,8 +226,6 @@ namespace Poinpy.Tests
             return ColorDominance.Dominant(cell.ToArray());
         }
 
-        // ---------- Prefab quái ----------
-
         [Test]
         public void EnemyPrefabs_UseVariantSprites_AndVariantAnimators()
         {
@@ -287,8 +274,6 @@ namespace Poinpy.Tests
             }
         }
 
-        // ---------- Flower nhún ----------
-
         [Test]
         public void StationaryBob_IsNeutralAtZeroAndHalfPhase_StretchesThenSquashes_BaseStaysPut()
         {
@@ -311,8 +296,6 @@ namespace Poinpy.Tests
             StringAssert.DoesNotContain("transform.localScale = ", source.Replace("spriteRenderer.transform.localScale = ", string.Empty),
                 "Không được đổi scale root (collider/vật lý).");
         }
-
-        // ---------- Trang trí lùi về nền ----------
 
         [Test]
         public void DecorTone_DesaturatesAndDarkens_KeepsAlpha_TransparentUntouched()
@@ -356,8 +339,8 @@ namespace Poinpy.Tests
             var px = new[]
             {
                 new Color32(200, 20, 40, 255), new Color32(200, 20, 40, 255),
-                new Color32(5, 5, 8, 255),       // viền tối: bỏ
-                new Color32(20, 200, 40, 60),    // mờ: bỏ
+                new Color32(5, 5, 8, 255),
+                new Color32(20, 200, 40, 60),
             };
             var dominant = ColorDominance.Dominant(px);
             Assert.AreEqual(200f / 255f, dominant.r, 1e-3f);
@@ -397,7 +380,6 @@ namespace Poinpy.Tests
             var garden = Object.Instantiate(catalog.biomes[0]);
             try
             {
-                // Dùng chính frame Idle của Flower làm "trang trí" → trùng sprite lẫn màu.
                 var flowerIdle = garden.enemyPrefabs.First(p => p.name == "Flower").GetComponentInChildren<SpriteRenderer>().sprite;
                 garden.parallaxNear = new[] { flowerIdle };
                 garden.parallaxNearTint = Color.white;

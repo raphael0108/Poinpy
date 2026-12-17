@@ -3,7 +3,6 @@ using UnityEngine;
 
 namespace Poinpy.Gameplay
 {
-    /// <summary>Checkpoint: chạm lần đầu thì kích hoạt, đổi sprite, báo điểm hồi sinh mới.</summary>
     public class Checkpoint : MonoBehaviour
     {
         [SerializeField] private SpriteRenderer spriteRenderer;

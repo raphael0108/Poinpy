@@ -2,7 +2,6 @@ using System.Text;
 
 namespace Poinpy.Run
 {
-    /// <summary>Chữ ký ngắn (hash FNV-1a, 8 hex) của một <see cref="StageLayout"/>: cùng seed → cùng chữ ký trên mọi nền tảng.</summary>
     public static class StageSignature
     {
         public static string Of(StageLayout layout)

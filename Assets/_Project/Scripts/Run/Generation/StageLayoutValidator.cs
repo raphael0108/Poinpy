@@ -7,20 +7,14 @@ using UnityEngine;
 
 namespace Poinpy.Run
 {
-    /// <summary>
-    /// Kiểm tra một <see cref="StageLayout"/> theo luật chơi: leo được bằng phóng, item không kẹt trong đất,
-    /// luôn còn chỗ đáp, có Portal đúng độ cao, checkpoint ~50u, có đoạn nảy tường. Dùng ở EditMode test, menu Preview
-    /// và log lỗi đỏ khi chạy trong Editor/dev build.
-    /// </summary>
     public static class StageLayoutValidator
     {
         private const float Epsilon = 1e-3f;
 
-        /// <returns>Danh sách lỗi; rỗng = hợp lệ.</returns>
         public static List<string> Validate(StageLayout layout, GenerationRules rules)
         {
             var errors = new List<string>(layout.Errors);
-            if (errors.Count > 0) return errors; // sinh màn đã thất bại, các kiểm tra sau vô nghĩa
+            if (errors.Count > 0) return errors;
 
             CheckStartAndPortal(layout, rules, errors);
             CheckSurfaceGaps(layout, rules, errors);
@@ -56,7 +50,6 @@ namespace Poinpy.Run
                 errors.Add($"{where} Portal cao {height:0.#}, vượt {rules.HeightToPortal} quá {tolerance} (lệch quá nhiều).");
         }
 
-        /// <summary>Hai mặt đáp liên tiếp (theo độ cao) cách nhau ≤ maxPlatformGap: luôn leo được bằng 1 cú phóng.</summary>
         private static void CheckSurfaceGaps(StageLayout layout, GenerationRules rules, List<string> errors)
         {
             var tops = new SortedSet<int>();
@@ -74,7 +67,6 @@ namespace Poinpy.Run
             }
         }
 
-        /// <summary>Không có khe hở đúng 1 ô giữa tường và platform, hoặc giữa hai platform cùng hàng (player kẹt tại góc).</summary>
         private static void CheckNarrowGaps(StageLayout layout, List<string> errors)
         {
             var gaps = NarrowGapFinder.Find(layout.IsSolid, layout.WallLeftX, layout.WallRightX, 0, layout.TotalHeight - 1);
@@ -149,7 +141,6 @@ namespace Poinpy.Run
                 if (spawn.OccupiesSurface) occupied.Add(cell);
             }
 
-            // Quái đứng yên (Flower) chặn đường đi bộ: đoạn platform của nó phải còn thêm StationaryExtraLandingCells ô trống.
             foreach (var spawn in layout.Spawns)
             {
                 if (spawn.Kind != SpawnKind.Enemy || spawn.Behavior != EnemyBehavior.Stationary) continue;
@@ -159,7 +150,6 @@ namespace Poinpy.Run
                     errors.Add($"{where} quái đứng yên {spawn.Cell} chặn platform: chỉ còn {free} ô trống < {required}.");
             }
 
-            // Luôn còn chỗ đáp: mỗi đoạn platform có quái/bẫy còn ≥ safeLandingCells ô trống.
             var checkedRuns = new HashSet<(int, int, int)>();
             foreach (var cell in occupied)
             {

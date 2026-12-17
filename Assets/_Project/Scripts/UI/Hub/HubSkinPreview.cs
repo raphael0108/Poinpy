@@ -4,7 +4,6 @@ using UnityEngine;
 
 namespace Poinpy.UI
 {
-    /// <summary>Poinpy đang mặc ở giữa Hub, chạy Idle: lấy <see cref="SkinDefinition"/> từ <see cref="SkinCatalog"/> theo <see cref="SaveData.equippedSkin"/>.</summary>
     public class HubSkinPreview : MonoBehaviour
     {
         [SerializeField] private SpriteRenderer spriteRenderer;

@@ -5,13 +5,6 @@ using UnityEngine;
 
 namespace Poinpy.Run
 {
-    /// <summary>
-    /// Hiệu ứng thế giới của scene Tutorial, vẽ bằng strip của gói Tutorial, chạy theo thời gian thật
-    /// (vẫn nhấp nháy khi khung dừng cảnh báo bẫy làm timeScale ≈ 0):
-    /// <b>TUT_Hazard_Warning</b> nhấp trên từng bẫy suốt bước Bẫy; <b>TUT_Fruit_Collect</b> khi ăn quả; <b>TUT_Stage_Clear</b> khi chạm Cổng.
-    /// <see cref="TutorialDirector"/> gọi <see cref="Bind"/> sau khi tạo <see cref="TutorialFlow"/>. Đây là hiệu ứng hướng dẫn nên
-    /// KHÔNG bị tắt theo Chất lượng đồ hoạ. Số liệu ở <see cref="FeelConfig"/>.
-    /// </summary>
     public class TutorialWorldFx : MonoBehaviour
     {
         private const int SortingOrder = 22;
@@ -26,9 +19,9 @@ namespace Poinpy.Run
             public Sprite[] Frames;
             public float Fps;
             public float Age;
-            public float Life;          // <= 0: lặp tới khi bị gỡ
-            public float Size;          // cạnh lớn nhất của hình trong thế giới (đơn vị)
-            public Transform Follow;    // bám theo (bẫy di động)
+            public float Life;
+            public float Size;
+            public Transform Follow;
             public Collider2D FollowBounds;
         }
 
@@ -36,13 +29,10 @@ namespace Poinpy.Run
         private readonly List<Flip> warnings = new List<Flip>();
         private TutorialFlow flow;
 
-        /// <summary>Số hình cảnh báo bẫy đang hiện (test).</summary>
         public int WarningCount => warnings.Count;
 
-        /// <summary>Tổng số hiệu ứng đang chạy (cảnh báo + quả + Cổng).</summary>
         public int ActiveCount => active.Count;
 
-        /// <summary>Tổng số lần đã phát từng loại (test): quả, Cổng.</summary>
         public int FruitFxCount { get; private set; }
         public int ClearFxCount { get; private set; }
 
@@ -163,7 +153,7 @@ namespace Poinpy.Run
             if (flip.Renderer == null) return;
             var count = flip.Frames.Length;
             var index = flip.Life > 0f
-                ? Mathf.Min(count - 1, (int)(flip.Age * flip.Fps)) // chạy một lần rồi giữ frame cuối tới khi hết hạn
+                ? Mathf.Min(count - 1, (int)(flip.Age * flip.Fps))
                 : (int)(flip.Age * flip.Fps) % count;
             var sprite = flip.Frames[index];
             flip.Renderer.sprite = sprite;

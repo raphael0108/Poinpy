@@ -5,11 +5,6 @@ using UnityEngine.UI;
 
 namespace Poinpy.UI
 {
-    /// <summary>
-    /// Coin nhặt bay (Bezier ~0.4s, thời gian thật) từ chỗ nhặt tới icon xu trên HUD, tới nơi thì icon nảy (<see cref="HudView.PunchCoinIcon"/>).
-    /// Tối đa <c>FeelConfig.coinFlyMax</c> coin bay cùng lúc: nhặt dồn thì coin thừa không bay mà nảy icon ngay (gộp).
-    /// Chỉ là hiệu ứng hình – số xu trên HUD/save đã cộng sẵn bởi <see cref="StageSession"/>.
-    /// </summary>
     public class CoinFlyLayer : MonoBehaviour
     {
         private const float Bend = 0.25f;
@@ -28,10 +23,8 @@ namespace Poinpy.UI
         private Token[] tokens;
         private Camera cam;
 
-        /// <summary>Số coin đang bay (test).</summary>
         public int FlyingCount { get; private set; }
 
-        /// <summary>Tổng số coin đã bay tới icon (test).</summary>
         public int ArrivedCount { get; private set; }
 
         private void Awake()
@@ -68,7 +61,7 @@ namespace Poinpy.UI
             }
             if (free == null)
             {
-                hud.PunchCoinIcon(); // gộp
+                hud.PunchCoinIcon();
                 ArrivedCount++;
                 return;
             }
@@ -99,7 +92,7 @@ namespace Poinpy.UI
                 if (!t.Active) continue;
                 t.Age += Time.unscaledDeltaTime;
                 var u = Mathf.Clamp01(t.Age / seconds);
-                var eased = CoinFlyMath.EaseIn(u) * 0.6f + u * 0.4f; // chậm lúc đầu rồi hút vào
+                var eased = CoinFlyMath.EaseIn(u) * 0.6f + u * 0.4f;
                 t.Image.rectTransform.anchoredPosition = CoinFlyMath.Bezier(t.From, CoinFlyMath.Control(t.From, target, Bend), target, eased);
                 t.Image.rectTransform.localScale = Vector3.one * Mathf.Lerp(1f, 0.6f, u);
                 if (u < 1f) continue;

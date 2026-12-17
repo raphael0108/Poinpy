@@ -5,7 +5,6 @@ using UnityEngine;
 
 namespace Poinpy.Tests
 {
-    /// <summary>Popup "Đạt thành tựu!" nằm chờ trong hàng đợi khi có bảng toàn màn (vd. Hoàn thành!) đang mở.</summary>
     public class AchievementPopupHoldTests
     {
         private GameObject host;

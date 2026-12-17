@@ -4,11 +4,6 @@ using UnityEngine;
 
 namespace Poinpy.UI
 {
-    /// <summary>
-    /// Không khí sảnh: mây trôi chậm + hạt lấp lánh nhẹ quanh bệ. Tự dựng bằng sprite vẽ bằng code (<see cref="VfxSprites"/>), không cần art.
-    /// Chất lượng đồ hoạ Thấp: tắt cả mây lẫn hạt (hạt phụ). Props Khu Vườn cố định do <c>HubSceneBuilder</c> đặt (không nằm ở đây).
-    /// Số liệu ở <see cref="FeelConfig"/>. Chạy theo thời gian thật (sảnh không có timeScale).
-    /// </summary>
     public class HubAmbience : MonoBehaviour
     {
         private const int CloudSortingOrder = 1;
@@ -40,7 +35,6 @@ namespace Poinpy.UI
         private float halfWidth = 4f;
         private Camera cam;
 
-        /// <summary>Số mây / hạt đang hiện (test: Thấp = 0, Vừa/Cao &gt; 0).</summary>
         public int VisibleClouds { get; private set; }
         public int VisibleSparkles { get; private set; }
 
@@ -74,11 +68,10 @@ namespace Poinpy.UI
 
         private Cloud BuildCloud(int index, int count)
         {
-            // Mây pixel-art (Point, cạnh cứng) – một sprite mỗi đám, 2 kiểu xen kẽ, lật ngang cho đỡ lặp.
             var feel = FeelConfig.Current;
             var root = new GameObject("Cloud" + index).transform;
             root.SetParent(cloudRoot, false);
-            var rng = new System.Random(1000 + index); // cố định: sảnh luôn trông giống nhau
+            var rng = new System.Random(1000 + index);
             var go = new GameObject("Puff");
             go.transform.SetParent(root, false);
             var sr = go.AddComponent<SpriteRenderer>();
@@ -88,7 +81,6 @@ namespace Poinpy.UI
             var scale = feel.hubCloudScale * (0.8f + (float)rng.NextDouble() * 0.4f);
             go.transform.localScale = new Vector3(index % 3 == 1 ? -scale : scale, scale, 1f);
 
-            // Dải cao: trên đầu nhân vật, dưới thanh trên cùng (theo cỡ camera, không đè bệ / bảng tên).
             var camY = cam != null ? cam.transform.position.y : 0f;
             var ortho = cam != null ? cam.orthographicSize : 6f;
             var low = camY + ortho * feel.hubCloudBand.x;
@@ -130,7 +122,7 @@ namespace Poinpy.UI
                 var tr = clouds[i].Root;
                 var p = tr.localPosition;
                 p.x += feel.hubCloudSpeed * clouds[i].Speed * dt;
-                if (p.x > halfWidth) p.x = -halfWidth; // trôi hết màn thì quay lại bên trái
+                if (p.x > halfWidth) p.x = -halfWidth;
                 tr.localPosition = p;
             }
             VisibleClouds = clouds.Length;
@@ -158,7 +150,7 @@ namespace Poinpy.UI
                 var t = s.Age / s.Life;
                 s.Renderer.transform.position += s.Velocity * dt;
                 var c = feel.hubSparkleColor;
-                c.a *= Mathf.Sin(t * Mathf.PI); // sáng lên rồi tắt
+                c.a *= Mathf.Sin(t * Mathf.PI);
                 s.Renderer.color = c;
             }
             VisibleSparkles = active;

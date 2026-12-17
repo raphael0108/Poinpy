@@ -4,10 +4,6 @@ using UnityEngine.UI;
 
 namespace Poinpy.UI
 {
-    /// <summary>
-    /// Bảng tạm dừng: Tiếp tục / Chơi lại / Cài đặt / Về sảnh. Cài đặt là popup riêng nằm trên bảng này (game vẫn dừng):
-    /// Back/Esc đóng Cài đặt trước (<see cref="CloseSettings"/>), rồi mới tới Tạm dừng.
-    /// </summary>
     public class PausePanel : MonoBehaviour
     {
         [SerializeField] private Button resumeButton;
@@ -34,13 +30,12 @@ namespace Poinpy.UI
             settingsCloseButton.onClick.AddListener(settingsPopup.Close);
         }
 
-        private void OnDisable() => CloseSettings(); // Hide / chuyển trạng thái: Cài đặt không được mồ côi
+        private void OnDisable() => CloseSettings();
 
         public void Show() => gameObject.SetActive(true);
 
         public void Hide() => gameObject.SetActive(false);
 
-        /// <summary>Back/Esc: đóng Cài đặt nếu đang mở. true = đã đóng (bảng Tạm dừng giữ nguyên).</summary>
         public bool CloseSettings()
         {
             if (!IsSettingsOpen) return false;

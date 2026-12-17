@@ -7,7 +7,6 @@ using UnityEngine.TestTools;
 
 namespace Poinpy.Tests
 {
-    /// <summary>SaveSystem.Transact: chạy trên bản sao, chỉ thay Data + ghi một lần khi thành công.</summary>
     public class SaveTransactTests
     {
         private string dir;

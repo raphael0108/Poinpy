@@ -5,7 +5,6 @@ using UnityEngine.UI;
 
 namespace Poinpy.UI
 {
-    /// <summary>Công tắc Bật/Tắt: nền đổi sprite On/Off theo <see cref="UiSkin"/>, núm tròn trượt trái/phải.</summary>
     public class UiSwitch : MonoBehaviour, IPointerClickHandler
     {
         public const float KnobMargin = 6f;

@@ -3,7 +3,6 @@ using UnityEditor;
 
 namespace Poinpy.Editor.DebugTools
 {
-    /// <summary>Menu <c>Poinpy/Debug/Ad Mode/...</c>: chọn cách <see cref="MockAdService"/> phản hồi (lưu ở EditorPrefs, có dấu tick).</summary>
     internal static class AdDebugMenu
     {
         private const string Root = "Poinpy/Debug/Ad Mode/";

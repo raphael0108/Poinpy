@@ -3,7 +3,6 @@ using Poinpy.Core;
 
 namespace Poinpy.Gameplay
 {
-    /// <summary>Số điểm (lấy từ <see cref="GameBalance"/>).</summary>
     [Serializable]
     public readonly struct ScoreRules
     {

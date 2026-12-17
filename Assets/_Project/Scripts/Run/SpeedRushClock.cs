@@ -4,11 +4,6 @@ using UnityEngine;
 
 namespace Poinpy.Run
 {
-    /// <summary>
-    /// Đồng hồ ải Speed Rush: bật khi <see cref="GameEvents.StageStarted"/> báo ải Speed Rush, đếm theo thời gian thật
-    /// nhưng dừng khi Pause/Hồi sinh (<see cref="TimeScaleService.Paused"/>), khi fade/dựng ải và khi player đang chết.
-    /// Hết giờ → <see cref="DeathCause.TimeUp"/>; <see cref="GameFlowController"/> gọi <see cref="ExtendAfterAd"/> khi xem quảng cáo.
-    /// </summary>
     public class SpeedRushClock : MonoBehaviour
     {
         [SerializeField] private PlayerLife life;
@@ -41,11 +36,9 @@ namespace Poinpy.Run
 
             var justExpired = timer.Tick(FrameTime.UnscaledDelta);
             Publish();
-            // Còn sống mà đồng hồ đã 0 (vừa chết hết giờ rồi hồi sinh trong lúc bất tử…): chết lại.
             if (justExpired || timer.IsExpired) life.Die(DeathCause.TimeUp);
         }
 
-        /// <summary>Quảng cáo hồi sinh sau khi hết giờ: +<c>speedRushReviveBonusSeconds</c> giây (đồng hồ còn đúng bấy nhiêu).</summary>
         public void ExtendAfterAd()
         {
             if (timer == null) return;
@@ -55,7 +48,6 @@ namespace Poinpy.Run
         }
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-        /// <summary>Chỉ cho test/debug: đặt đồng hồ còn đúng <paramref name="seconds"/> giây.</summary>
         public void DebugSetRemaining(float seconds)
         {
             if (timer == null) return;

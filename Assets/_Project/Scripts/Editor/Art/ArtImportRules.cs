@@ -6,10 +6,6 @@ using UnityEngine;
 
 namespace Poinpy.Editor.Art
 {
-    /// <summary>
-    /// Quy tắc import theo thư mục (ArtImportRules.csv) + tra manifest dải.
-    /// Rule có thư mục dài nhất khớp sẽ thắng.
-    /// </summary>
     public class ArtImportRules
     {
         public const float FallbackPixelsPerUnit = 100f;
@@ -26,25 +22,15 @@ namespace Poinpy.Editor.Art
 
         public IReadOnlyList<ArtImportRule> Rules => rules;
 
-        /// <summary>
-        /// Thư mục toàn sprite UI nhỏ (icon/nút/HUD/khung) → Bilinear.
-        /// QUY TẮC: Bilinear chỉ cho icon UI nhỏ (nút, coin, vương miện, hộp bí ẩn…). Pixel-art lớn – máy Gacha, thẻ skin/thẻ gacha,
-        /// mọi thứ trong <c>Gacha_Shop/</c>, pose, quái, quả, tile, VFX – luôn Point (không mờ). Đừng thêm thư mục pixel-art lớn vào đây.
-        /// </summary>
         private static readonly string[] UiFolders =
         {
             "UI_Buttons", "HUD", "Joystick", "Popups", "Menus", "Panels", "Icons", "Extra_v1/UI_Icons",
         };
 
-        /// <summary>Tiền tố role (sprite_roles.csv) của sprite dùng làm icon UI dù nằm trong thư mục vật phẩm thế giới.</summary>
         private const string UiRolePrefix = "UI_Icon_";
 
         private HashSet<string> uiIconPaths;
 
-        /// <summary>
-        /// Sprite UI (Bilinear) hay sprite pixel-art thế giới (Point). UI = thư mục <see cref="UiFolders"/> hoặc file có role <c>UI_Icon_*</c>
-        /// (vd. vương miện, hộp bí ẩn trong thư mục vật phẩm).
-        /// </summary>
         public bool IsUiSprite(string assetPath)
         {
             var normalized = ArtPaths.Normalize(assetPath);
@@ -87,7 +73,6 @@ namespace Poinpy.Editor.Art
             return list;
         }
 
-        /// <summary>Đọc ArtImportRules.csv + 2 manifest từ đĩa.</summary>
         public static ArtImportRules Load()
         {
             var csv = ArtPaths.ReadIfExists(ArtPaths.ImportRulesCsv);
@@ -111,7 +96,6 @@ namespace Poinpy.Editor.Art
         public bool TryGetStrip(string assetPath, out StripEntry strip) =>
             strips.TryGetValue(ArtPaths.Normalize(assetPath), out strip);
 
-        /// <summary>Thông số import cho 1 PNG trong Assets/Art/Poinpy. Không bao giờ null.</summary>
         public ArtImportSettings Resolve(string assetPath)
         {
             var settings = ResolveGeometry(assetPath);
@@ -140,7 +124,6 @@ namespace Poinpy.Editor.Art
 
             if (!TryGetStrip(assetPath, out var strip))
             {
-                // Ảnh không nằm trong manifest (ví dụ ảnh tham chiếu) → Single theo rule.
                 if (Path.GetFileName(assetPath).Contains("_Strip_"))
                     Debug.LogWarning($"[ArtImportRules] {assetPath} trông như dải animation nhưng không có trong manifest.");
                 return result;

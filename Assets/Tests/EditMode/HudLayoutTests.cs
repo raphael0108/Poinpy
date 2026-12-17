@@ -8,13 +8,8 @@ using UnityEngine.SceneManagement;
 
 namespace Poinpy.Tests
 {
-    /// <summary>
-    /// HUD trong Game.unity không được chồng nhau ở các tỉ lệ dọc: mô phỏng canvas ScaleWithScreenSize (1080x1920, match 0.5)
-    /// bằng canvas WorldSpace có đúng kích thước canvas hiệu dụng rồi so các khung.
-    /// </summary>
     public class HudLayoutTests
     {
-        // Màn → canvas hiệu dụng: scale = sqrt((w/1080)*(h/1920)); canvas = màn / scale.
         [TestCase(1080, 1920)]
         [TestCase(1080, 2340)]
         [TestCase(1080, 2400)]
@@ -61,7 +56,6 @@ namespace Poinpy.Tests
                         Assert.IsFalse(rects[names[i]].Overlaps(rects[names[j]]),
                             $"{names[i]} chồng {names[j]} ở canvas {size}: {rects[names[i]]} vs {rects[names[j]]}");
 
-                // Hàng trên: cùng chiều cao, khe giữa các khung bằng nhau.
                 Assert.AreEqual(rects["CoinBox"].height, rects["ScorePlate"].height, 0.5f);
                 Assert.AreEqual(rects["CoinBox"].height, rects["PauseButton"].height, 0.5f);
                 var gapLeft = rects["ScorePlate"].xMin - rects["CoinBox"].xMax;

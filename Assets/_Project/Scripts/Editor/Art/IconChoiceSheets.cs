@@ -6,13 +6,6 @@ using UnityEngine;
 
 namespace Poinpy.Editor.Art
 {
-    /// <summary>
-    /// Contact sheet icon buff + khiên cho người dùng duyệt, và áp lựa chọn mặc định.
-    /// <c>Poinpy/Art/Build Icon Choice Sheets</c> → contact sheet ứng viên (mọi ứng viên, đánh số) +
-    /// <c>7h_icon_choices.png</c> (lựa chọn hiện tại). <c>Poinpy/Art/Apply Icon Choices</c> gán icon cho 6 buff + chip khiên HUD.
-    /// Muốn đổi icon: sửa số ở <see cref="IconChoices.CsvPath"/> rồi chạy lại hai menu này.
-    /// Batchmode: <c>-executeMethod Poinpy.Editor.Art.IconChoiceSheets.BuildBatch</c> / <c>ApplyBatch</c>.
-    /// </summary>
     public static class IconChoiceSheets
     {
         public static readonly string[] BuffIds = { "LaunchHeight", "FruitMagnet", "ExtraLife", "ExtraLaunch", "CoinBonus", "RopeRange" };
@@ -57,7 +50,7 @@ namespace Poinpy.Editor.Art
                 changed.Add(id);
             }
             AssetDatabase.SaveAssets();
-            Poinpy.Editor.Build.GameUiBuilder.ApplyToGameScene(); // chip khiên HUD (Shield) nằm trong scene Game
+            Poinpy.Editor.Build.GameUiBuilder.ApplyToGameScene();
             Debug.Log($"[IconChoiceSheets] Đã áp icon: {(changed.Count == 0 ? "không buff nào đổi" : string.Join(", ", changed))}; chip khiên HUD dựng lại.");
         }
     }

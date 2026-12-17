@@ -7,10 +7,6 @@ using UnityEngine;
 
 namespace Poinpy.UI
 {
-    /// <summary>
-    /// Chữ nổi "+10", "+Coin", "Combo x1.5" tại vị trí thế giới (pool, dùng thời gian thật): bật to (pop) rồi bay lên và mờ dần.
-    /// Quãng bay, thời gian sống, độ pop ở <see cref="FeelConfig"/>. Điểm quả tô theo màu quả, điểm dẫm quái vàng.
-    /// </summary>
     public class FloatingTextSpawner : MonoBehaviour
     {
         private const int PoolSize = 12;

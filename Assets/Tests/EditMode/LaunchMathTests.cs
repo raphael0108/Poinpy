@@ -17,7 +17,6 @@ namespace Poinpy.Tests
         [Test]
         public void SpeedForHeight_UsesEffectiveGravity()
         {
-            // gravityScale 2 → g = 19.62; cùng độ cao thì nhanh hơn √2 lần.
             Assert.AreEqual(LaunchMath.SpeedForHeight(7f, G) * 1.41421356f, LaunchMath.SpeedForHeight(7f, 2f * G), 0.001f);
         }
 

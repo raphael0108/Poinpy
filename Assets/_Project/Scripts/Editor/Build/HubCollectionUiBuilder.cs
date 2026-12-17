@@ -8,13 +8,8 @@ using UnityEngine.UI;
 
 namespace Poinpy.Editor.Build
 {
-    /// <summary>
-    /// Màn Tủ đồ và Shop của Hub: tiêu đề + Back cùng một hàng dưới top bar, lưới ô skin trong ScrollRect (cột cố định,
-    /// ô to đủ bấm). Kích thước lưới tính cho canvas hẹp nhất hỗ trợ ≈ 920px (viewport 872px).
-    /// </summary>
     internal static class HubCollectionUiBuilder
     {
-        // Hàng Back + tiêu đề nằm ngay dưới top bar (24 + 120 + 24).
         public const float RowTop = 24f + HubUiBuilder.TopBarHeight + 24f;
         public const float RowHeight = 110f;
         public const float BackWidth = 260f;
@@ -32,8 +27,6 @@ namespace Poinpy.Editor.Build
         private static readonly Color PoseBackdrop = new Color(1f, 1f, 1f, 0.06f);
         private static readonly Color Gold = new Color(1f, 0.78f, 0.2f, 1f);
         private static readonly Color DarkGold = new Color(0.85f, 0.6f, 0.1f, 1f);
-
-        // ---------- Shop ----------
 
         public static GameObject BuildShop(Transform root, IReadOnlyDictionary<string, string> roles, SkinCatalog catalog,
             RarityTheme theme, GameBalance balance, out Button back)
@@ -61,8 +54,6 @@ namespace Poinpy.Editor.Build
             return screen;
         }
 
-        // ---------- Tủ đồ ----------
-
         public static GameObject BuildWardrobe(Transform root, IReadOnlyDictionary<string, string> roles, SkinCatalog catalog,
             RarityTheme theme, GameBalance balance, out Button back)
         {
@@ -76,7 +67,6 @@ namespace Poinpy.Editor.Build
             header.offsetMin = new Vector2(HubUiBuilder.SideMargin, -(headerTop + WardrobeHeaderHeight));
             header.offsetMax = new Vector2(-HubUiBuilder.SideMargin, -headerTop);
 
-            // Trái: khung xem trước chạy Idle.
             var previewFrame = HubUiBuilder.BuildRarityFrame(header, "PreviewFrame", Vector2.one * WardrobePreviewSize, out var previewInner);
             UiFactory.Place((RectTransform)previewFrame.transform, new Vector2(0f, 1f), new Vector2(0f, -10f), Vector2.one * WardrobePreviewSize);
             var preview = UiFactory.Panel(previewInner, "Preview", Color.white, false);
@@ -87,7 +77,6 @@ namespace Poinpy.Editor.Build
             preview.raycastTarget = false;
             var flipbook = preview.gameObject.AddComponent<UiSpriteFlipbook>();
 
-            // Phải: tên, độ hiếm, buff, nút/nhãn trạng thái – xếp dọc bằng VerticalLayoutGroup.
             var info = UiFactory.Rect(header, "Info");
             info.anchorMin = Vector2.zero;
             info.anchorMax = Vector2.one;
@@ -150,9 +139,6 @@ namespace Poinpy.Editor.Build
             return screen;
         }
 
-        // ---------- Khung màn, lưới cuộn ----------
-
-        /// <summary>Nền đặc + vùng an toàn + hàng [Back][Tiêu đề]. Tiêu đề chừa lề đối xứng bằng bề rộng Back nên luôn ở giữa, không đè Back.</summary>
         internal static GameObject BuildFrameScreen(Transform parent, string name, string titleKey, out RectTransform content, out Button back)
         {
             var screen = UiFactory.Panel(parent, name, ScreenBackground, false);
@@ -179,11 +165,10 @@ namespace Poinpy.Editor.Build
             return screen.gameObject;
         }
 
-        /// <summary>ScrollRect dọc: Scroll → Viewport (RectMask2D) → Content (GridLayoutGroup, cột cố định, cao theo số hàng).</summary>
         private static RectTransform BuildGrid(Transform content, float topInset, Vector2 cell, int columns, float spacing,
             out RectTransform viewport)
         {
-            var scrollImage = UiFactory.Panel(content, "Scroll", Color.clear, false); // raycast để kéo cả ở khe giữa các ô
+            var scrollImage = UiFactory.Panel(content, "Scroll", Color.clear, false);
             var scrollRt = scrollImage.rectTransform;
             scrollRt.anchorMin = Vector2.zero;
             scrollRt.anchorMax = Vector2.one;
@@ -205,7 +190,7 @@ namespace Poinpy.Editor.Build
             layout.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
             layout.constraintCount = columns;
             layout.childAlignment = TextAnchor.UpperCenter;
-            layout.padding = new RectOffset(GridSidePadding, GridSidePadding, 20, 32); // chừa chỗ quầng sáng RarityFrame
+            layout.padding = new RectOffset(GridSidePadding, GridSidePadding, 20, 32);
             var fitter = grid.gameObject.AddComponent<ContentSizeFitter>();
             fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
@@ -220,12 +205,6 @@ namespace Poinpy.Editor.Build
             return grid;
         }
 
-        // ---------- Ô skin ----------
-
-        /// <summary>
-        /// Ô skin: [Selection viền] → RarityFrame → bên trong: pose, tối pose, khoá, tên, độ hiếm, dải đáy (giá hoặc nhãn).
-        /// Mọi khối neo theo mép trên/dưới của ô nên không chồng nhau ở bất kỳ canvas nào.
-        /// </summary>
         private static SkinCardView BuildCard(Transform parent, string name, Vector2 size, bool shop, Sprite coinIcon)
         {
             var root = UiFactory.Panel(parent, name, Color.clear, false);
@@ -243,7 +222,7 @@ namespace Poinpy.Editor.Build
             var frame = HubUiBuilder.BuildRarityFrame(root.transform, "RarityFrame", size, out var inner);
             UiFactory.Stretch((RectTransform)frame.transform);
 
-            var w = size.x - 12f; // inner = ô trừ viền 6px mỗi cạnh
+            var w = size.x - 12f;
             var h = size.y - 12f;
             var poseH = shop ? 220f : 136f;
             var poseTop = shop ? 12f : 10f;
@@ -294,7 +273,7 @@ namespace Poinpy.Editor.Build
                 priceText.fontSizeMax = 52;
                 priceText.fontSizeMin = 30;
                 UiFactory.Stretch(priceText.rectTransform);
-                priceText.rectTransform.offsetMin = new Vector2(90f, 0f); // chừa chỗ icon
+                priceText.rectTransform.offsetMin = new Vector2(90f, 0f);
                 priceText.rectTransform.offsetMax = new Vector2(-16f, 0f);
             }
 
@@ -331,7 +310,6 @@ namespace Poinpy.Editor.Build
             return view;
         }
 
-        /// <summary>Icon khoá nhỏ ở góc trên phải ô: đĩa tối bo tròn + ổ khoá vẽ bằng 4 khối (bộ art không có sprite khoá).</summary>
         private static GameObject BuildLock(Transform parent)
         {
             var plate = UiFactory.Panel(parent, "Lock", new Color(0f, 0f, 0f, 0.7f), true);

@@ -4,11 +4,6 @@ using UnityEngine.UI;
 
 namespace Poinpy.Gameplay
 {
-    /// <summary>
-    /// Lớp hiệu ứng toàn màn hình trong trận: chớp màu ngắn (chết = trắng) và vignette đỏ viền màn. Tự dựng Canvas Overlay lúc chạy
-    /// (dưới màn chuyển cảnh, trên HUD), không chặn chạm (không raycast). Chạy theo thời gian thật nên vẫn mờ dần trong hit-stop/Tạm dừng.
-    /// <see cref="FeelDirector"/> tạo và gọi. Màu + thời lượng ở <see cref="FeelConfig"/>.
-    /// </summary>
     public class ScreenFxLayer : MonoBehaviour
     {
         private const int SortingOrder = 900;
@@ -25,11 +20,9 @@ namespace Poinpy.Gameplay
         private float vignetteLeft;
         private float vignetteTotal = 1f;
 
-        /// <summary>Độ đậm hiện tại 0..1 (test).</summary>
         public float FlashAlpha => flash != null ? flash.color.a : 0f;
         public float VignetteAlpha => vignette != null ? vignette.color.a : 0f;
 
-        /// <summary>Số lần chớp / vignette đã phát (test).</summary>
         public int FlashCount { get; private set; }
         public int VignetteCount { get; private set; }
 
@@ -95,16 +88,15 @@ namespace Poinpy.Gameplay
             left -= dt;
             if (left <= 0f)
             {
-                color.a = 0f; // tắt hẳn: không để lại alpha của frame cuối (FlashAlpha/VignetteAlpha đọc được 0)
+                color.a = 0f;
                 image.color = color;
                 image.enabled = false;
                 return;
             }
-            color.a *= Mathf.Pow(left / total, exponent); // chớp tắt nhanh (mũ lớn), vignette lùi chậm hơn
+            color.a *= Mathf.Pow(left / total, exponent);
             image.color = color;
         }
 
-        /// <summary>Sprite vignette vẽ bằng code: giữa trong suốt, viền đậm dần (trắng, nhuộm màu lúc phát).</summary>
         private static Sprite Vignette()
         {
             if (vignetteSprite != null) return vignetteSprite;
@@ -121,7 +113,7 @@ namespace Poinpy.Gameplay
             {
                 var dx = (x + 0.5f) / VignetteSize * 2f - 1f;
                 var dy = (y + 0.5f) / VignetteSize * 2f - 1f;
-                var d = Mathf.Sqrt(dx * dx + dy * dy) / 1.4142f; // 0 giữa → 1 góc
+                var d = Mathf.Sqrt(dx * dx + dy * dy) / 1.4142f;
                 var a = Mathf.SmoothStep(0.35f, 1f, d);
                 pixels[y * VignetteSize + x] = new Color(1f, 1f, 1f, a);
             }

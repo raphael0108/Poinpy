@@ -6,10 +6,6 @@ using UnityEngine;
 
 namespace Poinpy.Editor.Audio
 {
-    /// <summary>
-    /// Menu <c>Poinpy/Audio/…</c>: sinh âm thanh placeholder, dựng mixer, dựng bảng <see cref="AudioLibrary"/>, tạo <see cref="FeelConfig"/>.
-    /// Batchmode: <c>-executeMethod Poinpy.Editor.Audio.AudioBuild.BuildAllBatch</c>.
-    /// </summary>
     public static class AudioBuild
     {
         [MenuItem("Poinpy/Audio/Build All Audio", priority = 40)]
@@ -42,7 +38,6 @@ namespace Poinpy.Editor.Audio
             Debug.Log($"[Poinpy] Audio: {library.sfx.Length} SFX + {library.music.Length} nhạc, mixer {(mixer != null ? "OK" : "THIẾU")}.");
         }
 
-        /// <summary>Tạo FeelConfig nếu thiếu (không ghi đè giá trị đã chỉnh).</summary>
         public static FeelConfig EnsureFeelConfig()
         {
             var config = AssetDatabase.LoadAssetAtPath<FeelConfig>(FeelConfig.AssetPath);
@@ -54,7 +49,6 @@ namespace Poinpy.Editor.Audio
             return config;
         }
 
-        /// <summary>Ghi WAV placeholder cho mọi SfxId / MusicId vào Audio/Placeholder/ (chỉ ghi khi nội dung đổi → không reimport thừa).</summary>
         public static void GeneratePlaceholders()
         {
             Directory.CreateDirectory(AudioPaths.Placeholder);

@@ -74,7 +74,6 @@ namespace Poinpy.Tests
                 Assert.GreaterOrEqual(s.Columns * s.Rows, s.Frames, s.AssetPath);
             }
 
-            // 8 skin × 16 dải player, 8 quái × 5, 3 boss × 6.
             Assert.AreEqual(128, list.Count(s => s.AssetPath.Contains("/Animation_Strips/Player/")));
             Assert.AreEqual(40, list.Count(s => s.AssetPath.Contains("/Animation_Strips/Enemies/")));
             Assert.AreEqual(18, list.Count(s => s.AssetPath.Contains("/Animation_Strips/Bosses/")));

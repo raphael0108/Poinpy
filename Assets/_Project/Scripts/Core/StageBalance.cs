@@ -2,7 +2,6 @@ using System;
 
 namespace Poinpy.Core
 {
-    /// <summary>Số liệu 1 loại ải: độ cao tới Portal và tỷ lệ spawn (% quả / quái / bẫy).</summary>
     [Serializable]
     public class StageBalance
     {

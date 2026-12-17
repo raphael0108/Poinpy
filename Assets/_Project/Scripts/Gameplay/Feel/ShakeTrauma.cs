@@ -2,7 +2,6 @@ using UnityEngine;
 
 namespace Poinpy.Gameplay
 {
-    /// <summary>Rung kiểu "trauma": mỗi cú va chạm cộng trauma (0..1), giảm tuyến tính; độ lệch = maxOffset × trauma² × nhiễu Perlin.</summary>
     public sealed class ShakeTrauma
     {
         public float Trauma { get; private set; }
@@ -13,7 +12,6 @@ namespace Poinpy.Gameplay
 
         public void Clear() => Trauma = 0f;
 
-        /// <summary>Độ lệch (units) tại thời điểm <paramref name="time"/>; 0 khi hết trauma.</summary>
         public Vector2 Offset(float maxOffset, float frequency, float time)
         {
             if (Trauma <= 0f) return Vector2.zero;

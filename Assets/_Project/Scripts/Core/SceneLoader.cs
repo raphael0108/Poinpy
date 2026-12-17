@@ -4,10 +4,8 @@ using UnityEngine.SceneManagement;
 
 namespace Poinpy.Core
 {
-    /// <summary>Chuyển scene theo <see cref="SceneId"/>. Chỉ một lần load tại một thời điểm.</summary>
     public static class SceneLoader
     {
-        /// <summary>Thứ tự scene trong Build Settings.</summary>
         public static readonly SceneId[] BuildOrder = { SceneId.Boot, SceneId.Hub, SceneId.Game, SceneId.Tutorial };
 
         public const string ScenesFolder = "Assets/_Project/Scenes";
@@ -18,7 +16,6 @@ namespace Poinpy.Core
 
         public static string GetScenePath(SceneId id) => $"{ScenesFolder}/{GetSceneName(id)}.unity";
 
-        /// <summary>Đường dẫn scene (Assets/…/Boot.unity) → <see cref="SceneId"/>; false nếu không phải scene của game.</summary>
         public static bool TryGetSceneId(string scenePath, out SceneId id)
         {
             id = SceneId.Boot;
@@ -52,7 +49,6 @@ namespace Poinpy.Core
             IsLoading = true;
             GameEvents.RaiseSceneLoadStarted(id);
 
-            // Mọi chuyển scene dùng chung một kiểu wipe: đóng màn → load → mở màn.
             SceneTransition.Ensure().LoadScene(id, () =>
             {
                 IsLoading = false;

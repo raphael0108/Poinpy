@@ -13,11 +13,6 @@ using UnityEngine;
 
 namespace Poinpy.Editor.Build
 {
-    /// <summary>
-    /// Menu <c>Poinpy/Build/Skin Data</c>: tạo/cập nhật 8 <see cref="SkinDefinition"/>, <see cref="SkinCatalog"/>,
-    /// <see cref="RarityTheme"/>. Asset đã có được ghi đè TẠI CHỖ (giữ GUID).
-    /// Độ hiếm lấy từ <c>GameBalance.skinRarities</c> (nguồn sự thật); art lấy theo quy ước tên thư mục.
-    /// </summary>
     public static class SkinDataBuilder
     {
         public const string SkinsDir = "Assets/_Project/Data/Skins";
@@ -27,7 +22,6 @@ namespace Poinpy.Editor.Build
         private const string RevealDir = ArtPaths.ArtRoot + "/Gacha_Shop/Reveal";
         private const int RevealFrameCount = 10;
 
-        /// <summary>Số thứ tự trong tên file Pose_0N_/Card_0N_.</summary>
         private static readonly string[] ArtOrder =
         {
             "Classic_Cat", "Sakura_Cat", "Galaxy_Cat", "Golden_King", "Panda_Poinpy", "Dino_Poinpy", "Devil_Poinpy", "Angel_Poinpy",
@@ -40,7 +34,6 @@ namespace Poinpy.Editor.Build
             Debug.Log("[SkinDataBuilder] Xong: 8 SkinDefinition + SkinCatalog + RarityTheme (Assets/_Project/Data/{Skins,UI}).");
         }
 
-        /// <summary>Batchmode: <c>-executeMethod Poinpy.Editor.Build.SkinDataBuilder.BuildAllBatch</c>.</summary>
         public static void BuildAllBatch() => BuildAll();
 
         public static void BuildAll()
@@ -121,7 +114,6 @@ namespace Poinpy.Editor.Build
             };
         }
 
-        /// <summary>Gán catalog vào Bootstrap (Boot.unity) và GameContext (Game.unity) – chỉ đổi 1 field, không dựng lại scene.</summary>
         private static void AssignToScenes(SkinCatalog catalog)
         {
             var active = SceneManager_ActivePath();
@@ -130,7 +122,6 @@ namespace Poinpy.Editor.Build
                 var path = SceneLoader.GetScenePath(id);
                 if (!File.Exists(path)) continue;
                 var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
-                // OpenScene(Single) dọn asset không còn tham chiếu → nạp lại catalog.
                 catalog = AssetDatabase.LoadAssetAtPath<SkinCatalog>(SkinCatalog.AssetPath);
                 var changed = false;
                 foreach (var root in scene.GetRootGameObjects())

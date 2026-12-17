@@ -5,7 +5,6 @@ using UnityEngine;
 
 namespace Poinpy.UI
 {
-    /// <summary>Tên + độ hiếm (RarityFrame) + khung buff của skin đang mặc ở màn Home. Cập nhật khi save đổi.</summary>
     public class HubSkinInfo : MonoBehaviour
     {
         [SerializeField] private TMP_Text nameText;

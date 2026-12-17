@@ -6,7 +6,6 @@ using UnityEngine;
 
 namespace Poinpy.Tests
 {
-    /// <summary>Map Chất lượng đồ hoạ (thuần), migrate save v1 → v2 (mặc định Vừa), khung dừng hướng dẫn trong TimeScaleRules, PopupFit.</summary>
     public class GraphicsQualityTests
     {
         private FeelConfig feel;
@@ -61,7 +60,6 @@ namespace Poinpy.Tests
         [Test]
         public void Migrate_V1Save_ResetsQualityToMedium_AndBumpsVersion()
         {
-            // Save v1 cũ: mặc định cũ là 2 (Cao), chưa từng có UI chọn.
             var data = JsonUtility.FromJson<SaveData>("{\"version\":1,\"coins\":5,\"settings\":{\"language\":\"en\",\"graphicsQuality\":2}}");
             Assert.IsTrue(SaveMigrator.Migrate(data));
             Assert.AreEqual(GraphicsQuality.Medium, data.settings.graphicsQuality);

@@ -5,10 +5,6 @@ using UnityEngine;
 
 namespace Poinpy.Meta
 {
-    /// <summary>
-    /// Danh sách thành tựu + số thưởng, đọc từ <c>Resources/Achievements.csv</c> (Assets/_Project/Data/Resources) – MỘT chỗ để chỉnh số,
-    /// không cần dựng lại scene. Cột: <c>id,stat,threshold,reward</c> (dòng bắt đầu bằng # là chú thích). Dòng sai bị bỏ và ghi vào danh sách lỗi.
-    /// </summary>
     public sealed class AchievementTable
     {
         public const string ResourceName = "Achievements";
@@ -30,7 +26,6 @@ namespace Poinpy.Meta
             return null;
         }
 
-        /// <summary>Bảng hiện hành (nạp lần đầu từ Resources). Thiếu file → bảng rỗng + cảnh báo.</summary>
         public static AchievementTable Current
         {
             get
@@ -45,7 +40,6 @@ namespace Poinpy.Meta
             }
         }
 
-        /// <summary>Test/tool thay bảng (null = nạp lại từ Resources lần sau).</summary>
         public static void SetCurrent(AchievementTable table) => current = table;
 
         public static AchievementTable Parse(string csv, List<string> problems = null)
@@ -62,7 +56,7 @@ namespace Poinpy.Meta
                 if (!headerSeen)
                 {
                     headerSeen = true;
-                    if (cells[0].Trim().Equals("id", StringComparison.OrdinalIgnoreCase)) continue; // dòng tiêu đề
+                    if (cells[0].Trim().Equals("id", StringComparison.OrdinalIgnoreCase)) continue;
                 }
 
                 var where = $"dòng {i + 1}";

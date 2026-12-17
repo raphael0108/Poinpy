@@ -14,7 +14,6 @@ namespace Poinpy.Editor.Audio
         Noise,
     }
 
-    /// <summary>Một nốt/đoạn âm: sóng, tần số đầu→cuối (Hz), độ dài + độ trễ (giây), âm lượng.</summary>
     public readonly struct Segment
     {
         public readonly Wave Wave;
@@ -37,16 +36,10 @@ namespace Poinpy.Editor.Audio
         public float End => Delay + Duration;
     }
 
-    /// <summary>
-    /// Bộ tổng hợp kiểu sfxr/chiptune cho âm thanh placeholder: sóng vuông/răng cưa/sin/tam giác/nhiễu + envelope, có seed
-    /// (cùng id → cùng kết quả). Thay bằng file thật (Kenney CC0…) bằng cách kéo vào <see cref="AudioLibrary"/>.
-    /// </summary>
     public static class PlaceholderSynth
     {
         public const int SfxRate = 22050;
         public const int MusicRate = 16000;
-
-        // ---------- SFX ----------
 
         public static IReadOnlyList<Segment> SfxRecipe(SfxId id)
         {
@@ -109,7 +102,6 @@ namespace Poinpy.Editor.Audio
 
         public static float[] RenderSfx(SfxId id) => Render(SfxRecipe(id), SfxRate, (int)id + 1, 0.05f);
 
-        /// <summary>Trộn các đoạn vào một buffer mono, chuẩn hoá đỉnh ≤ 0.9.</summary>
         public static float[] Render(IReadOnlyList<Segment> segments, int rate, int seed, float tail)
         {
             var end = 0f;
@@ -141,7 +133,7 @@ namespace Poinpy.Editor.Audio
                     case Wave.Sine: sample = (float)Math.Sin(phase * Math.PI * 2.0); break;
                     case Wave.Triangle: sample = (float)(Math.Abs(phase * 4.0 - 2.0) - 1.0); break;
                     default:
-                        if (i % 4 == 0) noise = (float)(rng.NextDouble() * 2.0 - 1.0); // nhiễu hạ tần: bớt chói
+                        if (i % 4 == 0) noise = (float)(rng.NextDouble() * 2.0 - 1.0);
                         sample = noise;
                         break;
                 }
@@ -149,7 +141,6 @@ namespace Poinpy.Editor.Audio
             }
         }
 
-        /// <summary>Attack ngắn (không click) + giảm dần về 0 ở cuối.</summary>
         private static float Envelope(int i, int length, int rate)
         {
             var attack = Math.Min(length / 4, (int)(0.004f * rate));
@@ -167,9 +158,6 @@ namespace Poinpy.Editor.Audio
             for (var i = 0; i < buffer.Length; i++) buffer[i] *= gain;
         }
 
-        // ---------- Nhạc ----------
-
-        /// <summary>Nhạc placeholder: vòng ngắn đủ số ô nhịp nguyên (lặp liền mạch) hoặc jingle.</summary>
         public static float[] RenderMusic(MusicId id)
         {
             switch (id)
@@ -195,10 +183,8 @@ namespace Poinpy.Editor.Audio
             {
                 var barStart = bar * stepsPerBar * eighth;
                 var bassNote = bassRoots[bar % bassRoots.Length];
-                // Bass: nốt dài ở nhịp 1 và 3.
                 segments.Add(new Segment(bass, Semitone(root / 2f, bassNote), Semitone(root / 2f, bassNote), beat * 1.8f, barStart, 0.55f));
                 segments.Add(new Segment(bass, Semitone(root / 2f, bassNote), Semitone(root / 2f, bassNote), beat * 1.8f, barStart + beat * 2f, 0.5f));
-                // Arpeggio: mỗi móc đơn một nốt.
                 for (var step = 0; step < stepsPerBar; step++)
                 {
                     var semis = arp[(bar * stepsPerBar + step) % arp.Length] + bassNote;
@@ -222,9 +208,6 @@ namespace Poinpy.Editor.Audio
             return Render(segments, MusicRate, 21, 0.1f);
         }
 
-        // ---------- WAV ----------
-
-        /// <summary>WAV PCM 16-bit mono.</summary>
         public static byte[] ToWav16(float[] samples, int rate)
         {
             using (var stream = new MemoryStream())

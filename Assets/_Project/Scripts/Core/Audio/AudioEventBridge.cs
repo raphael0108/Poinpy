@@ -4,11 +4,6 @@ using UnityEngine.UI;
 
 namespace Poinpy.Core
 {
-    /// <summary>
-    /// Nghe <see cref="GameEvents"/> (+ <see cref="UiButtonFeedback.Clicked"/>) rồi gọi <see cref="AudioManager"/> – code gameplay không tự gọi âm thanh.
-    /// Nhạc: SceneLoaded → nhạc scene; StageStarted → Boss/Gameplay (cùng bản = không phát lại); RunEnded → jingle thắng/thua.
-    /// Cùng GameObject với <see cref="AudioManager"/> (Boot, DontDestroyOnLoad).
-    /// </summary>
     [RequireComponent(typeof(AudioManager))]
     public class AudioEventBridge : MonoBehaviour
     {
@@ -64,8 +59,6 @@ namespace Poinpy.Core
             UiButtonFeedback.Clicked -= OnUiClicked;
         }
 
-        // ---------- Nhạc ----------
-
         private void OnSceneLoaded(SceneId scene)
         {
             comboCount = 1;
@@ -78,8 +71,6 @@ namespace Poinpy.Core
             audioManager.PlayMusic(MusicRules.ForStage(type));
 
         private void OnRunEnded(bool won) => audioManager.PlayMusic(won ? MusicId.WinJingle : MusicId.LoseJingle);
-
-        // ---------- SFX gameplay ----------
 
         private void OnLaunched(bool fromGround) => audioManager.PlaySfx(fromGround ? SfxId.Launch : SfxId.LaunchAir);
 
@@ -118,15 +109,12 @@ namespace Poinpy.Core
 
         private void OnPortal() => audioManager.PlaySfx(SfxId.Portal);
 
-        /// <summary>Mỗi giây trong 10s cuối (sự kiện chỉ bắn khi số giây đổi): tích tắc; ≤ ngưỡng khẩn cấp dùng tiếng cao/gắt hơn.</summary>
         private void OnTimer(float remainingSeconds, bool warning)
         {
             if (!warning || remainingSeconds <= 0f) return;
             var urgent = TimerWarningRules.IsUrgent(remainingSeconds, FeelConfig.Current.timerUrgentSeconds);
             audioManager.PlaySfx(urgent ? SfxId.TimerTickUrgent : SfxId.TimerTick);
         }
-
-        // ---------- UI ----------
 
         private void OnUiClicked(Button button) => audioManager.PlaySfx(SfxId.UiClick);
     }

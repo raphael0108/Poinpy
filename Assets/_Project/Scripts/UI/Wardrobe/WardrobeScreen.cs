@@ -6,10 +6,6 @@ using UnityEngine.UI;
 
 namespace Poinpy.UI
 {
-    /// <summary>
-    /// Tủ đồ: xem trước skin đang chọn chạy Idle + tên + độ hiếm + buff, nút Trang bị / nhãn Đang mặc / Chưa sở hữu,
-    /// lưới 8 ô (chưa sở hữu = tối + khoá). Mở màn thì chọn sẵn skin đang mặc.
-    /// </summary>
     public class WardrobeScreen : MonoBehaviour
     {
         [SerializeField] private SkinCardView[] cards;
@@ -121,7 +117,7 @@ namespace Poinpy.UI
         {
             var save = SaveSystem.Instance;
             if (save == null || string.IsNullOrEmpty(selectedId)) return;
-            save.TryEquipSkin(Catalog, selectedId); // Changed → Refresh + bệ Hub đổi ngay
+            save.TryEquipSkin(Catalog, selectedId);
         }
     }
 }

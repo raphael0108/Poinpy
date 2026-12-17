@@ -4,11 +4,6 @@ using UnityEngine;
 
 namespace Poinpy.Run
 {
-    /// <summary>
-    /// Bản thiết kế một ải sau khi sinh: ô Ground, tường, đối tượng, vị trí xuất phát / checkpoint / Portal
-    /// (toạ độ ô thế giới, x trong lòng màn từ <see cref="MinX"/> tới <see cref="MaxX"/>). Thuần dữ liệu;
-    /// <c>StageBuilder</c> biến nó thành tilemap + prefab.
-    /// </summary>
     public class StageLayout
     {
         private readonly HashSet<Vector2Int> ground = new HashSet<Vector2Int>();
@@ -22,7 +17,6 @@ namespace Poinpy.Run
         public readonly List<LayoutCell> Ground = new List<LayoutCell>();
         public readonly List<LayoutSpawn> Spawns = new List<LayoutSpawn>();
         public readonly List<ChunkPlacement> Placements = new List<ChunkPlacement>();
-        /// <summary>Lỗi sinh màn (rỗng = ổn). Validator kiểm thêm luật nội dung.</summary>
         public readonly List<string> Errors = new List<string>();
 
         public int ChunkWidthCells => MaxX - MinX + 1;
@@ -39,7 +33,6 @@ namespace Poinpy.Run
 
         public bool IsWall(Vector2Int cell) => cell.x == WallLeftX || cell.x == WallRightX;
 
-        /// <summary>Ô đặc: Ground hoặc tường (tường suốt chiều cao màn).</summary>
         public bool IsSolid(Vector2Int cell) => IsWall(cell) || ground.Contains(cell);
 
         public LayoutSpawn FirstSpawn(SpawnKind kind)
@@ -55,7 +48,6 @@ namespace Poinpy.Run
                 if (s.Kind == kind) yield return s;
         }
 
-        /// <summary>y chân player lúc xuất phát; NaN nếu chưa có PlayerStart.</summary>
         public float StartY
         {
             get
@@ -65,7 +57,6 @@ namespace Poinpy.Run
             }
         }
 
-        /// <summary>Độ cao Portal so với điểm xuất phát (units); NaN nếu thiếu Portal/PlayerStart.</summary>
         public float PortalHeight
         {
             get

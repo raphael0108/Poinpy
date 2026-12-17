@@ -3,7 +3,6 @@ using UnityEngine;
 
 namespace Poinpy.Gameplay
 {
-    /// <summary>Fruit Coin (trigger): coin trực tiếp, không cộng điểm. Hình xoay do <see cref="SpriteFlipbook"/>.</summary>
     public class CoinPickup : MonoBehaviour, IMagnetic
     {
         private bool collected;

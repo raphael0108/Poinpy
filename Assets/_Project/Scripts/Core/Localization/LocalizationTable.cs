@@ -4,11 +4,6 @@ using System.Text;
 
 namespace Poinpy.Core
 {
-    /// <summary>
-    /// Bảng chuỗi đọc từ CSV: dòng đầu là <c>key,vi,en,...</c>; mỗi dòng sau là một chuỗi.
-    /// Hỗ trợ ô trong ngoặc kép (có dấu phẩy, <c>""</c> = một dấu kép), CRLF, dòng trống và dòng bắt đầu bằng <c>#</c>.
-    /// Chuỗi <c>\n</c> (hai ký tự) trong ô được đổi thành xuống dòng.
-    /// </summary>
     public class LocalizationTable
     {
         private readonly Dictionary<string, Dictionary<string, string>> byLanguage =

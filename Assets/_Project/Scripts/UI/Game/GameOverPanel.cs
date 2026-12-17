@@ -6,7 +6,6 @@ using UnityEngine.UI;
 
 namespace Poinpy.UI
 {
-    /// <summary>Game Over: tổng điểm, coin nhận được, Chơi lại / Về sảnh.</summary>
     public class GameOverPanel : MonoBehaviour
     {
         [SerializeField] private TMP_Text scoreText;

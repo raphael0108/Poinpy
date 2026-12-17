@@ -8,7 +8,6 @@ using UnityEngine;
 
 namespace Poinpy.Tests
 {
-    /// <summary>Bảng xếp hạng cục bộ (top 10), PlayerStats, bảng thành tựu (CSV), tracker, ghi sổ cuối run, migrate save v2 → v3.</summary>
     public class LeaderboardAchievementTests
     {
         private static LeaderboardEntry Entry(int score, long ticks = 1, int biome = 0, bool won = false, string skin = "Classic_Cat") =>
@@ -17,8 +16,6 @@ namespace Poinpy.Tests
         private static AchievementTable Table(string csv) => AchievementTable.Parse(csv);
 
         private static bool NotLegendary(string id) => false;
-
-        // ---------- LocalLeaderboard ----------
 
         [Test]
         public void Submit_KeepsDescendingOrder_AndReturnsRank()
@@ -117,8 +114,6 @@ namespace Poinpy.Tests
             Assert.IsFalse(LocalLeaderboard.Repair(data), "Đã sạch thì không đổi nữa.");
         }
 
-        // ---------- PlayerStats ----------
-
         [Test]
         public void PlayerStats_Add_SumsCounters_MaxesBests_OrsBossMask()
         {
@@ -142,8 +137,6 @@ namespace Poinpy.Tests
             a.Add(new PlayerStats { fruits = 10 });
             Assert.AreEqual(int.MaxValue, a.fruits);
         }
-
-        // ---------- AchievementTable ----------
 
         [Test]
         public void Table_Parse_ReadsRows_SkipsCommentsAndHeader_ReportsBadRows()
@@ -180,8 +173,6 @@ namespace Poinpy.Tests
                 Assert.IsTrue(strings.TryGet(language, key, out _), $"Thiếu {key} ({language})");
         }
 
-        // ---------- AchievementTracker ----------
-
         private static readonly AchievementTable Sample = Table(
             "id,stat,threshold,reward\n" +
             "f,Fruits,10,100\ns,Stomps,3,50\nc,BestCombo,5,70\nh,BestHeight,300,300\nb,BiomesUnlocked,2,200\nboss,BossBiomesCleared,3,1000\n" +
@@ -195,7 +186,7 @@ namespace Poinpy.Tests
             data.stats.bestHeight = 120.6f;
             data.stats.bossBiomeMask = 0b101;
             data.unlockedBiomeCount = 2;
-            data.ownedSkins.AddRange(new[] { "Golden_King", "Golden_King", "Panda_Poinpy" }); // trùng không đếm hai lần
+            data.ownedSkins.AddRange(new[] { "Golden_King", "Golden_King", "Panda_Poinpy" });
             var pending = new PlayerStats { fruits = 3, bestHeight = 301f, bestCombo = 6, bossBiomeMask = 0b010 };
 
             Assert.AreEqual(7, AchievementTracker.Value(AchievementStat.Fruits, data, pending, NotLegendary));
@@ -226,7 +217,7 @@ namespace Poinpy.Tests
             Assert.IsTrue(first.Any(d => d.Id == "f"));
             Assert.IsTrue(AchievementTracker.IsUnlocked(data, "f"));
             Assert.IsEmpty(AchievementTracker.Unlock(data, null, Sample, NotLegendary), "Lần hai không mở lại.");
-            data.stats.fruits = 0; // tiến độ giảm (save sửa tay) – đã đạt vẫn giữ
+            data.stats.fruits = 0;
             Assert.IsTrue(AchievementTracker.IsUnlocked(data, "f"));
         }
 
@@ -282,8 +273,6 @@ namespace Poinpy.Tests
             AchievementTracker.TryClaim(data, Sample, "f", out _);
             Assert.AreEqual(before - 1, AchievementTracker.ClaimableCount(data, Sample));
         }
-
-        // ---------- RunRecorder ----------
 
         [Test]
         public void RunRecorder_Apply_RecordsRun_LeaderboardAndFirstRunAchievement()
@@ -349,8 +338,6 @@ namespace Poinpy.Tests
             Assert.AreEqual(-1, result.Rank);
             Assert.AreEqual(0L, data.lastRunTicks);
         }
-
-        // ---------- Save ----------
 
         [Test]
         public void SaveVersion2_Migrates_ToV3_WithEmptyNewFields()

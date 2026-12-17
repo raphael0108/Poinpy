@@ -1,6 +1,5 @@
 namespace Poinpy.Meta
 {
-    /// <summary>Một dòng buff: <see cref="Value"/> là số thay cho {0}: phần trăm cho Coin/Height, số nguyên cho Launch/Shield.</summary>
     public readonly struct SkinBuffLine
     {
         public readonly SkinBuffKind Kind;

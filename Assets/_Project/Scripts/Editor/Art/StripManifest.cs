@@ -6,10 +6,6 @@ using UnityEngine;
 
 namespace Poinpy.Editor.Art
 {
-    /// <summary>
-    /// Đọc Strips_Manifest.csv (đường dẫn tính từ Animation_Strips/) và Tutorial_Animation_Manifest.csv
-    /// (khớp file theo tiền tố "&lt;asset&gt;_Strip_").
-    /// </summary>
     public static class StripManifest
     {
         public static List<StripEntry> ParseStrips(string csv, string stripsRoot)
@@ -39,7 +35,6 @@ namespace Poinpy.Editor.Art
             return list;
         }
 
-        /// <param name="stripFiles">Asset path các PNG trong thư mục tutorial strips.</param>
         public static List<StripEntry> ParseTutorial(string csv, IEnumerable<string> stripFiles)
         {
             var files = new List<string>(stripFiles);
@@ -74,7 +69,6 @@ namespace Poinpy.Editor.Art
             return list;
         }
 
-        /// <summary>Đọc cả hai manifest từ đĩa (đường dẫn tương đối gốc project).</summary>
         public static List<StripEntry> LoadAll()
         {
             var result = new List<StripEntry>();

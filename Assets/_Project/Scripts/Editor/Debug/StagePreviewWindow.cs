@@ -9,10 +9,6 @@ using UnityEngine.SceneManagement;
 
 namespace Poinpy.Editor.DebugTools
 {
-    /// <summary>
-    /// <c>Poinpy/Debug/Preview Stage…</c>: chọn biome / ải / seed → sinh + dựng ải vào một scene tạm (cộng thêm, không lưu),
-    /// chạy <see cref="StageLayoutValidator"/> và hiện chữ ký layout (cùng seed phải ra cùng chữ ký).
-    /// </summary>
     public class StagePreviewWindow : EditorWindow
     {
         private const string PreviewSceneName = "StagePreview (tạm, không lưu)";
@@ -42,7 +38,6 @@ namespace Poinpy.Editor.DebugTools
 
             using (new EditorGUILayout.HorizontalScope())
             {
-                // Mở/lưu scene trong OnGUI làm hỏng layout IMGUI → dời sang delayCall.
                 if (GUILayout.Button("Dựng ải")) EditorApplication.delayCall += () => Build(catalog, pool);
                 if (GUILayout.Button("Seed ngẫu nhiên"))
                 {
@@ -89,11 +84,6 @@ namespace Poinpy.Editor.DebugTools
             SceneView.lastActiveSceneView?.Frame(new Bounds(new Vector3(0f, result.WorldMaxY * 0.5f, 0f), new Vector3(14f, result.WorldMaxY, 1f)), true);
         }
 
-        /// <summary>
-        /// Unity không cho tạo scene cộng thêm khi đang có scene Untitled (chưa lưu) – trước đây ném InvalidOperationException.
-        /// Hỏi người dùng: mở scene Game (lưu thay đổi nếu muốn) hoặc lưu scene Untitled, hay huỷ.
-        /// </summary>
-        /// <returns>true nếu không còn scene Untitled và có thể dựng preview.</returns>
         private static bool EnsureNoUntitledScene()
         {
             if (!HasUntitledScene()) return true;

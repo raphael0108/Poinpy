@@ -8,7 +8,6 @@ using UnityEngine;
 
 namespace Poinpy.Tests
 {
-    /// <summary>Dữ liệu 11 bước (2 thẻ ghi chú + màn kết) + 5 bài + chuỗi vi/en.</summary>
     public class TutorialCatalogTests
     {
         private static readonly string[] Langs = { SaveSettings.LanguageVi, SaveSettings.LanguageEn };

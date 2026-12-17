@@ -9,15 +9,10 @@ using Object = UnityEngine.Object;
 
 namespace Poinpy.Editor.Art
 {
-    /// <summary>
-    /// Menu <c>Poinpy/Art/Build UI Skin</c>: vẽ toàn bộ mảnh UI kit bằng <see cref="UiSkinPainter"/>, ghi PNG vào
-    /// <c>Assets/_Project/Art/UI/Kit/</c> (9-slice đặt sẵn) và gán vào asset <see cref="UiSkin"/> (Resources/UiSkin.asset).
-    /// Chạy lại an toàn: PNG không đổi thì không import lại; GUID asset và sprite giữ nguyên nên scene không mất reference.
-    /// </summary>
     public static class UiSkinBuilder
     {
         public const string KitFolder = "Assets/_Project/Art/UI/Kit";
-        public const string FlatSpritePath = "Assets/_Project/Art/UI/Rounded.png"; // giữ tên cũ để scene/prefab hiện có không mất reference
+        public const string FlatSpritePath = "Assets/_Project/Art/UI/Rounded.png";
 
         [MenuItem("Poinpy/Art/Build UI Skin", priority = 14)]
         private static void Menu()
@@ -26,10 +21,8 @@ namespace Poinpy.Editor.Art
             Selection.activeObject = skin;
         }
 
-        /// <summary>Dùng được từ batchmode (<c>-executeMethod Poinpy.Editor.Art.UiSkinBuilder.BuildBatch</c>).</summary>
         public static void BuildBatch() => Build();
 
-        /// <summary>Skin đầy đủ nếu đã có, ngược lại dựng mới.</summary>
         public static UiSkin EnsureBuilt()
         {
             var skin = AssetDatabase.LoadAssetAtPath<UiSkin>(UiSkin.AssetPath);
@@ -121,7 +114,6 @@ namespace Poinpy.Editor.Art
             return AssetDatabase.LoadAssetAtPath<Sprite>(path);
         }
 
-        /// <summary>Sprite bo góc trắng 9-slice (tô màu bằng Image.color) cho khung/ô nền đổi màu lúc chạy.</summary>
         private static void EnsureFlat()
         {
             if (File.Exists(FlatSpritePath)) return;
@@ -151,7 +143,6 @@ namespace Poinpy.Editor.Art
             if (ApplyImportSettings(importer, canvas.Border) || changed) importer.SaveAndReimport();
         }
 
-        /// <summary>Trả true nếu có thay đổi cần import lại.</summary>
         private static bool ApplyImportSettings(TextureImporter importer, Vector4 border)
         {
             var dirty = false;

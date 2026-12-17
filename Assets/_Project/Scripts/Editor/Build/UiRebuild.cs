@@ -5,10 +5,6 @@ using UnityEngine;
 
 namespace Poinpy.Editor.Build
 {
-    /// <summary>
-    /// Menu <c>Poinpy/Build/Rebuild All UI</c>: dựng lại UI kit rồi dựng lại UI của Hub, Game, Tutorial và scene xem thử kit.
-    /// Dùng sau khi đổi kit/<see cref="UiFactory"/>. Batchmode: <c>-executeMethod Poinpy.Editor.Build.UiRebuild.RebuildBatch</c>.
-    /// </summary>
     public static class UiRebuild
     {
         [MenuItem("Poinpy/Build/Rebuild All UI", priority = 26)]

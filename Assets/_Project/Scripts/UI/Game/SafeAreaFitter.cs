@@ -2,7 +2,6 @@ using UnityEngine;
 
 namespace Poinpy.UI
 {
-    /// <summary>Co RectTransform (stretch toàn canvas) vào <see cref="Screen.safeArea"/>: tai thỏ / thanh điều hướng không che HUD.</summary>
     [ExecuteAlways]
     [RequireComponent(typeof(RectTransform))]
     public class SafeAreaFitter : MonoBehaviour

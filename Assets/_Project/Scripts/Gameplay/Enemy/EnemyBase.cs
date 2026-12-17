@@ -5,10 +5,6 @@ using UnityEngine;
 
 namespace Poinpy.Gameplay
 {
-    /// <summary>
-    /// Phần chung của quái thường: bị đáp từ trên thì <see cref="Kill"/> (tắt va chạm, Hurt → Die rồi huỷ).
-    /// <see cref="PlayerStomp"/> chỉ biết lớp này.
-    /// </summary>
     [RequireComponent(typeof(Rigidbody2D))]
     public abstract class EnemyBase : MonoBehaviour
     {
@@ -26,7 +22,6 @@ namespace Poinpy.Gameplay
 
         public bool IsDead { get; private set; }
 
-        /// <summary>Hành vi để sinh map biết (xem <see cref="EnemyBehavior"/>).</summary>
         public virtual EnemyBehavior Behavior => EnemyBehavior.Patrol;
 
         protected virtual void Awake()

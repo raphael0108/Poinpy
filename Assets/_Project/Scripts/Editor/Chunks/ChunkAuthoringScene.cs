@@ -10,10 +10,6 @@ using UnityEngine.Tilemaps;
 
 namespace Poinpy.Editor.Chunks
 {
-    /// <summary>
-    /// Scene <c>ChunkAuthoring.unity</c> ↔ <see cref="ChunkDefinition"/>. Lớp Tilemap: Ground (GroundTop/GroundFill), OneWay (bục),
-    /// Wall (viền tường, tự điền, không lưu), Hazard (mỗi ô = 1 bẫy tĩnh). Marker (quái, quả, xu…) là prefab kéo thả, bắt dính ô.
-    /// </summary>
     public static class ChunkAuthoringScene
     {
         public const string ScenePath = "Assets/_Project/Scenes/Debug/ChunkAuthoring.unity";
@@ -21,8 +17,6 @@ namespace Poinpy.Editor.Chunks
         public const string GroundLayer = "Ground", OneWayLayer = "OneWay", WallLayer = "Wall", HazardLayer = "Hazard";
 
         public static ChunkAuthoringFrame FindFrame() => Object.FindObjectOfType<ChunkAuthoringFrame>();
-
-        // ---------- Dữ liệu dùng chung ----------
 
         public static BiomeCatalog Catalog() => AssetDatabase.LoadAssetAtPath<BiomeCatalog>(BiomeCatalog.AssetPath);
 
@@ -42,7 +36,6 @@ namespace Poinpy.Editor.Chunks
 
         public static ChunkPool Pool() => AssetDatabase.LoadAssetAtPath<ChunkPool>(ChunkPool.AssetPath);
 
-        /// <summary>Tile → loại ô, gom của mọi biome (vẽ bằng palette biome nào cũng nhận).</summary>
         private static Dictionary<TileBase, TileKind> TileKinds()
         {
             var map = new Dictionary<TileBase, TileKind>();
@@ -71,9 +64,6 @@ namespace Poinpy.Editor.Chunks
             }
         }
 
-        // ---------- Scene ----------
-
-        /// <summary>Mở scene vẽ chunk (tạo nếu chưa có). Trả null nếu người dùng huỷ lưu scene hiện tại.</summary>
         public static ChunkAuthoringFrame OpenScene()
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return null;
@@ -117,7 +107,6 @@ namespace Poinpy.Editor.Chunks
             return t != null ? t.GetComponent<Tilemap>() : null;
         }
 
-        /// <summary>Điền lại viền tường + đổi tile Ground/OneWay/Hazard sang biome đang chọn, nền camera theo biome.</summary>
         public static void RefreshFrame(ChunkAuthoringFrame frame)
         {
             var biome = Catalog().Get(frame.biomeIndex);
@@ -160,9 +149,6 @@ namespace Poinpy.Editor.Chunks
             frame.errorCells.Clear();
         }
 
-        // ---------- Scene → ChunkDefinition ----------
-
-        /// <summary>Đọc scene thành chunk. <paramref name="errors"/>: lỗi đọc (tile lạ, sai lớp, tường vẽ lạc…) kèm ô.</summary>
         public static ChunkDefinition ToDefinition(ChunkAuthoringFrame frame, List<ChunkAuthoringValidator.Issue> errors)
         {
             var authoring = frame.GetComponent<ChunkAuthoring>();
@@ -251,8 +237,6 @@ namespace Poinpy.Editor.Chunks
             var local = frame.transform.InverseTransformPoint(map.CellToWorld(pos) + map.cellSize * 0.5f);
             return new Vector2Int(Mathf.FloorToInt(local.x), Mathf.FloorToInt(local.y));
         }
-
-        // ---------- ChunkDefinition → scene ----------
 
         public static void Fill(ChunkAuthoringFrame frame, ChunkDefinition def, string sourcePrefab)
         {

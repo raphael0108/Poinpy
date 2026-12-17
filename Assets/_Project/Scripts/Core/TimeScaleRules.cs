@@ -1,6 +1,5 @@
 namespace Poinpy.Core
 {
-    /// <summary>Luật chọn <c>Time.timeScale</c> (thuần): Tạm dừng &gt; hit-stop &gt; khung dừng hướng dẫn &gt; slow-mo ngắm.</summary>
     public static class TimeScaleRules
     {
         public static float Resolve(bool paused, bool hitStopActive, float hitStopScale, float slowMo) =>
@@ -15,7 +14,6 @@ namespace Poinpy.Core
         }
     }
 
-    /// <summary>Đồng hồ hit-stop (thuần, nhận "bây giờ" từ ngoài – dùng thời gian thật). Gọi lại khi đang chạy = kéo dài, không rút ngắn.</summary>
     public struct HitStopTimer
     {
         private double until;

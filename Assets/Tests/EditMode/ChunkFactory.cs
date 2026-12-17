@@ -6,10 +6,6 @@ using Object = UnityEngine.Object;
 
 namespace Poinpy.Tests
 {
-    /// <summary>
-    /// Dựng chunk giả trong test (lòng màn x −5..4). Mọi chunk Normal/Checkpoint/Top có mặt đáp ở y=2 và y=6
-    /// (BottomGap 2, TopGap 2 → nối được với nhau, gap trong chunk 4 ≤ maxPlatformGap 5).
-    /// </summary>
     public sealed class ChunkFactory : IDisposable
     {
         public const int MinX = -5;
@@ -46,7 +42,6 @@ namespace Poinpy.Tests
             return chunk;
         }
 
-        /// <summary>Đoạn đầu ải cao 9: sàn (mặt y=3) + 1 platform (mặt y=7). PlayerStart (−3,3).</summary>
         public ChunkDefinition Start(string id = "Start", StageMask stages = StageMask.All, int biomeMask = 0)
         {
             var c = Make(id, ChunkRole.Start, 9, 1, stages, biomeMask);
@@ -59,7 +54,6 @@ namespace Poinpy.Tests
             return c;
         }
 
-        /// <summary>Chunk thường cao 8: hàng y=1 và y=5, hai nửa đối nhau theo <paramref name="flip"/>.</summary>
         public ChunkDefinition Normal(string id, int difficulty = 1, bool flip = false, StageMask stages = StageMask.All,
             int biomeMask = 0)
         {
@@ -73,7 +67,6 @@ namespace Poinpy.Tests
             return c;
         }
 
-        /// <summary>Chunk cần nảy tường cao 10: hai platform sát hai mép + tấm chắn giữa (như hàng "cách xa").</summary>
         public ChunkDefinition WallBounce(string id, int difficulty = 2, StageMask stages = StageMask.All, int biomeMask = 0)
         {
             var c = Make(id, ChunkRole.Normal, 10, difficulty, stages, biomeMask, wallBounce: true);
@@ -105,7 +98,6 @@ namespace Poinpy.Tests
             return c;
         }
 
-        /// <summary>Pool đủ vai trò cho mọi ải/biome: 1 Start, 4 Normal, 2 WallBounce, 1 Checkpoint, 1 Top.</summary>
         public List<ChunkDefinition> StandardPool() => new List<ChunkDefinition>
         {
             Start(),

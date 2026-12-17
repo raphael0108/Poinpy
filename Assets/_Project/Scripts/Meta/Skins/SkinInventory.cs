@@ -4,13 +4,11 @@ using Poinpy.Core;
 
 namespace Poinpy.Meta
 {
-    /// <summary>Sở hữu / trang bị skin trên <see cref="SaveData"/> (thuần, không Commit – caller lo việc ghi).</summary>
     public static class SkinInventory
     {
         public static bool Owns(SaveData data, string skinId) =>
             !string.IsNullOrEmpty(skinId) && data.ownedSkins != null && data.ownedSkins.Contains(skinId);
 
-        /// <returns>true nếu thêm mới (chưa sở hữu trước đó).</returns>
         public static bool Grant(SaveData data, string skinId)
         {
             if (string.IsNullOrEmpty(skinId)) return false;
@@ -20,7 +18,6 @@ namespace Poinpy.Meta
             return true;
         }
 
-        /// <summary>Chỉ trang bị được skin đã sở hữu và có trong catalog.</summary>
         public static bool TryEquip(SaveData data, SkinCatalog catalog, string skinId)
         {
             if (!Owns(data, skinId) || catalog == null || !catalog.Contains(skinId)) return false;
@@ -28,11 +25,6 @@ namespace Poinpy.Meta
             return true;
         }
 
-        /// <summary>
-        /// Làm sạch: luôn sở hữu skin mặc định; bỏ id rỗng/trùng; id không có trong catalog bị bỏ (trừ skin mặc định);
-        /// skin đang mặc rỗng/không sở hữu/không có trong catalog → mặc định.
-        /// </summary>
-        /// <returns>true nếu dữ liệu bị đổi.</returns>
         public static bool Sanitize(SaveData data, SkinCatalog catalog, string defaultSkinId)
         {
             var changed = false;

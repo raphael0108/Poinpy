@@ -5,7 +5,6 @@ using UnityEngine;
 
 namespace Poinpy.Tests
 {
-    /// <summary>Dòng mục tiêu đầu ải: đúng chuỗi cho từng loại ải (vi/en), cài đặt bật/tắt, số liệu trong GameBalance.</summary>
     public class StageGoalTests
     {
         private static LocalizationTable LoadTable()

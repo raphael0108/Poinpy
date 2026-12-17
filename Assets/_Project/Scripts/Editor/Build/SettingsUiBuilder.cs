@@ -6,31 +6,21 @@ using UnityEngine.UI;
 
 namespace Poinpy.Editor.Build
 {
-    /// <summary>
-    /// Popup Cài đặt dùng chung cho Hub (có "Xem lại hướng dẫn") và menu Tạm dừng trong trận (ẩn mục đó).
-    /// Gồm nhạc, hiệu ứng, ngôn ngữ vi/en, Chất lượng đồ hoạ (Thấp/Vừa/Cao), "Hiện mục tiêu ải", "Rung màn hình" và nút Đóng;
-    /// logic ở <see cref="SettingsPopup"/>. Các hàng nằm trong vùng cuộn; <see cref="ScrollablePopupFitter"/> giữ thẻ gọn trong màn
-    /// ở mọi tỉ lệ/ngôn ngữ (tiêu đề + nút Đóng đứng yên).
-    /// </summary>
     internal static class SettingsUiBuilder
     {
         private static readonly Vector2 Center = new Vector2(0.5f, 0.5f);
         private const float RowWidth = 800f;
         private const float SliderHandleSize = 44f;
         private const float CardWidth = 900f;
-        private const float ScrollWidth = 860f;     // rộng hơn hàng 800 để viền nút đang chọn không bị cắt
+        private const float ScrollWidth = 860f;
         private const float TopPadding = 50f;
         private const float TitleHeight = 110f;
-        private const float HeaderHeight = 180f;    // đệm + tiêu đề + khe
+        private const float HeaderHeight = 180f;
         private const float BottomPadding = 50f;
-        private const float FooterHeight = 210f;    // nút Đóng 130 + đệm 50 + khe 30
+        private const float FooterHeight = 210f;
         private const float RowSpacing = 30f;
         private const float QualityButtonWidth = 185f;
 
-        /// <summary>
-        /// Dựng overlay "SettingsPopup" (đã gắn <see cref="SettingsPopup"/> + <see cref="PopupAnimator"/>) dưới <paramref name="parent"/>.
-        /// <paramref name="replayTutorial"/> = null khi <paramref name="includeReplayTutorial"/> = false.
-        /// </summary>
         public static PopupAnimator Build(Transform parent, bool includeReplayTutorial, out Button close, out Button replayTutorial)
         {
             var overlay = UiFactory.Panel(parent, "SettingsPopup", new Color(0f, 0f, 0f, 0.65f), false);
@@ -85,7 +75,6 @@ namespace Poinpy.Editor.Build
             var viOutline = AddSelectedOutline(vi);
             var enOutline = AddSelectedOutline(en);
 
-            // Chất lượng đồ hoạ: ba nút Thấp / Vừa / Cao; nút đang chọn cam + viền trắng (như ngôn ngữ).
             var quality = Row(content, "GraphicsQualityRow", 110f);
             RowLabel(quality, "settings.graphics", 220f);
             var qualityKeys = new[] { "settings.quality_low", "settings.quality_medium", "settings.quality_high" };
@@ -107,7 +96,7 @@ namespace Poinpy.Editor.Build
             var goalSwitch = UiFactory.Switch(goal, "StageGoalToggle", new Vector2(160f, 80f), true);
             UiFactory.Place(goalSwitch.GetComponent<RectTransform>(), new Vector2(1f, 0.5f), Vector2.zero, new Vector2(160f, 80f));
             goalSwitch.GetComponent<RectTransform>().pivot = new Vector2(1f, 0.5f);
-            EditorSerialized.SetBool(goalSwitch, "autoToggle", false); // SettingsPopup lái trạng thái (Button.onClick), công tắc chỉ hiển thị
+            EditorSerialized.SetBool(goalSwitch, "autoToggle", false);
             var goalButton = goalSwitch.gameObject.AddComponent<Button>();
             goalButton.targetGraphic = goalSwitch.GetComponent<Image>();
             goalButton.transition = Selectable.Transition.None;
@@ -159,7 +148,6 @@ namespace Poinpy.Editor.Build
             return animator;
         }
 
-        /// <summary>Viền trắng cho nút đang chọn (ngôn ngữ, chất lượng; SettingsPopup bật/tắt lúc chạy).</summary>
         private static Outline AddSelectedOutline(Button button)
         {
             var outline = button.gameObject.AddComponent<Outline>();
@@ -188,7 +176,6 @@ namespace Poinpy.Editor.Build
             label.rectTransform.pivot = new Vector2(0f, 0.5f);
         }
 
-        /// <summary>Slider 0–1 theo UI kit (rãnh + thanh cam + núm tròn 44px); cả ô cao 70px nhận chạm để dễ kéo.</summary>
         private static RectTransform SliderRow(Transform parent, string name, string key, out Slider slider)
         {
             var row = Row(parent, name, 100f);

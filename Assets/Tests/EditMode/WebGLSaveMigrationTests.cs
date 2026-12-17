@@ -6,7 +6,6 @@ using UnityEngine;
 
 namespace Poinpy.Tests
 {
-    /// <summary>WebGL: chuyển save từ thư mục theo hash URL sang thư mục cố định (giả lập cấu trúc /idbfs bằng thư mục tạm).</summary>
     public class WebGLSaveMigrationTests
     {
         private const string HashA = "0123456789abcdef0123456789abcdef";
@@ -183,8 +182,8 @@ namespace Poinpy.Tests
         public void NonHashFolder_IsIgnored()
         {
             WriteOld("not_a_hash_folder", Progress(10));
-            WriteOld("0123456789abcdef0123456789abcde", Progress(10)); // 31 ký tự
-            WriteOld("0123456789abcdef0123456789abcdeg", Progress(10)); // có ký tự không phải hex
+            WriteOld("0123456789abcdef0123456789abcde", Progress(10));
+            WriteOld("0123456789abcdef0123456789abcdeg", Progress(10));
 
             Assert.IsFalse(WebGLSaveMigration.TryMigrate(target, root, out _));
         }
@@ -208,7 +207,6 @@ namespace Poinpy.Tests
         [Test]
         public void OldSave_WithoutUnlockedBiomeCount_IsStillRecognized()
         {
-            // Save từ bản cũ: chỉ có ownedSkins + equippedSkin (+ vài trường), thiếu unlockedBiomeCount và phần còn lại.
             var dir = Path.Combine(root, HashA);
             Directory.CreateDirectory(dir);
             File.WriteAllText(Path.Combine(dir, SaveStore.FileName),
@@ -237,7 +235,6 @@ namespace Poinpy.Tests
         public void CopyFailure_DoesNotThrow_ReturnsFalse()
         {
             WriteOld(HashA, Progress(5));
-            // Đích nằm "dưới" một file → CreateDirectory ném lỗi; phải nuốt và trả false.
             var blocker = Path.Combine(root, "blocker");
             File.WriteAllText(blocker, "x");
             var badTarget = Path.Combine(blocker, SavePaths.WebGLFolderName);
@@ -264,7 +261,6 @@ namespace Poinpy.Tests
         [Test]
         public void TargetFolder_IsNeverUsedAsSource()
         {
-            // Thư mục cố định có tên không phải hash nên không bao giờ bị quét; vẫn kiểm tra không chép từ chính nó.
             Directory.CreateDirectory(target);
             File.WriteAllText(Path.Combine(target, SaveStore.FileName + ".other"), JsonUtility.ToJson(Progress(3)));
             Assert.IsFalse(WebGLSaveMigration.TryMigrate(target, root, out _));

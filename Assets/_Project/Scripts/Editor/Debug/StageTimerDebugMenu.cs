@@ -4,10 +4,6 @@ using UnityEngine;
 
 namespace Poinpy.Editor.DebugTools
 {
-    /// <summary>
-    /// Poinpy/Debug/Set Stage Timer To 12s: đặt đồng hồ Speed Rush còn 12 giây để thử nhanh cảnh báo (đỏ + đập + nhấp nháy + tích tắc ≤ 10s).
-    /// Chỉ dùng khi đang Play và đang ở ải Speed Rush.
-    /// </summary>
     public static class StageTimerDebugMenu
     {
         public const float Seconds = 12f;

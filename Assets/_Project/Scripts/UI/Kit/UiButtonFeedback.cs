@@ -5,10 +5,6 @@ using UnityEngine.UI;
 
 namespace Poinpy.UI
 {
-    /// <summary>
-    /// Phản hồi nhấn nút: thu nhỏ nhẹ + chữ/icon lún xuống theo sprite Pressed (thời gian thật, không bị timeScale).
-    /// Bắn <see cref="Clicked"/> mỗi lần bấm thật để lớp âm thanh nghe.
-    /// </summary>
     [RequireComponent(typeof(Button))]
     public class UiButtonFeedback : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler, IPointerClickHandler
     {
@@ -16,13 +12,12 @@ namespace Poinpy.UI
         public const float PressOffset = 4f;
         public const float Seconds = 0.06f;
 
-        /// <summary>Có nút nào đó vừa được bấm (đã tính interactable).</summary>
         public static event Action<Button> Clicked;
 
         private Button button;
         private RectTransform rect;
         private bool pressed;
-        private float amount; // 0 = nhả, 1 = lún hết
+        private float amount;
         private float appliedOffset;
 
         private void Awake()
@@ -39,7 +34,6 @@ namespace Poinpy.UI
 
         public void OnPointerExit(PointerEventData eventData) => pressed = false;
 
-        /// <summary>Cùng điều kiện với <see cref="Button"/>: chuột/chạm trái và nút còn bấm được.</summary>
         public void OnPointerClick(PointerEventData eventData)
         {
             var target = button != null ? button : GetComponent<Button>();

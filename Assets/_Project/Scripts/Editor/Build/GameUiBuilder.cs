@@ -11,16 +11,11 @@ using UnityEngine.UI;
 
 namespace Poinpy.Editor.Build
 {
-    /// <summary>
-    /// Menu <c>Poinpy/Build/Game UI</c>: dựng HUD, Pause, Hồi sinh, Game Over, quảng cáo giả và <see cref="GameFlowController"/>
-    /// vào <c>Game.unity</c> (idempotent: xoá GameUI/GameFlow cũ rồi dựng lại). Cũng được <see cref="GameSceneBuilder"/> gọi.
-    /// </summary>
     public static class GameUiBuilder
     {
         private const string UiRootName = "GameUI";
         private const string FlowRootName = "GameFlow";
         private const string FeelRootName = "Feel";
-        /// <summary>HUD luôn trên mọi thứ: canvas Overlay vẽ sau toàn bộ sprite thế giới; số lớn để cũng thắng canvas khác.</summary>
         private const int HudSortingOrder = 100;
 
         private static readonly Vector2 Center = new Vector2(0.5f, 0.5f);
@@ -34,7 +29,6 @@ namespace Poinpy.Editor.Build
             ApplyToGameScene();
         }
 
-        /// <summary>Mở Game.unity, ghép UI, lưu. Dùng được từ batchmode (<c>-executeMethod</c>).</summary>
         public static void ApplyToGameScene()
         {
             var path = SceneLoader.GetScenePath(SceneId.Game);
@@ -87,10 +81,8 @@ namespace Poinpy.Editor.Build
                 EditorSerialized.Set(sceneDirector, "buffPanel", buffChoice);
             }
 
-            // Panel phải nằm SAU HUD trong thứ tự sibling để lớp nền tối phủ (và chặn bấm) cả nút Pause.
             hud.transform.SetAsFirstSibling();
 
-            // MockAdService chạy coroutine nên không được nằm trên panel (panel tắt khi không xem video).
             var flowGo = new GameObject(FlowRootName);
             var ad = flowGo.AddComponent<MockAdService>();
             EditorSerialized.Set(ad, "panel", adPanel);
@@ -110,7 +102,6 @@ namespace Poinpy.Editor.Build
             EditorSerialized.Set(flow, "ads", ad);
         }
 
-        /// <summary>Các phần UI của Game dùng lại cho scene Tutorial (không có Pause/Hồi sinh/Game Over/FlowController).</summary>
         internal readonly struct TutorialUiParts
         {
             public readonly Transform Root;
@@ -127,7 +118,6 @@ namespace Poinpy.Editor.Build
             }
         }
 
-        /// <summary>HUD + lớp chữ nổi + màn chọn buff + fader trong canvas riêng (đúng cùng bố cục HUD của scene Game).</summary>
         internal static TutorialUiParts BuildTutorialBase(StageSession session)
         {
             var roles = SpriteRoles.LoadPaths();
@@ -142,20 +132,15 @@ namespace Poinpy.Editor.Build
             return new TutorialUiParts(root, hud, buff, fader);
         }
 
-        // ---------- HUD ----------
-
         private static HudView BuildHud(Transform parent, System.Collections.Generic.IReadOnlyDictionary<string, string> roles)
         {
             var hudRoot = UiFactory.Rect(parent, "Hud");
             UiFactory.Stretch(hudRoot);
             var hud = hudRoot.gameObject.AddComponent<HudView>();
-            // Mọi phần tử nằm trong vùng an toàn (tai thỏ, thanh điều hướng).
             var rt = UiFactory.Rect(hudRoot, "SafeArea");
             UiFactory.Stretch(rt);
             rt.gameObject.AddComponent<SafeAreaFitter>();
 
-            // Hàng trên cùng: [Xu] – [Điểm] – [Pause], cùng cao TopRowHeight, HorizontalLayoutGroup + 2 spacer co giãn
-            // → khoảng cách đều, không chồng nhau ở mọi tỉ lệ dọc (tổng bề rộng cố định 770 + lề 60 << 960px canvas hẹp nhất).
             const float TopRowHeight = 130f;
             var topRow = UiFactory.Rect(rt, "TopRow");
             topRow.anchorMin = new Vector2(0f, 1f);
@@ -169,7 +154,6 @@ namespace Poinpy.Editor.Build
             rowLayout.childForceExpandWidth = rowLayout.childForceExpandHeight = false;
             rowLayout.spacing = 0f;
 
-            // Xu: trái.
             var coinBox = UiFactory.Pill(topRow, "CoinBox");
             FixedSize(coinBox.gameObject, 260f, TopRowHeight);
             var coinIcon = UiFactory.Panel(coinBox.transform, "CoinIcon", Color.white, false);
@@ -181,7 +165,6 @@ namespace Poinpy.Editor.Build
             UiFactory.Place(coins.rectTransform, new Vector2(1f, 0.5f), new Vector2(-24f, 0f), new Vector2(140f, TopRowHeight));
             Spacer(topRow);
 
-            // Điểm: giữa. Nhãn nhỏ phía trên, số lớn phía dưới, trong cùng một khung.
             var scorePlate = UiFactory.Pill(topRow, "ScorePlate");
             scorePlate.raycastTarget = false;
             FixedSize(scorePlate.gameObject, 380f, TopRowHeight);
@@ -192,17 +175,14 @@ namespace Poinpy.Editor.Build
             UiFactory.Place(score.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 6f), new Vector2(360f, 86f));
             Spacer(topRow);
 
-            // Tạm dừng: phải. Icon Pause của gói đã là nút có khung → PackButton (Pressed tối + thu 0.95, Disabled xám), không bọc khung kit.
             var pauseButton = UiFactory.PackButton(topRow, "PauseButton", UiFactory.Role(roles, "UI_Icon_Pause"), TopRowHeight);
             FixedSize(pauseButton.gameObject, TopRowHeight, TopRowHeight);
 
-            // Kiểm tra: ở 1080x2340 (match 0.5) canvas rộng ≈ 978; màn dọc hẹp nhất hỗ trợ ≈ 9:21 → ≈ 925. Phải còn ≥ 40px/khe.
             var rowFixedWidth = 260f + 380f + TopRowHeight + 60f;
             var narrowestCanvasWidth = 920f;
             if (narrowestCanvasWidth - rowFixedWidth < 80f)
                 Debug.LogError($"[GameUiBuilder] Hàng trên cùng quá rộng ({rowFixedWidth}px) cho canvas {narrowestCanvasWidth}px – các khung sẽ chạm nhau.");
 
-            // Dưới hàng trên: nhãn ải → đồng hồ Speed Rush → combo (mỗi khung cách nhau 14px).
             var stagePlate = UiFactory.Pill(rt, "StagePlate");
             stagePlate.raycastTarget = false;
             UiFactory.Place(stagePlate.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -176f), new Vector2(820f, 76f));
@@ -215,7 +195,6 @@ namespace Poinpy.Editor.Build
             var combo = UiFactory.Text(rt, "ComboText", null, 64, new Color(1f, 0.55f, 0.85f));
             UiFactory.Place(combo.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -390f), new Vector2(600f, 90f));
 
-            // Lượt phóng: trái dưới.
             var launchBox = UiFactory.Pill(rt, "LaunchBox");
             UiFactory.Place(launchBox.rectTransform, new Vector2(0f, 0f), new Vector2(30f, 30f), new Vector2(420f, 110f));
             var launchLabel = UiFactory.Text(launchBox.transform, "LaunchLabel", "hud.launches", 36, new Color(1f, 1f, 1f, 0.85f),
@@ -225,18 +204,13 @@ namespace Poinpy.Editor.Build
             launches.text = "0/0";
             UiFactory.Place(launches.rectTransform, new Vector2(1f, 0.5f), new Vector2(-25f, 0f), new Vector2(140f, 100f));
 
-            // Nhãn "Khu Vườn – Ải n/4" dưới Combo; thanh tiến độ độ cao dọc mép phải, dưới nút Pause.
             var stageLabel = UiFactory.Text(rt, "StageLabel", null, 44, new Color(1f, 1f, 1f, 0.9f));
             UiFactory.Place(stageLabel.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -184f), new Vector2(800f, 60f));
             BuildHeightBar(rt);
 
-            // Đồng hồ Speed Rush: khung tối bo góc (TimerPlate, dựng ở trên) dưới nhãn ải; chỉ hiện ở ải Speed Rush,
-            // ≤ speedRushWarningSeconds thì khung đỏ nhấp nháy (HudView).
             var timer = UiFactory.Text(timerPlate.transform, "TimerText", null, 84, Color.white);
             timer.text = "1:30";
             UiFactory.Place(timer.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(280f, 100f));
-            // Lớp nền đỏ đậm (ô trắng bo góc, tô màu lúc chạy – KHÔNG dùng sprite Pill tối vì nhân màu lên nền tối sẽ mờ) thụt 4px,
-            // nằm DƯỚI chữ số, + viền đỏ (Outline); cả hai tắt sẵn, HudView bật khi cảnh báo.
             var warnFill = UiFactory.Panel(timerPlate.transform, "WarnFill", Color.white, true);
             warnFill.raycastTarget = false;
             UiFactory.Stretch(warnFill.rectTransform);
@@ -266,16 +240,10 @@ namespace Poinpy.Editor.Build
             return hud;
         }
 
-        /// <summary>Icon buff nhỏ (60px): tối đa 3 buff + khiên = 4 icon → hàng rộng 4×60 + 3×8 = 264px.</summary>
         private const float BuffChipSize = 60f;
         private const float BuffRowSpacing = 8f;
         private const float BuffRowWidth = 4f * BuffChipSize + 3f * BuffRowSpacing + 6f;
 
-        /// <summary>
-        /// Hàng icon buff nhỏ ở góc trên trái, ngay dưới thanh tên ải, cùng hàng với đồng hồ (bên trái đồng hồ) + mẫu icon (tắt sẵn)
-        /// để HudView nhân bản. Không còn ở góc dưới trái nên không che bục/quái ở vùng chơi. Chiều rộng ≤ 270 để không chạm
-        /// TimerPlate ở canvas hẹp nhất (≈ 920px: đồng hồ bắt đầu từ x≈310).
-        /// </summary>
         private static void BuildBuffRow(RectTransform safeArea, HudView hud)
         {
             var row = UiFactory.Rect(safeArea, "BuffRow");
@@ -290,7 +258,6 @@ namespace Poinpy.Editor.Build
             EditorSerialized.Set(hud, "buffRow", row);
             EditorSerialized.Set(hud, "buffChipTemplate", template.gameObject);
 
-            // Khiên Legendary: mục đầu hàng, cùng kiểu icon + xN; HudView bật/tắt (ẩn hẳn khi x0).
             var shield = BuildChip(row, "ShieldChip");
             shield.transform.Find("Icon").GetComponent<Image>().sprite = IconChoices.Require(IconChoices.ShieldSlot);
             shield.transform.SetAsFirstSibling();
@@ -316,17 +283,15 @@ namespace Poinpy.Editor.Build
         }
 
 
-        // ---------- Chọn buff (sau ải 1–3) ----------
-
         private static readonly Vector2 BuffCardSize = new Vector2(880f, 400f);
         private const float BuffCardSpacing = 40f;
         private const int BuffCardCount = 3;
-        private const float BuffTextLeft = 290f; // sau ô icon (40 + 220 + 30)
+        private const float BuffTextLeft = 290f;
         private const float BuffTextRight = 40f;
 
         private static BuffChoicePanel BuildBuffChoice(Transform parent, System.Collections.Generic.IReadOnlyDictionary<string, string> roles)
         {
-            var overlay = UiFactory.Panel(parent, "BuffChoicePanel", new Color(0f, 0f, 0f, 0.96f), false); // gần đặc: che hẳn HUD phía sau
+            var overlay = UiFactory.Panel(parent, "BuffChoicePanel", new Color(0f, 0f, 0f, 0.96f), false);
             UiFactory.Stretch(overlay.rectTransform);
             var panel = overlay.gameObject.AddComponent<BuffChoicePanel>();
 
@@ -336,7 +301,6 @@ namespace Poinpy.Editor.Build
             title.fontSizeMax = 90;
             title.fontSizeMin = 50;
 
-            // 3 thẻ to xếp dọc quanh tâm màn (chiều cao tổng 3×400 + 2×40 = 1280 < 1920).
             var cardViews = new SerializedCard[BuffCardCount];
             for (var i = 0; i < cardViews.Length; i++)
             {
@@ -375,7 +339,6 @@ namespace Poinpy.Editor.Build
             public TMP_Text Description;
         }
 
-        /// <summary>Thẻ buff = khung Card của kit (chạm: thu nhẹ + chữ lún như mọi nút); ô icon = Pill tối để icon màu nổi.</summary>
         private static SerializedCard BuildBuffCard(Transform parent, int index, float y)
         {
             var card = UiFactory.CardFrame(parent, $"BuffCard{index + 1}");
@@ -393,8 +356,6 @@ namespace Poinpy.Editor.Build
             icon.raycastTarget = false;
             UiFactory.Place(icon.rectTransform, Center, Vector2.zero, Vector2.one * 170f);
 
-            // Khối chữ (tên + mô tả) = VerticalLayoutGroup cao đúng bằng thẻ, căn GIỮA theo chiều dọc → thẳng hàng với ô icon;
-            // mô tả 1 hay 2 dòng đều nằm giữa (chiều cao mô tả theo nội dung, không còn dồn lên trên).
             var textBlock = UiFactory.Rect(card.transform, "TextBlock");
             textBlock.anchorMin = Vector2.zero;
             textBlock.anchorMax = Vector2.one;
@@ -418,7 +379,7 @@ namespace Poinpy.Editor.Build
             var description = UiFactory.Text(textBlock, "Description", null, 44, new Color(1f, 1f, 1f, 0.95f), TextAlignmentOptions.TopLeft);
             description.raycastTarget = false;
             description.enableWordWrapping = true;
-            description.fontSize = 44; // cỡ cố định: autosize làm preferredHeight sai trong layout
+            description.fontSize = 44;
 
             return new SerializedCard { Button = button, Icon = icon, Title = title, Description = description };
         }
@@ -439,17 +400,12 @@ namespace Poinpy.Editor.Build
         private const float HeightBarWidth = 22f;
         private const float HeightBarWallGap = 4f;
 
-        /// <summary>
-        /// Thanh độ cao mảnh: viền sáng + nền tối đục + phần đầy vàng sáng, rộng <see cref="HeightBarWidth"/>px, mép phải sát
-        /// mép trong tường phải (neo theo tỉ lệ bề ngang nên đúng ở mọi aspect). Boss đung đưa cách tường ≥ bossWallMargin
-        /// (≈ 40px với 0.5u) nên thanh nằm gọn trong khe đó, không đè thân boss.
-        /// </summary>
         private static void BuildHeightBar(Transform parent)
         {
             var balance = AssetDatabase.LoadAssetAtPath<GameBalance>(GameBalance.AssetPath);
             var viewWidth = balance != null ? balance.levelWidth + balance.cameraWidthMargin : 12.4f;
             var innerHalf = balance != null ? balance.chunkWidthCells * 0.5f : 5f;
-            var wallInnerX = 0.5f + innerHalf / viewWidth; // tỉ lệ bề ngang màn của mép trong tường phải
+            var wallInnerX = 0.5f + innerHalf / viewWidth;
 
             var track = UiFactory.Panel(parent, "HeightBar", new Color(1f, 1f, 1f, 0.95f), true);
             var trackRt = track.rectTransform;
@@ -459,7 +415,7 @@ namespace Poinpy.Editor.Build
             trackRt.sizeDelta = new Vector2(HeightBarWidth, 900f);
             if (balance != null)
             {
-                var bossGapPx = balance.bossWallMargin / viewWidth * 920f; // canvas dọc hẹp nhất ≈ 920px
+                var bossGapPx = balance.bossWallMargin / viewWidth * 920f;
                 if (HeightBarWallGap + HeightBarWidth > bossGapPx)
                     Debug.LogWarning($"[GameUiBuilder] Thanh độ cao ({HeightBarWallGap + HeightBarWidth}px) rộng hơn khe tường–boss ({bossGapPx:0}px).");
             }
@@ -498,7 +454,6 @@ namespace Poinpy.Editor.Build
             EditorSerialized.Set(spawner, "layer", layer);
             EditorSerialized.Set(spawner, "session", session);
 
-            // Coin bay về icon xu HUD: lớp riêng (trên chữ nổi) để coin không bị chữ che.
             var coinLayer = UiFactory.Rect(parent, "CoinFlyLayer");
             UiFactory.Stretch(coinLayer);
             var fly = coinLayer.gameObject.AddComponent<CoinFlyLayer>();
@@ -508,20 +463,16 @@ namespace Poinpy.Editor.Build
             AddFeelDirector();
         }
 
-        /// <summary>Gốc scene "Feel" (ngoài canvas, vì hạt là SpriteRenderer thế giới): <see cref="FeelDirector"/> tự tạo VfxPool + CameraShake + PlayerFeel lúc chạy.</summary>
         private static void AddFeelDirector()
         {
             foreach (var old in Object.FindObjectsOfType<FeelDirector>(true)) Object.DestroyImmediate(old.gameObject);
             new GameObject(FeelRootName).AddComponent<FeelDirector>();
         }
 
-        // ---------- Dòng mục tiêu đầu ải ----------
-
-        /// <summary>Banner giữa màn (dưới Pause/Hồi sinh, trên HUD), không nhận raycast.</summary>
         private static void BuildStageGoalBanner(Transform parent)
         {
             var plate = UiFactory.Pill(parent, "StageGoalBanner");
-            plate.color = new Color(1f, 1f, 1f, 0.85f); // hơi trong để thấy cảnh phía sau (banner nằm giữa vùng chơi)
+            plate.color = new Color(1f, 1f, 1f, 0.85f);
             plate.raycastTarget = false;
             UiFactory.Place(plate.rectTransform, Center, new Vector2(0f, 120f), new Vector2(900f, 190f));
             var group = plate.gameObject.AddComponent<CanvasGroup>();
@@ -539,8 +490,6 @@ namespace Poinpy.Editor.Build
             EditorSerialized.Set(banner, "label", label);
         }
 
-        // ---------- Pause ----------
-
         private static PausePanel BuildPause(Transform parent, System.Collections.Generic.IReadOnlyDictionary<string, string> roles)
         {
             var overlay = UiFactory.Panel(parent, "PausePanel", new Color(0f, 0f, 0f, 0.6f), false);
@@ -551,7 +500,6 @@ namespace Poinpy.Editor.Build
             UiFactory.Place(card.rectTransform, Center, Vector2.zero, new Vector2(820f, 960f));
             var title = UiFactory.Text(card.transform, "Title", "pause.title", 84, Color.white);
             title.rectTransform.sizeDelta = new Vector2(700f, 110f);
-            // Không nút nào có icon: gói không có icon "chơi lại" và một popup phải đồng nhất (xem quy tắc icon trong UiFactory).
             var resume = UiFactory.Button(card.transform, "ResumeButton", "pause.resume", UiFactory.Orange, ButtonSize);
             var restart = UiFactory.Button(card.transform, "RestartButton", "pause.restart", UiFactory.Purple, ButtonSize);
             var settings = UiFactory.Button(card.transform, "SettingsButton", "hub.settings", UiButtonStyle.Green, ButtonSize);
@@ -559,7 +507,6 @@ namespace Poinpy.Editor.Build
             UiFactory.Stack(card.rectTransform, 36f, 56f, 64f, title.rectTransform,
                 (RectTransform)resume.transform, (RectTransform)restart.transform, (RectTransform)settings.transform, (RectTransform)home.transform);
 
-            // Cài đặt: popup dùng chung với Hub, nằm SAU bảng Tạm dừng (phủ lên), không có "Xem lại hướng dẫn".
             var settingsPopup = SettingsUiBuilder.Build(parent, includeReplayTutorial: false, out var settingsClose, out _);
             settingsPopup.gameObject.SetActive(false);
 
@@ -573,22 +520,17 @@ namespace Poinpy.Editor.Build
             return panel;
         }
 
-        // ---------- Hồi sinh ----------
-
         private static RevivePanel BuildRevive(Transform parent, System.Collections.Generic.IReadOnlyDictionary<string, string> roles)
         {
             var overlay = UiFactory.Panel(parent, "RevivePanel", new Color(0f, 0f, 0f, 0.6f), false);
             UiFactory.Stretch(overlay.rectTransform);
             var panel = overlay.gameObject.AddComponent<RevivePanel>();
 
-            // Nền đen mờ toàn màn hình; nội dung nằm trên thẻ đục để cảnh phía sau không làm rối chữ.
             var card = UiFactory.Popup(overlay.transform, "Card");
             UiFactory.Place(card.rectTransform, Center, Vector2.zero, new Vector2(920f, 900f));
             var message = UiFactory.Text(card.transform, "Message", null, 64, Color.white);
             message.enableWordWrapping = true;
             message.rectTransform.sizeDelta = new Vector2(820f, 160f);
-            // Vòng đếm ngược: nền mờ + vòng vàng rút dần theo giây còn lại, số nằm GIỮA vòng và vẽ sau cùng (trên cùng).
-            // Sprite vòng là asset trong UI kit (sprite sinh lúc chạy không lưu được vào scene → Unity vẽ ô vuông đặc).
             var countdownRoot = UiFactory.Rect(card.transform, "CountdownRoot");
             countdownRoot.sizeDelta = Vector2.one * 320f;
             var ringSprite = UiFactory.Skin.Get(UiSkinSlot.Ring);
@@ -609,7 +551,6 @@ namespace Poinpy.Editor.Build
             UiFactory.Place(countdown.rectTransform, Center, Vector2.zero, Vector2.one * 220f);
             countdown.fontStyle = FontStyles.Bold;
 
-            // Cả 3 nút cùng bề rộng; chữ tự co nếu dài.
             var revive = UiFactory.Button(card.transform, "ReviveButton", "revive.watch", UiFactory.Orange, ReviveButtonSize);
             var restart = UiFactory.Button(card.transform, "RestartButton", "revive.restart", UiFactory.Purple, ReviveButtonSize);
             var home = UiFactory.Button(card.transform, "HomeButton", "revive.home", UiFactory.Blue, ReviveButtonSize);
@@ -628,8 +569,6 @@ namespace Poinpy.Editor.Build
             overlay.gameObject.SetActive(false);
             return panel;
         }
-
-        // ---------- Game Over ----------
 
         private static GameOverPanel BuildGameOver(Transform parent, System.Collections.Generic.IReadOnlyDictionary<string, string> roles)
         {
@@ -661,10 +600,6 @@ namespace Poinpy.Editor.Build
             return panel;
         }
 
-        /// <summary>
-        /// Ruy băng "Kỷ lục mới!" nằm NGAY TRÊN mép trên thẻ (không thuộc VerticalLayoutGroup của thẻ → không đổi chiều cao thẻ,
-        /// không đè tiêu đề). Mặc định tắt; Show(newRecord) bật.
-        /// </summary>
         private static GameObject BuildNewRecordBadge(RectTransform card)
         {
             var pill = UiFactory.Pill(card, "NewRecordBadge");
@@ -680,8 +615,6 @@ namespace Poinpy.Editor.Build
             pill.gameObject.SetActive(false);
             return pill.gameObject;
         }
-
-        // ---------- Thắng trọn run ----------
 
         private static RunCompletePanel BuildRunComplete(Transform parent, System.Collections.Generic.IReadOnlyDictionary<string, string> roles)
         {
@@ -716,20 +649,16 @@ namespace Poinpy.Editor.Build
             return panel;
         }
 
-        // ---------- Fader (trên cùng, phủ toàn màn) ----------
-
         private static ScreenFader BuildFader(Transform parent)
         {
             var image = UiFactory.Panel(parent, "ScreenFader", Color.black, false);
             UiFactory.Stretch(image.rectTransform);
             image.raycastTarget = true;
-            image.gameObject.AddComponent<CanvasGroup>().alpha = 0f; // RunDirector tự bật đen lúc vào ải 1
+            image.gameObject.AddComponent<CanvasGroup>().alpha = 0f;
             var fader = image.gameObject.AddComponent<ScreenFader>();
             image.transform.SetAsLastSibling();
             return fader;
         }
-
-        // ---------- Quảng cáo giả ----------
 
         private static GameObject BuildAdOverlay(Transform parent)
         {

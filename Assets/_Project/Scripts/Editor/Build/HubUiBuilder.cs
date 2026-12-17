@@ -8,13 +8,8 @@ using UnityEngine.UI;
 
 namespace Poinpy.Editor.Build
 {
-    /// <summary>
-    /// UI của Hub (canvas 1080×1920, match 0.5): top bar, màn Home (tên skin + khung buff), 3 màn con (Gacha, Shop, Tủ đồ),
-    /// bottom bar 5 ô, popup (chế độ, cài đặt, xác nhận) và Toast. Mọi khối xếp bằng LayoutGroup/anchor, không toạ độ chồng nhau.
-    /// </summary>
     internal static class HubUiBuilder
     {
-        // Kích thước dùng chung, cũng là cơ sở của HubLayoutTests (canvas hẹp nhất hỗ trợ ≈ 920px).
         public const float TopBarHeight = 120f;
         public const float BottomBarHeight = 190f;
         public const float SideMargin = 24f;
@@ -32,7 +27,6 @@ namespace Poinpy.Editor.Build
             UiFactory.Stretch(root);
             var hub = root.gameObject.AddComponent<HubController>();
 
-            // Nền 3 màn con (đặc, phủ cả tai thỏ); nội dung bên trong vùng an toàn. Home không có nền (thấy bệ 3D phía sau).
             var gacha = HubGachaUiBuilder.Build(root, roles, catalog, theme, balance, out var gachaBack);
             var shop = HubCollectionUiBuilder.BuildShop(root, roles, catalog, theme, balance, out var shopBack);
             var wardrobe = HubCollectionUiBuilder.BuildWardrobe(root, roles, catalog, theme, balance, out var wardrobeBack);
@@ -92,8 +86,6 @@ namespace Poinpy.Editor.Build
             toast.gameObject.SetActive(false);
         }
 
-        // ---------- Top bar ----------
-
         private static HubTopBar BuildTopBar(RectTransform safe, IReadOnlyDictionary<string, string> roles)
         {
             var row = UiFactory.Rect(safe, "TopBar");
@@ -117,7 +109,6 @@ namespace Poinpy.Editor.Build
             spacerElement.flexibleWidth = 1f;
             spacerElement.minWidth = 0f;
 
-            // Icon Cài đặt của gói đã là nút có khung → dùng thẳng (PackButton), không bọc khung kit.
             var settingsButton = UiFactory.PackButton(row, "SettingsButton", UiFactory.Role(roles, "UI_Icon_Settings"), TopBarHeight);
             Size(settingsButton.gameObject, TopBarHeight, TopBarHeight);
 
@@ -125,13 +116,11 @@ namespace Poinpy.Editor.Build
             EditorSerialized.Set(bar, "badgesText", badges);
             EditorSerialized.Set(bar, "settingsButton", settingsButton);
 
-            // Kiểm tra bề rộng: 300 + 260 + 120 + 2×14 + 2×24 = 756 ≪ canvas hẹp nhất ≈ 920.
             var needed = 300f + 260f + TopBarHeight + 28f + 2f * SideMargin;
             if (920f - needed < 100f) Debug.LogError($"[HubUiBuilder] Top bar quá rộng ({needed}px) cho canvas 920px.");
             return bar;
         }
 
-        /// <summary>Ô [icon][số] cố định bề rộng; số tự co khi dài (CoinFormat đã rút gọn 12.5K, 1.2M) nên không đè icon.</summary>
         private static TMP_Text BuildCounter(Transform parent, string name, Sprite icon, float width)
         {
             var box = UiFactory.Pill(parent, name);
@@ -149,21 +138,18 @@ namespace Poinpy.Editor.Build
             var rt = text.rectTransform;
             rt.anchorMin = new Vector2(0f, 0f);
             rt.anchorMax = new Vector2(1f, 1f);
-            rt.offsetMin = new Vector2(110f, 0f); // chừa chỗ icon
+            rt.offsetMin = new Vector2(110f, 0f);
             rt.offsetMax = new Vector2(-24f, 0f);
             return text;
         }
-
-        // ---------- Home ----------
 
         private static RectTransform BuildHome(RectTransform safe, GameBalance balance, SkinCatalog catalog, RarityTheme theme)
         {
             var home = UiFactory.Rect(safe, "Home");
             UiFactory.Stretch(home);
 
-            // Tên + độ hiếm dưới bệ (bệ ở ~37–42% chiều cao màn), khung buff ngay dưới, trên bottom bar.
             var bottom = BottomBarHeight + 24f;
-            var buffHeight = 280f; // tối đa 3 dòng (Legendary: coin, lượt, khiên)
+            var buffHeight = 280f;
             var buffBottom = bottom + 20f;
             var namePlateBottom = buffBottom + buffHeight + 16f;
 
@@ -179,7 +165,7 @@ namespace Poinpy.Editor.Build
 
             var panel = BuildBuffPanel(home, "BuffPanel", 44, 64f, new RectOffset(30, 30, 24, 24), 10f);
             UiFactory.Place((RectTransform)panel.transform, new Vector2(0.5f, 0f), new Vector2(0f, buffBottom), new Vector2(640f, buffHeight));
-            EditorSerialized.SetBool(panel, "collapseToContent", true); // "Không có buff" không để khung 280px trống
+            EditorSerialized.SetBool(panel, "collapseToContent", true);
 
             var info = home.gameObject.AddComponent<HubSkinInfo>();
             EditorSerialized.Set(info, "nameText", nameText);
@@ -192,7 +178,6 @@ namespace Poinpy.Editor.Build
             return home;
         }
 
-        /// <summary>Khung buff: nền tối + cột dòng chữ (tối đa 4 loại buff) + dòng "Không có buff". Dùng ở Home và Tủ đồ.</summary>
         public static SkinBuffPanel BuildBuffPanel(Transform parent, string name, int fontSize, float lineHeight, RectOffset padding, float spacing)
         {
             var buffBox = UiFactory.Pill(parent, name);
@@ -204,7 +189,7 @@ namespace Poinpy.Editor.Build
             layout.childControlWidth = layout.childControlHeight = true;
             layout.childForceExpandWidth = true;
             layout.childForceExpandHeight = false;
-            var lines = new TMP_Text[4]; // đủ cho 4 loại buff (Coin, Height, Launch, Shield)
+            var lines = new TMP_Text[4];
             for (var i = 0; i < lines.Length; i++)
             {
                 lines[i] = BuffLine(buffBox.transform, "Line" + i, fontSize, lineHeight);
@@ -229,7 +214,6 @@ namespace Poinpy.Editor.Build
             return text;
         }
 
-        /// <summary>Khung độ hiếm: Glow (sau) → Frame (viền) → Inner (nền tối, nội dung đặt vào). Dùng chung mọi màn.</summary>
         public static RarityFrame BuildRarityFrame(Transform parent, string name, Vector2 size, out RectTransform inner)
         {
             var root = UiFactory.Rect(parent, name);
@@ -252,8 +236,6 @@ namespace Poinpy.Editor.Build
             return component;
         }
 
-        // ---------- Bottom bar ----------
-
         private static RectTransform BuildBottomBar(RectTransform safe, IReadOnlyDictionary<string, string> roles, out Button[] tabs)
         {
             var row = UiFactory.Rect(safe, "BottomBar");
@@ -268,7 +250,6 @@ namespace Poinpy.Editor.Build
             layout.childForceExpandWidth = layout.childForceExpandHeight = false;
             layout.spacing = TabSpacing;
 
-            // Gacha · Shop · [PLAY] · Tủ đồ · Xếp hạng. Play to nhất, nằm giữa, cao hơn các ô còn lại.
             tabs = new[]
             {
                 Tab(row, "GachaButton", "hub.gacha", UiFactory.Purple, TabWidth, 150f, UiFactory.Role(roles, "UI_Icon_Gacha")),
@@ -284,13 +265,12 @@ namespace Poinpy.Editor.Build
             return row;
         }
 
-        /// <summary>Ô bottom bar: icon TRƠN (không khung) cỡ ~55% bề rộng ở trên, nhãn nhỏ ở dưới; riêng Play chỉ có chữ lớn.</summary>
         private static Button Tab(Transform parent, string name, string key, Color color, float width, float height, Sprite icon)
         {
             var button = UiFactory.Button(parent, name, key, color, new Vector2(width, height));
             Size(button.gameObject, width, height);
             var label = button.GetComponentInChildren<TMP_Text>();
-            label.fontSizeMax = width > 200f ? 56 : 30; // cỡ chữ theo ô; tự co nếu tên dài
+            label.fontSizeMax = width > 200f ? 56 : 30;
             label.fontSizeMin = 20;
             label.fontSize = label.fontSizeMax;
             label.margin = new Vector4(6f, 0f, 6f, UiFactory.ButtonLabelLift);
@@ -316,8 +296,6 @@ namespace Poinpy.Editor.Build
             UiFactory.Place(iconRt, new Vector2(0.5f, 1f), new Vector2(0f, -10f), Vector2.one * iconSize);
             return button;
         }
-
-        // ---------- Popup ----------
 
         private static PopupAnimator BuildModePopup(Transform parent, out Button solo, out Button coop, out Button close)
         {
@@ -374,7 +352,6 @@ namespace Poinpy.Editor.Build
         {
             var plate = UiFactory.Pill(parent, "Toast");
             plate.raycastTarget = false;
-            // Trên bottom bar (24 + 190 + khe), ở giữa ngang.
             UiFactory.Place(plate.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, BottomBarHeight + 24f + 40f), new Vector2(680f, 100f));
             plate.gameObject.AddComponent<CanvasGroup>().blocksRaycasts = false;
             var label = UiFactory.Text(plate.transform, "Label", null, 46, Color.white);

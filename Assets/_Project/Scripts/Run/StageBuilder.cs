@@ -4,11 +4,6 @@ using UnityEngine.Tilemaps;
 
 namespace Poinpy.Run
 {
-    /// <summary>
-    /// Biến <see cref="StageLayout"/> thành tilemap Ground/Walls + đối tượng + nền parallax dưới một object <c>StageRoot</c>.
-    /// Ground = một tilemap platform một chiều, tường cứng suốt chiều cao.
-    /// Cả ải dịch xuống <c>−StartY</c> để chân player xuất phát ở y = 0 như màn thử. <see cref="Clear"/> huỷ toàn bộ ải cũ.
-    /// </summary>
     public class StageBuilder : MonoBehaviour
     {
         public const string GroundLayerName = "Ground";
@@ -92,7 +87,6 @@ namespace Poinpy.Run
             Bake(walls);
         }
 
-        /// <summary>Bộ tile đã palette-swap (nếu biome bật gradientMap), cache theo biome.</summary>
         private static TileTheme ThemedTiles(BiomeConfig biome)
         {
             var t = biome.tiles;
@@ -124,7 +118,6 @@ namespace Poinpy.Run
             }
         }
 
-        /// <summary>TilemapCollider2D chỉ xử lý thay đổi ô ở update kế tiếp; ép xử lý ngay để collider có trong cùng frame.</summary>
         private static void Bake(Tilemap map)
         {
             map.CompressBounds();
@@ -142,7 +135,7 @@ namespace Poinpy.Run
 
             var tileCollider = go.AddComponent<TilemapCollider2D>();
             tileCollider.usedByComposite = true;
-            var composite = go.AddComponent<CompositeCollider2D>(); // tự thêm Rigidbody2D
+            var composite = go.AddComponent<CompositeCollider2D>();
             go.GetComponent<Rigidbody2D>().bodyType = RigidbodyType2D.Static;
             composite.geometryType = CompositeCollider2D.GeometryType.Polygons;
 
@@ -183,7 +176,6 @@ namespace Poinpy.Run
                         var portal = Place(prefabs.portal, spawnsRoot, local, "Portal").GetComponent<Portal>();
                         if (portal != null)
                         {
-                            // Ải Boss dùng Portal_Boss cho cả hai trạng thái (art chỉ có một ảnh).
                             var isBoss = layout.StageType == Poinpy.Core.StageType.Boss && biome.portalBoss != null;
                             portal.Configure(isBoss ? biome.portalBoss : biome.portalIdle, isBoss ? biome.portalBoss : biome.portalActive);
                         }
@@ -219,7 +211,6 @@ namespace Poinpy.Run
             }
         }
 
-        /// <summary>Chọn prefab theo toạ độ ô (xác định, không dùng random mới → cùng layout cho cùng kết quả).</summary>
         private static GameObject Pick(GameObject[] options, LayoutSpawn spawn)
         {
             if (options == null || options.Length == 0) return null;
@@ -228,7 +219,6 @@ namespace Poinpy.Run
             return options[index];
         }
 
-        /// <summary>Lệch pha 0–1 theo toạ độ ô (xác định) để các chướng ngại không đi cùng nhịp.</summary>
         private static float PhaseOf(LayoutSpawn spawn) =>
             (((spawn.Cell.x * 7 + spawn.Cell.y * 13) % 8 + 8) % 8) / 8f;
 
@@ -252,8 +242,6 @@ namespace Poinpy.Run
             sr.sortingOrder = 4;
         }
 
-        // ---------- Parallax ----------
-
         private void BuildParallax(StageLayout layout, BiomeConfig biome, float offsetY)
         {
             var height = layout.TotalHeight + offsetY;
@@ -261,7 +249,6 @@ namespace Poinpy.Run
             BuildParallaxLayer("BG_Near", Themed(biome, biome.parallaxNear), 0.4f, -50, 1.5f, biome.parallaxNearTint, 7f, height);
         }
 
-        /// <summary>Lớp nền dịch theo camera × factor nên phải phủ tới (1 − factor) × chiều cao ải.</summary>
         private void BuildParallaxLayer(string name, Sprite[] sprites, float factor, int sortingOrder, float scale,
             Color tint, float step, float height)
         {

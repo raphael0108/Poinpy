@@ -4,17 +4,12 @@ using UnityEngine;
 
 namespace Poinpy.Core
 {
-    /// <summary>
-    /// Đọc/ghi <see cref="SaveData"/> dạng JSON trong một thư mục (Application.persistentDataPath khi chạy thật).
-    /// Ghi an toàn: ghi file tạm → <c>File.Replace</c> (giữ bản <c>.bak</c>); đọc hỏng thì dùng <c>.bak</c>.
-    /// </summary>
     public class SaveStore
     {
         public const string FileName = "save.json";
         public const string TempSuffix = ".tmp";
         public const string BackupSuffix = ".bak";
 
-        /// <summary>Khoá PlayerPrefs cho FTUE.</summary>
         public const string FtuePrefsKey = "FTUE_Completed";
         public const string LegacyCoinsKey = "FruitCoins";
         public const string LegacyBiomeCountKey = "Biome_UnlockedCount";
@@ -25,7 +20,6 @@ namespace Poinpy.Core
         private readonly string defaultSkinId;
         private readonly Action afterWrite;
 
-        /// <param name="afterWrite">Gọi sau mỗi lần <see cref="Save"/> ghi xong (sau cả <c>prefs.Flush()</c>); WebGL dùng để đồng bộ IndexedDB. Lỗi của nó chỉ được log, không làm Save thất bại.</param>
         public SaveStore(string directory, IPrefs prefs, string defaultSkinId = SaveData.DefaultSkinId, Action afterWrite = null)
         {
             this.directory = directory;
@@ -38,7 +32,6 @@ namespace Poinpy.Core
         public string TempPath => FilePath + TempSuffix;
         public string BackupPath => FilePath + BackupSuffix;
 
-        /// <summary>Không bao giờ trả null và không ném lỗi do file hỏng.</summary>
         public SaveData Load()
         {
             var data = TryRead(FilePath) ?? TryRead(BackupPath);
@@ -51,7 +44,6 @@ namespace Poinpy.Core
             }
 
             SaveMigrator.Migrate(data, defaultSkinId);
-            // FTUE có thể đã ghi vào PlayerPrefs mà JSON chưa kịp ghi (hoặc ngược lại): lấy "đã xong" nếu một trong hai bảo vậy.
             if (!data.ftueCompleted && prefs != null && prefs.GetInt(FtuePrefsKey, 0) == 1)
                 data.ftueCompleted = true;
             return data;
@@ -99,7 +91,6 @@ namespace Poinpy.Core
             }
         }
 
-        /// <summary>Lần chạy đầu sau khi nâng cấp từ game cũ: nhận coin/biome/tutorial lưu bằng PlayerPrefs.</summary>
         private void ImportLegacyPrefs(SaveData data)
         {
             if (prefs == null) return;

@@ -10,15 +10,8 @@ using UnityEngine;
 
 namespace Poinpy.Run
 {
-    /// <summary>
-    /// Điều khiển scene Tutorial: dựng Intro Stage từ chunk cố định, nối tín hiệu gameplay vào
-    /// <see cref="TutorialFlow"/>, áp <see cref="InputGate"/> theo bước, đặt lại player tại điểm của bước khi chết (không bao giờ thua),
-    /// và kết thúc → lưu <c>ftueCompleted</c> (mode Ftue) → Hub. Scene này KHÔNG có <c>GameFlowController</c>/<c>RunSettlement</c>
-    /// nên không thể cộng coin/thưởng. Mọi thứ gọi từ ngoài dùng được ngay sau Awake; dựng ải chạy ở Start như <see cref="RunDirector"/>.
-    /// </summary>
     public class TutorialDirector : MonoBehaviour
     {
-        /// <summary>Test: ép tỉ lệ khung (batch có thể là cửa sổ ngang). null = theo màn hình.</summary>
         public static float? AspectOverride;
 
         [SerializeField] private StageBuilder builder;
@@ -75,20 +68,13 @@ namespace Poinpy.Run
         public PlayerLauncher Launcher => launcher;
         public StageSession Session => session;
         public TutorialOverlay Overlay => overlay;
-        /// <summary>Ải đã dựng và flow đã chạy.</summary>
         public bool Ready { get; private set; }
         public bool Respawning => respawning;
-        /// <summary>Bảng chọn buff đang mở (game đang tạm dừng).</summary>
         public bool BuffOpen => buffOpen;
-        /// <summary>Hộp xác nhận Bỏ qua đang mở (game đang tạm dừng).</summary>
         public bool SkipPromptOpen => overlay != null && overlay.IsSkipPromptOpen;
-        /// <summary>Đang hiện vòng chạm + slow-mo nhẹ của bước Dậm xuống.</summary>
         public bool DivePromptActive => divePromptOn;
-        /// <summary>Đang trong khung dừng cảnh báo bẫy (slow-mo gần như đứng hình, chạm để bỏ qua).</summary>
         public bool HazardWarnActive => hazardWarnOn;
-        /// <summary>Số lần đặt lại player (chết/rơi).</summary>
         public int RespawnCount { get; private set; }
-        /// <summary>Thoát scene xong (đã ghi save nếu cần, đã gọi load Hub).</summary>
         public bool Finished { get; private set; }
 
         private void Awake()
@@ -115,7 +101,7 @@ namespace Poinpy.Run
             if (hud != null)
             {
                 hud.SetPauseVisible(false);
-                hud.SetStageLabelKey("tut.stage_label"); // "Hướng dẫn", không phải "Khu Vườn – Ải 1/1"
+                hud.SetStageLabelKey("tut.stage_label");
             }
         }
 
@@ -131,7 +117,6 @@ namespace Poinpy.Run
             lessonLast = lessons[index].LastStep;
         }
 
-        /// <summary>Chỉ ngoại hình skin đang mặc; KHÔNG áp buff skin/khiên (lượt luôn 2 như lời dạy).</summary>
         private void ApplyEquippedSkin()
         {
             if (launcher == null) return;
@@ -194,8 +179,6 @@ namespace Poinpy.Run
         }
 
         private void Start() => StartCoroutine(BeginRoutine());
-
-        // ---------- Dựng ải ----------
 
         private IEnumerator BeginRoutine()
         {
@@ -277,7 +260,6 @@ namespace Poinpy.Run
             }
         }
 
-        /// <summary>Hướng kéo mẫu (units) cho các bước có gợi ý Drag, tính từ điểm đặt lại của bước tới bục đích (cũng là dữ liệu cho gợi ý Drag).</summary>
         private void FillDemoDrags()
         {
             var world = TutorialLaunchPlanner.FromLayout(Layout, PlannerPhysics.From(balance, Physics2D.gravity.y));
@@ -307,14 +289,12 @@ namespace Poinpy.Run
             return -1;
         }
 
-        // ---------- Vòng lặp ----------
-
         private void Update()
         {
             if (!Ready || finishing) return;
-            if (Input.GetKeyDown(KeyCode.Escape)) RequestSkip(); // Back (Android) / Esc = hộp xác nhận Bỏ qua
+            if (Input.GetKeyDown(KeyCode.Escape)) RequestSkip();
             RefreshPause();
-            if (SkipPromptOpen) return; // game đang dừng: không đếm thời gian bước/thẻ, không nhắc
+            if (SkipPromptOpen) return;
 
             if (!respawning) Flow.Tick(Time.unscaledDeltaTime);
             UpdateDivePrompt();
@@ -322,11 +302,6 @@ namespace Poinpy.Run
             UpdateHazardWarn();
         }
 
-        /// <summary>
-        /// Đầu bước Bẫy (mọi chế độ: kể cả Replay/Lesson): <see cref="TimeScaleService.BeginPrompt"/> làm game gần như đứng hình
-        /// <c>tutorialHazardWarnSeconds</c> giây thật, <see cref="TutorialWorldFx"/> nhấp TUT_Hazard_Warning trên từng bẫy, viền sáng của bước lo phần zone.
-        /// Chạm màn hình để bỏ qua sớm; hết giờ / hết bước / chết / thoát thì trả timeScale.
-        /// </summary>
         private void BeginHazardWarn()
         {
             if (!Ready || respawning || balance == null || balance.tutorialHazardWarnSeconds <= 0f) return;
@@ -349,7 +324,6 @@ namespace Poinpy.Run
             return false;
         }
 
-        /// <summary>Bỏ qua khung dừng ngay (chạm màn hình; test gọi trực tiếp).</summary>
         public void DismissHazardWarn() => EndHazardWarn();
 
         private void EndHazardWarn()
@@ -359,10 +333,6 @@ namespace Poinpy.Run
             TimeScaleService.ClearPrompt();
         }
 
-        /// <summary>
-        /// Bước Dậm xuống: chỉ khi player ĐANG TRÊN KHÔNG (gần đỉnh quỹ đạo hoặc đang rơi) mới hiện vòng chạm + slow-mo nhẹ để kịp chạm;
-        /// chạm đất / đã dậm / hết bước / đang ngắm / đang đặt lại → tắt cả hai ngay.
-        /// </summary>
         private void UpdateDivePrompt()
         {
             var step = Flow.Current;
@@ -373,10 +343,9 @@ namespace Poinpy.Run
             divePromptOn = want;
             if (overlay != null) overlay.SetTapPrompt(want);
             if (want) TimeScaleService.SetSlowMo(balance != null ? balance.tutorialDiveSlowMoScale : 0.45f);
-            else if (!launcher.IsAiming) TimeScaleService.ClearSlowMo(); // đang ngắm thì slow-mo của ngắm lo
+            else if (!launcher.IsAiming) TimeScaleService.ClearSlowMo();
         }
 
-        /// <summary>Bước Lượt phóng: bay xuyên bục mỏng từ dưới lên → nhắc "không hồi lượt".</summary>
         private void UpdatePassThroughHint()
         {
             var feet = Feet;
@@ -389,8 +358,6 @@ namespace Poinpy.Run
             }
             lastFeetY = feet.y;
         }
-
-        // ---------- Bước ----------
 
         private void OnStepStarted(TutorialStepSpec step)
         {
@@ -411,12 +378,11 @@ namespace Poinpy.Run
             }
         }
 
-        /// <summary>Hết bước = tắt MỌI thứ của bước đó (gợi ý, lớp tối, dòng nhắc, slow-mo); bước kế (nếu có) dựng lại từ đầu.</summary>
         private void OnStepCompleted(TutorialStepSpec step)
         {
             if (overlay != null) overlay.ClearVisuals();
             EndHazardWarn();
-            diveDoneInStep = true; // chặn vòng chạm của bước cũ
+            diveDoneInStep = true;
             if (Ready) UpdateDivePrompt();
         }
 
@@ -426,23 +392,21 @@ namespace Poinpy.Run
             var zone = TutorialZone.Find(step.GoalZoneId);
             if (zone == null) return;
             var r = zone.WorldRect;
-            overlay.SetGlowWorld(new Rect(r.xMin, r.yMin, r.width, GlowHeight)); // dải sát mặt bục
+            overlay.SetGlowWorld(new Rect(r.xMin, r.yMin, r.width, GlowHeight));
         }
 
         private const float GlowHeight = 0.7f;
 
-        /// <summary>Bấm nút xác nhận (Welcome), chạm thẻ ghi chú hoặc chạm màn kết.</summary>
         public void Confirm()
         {
             if (!Flow.IsRunning || SkipPromptOpen) return;
             Flow.Notify(new TutorialSignal(TutorialSignalKind.Confirm));
         }
 
-        /// <summary>Bấm Bỏ qua / Back: hỏi xác nhận (Ftue: "Bỏ qua hướng dẫn?"; bài luyện tập: "Thoát bài luyện tập?"). Bấm lần nữa = đóng hộp.</summary>
         public void RequestSkip()
         {
             if (finishing || overlay == null || buffOpen) return;
-            if (Flow.Current != null && Flow.Current.isFinale) return; // màn kết không có Bỏ qua
+            if (Flow.Current != null && Flow.Current.isFinale) return;
             if (overlay.IsSkipPromptOpen)
             {
                 overlay.CloseSkipPrompt();
@@ -454,7 +418,6 @@ namespace Poinpy.Run
             RefreshPause();
         }
 
-        /// <summary>Bỏ qua ngay, không hỏi (đã xác nhận).</summary>
         public void Skip()
         {
             if (finishing) return;
@@ -462,7 +425,6 @@ namespace Poinpy.Run
             else Exit();
         }
 
-        /// <summary>Tạm dừng game khi có hộp xác nhận / bảng buff; ngược lại chạy bình thường.</summary>
         private void RefreshPause()
         {
             var want = buffOpen || SkipPromptOpen;
@@ -471,7 +433,7 @@ namespace Poinpy.Run
 
         private IEnumerator ChooseBuffRoutine()
         {
-            yield return null; // sau khi StepStarted trả về hết
+            yield return null;
             if (buffPanel == null || buffs == null || buffs.Length == 0)
             {
                 Flow.Notify(new TutorialSignal(TutorialSignalKind.BuffPicked));
@@ -488,11 +450,9 @@ namespace Poinpy.Run
             buffOpen = false;
             RefreshPause();
 
-            if (runBuffs.Add(picked.effect)) buffApplier?.Apply(runBuffs); // áp tới hết tutorial, không lưu
+            if (runBuffs.Add(picked.effect)) buffApplier?.Apply(runBuffs);
             Flow.Notify(new TutorialSignal(TutorialSignalKind.BuffPicked));
         }
-
-        // ---------- Tín hiệu gameplay ----------
 
         private void OnLaunched(bool fromGround) =>
             Flow.Notify(new TutorialSignal(TutorialSignalKind.Launched, -1, fromGround ? 1 : 0));
@@ -512,14 +472,12 @@ namespace Poinpy.Run
             }
             if (!raised) Flow.Notify(new TutorialSignal(TutorialSignalKind.Landed));
 
-            // Bục bất kỳ (kể cả không thuộc zone nào): đáp cao hơn đích của bước thì bước đó và các bước dưới tự qua.
             var height = Mathf.RoundToInt(feet.y - SurfaceBaseY);
             for (var id = TutorialChunkLibrary.ZoneLaunch; id <= TutorialChunkLibrary.ZoneHazard; id++)
                 if (TutorialChunkLibrary.ZoneSurface(id) <= height && id > furthestZone && TutorialZone.Find(id) != null) furthestZone = id;
             Flow.Notify(new TutorialSignal(TutorialSignalKind.HeightReached, -1, height));
         }
 
-        /// <summary>y thế giới của mặt sàn xuất phát (S = 0).</summary>
         private float SurfaceBaseY
         {
             get
@@ -537,10 +495,9 @@ namespace Poinpy.Run
 
         private void OnEnemyKilled(Vector3 position) => Flow.Notify(new TutorialSignal(TutorialSignalKind.EnemyKilled));
 
-        /// <summary>Chạm Cổng đích: bước Portal ghi nhận rồi mới hiện màn chọn buff (1/3). Cổng chỉ báo một lần.</summary>
         private void OnPortal()
         {
-            Flow.Notify(new TutorialSignal(TutorialSignalKind.PortalReached)); // bay thẳng tới cổng: các bước dưới tự qua
+            Flow.Notify(new TutorialSignal(TutorialSignalKind.PortalReached));
             var step = Flow.Current;
             var atPortal = step != null && step.id == TutorialStepId.Portal;
             if (atPortal && !buffStarted)
@@ -554,7 +511,7 @@ namespace Poinpy.Run
 
         private void OnDive()
         {
-            diveDoneInStep = true; // đã dậm: tắt vòng chạm + slow-mo ở frame kế
+            diveDoneInStep = true;
             Flow.Notify(new TutorialSignal(TutorialSignalKind.DiveStarted));
         }
 
@@ -567,27 +524,20 @@ namespace Poinpy.Run
                                && !string.IsNullOrEmpty(step.hintKey);
             if (!Flow.IsRunning)
             {
-                StartCoroutine(RespawnRoutine(null)); // vẫn không được kẹt ở trạng thái chết
+                StartCoroutine(RespawnRoutine(null));
                 return;
             }
             Flow.Notify(new TutorialSignal(TutorialSignalKind.Died));
         }
 
-        // ---------- Đặt lại (không bao giờ thua) ----------
-
         private void OnStepReset(TutorialStepSpec step) => StartCoroutine(RespawnRoutine(step));
 
-        /// <summary>Điểm đặt lại theo thiết kế của bước (zone <see cref="TutorialStepSpec.respawnZoneId"/>, không có thì điểm xuất phát).</summary>
         private Vector3 StepRespawnPoint(TutorialStepSpec step)
         {
             var zone = step != null && step.respawnZoneId >= 0 ? TutorialZone.Find(step.respawnZoneId) : null;
             return zone != null ? zone.RespawnPoint : Stage.PlayerStart;
         }
 
-        /// <summary>
-        /// Điểm đặt lại: như <see cref="StepRespawnPoint"/> nhưng không bao giờ cao hơn bục xa nhất người chơi đã đáp
-        /// (thẻ ghi chú cho phép người chơi leo chậm hơn bước, nên chết không được dịch chuyển họ lên trên).
-        /// </summary>
         public Vector3 RespawnPointFor(TutorialStepSpec step)
         {
             if (step == null || step.respawnZoneId < 0) return StepRespawnPoint(step);
@@ -627,8 +577,6 @@ namespace Poinpy.Run
 
         private const float EnemyHintSeconds = 3.5f;
 
-        // ---------- Kết thúc ----------
-
         private void OnFlowFinished(bool skipped)
         {
             if (!skipped && Mode == TutorialMode.Lesson) TutorialProgress.MarkLessonDone(lessonIndex);
@@ -640,13 +588,13 @@ namespace Poinpy.Run
             if (finishing) return;
             finishing = true;
             launcher.InputEnabled = false;
-            if (overlay != null && !finaleShown) overlay.HideAll(); // màn kết ở lại tới khi Hub nạp xong (không lộ ải phía sau)
+            if (overlay != null && !finaleShown) overlay.HideAll();
             TimeScaleService.SetPaused(false);
             TimeScaleService.ClearSlowMo();
             EndHazardWarn();
             if (Mode == TutorialMode.Ftue)
             {
-                if (SaveSystem.Instance != null) SaveSystem.Instance.SetFtueCompleted(true); // JSON + PlayerPrefs, trước khi load Hub
+                if (SaveSystem.Instance != null) SaveSystem.Instance.SetFtueCompleted(true);
             }
             else
             {

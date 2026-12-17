@@ -4,10 +4,6 @@ using UnityEngine;
 
 namespace Poinpy.Core
 {
-    /// <summary>
-    /// Service toàn cục giữ <see cref="SaveData"/> trong bộ nhớ và ghi xuống đĩa qua <see cref="SaveStore"/>.
-    /// Được <see cref="Bootstrap"/> tạo ở scene Boot (DontDestroyOnLoad theo Bootstrap).
-    /// </summary>
     public class SaveSystem : MonoBehaviour
     {
         public static SaveSystem Instance { get; private set; }
@@ -16,10 +12,8 @@ namespace Poinpy.Core
 
         public SaveData Data { get; private set; }
 
-        /// <summary>Phát sau mỗi lần dữ liệu đổi và đã ghi (HUD/Hub cập nhật coin).</summary>
         public event Action Changed;
 
-        /// <summary>Đường dẫn save.json đang dùng (test → thư mục test, không phải save thật).</summary>
         public string FilePath => store != null ? store.FilePath : null;
 
         public static SaveSystem Create(GameObject host, string defaultSkinId)
@@ -29,10 +23,6 @@ namespace Poinpy.Core
             return system;
         }
 
-        /// <summary>
-        /// Chạy thật: save ở persistentDataPath + PlayerPrefs thật. Chạy test: thư mục test được xoá sạch mỗi lần Boot
-        /// (mỗi lượt chạy test bắt đầu từ save mặc định) và không đọc/ghi PlayerPrefs (không nhập coin legacy, không ghi FTUE).
-        /// </summary>
         private static SaveStore CreateStore(string defaultSkinId)
         {
             var directory = SavePaths.Current;
@@ -55,10 +45,6 @@ namespace Poinpy.Core
             return new SaveStore(directory, null, defaultSkinId);
         }
 
-        /// <summary>
-        /// Android/Editor/Standalone: như cũ. WebGL: chuyển save cũ (thư mục theo hash URL) sang thư mục cố định rồi đồng bộ
-        /// IndexedDB sau mỗi lần ghi. Lỗi ở bước WebGL chỉ được log, game vẫn chạy (như người chơi mới nếu không chuyển được).
-        /// </summary>
         private static SaveStore CreateRealStore(string directory, string defaultSkinId)
         {
 #if UNITY_WEBGL && !UNITY_EDITOR
@@ -68,7 +54,7 @@ namespace Poinpy.Core
                 WebGLSaveMigration.TryMigrate(directory, SavePaths.WebGLSearchRoot, out _);
                 var sync = WebGLFsSync.Create();
                 afterWrite = sync.Request;
-                sync.Request(); // đẩy bản vừa chuyển (nếu có) xuống IndexedDB ngay
+                sync.Request();
             }
             catch (Exception e)
             {
@@ -80,7 +66,6 @@ namespace Poinpy.Core
 #endif
         }
 
-        /// <summary>Tách ra để test/tool có thể inject store riêng.</summary>
         public void Init(SaveStore saveStore)
         {
             store = saveStore;
@@ -88,7 +73,6 @@ namespace Poinpy.Core
             Instance = this;
         }
 
-        /// <summary>Đọc lại từ đĩa (menu debug vừa sửa file) rồi báo UI.</summary>
         public void Reload()
         {
             Data = store.Load();
@@ -110,7 +94,6 @@ namespace Poinpy.Core
             return true;
         }
 
-        /// <summary>Thắng run: cộng coin + Huy hiệu, cập nhật số biome đã mở (một lần Commit).</summary>
         public void RecordRunWon(int coins, int badges, int unlockedBiomeCount)
         {
             Data.coins = (int)Math.Min((long)Data.coins + Math.Max(0, coins), int.MaxValue);
@@ -119,7 +102,6 @@ namespace Poinpy.Core
             Commit();
         }
 
-        /// <summary>Ghi biome của run vừa bắt đầu (run sau không trùng biome liền trước).</summary>
         public void SetLastBiome(int biomeIndex)
         {
             Data.lastBiomeIndex = biomeIndex;
@@ -132,7 +114,6 @@ namespace Poinpy.Core
             Commit();
         }
 
-        /// <summary>Âm lượng nhạc / hiệu ứng, kẹp 0–1 (chưa có âm thanh thật).</summary>
         public void SetVolumes(float music, float sfx)
         {
             Data.settings ??= new SaveSettings();
@@ -141,7 +122,6 @@ namespace Poinpy.Core
             Commit();
         }
 
-        /// <summary>Ngôn ngữ hợp lệ ("vi"/"en") thì ghi save; không hợp lệ → false, save không đổi. Việc đổi chữ là của <see cref="Localization"/>.</summary>
         public bool SetLanguage(string language)
         {
             if (!SaveSettings.IsValidLanguage(language)) return false;
@@ -165,7 +145,6 @@ namespace Poinpy.Core
             Commit();
         }
 
-        /// <summary>Chất lượng đồ hoạ (0..2, giá trị lạ → Vừa). Chỉ ghi save; áp lên máy là việc của <see cref="GraphicsQualityService"/>.</summary>
         public void SetGraphicsQuality(int level)
         {
             Data.settings ??= new SaveSettings();
@@ -175,10 +154,6 @@ namespace Poinpy.Core
 
         public static float ClampVolume(float value) => float.IsNaN(value) ? 1f : Mathf.Clamp01(value);
 
-        /// <summary>
-        /// Giao dịch nguyên tử: <paramref name="change"/> chạy trên BẢN SAO sâu của <see cref="Data"/>.
-        /// Trả true → thay <see cref="Data"/> bằng bản sao + một lần Commit; trả false (hoặc ném lỗi) → bỏ, Data không đổi.
-        /// </summary>
         public bool Transact(Func<SaveData, bool> change)
         {
             var copy = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(Data));
@@ -195,7 +170,6 @@ namespace Poinpy.Core
             return true;
         }
 
-        /// <summary>Quay Gacha: một giao dịch, ghi save TRƯỚC khi UI chạy animation. Không đủ coin → false, save không đổi.</summary>
         public bool TryGachaPull(GachaService gacha, GachaKind kind, out GachaReport report)
         {
             GachaReport result = null;
@@ -204,7 +178,6 @@ namespace Poinpy.Core
             return ok;
         }
 
-        /// <summary>Mua skin ở Shop (không tự trang bị). Chỉ <see cref="ShopResult.Ok"/> mới đổi save.</summary>
         public ShopResult TryBuySkin(ShopService shop, SkinDefinition skin)
         {
             var result = ShopResult.Unknown;
@@ -219,7 +192,6 @@ namespace Poinpy.Core
         public bool TryEquipSkin(SkinCatalog catalog, string skinId) =>
             Transact(d => SkinInventory.TryEquip(d, catalog, skinId));
 
-        /// <summary>Gọi sau khi sửa trực tiếp <see cref="Data"/>.</summary>
         public void Commit()
         {
             try

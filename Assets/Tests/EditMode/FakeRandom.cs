@@ -3,7 +3,6 @@ using Poinpy.Core;
 
 namespace Poinpy.Tests
 {
-    /// <summary>IRandom cho test: <see cref="Value"/> lấy lần lượt từ danh sách rồi lặp <c>fallback</c>; <see cref="Range"/> luôn trả min (skin đầu tiên của độ hiếm).</summary>
     public sealed class FakeRandom : IRandom
     {
         private readonly Queue<float> values;

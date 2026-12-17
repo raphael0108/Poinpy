@@ -3,24 +3,15 @@ using UnityEngine;
 
 namespace Poinpy.Run
 {
-    /// <summary>
-    /// Chunk cố định của Intro Stage, mô tả bằng code (không RNG, không prefab) nên dùng được cả runtime lẫn test.
-    /// Toạ độ viết theo "độ cao mặt đáp S so với sàn xuất phát" (S = 0 là sàn xuất phát); x là ô trong lòng màn −5..4.
-    /// Mỗi mặt đáp cách mặt đáp liền dưới ≤ <c>maxPlatformGap</c> nên luôn leo được bằng 1 cú phóng.
-    /// Zone Zk = bục đích của bước k (id 2..9, Z0 = sàn xuất phát); danh sách bục xem <see cref="Platforms"/>.
-    /// </summary>
     public static class TutorialChunkLibrary
     {
         public const int L = -5;
         public const int R = 4;
-        /// <summary>y lớp của mặt sàn xuất phát (3 hàng đất, mặt ở y = 3).</summary>
         public const int StartSurfaceLayoutY = 3;
 
-        /// <summary>Id zone (đúng số bước kết thúc ở bục đó).</summary>
         public const int ZoneStart = 0, ZoneLaunch = 2, ZoneCharges = 3, ZoneWall = 4, ZoneDive = 5, ZoneFruit = 6,
             ZoneCombo = 7, ZoneStomp = 8, ZoneHazard = 9;
 
-        /// <summary>Một bục: độ cao mặt đáp S và đoạn ô x0..x1 (gồm cả hai đầu).</summary>
         public readonly struct Platform
         {
             public readonly string Name;
@@ -36,7 +27,6 @@ namespace Poinpy.Run
                 X1 = x1;
             }
 
-            /// <summary>Đoạn x thế giới [MinX, MaxX].</summary>
             public float MinX => X0;
             public float MaxX => X1 + 1;
             public float CenterX => (MinX + MaxX) * 0.5f;
@@ -54,7 +44,6 @@ namespace Poinpy.Run
         public static readonly Platform Z9 = new Platform("Z9", 41, L, R);
         public static readonly Platform Top = new Platform("Top", 46, L, R);
 
-        /// <summary>Độ cao mặt bục (S) của zone hạ cánh <paramref name="zoneId"/>; -1 nếu không phải zone bục.</summary>
         public static int ZoneSurface(int zoneId)
         {
             switch (zoneId)
@@ -71,10 +60,8 @@ namespace Poinpy.Run
             }
         }
 
-        /// <summary>Mọi bục theo thứ tự leo (dùng cho test / bot).</summary>
         public static readonly Platform[] Platforms = { Floor, Z2, Thin, Z3, Z4, Z5, Z6, Z7, Z8, Z9, Top };
 
-        // Vật phẩm / đối tượng (ô thế giới theo S; ô y = độ cao S của đáy ô).
         public static readonly Vector2Int[] FruitCells = { new Vector2Int(0, 27), new Vector2Int(-1, 27), new Vector2Int(-2, 27) };
         public static readonly Vector2Int[] CoinCells = { new Vector2Int(-3, 27), new Vector2Int(1, 26) };
         public static readonly Vector2Int[] ComboFruitCells = { new Vector2Int(1, 33), new Vector2Int(2, 34), new Vector2Int(3, 33) };
@@ -83,7 +70,6 @@ namespace Poinpy.Run
         public static readonly Vector2Int MovingHazardCell = new Vector2Int(3, 41);
         public static readonly Vector2Int PortalCell = new Vector2Int(1, 46);
 
-        /// <summary>Chunk theo thứ tự từ dưới lên (đáy chunk sau = đỉnh chunk trước).</summary>
         public static List<ChunkDefinition> Create()
         {
             var list = new List<ChunkDefinition>();
@@ -123,7 +109,6 @@ namespace Poinpy.Run
             return list;
         }
 
-        /// <summary>Trình dựng một chunk theo toạ độ S (đổi sang hàng cục bộ nội bộ).</summary>
         private sealed class Builder
         {
             public readonly ChunkDefinition Def;
@@ -138,12 +123,11 @@ namespace Poinpy.Run
                 Def.role = role;
                 Def.height = height;
                 Def.difficulty = 1;
-                Def.stageMask = StageMask.None; // không bao giờ lọt vào run thật
+                Def.stageMask = StageMask.None;
             }
 
             private int Local(int s) => s + StartSurfaceLayoutY - origin;
 
-            /// <summary>Sàn xuất phát: 2 hàng đất + hàng mặt.</summary>
             public Builder Floor()
             {
                 for (var x = L; x <= R; x++)

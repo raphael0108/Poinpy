@@ -7,10 +7,6 @@ using UnityEngine.Tilemaps;
 
 namespace Poinpy.Editor.Chunks
 {
-    /// <summary>
-    /// Menu <c>Poinpy/Build/Starter Chunks</c>: ghi bộ chunk khởi đầu (<see cref="StarterChunkLibrary"/>) thành prefab trong
-    /// <see cref="ChunkBaker.PrefabDir"/> rồi Bake. Prefab đã có thì GIỮ NGUYÊN (không ghi đè chỉnh tay), trừ khi nó không còn hợp lệ.
-    /// </summary>
     public static class StarterChunkBuilder
     {
         [MenuItem("Poinpy/Build/Starter Chunks", priority = 21)]
@@ -33,7 +29,6 @@ namespace Poinpy.Editor.Chunks
             ChunkBaker.BakeAll();
         }
 
-        /// <summary>Prefab cũ vi phạm luật chunk hiện tại (vd khe hẹp 1 ô) → ghi đè bằng bản thư viện đã sửa (giữ GUID).</summary>
         private static bool IsStale(string path)
         {
             var root = PrefabUtility.LoadPrefabContents(path);
@@ -51,7 +46,6 @@ namespace Poinpy.Editor.Chunks
             }
         }
 
-        /// <summary>Ghi <paramref name="def"/> thành prefab: Grid + tilemap Ground (tile Khu Vườn) + marker con.</summary>
         public static GameObject WritePrefab(ChunkDefinition def, string path)
         {
             var root = new GameObject(def.Id);

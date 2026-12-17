@@ -3,11 +3,6 @@ using Poinpy.Core;
 
 namespace Poinpy.Gameplay
 {
-    /// <summary>
-    /// Bảng hệ số combo: dưới <see cref="StartLaunches"/> → <see cref="BaseMultiplier"/>;
-    /// từ <see cref="StartLaunches"/> tới <see cref="MaxLaunches"/> nội suy tuyến tính
-    /// <see cref="StartMultiplier"/> → <see cref="MaxMultiplier"/>; trên đó giữ <see cref="MaxMultiplier"/>.
-    /// </summary>
     [Serializable]
     public readonly struct ComboRules
     {

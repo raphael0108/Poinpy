@@ -8,19 +8,11 @@ using UnityEngine;
 
 namespace Poinpy.Editor.Art
 {
-    /// <summary>
-    /// Menu <c>Poinpy/Art/Clean Boss Edges</c>: dọn viền lem + chấm rời của Bat_King và Lava_Golem bằng <see cref="EdgeCleanup"/>.
-    /// Ghi ĐÈ PNG gốc (giữ nguyên <c>.meta</c> → GUID + cách cắt frame không đổi); bản gốc sao lưu một lần ở <see cref="ArtPaths.BossBackupDir"/>.
-    /// Chạy lại luôn xử lý từ bản sao lưu (đổi số liệu → kết quả xác định). Hitbox boss tính từ hình chữ nhật đặc nên được bảo toàn.
-    /// Batchmode: <c>-executeMethod Poinpy.Editor.Art.BossEdgeCleaner.CleanBatch</c>.
-    /// </summary>
     public static class BossEdgeCleaner
     {
         public static readonly string[] Bosses = { "Bat_King", "Lava_Golem" };
 
-        /// <summary>Alpha dưới ngưỡng này (đều &lt; <see cref="OpaqueBounds.SolidAlpha"/>) → trong suốt hẳn.</summary>
         public const byte AlphaCutoff = 48;
-        /// <summary>Cụm pixel rời nhỏ hơn số này (và không phải cụm lớn nhất của frame) → xoá.</summary>
         public const int MinIslandPixels = 16;
 
         private const int PreviewScale = 2;
@@ -45,7 +37,6 @@ namespace Poinpy.Editor.Art
             Debug.Log("[BossEdgeCleaner]\n" + string.Join("\n", report));
         }
 
-        /// <summary>Mọi dải animation của các boss cần dọn (PNG hiện tại trong Assets).</summary>
         public static IEnumerable<string> StripPaths()
         {
             foreach (var boss in Bosses)
@@ -60,7 +51,6 @@ namespace Poinpy.Editor.Art
         public static string BackupPathOf(string assetPath) =>
             $"{ArtPaths.BossBackupDir}/{ArtPaths.Normalize(assetPath).Substring(ArtPaths.StripsRoot.Length + 1)}";
 
-        /// <summary>Các frame (hình chữ nhật pixel) của một dải theo tên file "…_Nf_Mpx.png".</summary>
         public static List<RectInt> FrameRects(string assetPath, int textureWidth, int textureHeight)
         {
             var match = StripName.Match(assetPath);
@@ -73,7 +63,7 @@ namespace Poinpy.Editor.Art
             {
                 var col = i % columns;
                 var row = i / columns;
-                rects.Add(new RectInt(col * cell, textureHeight - (row + 1) * cell, cell, cell)); // hàng 0 của dải ở trên cùng
+                rects.Add(new RectInt(col * cell, textureHeight - (row + 1) * cell, cell, cell));
             }
             return rects;
         }
@@ -112,12 +102,11 @@ namespace Poinpy.Editor.Art
             }
         }
 
-        /// <summary>Ảnh trước/sau (frame Idle đầu của từng boss, phóng ×2, trên nền tối và nền sáng) cho người dùng duyệt.</summary>
         public static void BuildBeforeAfterSheet()
         {
             const int Cell = 160 * PreviewScale;
             var backgrounds = new[] { new Color32(34, 30, 52, 255), new Color32(236, 236, 224, 255) };
-            var columns = backgrounds.Length * 2; // mỗi nền: trước | sau
+            var columns = backgrounds.Length * 2;
             var width = columns * Cell;
             var height = Bosses.Length * Cell;
             var sheet = new Color32[width * height];

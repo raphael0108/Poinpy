@@ -3,11 +3,6 @@ using UnityEngine;
 
 namespace Poinpy.Gameplay
 {
-    /// <summary>
-    /// Đáp xuống mặt trên đất/platform theo <see cref="LandingRules"/>; kiểm tra bằng <see cref="Rigidbody2D.GetContacts(ContactFilter2D, ContactPoint2D[])"/>
-    /// + pháp tuyến (port từ PlayerController cũ). Bỏ qua một khoảng ngắn sau khi phóng để lần phóng ngang
-    /// không bị tính là "vẫn chạm đất".
-    /// </summary>
     [RequireComponent(typeof(Rigidbody2D))]
     public class PlayerGroundSensor : MonoBehaviour
     {
@@ -32,7 +27,6 @@ namespace Poinpy.Gameplay
         public bool IsGrounded { get; private set; }
         public LayerMask GroundMask => groundMask;
 
-        /// <summary>Chuyển từ trên không → chạm đất.</summary>
         public event Action Landed;
 
         private void Awake()
@@ -62,7 +56,6 @@ namespace Poinpy.Gameplay
             restTimer.Reset();
         }
 
-        /// <summary>Đặt lại trạng thái (hồi sinh/teleport) mà không bắn <see cref="Landed"/>.</summary>
         public void ResetState()
         {
             IsGrounded = false;
@@ -78,10 +71,6 @@ namespace Poinpy.Gameplay
             if (IsGrounded && !was) Landed?.Invoke();
         }
 
-        /// <summary>
-        /// Nằm yên trên Ground (kể cả chỉ tựa góc platform + tường, pháp tuyến nghiêng nên <see cref="CheckContacts"/> không nhận):
-        /// tốc độ rất nhỏ và có Ground ngay dưới đáy collider liên tục ≥ restLandingSeconds.
-        /// </summary>
         private bool CheckResting()
         {
             var still = rb.velocity.sqrMagnitude <= restMaxSpeed * restMaxSpeed;
@@ -102,7 +91,6 @@ namespace Poinpy.Gameplay
         private bool CheckContacts()
         {
             var count = rb.GetContacts(filter, contacts);
-            // Chân = đáy collider (prefab đặt đáy collider trùng đáy pixel đặc của sprite).
             var feetY = bodyCollider != null ? bodyCollider.bounds.min.y : rb.position.y;
             var vy = rb.velocity.y;
             for (var i = 0; i < count; i++)

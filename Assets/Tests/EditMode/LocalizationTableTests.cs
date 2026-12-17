@@ -3,7 +3,6 @@ using Poinpy.Core;
 
 namespace Poinpy.Tests
 {
-    /// <summary>Bảng chuỗi vi/en: parser CSV + fallback.</summary>
     public class LocalizationTableTests
     {
         [Test]

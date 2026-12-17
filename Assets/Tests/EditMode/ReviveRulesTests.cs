@@ -4,7 +4,6 @@ using Poinpy.Run;
 
 namespace Poinpy.Tests
 {
-    /// <summary>Bảng hồi sinh.</summary>
     public class ReviveRulesTests
     {
         [Test]

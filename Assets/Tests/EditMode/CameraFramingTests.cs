@@ -3,7 +3,6 @@ using Poinpy.Gameplay;
 
 namespace Poinpy.Tests
 {
-    /// <summary>Camera Solo vừa khít bề rộng màn chơi.</summary>
     public class CameraFramingTests
     {
         [TestCase(1080f, 1920f)]

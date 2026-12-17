@@ -4,7 +4,6 @@ namespace Poinpy.Gameplay
 {
     public enum VfxShape { Square, Dot, Star }
 
-    /// <summary>Mô tả một loạt hạt phát ra cùng lúc.</summary>
     public struct VfxBurst
     {
         public Vector3 Position;
@@ -14,22 +13,13 @@ namespace Poinpy.Gameplay
         public float Speed;
         public float Lifetime;
         public float Size;
-        /// <summary>Hướng trung tâm (độ, 0 = sang phải, 90 = lên).</summary>
         public float AngleDegrees;
-        /// <summary>Độ xoè quanh hướng trung tâm (độ, 360 = mọi hướng).</summary>
         public float SpreadDegrees;
         public float Gravity;
-        /// <summary>Tốc độ thật của mỗi hạt dao động ±bấy nhiêu (tỉ lệ).</summary>
         public float SpeedJitter;
-        /// <summary>Hạt phát ra rải ngang quanh Position trong bán kính này (vd. bụi hai bên chân).</summary>
         public float SpawnWidth;
     }
 
-    /// <summary>
-    /// Hạt 2D nhẹ cho juice (pool cố định, một Update cho tất cả; thời gian theo <c>Time.deltaTime</c> nên đứng khi hit-stop/Tạm dừng).
-    /// Do <see cref="FeelDirector"/> tạo; gọi qua <see cref="Instance"/> (null-safe). Hạt là SpriteRenderer thường, không phải ParticleSystem
-    /// (tránh vật liệu hồng của URP, chủ động màu/hình).
-    /// </summary>
     public class VfxPool : MonoBehaviour
     {
         private const int Capacity = 160;
@@ -55,10 +45,8 @@ namespace Poinpy.Gameplay
 
         public static VfxPool Instance { get; private set; }
 
-        /// <summary>Số hạt/vòng đang hiện (test + debug).</summary>
         public int ActiveCount { get; private set; }
 
-        /// <summary>Tổng số hạt đã phát từ lúc tạo (test).</summary>
         public int TotalEmitted { get; private set; }
 
         private void Awake()
@@ -94,14 +82,12 @@ namespace Poinpy.Gameplay
             }
         }
 
-        /// <summary>Vòng sóng nở từ đường kính nhỏ ra <paramref name="radius"/> rồi mờ dần.</summary>
         public void Ring(Vector3 position, Color color, float radius, float seconds) =>
             Spawn(VfxSprites.Ring, position, Vector2.zero, 0f, seconds, radius * 0.4f, radius * 2f, color, true, 0f);
 
         private void Spawn(Sprite sprite, Vector3 position, Vector2 velocity, float gravity, float life, float startSize, float endSize,
             Color color, bool ring, float drag)
         {
-            // Vòng tròn quay: ghi đè hạt cũ nhất khi đầy (cũ nhất ≈ sắp tắt).
             var slot = cursor;
             cursor = (cursor + 1) % Capacity;
             ref var p = ref particles[slot];
@@ -156,7 +142,6 @@ namespace Poinpy.Gameplay
             }
         }
 
-        /// <summary>Tắt mọi hạt (đổi ải / hồi sinh).</summary>
         public void Clear()
         {
             for (var i = 0; i < Capacity; i++)

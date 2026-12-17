@@ -4,10 +4,6 @@ using UnityEngine;
 
 namespace Poinpy.UI
 {
-    /// <summary>
-    /// Bộ UI kit: mọi khung/nút/thanh dùng trong game lấy sprite từ đây (qua <see cref="UiSkinElement"/> và <c>UiFactory</c>).
-    /// Muốn đổi diện mạo chỉ cần thay sprite trong asset này (hoặc chạy lại <c>Poinpy/Art/Build UI Skin</c>).
-    /// </summary>
     [CreateAssetMenu(menuName = "Poinpy/UI Skin", fileName = "UiSkin")]
     public class UiSkin : ScriptableObject
     {
@@ -23,7 +19,6 @@ namespace Poinpy.UI
 
         private static UiSkin current;
 
-        /// <summary>Skin dùng lúc chạy (Resources/UiSkin). Null nếu chưa dựng bằng menu.</summary>
         public static UiSkin Current
         {
             get
@@ -43,7 +38,6 @@ namespace Poinpy.UI
         public void SetButtons(UiButtonStyle style, UiButtonShape shape, UiButtonSprites sprites) =>
             ButtonArray(shape)[(int)style] = sprites;
 
-        /// <summary>Tên các mảnh còn thiếu (rỗng = đủ bộ). Dùng cho test và log của builder.</summary>
         public List<string> MissingEntries()
         {
             var missing = new List<string>();

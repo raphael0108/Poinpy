@@ -11,10 +11,6 @@ using UnityEngine.TestTools;
 
 namespace Poinpy.Tests.PlayMode
 {
-    /// <summary>
-    /// Luồng FTUE thật: save trống → Boot vào Tutorial → Bỏ qua → Hub; boot lần 2 → thẳng Hub;
-    /// save cũ có tiến trình → tự đánh dấu xong. Mỗi test dùng thư mục save tạm riêng (không wipe giữa các lần Boot).
-    /// </summary>
     public class FtueFlowTests
     {
         private const int MaxWaitFrames = 1800;
@@ -46,7 +42,6 @@ namespace Poinpy.Tests.PlayMode
             Time.timeScale = 1f;
             HubLaunchIntent.Clear();
 
-            // Trả môi trường như fixture khác mong đợi: Bootstrap + save test mặc định, đang ở Hub (không để scene Hub cũ "đứng" lại).
             yield return WaitUntil(() => !SceneLoader.IsLoading, "SceneLoader kẹt ở trạng thái đang load.");
             if (Bootstrap.Instance != null) Object.Destroy(Bootstrap.Instance.gameObject);
             yield return WaitUntil(() => Bootstrap.Instance == null, "Bootstrap tạm chưa bị huỷ.");
@@ -70,8 +65,6 @@ namespace Poinpy.Tests.PlayMode
 
         private static IEnumerator WaitUntil(System.Func<bool> condition, string message)
         {
-            // Fail chỉ khi vượt CẢ số frame lẫn thời gian thật: batch chạy hàng nghìn frame/giây nên số frame một mình
-            // làm test chớp tắt khi scene nạp lần đầu chậm (cold start).
             var start = Time.realtimeSinceStartup;
             for (var i = 0; ; i++)
             {
@@ -82,7 +75,6 @@ namespace Poinpy.Tests.PlayMode
             Assert.Fail(message);
         }
 
-        /// <summary>Huỷ Bootstrap (kèm SaveSystem) rồi nạp lại scene Boot như một lần mở game mới.</summary>
         private static IEnumerator Reboot()
         {
             yield return WaitUntil(() => !SceneLoader.IsLoading, "SceneLoader kẹt ở trạng thái đang load.");

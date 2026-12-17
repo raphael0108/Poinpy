@@ -2,11 +2,6 @@ using UnityEngine;
 
 namespace Poinpy.Core
 {
-    /// <summary>
-    /// Số liệu "cảm giác" (juice / âm thanh / cảnh báo UI) – tách khỏi <see cref="GameBalance"/> vì không ảnh hưởng luật chơi.
-    /// Asset: <c>Data/Resources/FeelConfig.asset</c> (menu Poinpy/Build/Feel Config tạo nếu thiếu, không ghi đè giá trị đã chỉnh).
-    /// Thiếu asset → <see cref="Current"/> dùng giá trị mặc định ở dưới.
-    /// </summary>
     [CreateAssetMenu(menuName = "Poinpy/Feel Config", fileName = "FeelConfig")]
     public class FeelConfig : ScriptableObject
     {
@@ -196,7 +191,6 @@ namespace Poinpy.Core
 
         private static FeelConfig current;
 
-        /// <summary>Config dùng lúc chạy (Resources/FeelConfig); không có asset → bản mặc định trong bộ nhớ. Không bao giờ null.</summary>
         public static FeelConfig Current
         {
             get

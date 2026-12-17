@@ -9,7 +9,6 @@ using UnityEngine;
 
 namespace Poinpy.Tests
 {
-    /// <summary>Công cụ vẽ chunk: validator báo lỗi đúng ô, chunk hợp lệ qua, ải thử ghép đúng, tài nguyên (palette/marker) có đủ.</summary>
     public class ChunkAuthoringTests
     {
         private ChunkFactory factory;
@@ -48,7 +47,7 @@ namespace Poinpy.Tests
         {
             var c = factory.Make("Gap", ChunkRole.Normal, 14);
             ChunkFactory.Row(c, 2, -5, -1);
-            ChunkFactory.Row(c, 10, 0, 4); // mặt y=3 và y=11: cách 8 > 5
+            ChunkFactory.Row(c, 10, 0, 4);
             var report = Check(c);
             var issue = report.Issues.FirstOrDefault(i => i.Message.Contains("Không leo được"));
             Assert.NotNull(issue);
@@ -60,7 +59,7 @@ namespace Poinpy.Tests
         public void EntryTooHigh_Reported()
         {
             var c = factory.Make("High", ChunkRole.Normal, 12);
-            ChunkFactory.Row(c, 8, -5, 4); // mặt y=9, đáy chunk cách 9
+            ChunkFactory.Row(c, 8, -5, 4);
             Assert.IsTrue(Check(c).Issues.Any(i => i.Message.Contains("Điểm vào quá cao")));
         }
 
@@ -68,7 +67,7 @@ namespace Poinpy.Tests
         public void MarkerInsideSolid_ReportsCell()
         {
             var c = GoodNormal();
-            ChunkFactory.Marker(c, MarkerKind.Enemy, -3, 2); // ô (−3,2) là đất
+            ChunkFactory.Marker(c, MarkerKind.Enemy, -3, 2);
             var issue = Check(c).Issues.FirstOrDefault(i => i.Message.Contains("trong ô đặc"));
             Assert.NotNull(issue);
             CollectionAssert.Contains(issue.Cells, new Vector2Int(-3, 2));
@@ -87,7 +86,7 @@ namespace Poinpy.Tests
         {
             var c = GoodNormal("A");
             var far = factory.Make("Far", ChunkRole.Normal, 20);
-            ChunkFactory.Row(far, 10, -5, 4); // TopGap 9
+            ChunkFactory.Row(far, 10, -5, 4);
             Assert.IsTrue(Check(c, new List<ChunkDefinition> { far }).Issues.Any(i => i.Message.Contains("Điểm vào không khớp")));
             Assert.IsFalse(Check(c, new List<ChunkDefinition> { GoodNormal("B") }).Issues.Any(i => i.Message.Contains("không khớp")));
         }

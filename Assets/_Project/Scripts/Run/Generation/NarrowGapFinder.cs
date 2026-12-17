@@ -4,18 +4,10 @@ using UnityEngine;
 
 namespace Poinpy.Run
 {
-    /// <summary>
-    /// Tìm khe hở rộng đúng 1 ô trên cùng một hàng, kẹp giữa hai ô đặc (tường–platform hoặc platform–platform).
-    /// Khe 1 ô không đủ chỗ nảy ra nhưng đủ để player tựa vào hai góc và bị kẹt. Hợp lệ: khe 0 (sát) hoặc ≥ 2 ô.
-    /// </summary>
     public static class NarrowGapFinder
     {
         public const int MinGapCells = 2;
 
-        /// <param name="isSolid">Ô đặc (đã gồm tường).</param>
-        /// <param name="wallLeftX">x của tường trái.</param>
-        /// <param name="wallRightX">x của tường phải.</param>
-        /// <returns>Ô trống (x, y) nằm trong khe hẹp.</returns>
         public static List<Vector2Int> Find(Func<Vector2Int, bool> isSolid, int wallLeftX, int wallRightX, int yMin, int yMax)
         {
             var result = new List<Vector2Int>();

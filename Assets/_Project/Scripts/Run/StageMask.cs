@@ -3,7 +3,6 @@ using Poinpy.Core;
 
 namespace Poinpy.Run
 {
-    /// <summary>Tập loại ải (cờ bit) – chunk dùng để khai báo ải nào được phép dùng nó.</summary>
     [Flags]
     public enum StageMask
     {

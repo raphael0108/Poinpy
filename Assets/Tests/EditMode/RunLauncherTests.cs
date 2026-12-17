@@ -3,7 +3,6 @@ using Poinpy.Run;
 
 namespace Poinpy.Tests
 {
-    /// <summary>RunLauncher.Prepare: chọn biome run sau + seed truyền nguyên vẹn; handoff chỉ dùng được một lần.</summary>
     public class RunLauncherTests
     {
         [TearDown]

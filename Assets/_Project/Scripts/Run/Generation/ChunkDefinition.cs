@@ -3,11 +3,6 @@ using UnityEngine;
 
 namespace Poinpy.Run
 {
-    /// <summary>
-    /// Một đoạn màn theo chiều dọc, chỉnh tay được (prefab chunk → menu Bake → asset này).
-    /// Toạ độ ô cục bộ: x trong lòng màn (không gồm tường), y từ 0 ở đáy chunk. Các chunk xếp chồng lên nhau;
-    /// <see cref="BottomGap"/> + <see cref="TopGap"/> của hai chunk liền kề phải ≤ <c>maxPlatformGap</c>.
-    /// </summary>
     [CreateAssetMenu(menuName = "Poinpy/Chunk Definition", fileName = "Chunk_")]
     public class ChunkDefinition : ScriptableObject
     {
@@ -31,16 +26,12 @@ namespace Poinpy.Run
 
         public bool AllowsBiome(int biomeIndex) => biomeMask == 0 || (biomeMask & (1 << biomeIndex)) != 0;
 
-        /// <summary>Độ cao (đỉnh mặt đáp, ô) của mặt đáp thấp nhất; -1 nếu không có.</summary>
         public int LowestSurfaceTop => SurfaceTop(true);
 
-        /// <summary>Độ cao (đỉnh mặt đáp, ô) của mặt đáp cao nhất; -1 nếu không có.</summary>
         public int HighestSurfaceTop => SurfaceTop(false);
 
-        /// <summary>Khoảng trống từ đáy chunk tới mặt đáp thấp nhất (vô cực nếu không có mặt đáp).</summary>
         public float BottomGap => LowestSurfaceTop < 0 ? float.PositiveInfinity : LowestSurfaceTop;
 
-        /// <summary>Khoảng trống từ mặt đáp cao nhất tới đỉnh chunk (vô cực nếu không có mặt đáp).</summary>
         public float TopGap => HighestSurfaceTop < 0 ? float.PositiveInfinity : height - HighestSurfaceTop;
 
         public bool TryGetMarker(MarkerKind kind, out ChunkMarker marker)
@@ -76,17 +67,13 @@ namespace Poinpy.Run
             var best = -1;
             foreach (var c in solid)
             {
-                if (solid.Contains(new Vector2Int(c.x, c.y + 1))) continue; // ô có ô đặc phía trên không phải mặt đáp
+                if (solid.Contains(new Vector2Int(c.x, c.y + 1))) continue;
                 var top = c.y + 1;
                 if (best < 0 || (lowest ? top < best : top > best)) best = top;
             }
             return best;
         }
 
-        /// <summary>
-        /// Kiểm tra chunk (khi bake / test): ô và marker trong lòng màn, marker đứng trên mặt đáp, marker bắt buộc theo vai trò.
-        /// </summary>
-        /// <returns>Danh sách lỗi; rỗng = hợp lệ.</returns>
         public List<string> Validate(int minX, int maxX)
         {
             var errors = new List<string>();
@@ -157,7 +144,7 @@ namespace Poinpy.Run
                 case MarkerKind.MovingHazard:
                     return m.anchor == MarkerAnchor.Surface;
                 default:
-                    return false; // Fruit / Coin lơ lửng
+                    return false;
             }
         }
 

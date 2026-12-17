@@ -2,7 +2,6 @@ using System;
 
 namespace Poinpy.Core
 {
-    /// <summary>Một giá trị số cho mỗi độ hiếm (tỷ lệ gacha, giá shop...).</summary>
     [Serializable]
     public class RarityValues
     {

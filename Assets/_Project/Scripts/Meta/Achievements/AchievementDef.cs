@@ -1,6 +1,5 @@
 namespace Poinpy.Meta
 {
-    /// <summary>Một thành tựu (một dòng Achievements.csv): chỉ số theo dõi, ngưỡng đạt, thưởng xu. Tên + mô tả ở strings.csv (<c>ach.&lt;id&gt;.name/desc</c>).</summary>
     public sealed class AchievementDef
     {
         public readonly string Id;

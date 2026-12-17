@@ -13,10 +13,6 @@ using UnityEngine.UI;
 
 namespace Poinpy.Tests.PlayMode
 {
-    /// <summary>
-    /// Cài đặt (ngôn ngữ đổi ngay + lưu, âm lượng lưu, mục tiêu ải), Tutorial Hub 5 bài, bài luyện tập chạy rồi quay về
-    /// Tutorial Hub mà không ghi save tiến trình. Dùng thư mục save riêng; fail nếu có Error/Exception.
-    /// </summary>
     public class SettingsFlowTests
     {
         private const int MaxWaitFrames = 1800;
@@ -30,13 +26,13 @@ namespace Poinpy.Tests.PlayMode
         public void SetUp()
         {
             errors.Clear();
-            Time.captureFramerate = 60; // TutorialBot phụ thuộc frame: ghim 60 fps cố định (xem TutorialFlowPlayTests)
+            Time.captureFramerate = 60;
             LogAssert.ignoreFailingMessages = true;
             Application.logMessageReceived += OnLog;
 #if UNITY_EDITOR
             UnityEditor.SessionState.EraseString(Bootstrap.EditorReturnSceneKey);
 #endif
-            FtueRouter.TestOverride = SceneId.Hub; // save trống có ftueCompleted = false → Boot sẽ vào Tutorial
+            FtueRouter.TestOverride = SceneId.Hub;
             TutorialLauncher.Clear();
             HubLaunchIntent.Clear();
             TutorialProgress.Clear();
@@ -53,7 +49,7 @@ namespace Poinpy.Tests.PlayMode
             LogAssert.ignoreFailingMessages = false;
             TutorialDirector.AspectOverride = null;
             Time.captureFramerate = 0;
-            GraphicsQualityService.Apply(GraphicsQuality.Default); // test đổi Chất lượng không được rò targetFrameRate sang fixture sau
+            GraphicsQualityService.Apply(GraphicsQuality.Default);
             Time.timeScale = 1f;
             HubLaunchIntent.Clear();
             TutorialProgress.Clear();
@@ -96,7 +92,6 @@ namespace Poinpy.Tests.PlayMode
             if (Bootstrap.Instance != null) Object.Destroy(Bootstrap.Instance.gameObject);
             yield return WaitUntil(() => Bootstrap.Instance == null, "Bootstrap cũ chưa bị huỷ.");
             SceneManager.LoadScene(SceneId.Boot.ToString());
-            // Đang ở Hub cũ: chờ rời Hub trước, kẻo "đã ở Hub" được tính là xong.
             yield return WaitUntil(() => SceneManager.GetActiveScene().name != SceneId.Hub.ToString(), "Không rời được Hub cũ.");
             yield return WaitForScene(SceneId.Hub);
         }
@@ -158,7 +153,6 @@ namespace Poinpy.Tests.PlayMode
             AssertNoErrors();
         }
 
-        /// <summary>Một AudioManager sống qua scene, nhạc Hub, kéo slider đổi mixer NGAY (chưa ghi save), khởi động lại áp lại từ save.</summary>
         [UnityTest]
         public IEnumerator Audio_SingleManager_HubMusic_SlidersDriveMixerLive_AndBootAppliesSave()
         {
@@ -198,12 +192,12 @@ namespace Poinpy.Tests.PlayMode
             popup.MusicSlider.value = 0.3f;
             popup.SfxSlider.value = 0.6f;
             Assert.AreEqual(1f, SaveSystem.Instance.Data.settings.musicVolume, 0.001f, "Đang kéo: chưa ghi.");
-            popup.FlushVolumes(); // = nhả tay
+            popup.FlushVolumes();
             Assert.AreEqual(0.3f, SaveSystem.Instance.Data.settings.musicVolume, 0.001f);
             Assert.AreEqual(0.6f, SaveSystem.Instance.Data.settings.sfxVolume, 0.001f);
 
             popup.MusicSlider.value = 0.1f;
-            Assert.IsTrue(HubController.Current.HandleBack()); // Back đóng popup Cài đặt – đóng cũng ghi
+            Assert.IsTrue(HubController.Current.HandleBack());
             Assert.IsFalse(HubController.Current.IsSettingsOpen);
             Assert.AreEqual(0.1f, SaveSystem.Instance.Data.settings.musicVolume, 0.001f);
 
@@ -233,7 +227,6 @@ namespace Poinpy.Tests.PlayMode
             AssertNoErrors();
         }
 
-        /// <summary>Công tắc "Rung màn hình" – mặc định bật, lưu ngay, CameraShake đọc đúng giá trị.</summary>
         [UnityTest]
         public IEnumerator Settings_ScreenShakeToggle_Persists()
         {
@@ -252,7 +245,6 @@ namespace Poinpy.Tests.PlayMode
             AssertNoErrors();
         }
 
-        /// <summary>Mặc định Vừa (60 fps); đổi Thấp/Cao có hiệu lực ngay (fps, mây sảnh), ghi save và còn sau khởi động lại.</summary>
         [UnityTest]
         public IEnumerator Settings_GraphicsQuality_DefaultsMedium_ChangesAtOnce_AndPersistsAcrossBoot()
         {
@@ -288,7 +280,6 @@ namespace Poinpy.Tests.PlayMode
             AssertNoErrors();
         }
 
-        /// <summary>Cài đặt nhiều hàng không tràn ở 9:16, 9:19.5, 9:20, 3:4 – cả tiếng Việt lẫn tiếng Anh (vừa màn hoặc cuộn được).</summary>
         [UnityTest]
         public IEnumerator Settings_Popup_FitsEveryAspect_BothLanguages_ScrollsWhenNeeded()
         {
@@ -302,7 +293,6 @@ namespace Poinpy.Tests.PlayMode
                 yield return null;
                 foreach (var aspect in aspects)
                 {
-                    // Canvas ScaleWithScreenSize 1080×1920, match 0.5: cao = 1440 / √(tỉ lệ), rộng = tỉ lệ × cao.
                     var height = 1440f / Mathf.Sqrt(aspect);
                     var width = aspect * height;
                     var fit = fitter.Fit(height);
@@ -313,7 +303,6 @@ namespace Poinpy.Tests.PlayMode
                     if (fit.Scrollable) Assert.IsTrue(fitter.Scroll.vertical && fitter.Content.rect.height > viewportHeight, $"Thiếu cuộn: {tag}");
                     else Assert.LessOrEqual(fitter.Content.rect.height, viewportHeight + 0.5f, $"Nội dung tràn mà không cuộn: {tag}");
                 }
-                // Mọi chữ trong popup đủ chỗ (không bị cắt/tràn khung chữ của nó).
                 foreach (var text in fitter.GetComponentsInChildren<TMP_Text>(true))
                 {
                     text.ForceMeshUpdate();
@@ -323,7 +312,6 @@ namespace Poinpy.Tests.PlayMode
             AssertNoErrors();
         }
 
-        /// <summary>Lỗi khi mở lần ĐẦU ngay sau khi load Hub, vùng cuộn bị co ~0. Không gọi Fit bằng tay – đo đúng như người chơi.</summary>
         [UnityTest]
         public IEnumerator Settings_FirstOpenRightAfterHubLoad_HasRealViewport()
         {
@@ -339,7 +327,6 @@ namespace Poinpy.Tests.PlayMode
             AssertNoErrors();
         }
 
-        /// <summary>Khung dừng cảnh báo bẫy luôn có – kể cả bài luyện tập (Lesson) và Replay.</summary>
         [UnityTest]
         public IEnumerator HazardWarnFreeze_AlsoInLessonAndReplay()
         {
@@ -440,7 +427,7 @@ namespace Poinpy.Tests.PlayMode
             Assert.AreEqual(TutorialMode.Replay, director.Mode);
             yield return WaitUntil(() => director.Ready, "Intro Stage chưa sẵn sàng.");
             yield return RealSeconds(0.2f);
-            director.Skip(); // đã xác nhận Thoát bài luyện tập
+            director.Skip();
 
             yield return WaitForScene(SceneId.Hub);
             Assert.AreEqual(HubScreen.Tutorial, HubController.Current.CurrentScreen);

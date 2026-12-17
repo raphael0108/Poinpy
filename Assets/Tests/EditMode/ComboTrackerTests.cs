@@ -5,7 +5,6 @@ using UnityEngine;
 
 namespace Poinpy.Tests
 {
-    /// <summary>Combo (bảng hệ số lấy từ GameBalance mặc định).</summary>
     public class ComboTrackerTests
     {
         private GameBalance balance;

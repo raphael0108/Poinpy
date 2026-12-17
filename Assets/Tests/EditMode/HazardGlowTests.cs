@@ -5,17 +5,11 @@ using UnityEngine;
 
 namespace Poinpy.Tests
 {
-    /// <summary>
-    /// Viền sáng bụi gai Khu Vườn (cách a): PNG gốc không bị ghi đè, hình có viền là bản dẫn xuất,
-    /// còn hộp va chạm của Hazard_Garden / MovingHazard_Garden vẫn tính từ sprite GỐC.
-    /// </summary>
     public class HazardGlowTests
     {
-        private const float ShrinkInBuilder = 0.75f; // = GameplayPrefabBuilder.HazardTriggerShrink
+        private const float ShrinkInBuilder = 0.75f;
 
         private static Color32 Solid(byte r = 40, byte g = 160, byte b = 60) => new Color32(r, g, b, 255);
-
-        // ---------- vẽ (thuần) ----------
 
         [Test]
         public void Paint_PadsCanvas_AndKeepsOriginalPixelsIntact()
@@ -37,7 +31,7 @@ namespace Poinpy.Tests
         public void Paint_RingOneIsOpaqueGlow_RingTwoIsSoft_RestStaysClear()
         {
             const int Pad = 3;
-            var src = new[] { Solid() }; // 1 pixel đặc
+            var src = new[] { Solid() };
             var glow = HazardGlowPainter.GardenGlow;
 
             var px = HazardGlowPainter.Paint(src, 1, 1, Pad, glow, out var w, out var h);
@@ -56,7 +50,6 @@ namespace Poinpy.Tests
         [Test]
         public void Paint_NeverPaintsOverSolidPixels()
         {
-            // Hình chữ L: ô trũng bên trong có pixel đặc ở hai phía → không được đè lên pixel đặc nào.
             const int W = 5, H = 5, Pad = 3;
             var src = new Color32[W * H];
             for (var y = 0; y < H; y++)
@@ -69,8 +62,6 @@ namespace Poinpy.Tests
             for (var x = 0; x < W; x++)
                 if (src[y * W + x].a == 255) Assert.AreEqual(Solid(), px[(y + Pad) * w + x + Pad], $"({x},{y})");
         }
-
-        // ---------- PNG gốc không bị ghi đè ----------
 
         [Test]
         public void GlowIsSeparateAsset_OriginalPngNotOverwritten()
@@ -85,7 +76,6 @@ namespace Poinpy.Tests
             StringAssert.StartsWith(ArtPaths.ArtRoot, originalPath, "PNG gốc phải còn ở Assets/Art/Poinpy.");
             StringAssert.StartsWith(HazardGlowBuilder.Root, glowPath);
 
-            // PNG gốc vẫn là kích thước gốc (không bị đệm) và không chứa màu viền ở mép.
             Assert.AreEqual(glow.texture.width, original.texture.width + 2 * HazardGlowBuilder.Pad);
             Assert.AreEqual(glow.texture.height, original.texture.height + 2 * HazardGlowBuilder.Pad);
             var png = new Texture2D(2, 2, TextureFormat.RGBA32, false);
@@ -114,8 +104,6 @@ namespace Poinpy.Tests
             Assert.AreEqual(original.pivot.y + HazardGlowBuilder.Pad, glow.pivot.y, 1e-3f);
         }
 
-        // ---------- prefab ----------
-
         [TestCase("Hazard_Garden")]
         [TestCase("MovingHazard_Garden")]
         public void GardenHazard_ShowsGlow_ButColliderComesFromOriginalSprite(string prefabName)
@@ -129,7 +117,6 @@ namespace Poinpy.Tests
             var sr = prefab.GetComponentInChildren<SpriteRenderer>(true);
             Assert.AreEqual(glow, sr.sprite, $"{prefabName}: hình hiển thị phải là bản có viền – chạy Poinpy/Build/Gameplay Prefabs.");
 
-            // Hộp va chạm: đúng bằng bản gốc, KHÔNG phình theo viền.
             var box = prefab.GetComponent<BoxCollider2D>();
             var expected = (Vector2)original.bounds.size * ShrinkInBuilder;
             Assert.AreEqual(expected.x, box.size.x, 1e-4f, $"{prefabName}: bề rộng collider");
@@ -138,7 +125,6 @@ namespace Poinpy.Tests
             Assert.Less(box.size.x, glow.bounds.size.x, $"{prefabName}: collider không được tính từ sprite có viền");
             Assert.Less(box.size.y, glow.bounds.size.y);
 
-            // Hình gốc vẫn nằm đúng chỗ cũ: chân bụi gai ở y = 0, tâm ngang ở x = 0; viền chỉ nhô ra Pad pixel mỗi phía.
             var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
             try
             {

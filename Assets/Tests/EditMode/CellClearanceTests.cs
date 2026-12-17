@@ -5,7 +5,6 @@ using UnityEngine;
 
 namespace Poinpy.Tests
 {
-    /// <summary>Đặt item cách ô Ground ≥ itemClearance ô.</summary>
     public class CellClearanceTests
     {
         private static readonly RectInt Area = new RectInt(-5, 0, 10, 20);
@@ -14,7 +13,6 @@ namespace Poinpy.Tests
         [SetUp]
         public void SetUp()
         {
-            // Platform hàng y=3, x -5..-2 và hàng y=7, x 1..4.
             solid = new HashSet<Vector2Int>();
             for (var x = -5; x <= -2; x++) solid.Add(new Vector2Int(x, 3));
             for (var x = 1; x <= 4; x++) solid.Add(new Vector2Int(x, 7));

@@ -3,7 +3,6 @@ using Poinpy.Gameplay;
 
 namespace Poinpy.Tests
 {
-    /// <summary>Chi phí phóng: phóng từ đất trừ lượt, tổng = maxLaunches.</summary>
     public class LaunchRulesTests
     {
         [Test]

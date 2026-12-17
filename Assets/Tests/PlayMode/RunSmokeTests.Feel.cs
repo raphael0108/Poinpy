@@ -10,17 +10,14 @@ using UnityEngine.TestTools;
 
 namespace Poinpy.Tests.PlayMode
 {
-    /// <summary>Juice gameplay: hạt, squash &amp; stretch, hit-stop, rung camera, coin bay (dùng chung helper của RunSmokeTests).</summary>
     public partial class RunSmokeTests
     {
-        /// <summary>Chờ theo thời gian thật (hiệu ứng lò xo dùng unscaledDeltaTime; đếm frame không ổn định khi batch chạy rất nhanh).</summary>
         private static IEnumerator WaitReal(float seconds)
         {
             var end = Time.realtimeSinceStartup + seconds;
             while (Time.realtimeSinceStartup < end) yield return null;
         }
 
-        /// <summary>Đọc vị trí camera + đáy boss ở cuối LateUpdate (sau mọi logic) – nơi mọi code gameplay đọc camera.</summary>
         [DefaultExecutionOrder(32000)]
         private sealed class LateProbe : MonoBehaviour
         {
@@ -36,10 +33,6 @@ namespace Poinpy.Tests.PlayMode
             }
         }
 
-        /// <summary>
-        /// Rủi ro: rung camera không được làm chết oan (vạch rơi vực) hay lệch boss. Rung chỉ cộng vào camera lúc render và trả lại ngay,
-        /// nên code logic (LateUpdate) luôn thấy vị trí camera không rung. Player đặt sát trong vạch rơi (cách 0.25u &lt; biên rung 0.4u).
-        /// </summary>
         [UnityTest]
         public IEnumerator CameraShake_IsRenderOnly_NoFalseFallDeath_BossStaysAnchored()
         {
@@ -57,12 +50,12 @@ namespace Poinpy.Tests.PlayMode
             rb.simulated = false;
             life.transform.position = new Vector3(life.transform.position.x, 30f, 0f);
             yield return WaitUntil(() => Mathf.Abs(cam.transform.position.y - 30f) < 0.3f, "camera không đi lên theo player.");
-            yield return WaitFrames(60); // camera lắng hẳn (damping)
+            yield return WaitFrames(60);
             var brain = cam.GetComponent("CinemachineBrain") as Behaviour;
-            if (brain != null) brain.enabled = false; // đóng băng camera: mọi chênh lệch về sau chỉ có thể do rung
+            if (brain != null) brain.enabled = false;
             var bottom = cam.transform.position.y - cam.orthographicSize;
             life.transform.position = new Vector3(life.transform.position.x, bottom - margin + 0.25f, 0f);
-            life.SetInvulnerable(120f); // chặn đòn quái/boss; rơi vực vẫn chết dù bất tử
+            life.SetInvulnerable(120f);
 
             var boss = SpawnBoss(life, "King_Slime", null);
             var probeGo = new GameObject("LateProbe");
@@ -77,9 +70,8 @@ namespace Poinpy.Tests.PlayMode
             var maxRender = 0f;
             for (var i = 0; i < 45; i++)
             {
-                CameraShake.Add(1f); // trauma tối đa mọi frame
+                CameraShake.Add(1f);
                 yield return null;
-                // Batchmode không tự render camera → ép một lần render để chạy đúng đường SRP (beginCameraRendering).
                 var posBefore = cam.transform.position;
                 cam.Render();
                 Assert.AreEqual(posBefore, cam.transform.position, "Sau render camera phải về đúng vị trí cũ.");
@@ -91,11 +83,10 @@ namespace Poinpy.Tests.PlayMode
             }
             Assert.Greater(maxRender, 0.05f, $"Rung không hề ra hình (offset lúc render luôn 0; renderCount={shake.RenderCount} trauma={shake.Trauma}).");
 
-            // Tắt công tắc: xung bị bỏ, offset = 0.
             SaveSystem.Instance.SetScreenShake(false);
             try
             {
-                yield return WaitReal(0.8f); // trauma cũ tắt hẳn (giảm theo thời gian thật)
+                yield return WaitReal(0.8f);
                 CameraShake.Add(1f);
                 yield return null;
                 cam.Render();
@@ -112,7 +103,6 @@ namespace Poinpy.Tests.PlayMode
             AssertNoErrors();
         }
 
-        /// <summary>Hit-stop đứng hình timeScale nhưng đồng hồ Speed Rush (thời gian thật) vẫn chạy; Tạm dừng &gt; hit-stop &gt; slow-mo.</summary>
         [UnityTest]
         public IEnumerator HitStop_FreezesTimeScale_ButNotSpeedRushClock_AndPriorityIsPauseThenHitStopThenSlowMo()
         {
@@ -163,7 +153,6 @@ namespace Poinpy.Tests.PlayMode
             AssertNoErrors();
         }
 
-        /// <summary>Dẫm: hit-stop chỉ lần đầu của chuỗi chưa chạm đất; chết trúng đòn hit-stop + rung mạnh. Rung theo từng loại.</summary>
         [UnityTest]
         public IEnumerator Feel_StompChainHitStopOnlyFirst_ShakePerEvent_DeathHitStop()
         {
@@ -183,7 +172,7 @@ namespace Poinpy.Tests.PlayMode
                 TimeScaleService.ClearHitStop();
                 GameEvents.RaiseEnemyKilled(at);
                 Assert.IsFalse(TimeScaleService.HitStopActive, "Dẫm tiếp chưa chạm đất: không hit-stop.");
-                GameEvents.RaisePlayerImpact(life.transform.position, 6f, false); // chạm đất → chuỗi mới
+                GameEvents.RaisePlayerImpact(life.transform.position, 6f, false);
                 GameEvents.RaiseEnemyKilled(at);
                 Assert.IsTrue(TimeScaleService.HitStopActive, "Chuỗi mới sau khi chạm đất phải hit-stop lại.");
                 TimeScaleService.ClearHitStop();
@@ -211,7 +200,6 @@ namespace Poinpy.Tests.PlayMode
             AssertNoErrors();
         }
 
-        /// <summary>Rơi vực (không phải "trúng đòn"): không hit-stop, không rung.</summary>
         [UnityTest]
         public IEnumerator Feel_FallDeath_HasNoHitStopNoShake()
         {
@@ -225,7 +213,6 @@ namespace Poinpy.Tests.PlayMode
             AssertNoErrors();
         }
 
-        /// <summary>Hạt theo Chất lượng: Thấp tắt hạt phụ (sao + vòng sóng) và giảm nửa hạt chính. Ăn quả có hạt.</summary>
         [UnityTest]
         public IEnumerator Feel_LowQualityDropsExtraParticles()
         {
@@ -265,7 +252,6 @@ namespace Poinpy.Tests.PlayMode
             AssertNoErrors();
         }
 
-        /// <summary>Squash &amp; stretch chỉ đổi Visual; collider/rigidbody/scale gốc nguyên vẹn. Phóng kéo dài, đáp bẹp, có bụi, có sự kiện chạm đất.</summary>
         [UnityTest]
         public IEnumerator PlayerFeel_StretchOnLaunch_SquashOnLanding_OnlyVisual_ColliderUntouched()
         {
@@ -327,7 +313,6 @@ namespace Poinpy.Tests.PlayMode
             AssertNoErrors();
         }
 
-        /// <summary>Kéo ngắm: hình nén dần theo lực kéo (tới squashAimMax), thả/huỷ thì trở lại.</summary>
         [UnityTest]
         public IEnumerator PlayerFeel_AimCompressesWithPull_AndReleases()
         {
@@ -366,7 +351,6 @@ namespace Poinpy.Tests.PlayMode
             AssertNoErrors();
         }
 
-        /// <summary>Coin nhặt bay về icon xu HUD (~0.4s), tới nơi icon nảy; nhặt dồn thì gộp, không tràn pool.</summary>
         [UnityTest]
         public IEnumerator CoinFly_FlyingToHudIcon_PunchesIcon_AndMergesBursts()
         {

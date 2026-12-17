@@ -9,7 +9,6 @@ using UnityEngine.Tilemaps;
 
 namespace Poinpy.Tests
 {
-    /// <summary>StageBuilder dựng ải từ layout (chunk thật + biome thật): tilemap đủ ô, collider bake ngay, Clear sạch, chữ ký tái lập.</summary>
     public class StageBuilderTests
     {
         private GameObject host;

@@ -2,10 +2,6 @@ using UnityEngine;
 
 namespace Poinpy.Gameplay
 {
-    /// <summary>
-    /// Định nghĩa một boss: id khớp <c>GameBalance.bosses[].bossId</c>, prefab và 2 skill.
-    /// Số liệu (thời gian, tốc độ, số lượng) KHÔNG đặt ở đây mà ở <c>GameBalance</c>.
-    /// </summary>
     [CreateAssetMenu(menuName = "Poinpy/Boss Definition", fileName = "Boss_")]
     public class BossDefinition : ScriptableObject
     {

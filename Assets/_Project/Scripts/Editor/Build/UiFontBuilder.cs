@@ -7,10 +7,6 @@ using UnityEngine.TextCore.LowLevel;
 
 namespace Poinpy.Editor.Build
 {
-    /// <summary>
-    /// Menu <c>Poinpy/Build/UI Font</c>: tạo TMP Font Asset (Dynamic) từ file .ttf/.otf trong
-    /// <see cref="FontFolder"/>, nạp sẵn dải ký tự tiếng Việt và đặt làm font mặc định của TMP.
-    /// </summary>
     public static class UiFontBuilder
     {
         public const string FontFolder = "Assets/_Project/Fonts";
@@ -20,13 +16,11 @@ namespace Poinpy.Editor.Build
 
         private const string ExtraPunctuation = "…–—“”‘’•·×°";
 
-        /// <summary>ASCII in được + toàn bộ chữ cái tiếng Việt có dấu (hoa + thường) + vài dấu câu.</summary>
         public static readonly string VietnameseCharacters = BuildCharset();
 
         [MenuItem("Poinpy/Build/UI Font", priority = 20)]
         private static void BuildMenu() => Build();
 
-        /// <summary>Trả về font asset mặc định (hoặc null + log lỗi). Các builder UI dùng hàm này.</summary>
         public static TMP_FontAsset Build()
         {
             if (!TryFindSourceFont(out var font, out var fontPath))
@@ -72,7 +66,6 @@ namespace Poinpy.Editor.Build
             return asset;
         }
 
-        /// <summary>Font asset đã tạo (null nếu chưa chạy menu).</summary>
         public static TMP_FontAsset LoadDefaultFont()
         {
             var guid = AssetDatabase.FindAssets("t:TMP_FontAsset", new[] { FontFolder }).FirstOrDefault();

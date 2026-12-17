@@ -3,10 +3,6 @@ using UnityEngine;
 
 namespace Poinpy.Run
 {
-    /// <summary>
-    /// Mô tả một loại ải. KHÔNG chứa số liệu: độ cao tới Portal, tỷ lệ quả/quái/bẫy, giới hạn thời gian
-    /// đọc từ <c>GameBalance.GetStage(type)</c> để chỉ có một nguồn số (quy tắc 5).
-    /// </summary>
     [CreateAssetMenu(menuName = "Poinpy/Stage Config", fileName = "Stage_")]
     public class StageConfig : ScriptableObject
     {

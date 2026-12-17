@@ -3,11 +3,6 @@ using UnityEngine.UI;
 
 namespace Poinpy.UI
 {
-    /// <summary>
-    /// Máy Gacha: 3 sprite đơn (Idle/Shake/Spin) khác kích thước. Mọi sprite dùng CÙNG tỉ lệ pixel→UI và neo đáy giữa trong
-    /// khung cố định nên đổi trạng thái không làm máy nhảy kích thước. Idle nảy nhẹ, Shake lắc ±góc, Spin nảy + xoay nhẹ.
-    /// Dùng giờ không scale.
-    /// </summary>
     public class GachaMachineView : MonoBehaviour
     {
         public enum State { Idle, Shake, Spin }
@@ -24,7 +19,6 @@ namespace Poinpy.UI
 
         public State Current { get; private set; }
 
-        /// <summary>Kích thước (px UI) của sprite trong khung: cùng tỉ lệ cho cả 3 sprite, sprite cao nhất vừa chiều cao khung.</summary>
         public static Vector2 SizeFor(Vector2 spritePixels, float maxSpriteHeight, float frameHeight)
         {
             if (maxSpriteHeight <= 0f) return spritePixels;
@@ -43,7 +37,7 @@ namespace Poinpy.UI
             var maxH = Mathf.Max(Height(idleSprite), Height(shakeSprite), Height(spinSprite));
             var size = SizeFor(sprite.rect.size, maxH, frame.rect.height);
             var rt = body.rectTransform;
-            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0f); // neo đáy giữa
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0f);
             rt.sizeDelta = size;
             Pose(0f, 0f);
         }

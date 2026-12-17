@@ -3,10 +3,6 @@ using UnityEngine;
 
 namespace Poinpy.Core
 {
-    /// <summary>
-    /// Đặt trong scene Game: cung cấp <see cref="GameBalance"/> cho gameplay. Ưu tiên bản của Bootstrap;
-    /// khi bấm Play thẳng scene Game (không qua Boot) thì dùng bản gán ở đây.
-    /// </summary>
     [DefaultExecutionOrder(-1000)]
     public class GameContext : MonoBehaviour
     {
@@ -24,7 +20,6 @@ namespace Poinpy.Core
             }
         }
 
-        /// <summary>Ưu tiên bản của Bootstrap; Play thẳng scene thì dùng bản gán ở đây.</summary>
         public static SkinCatalog SkinCatalog
         {
             get

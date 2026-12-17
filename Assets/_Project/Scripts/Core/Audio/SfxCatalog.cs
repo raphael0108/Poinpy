@@ -2,14 +2,10 @@ using System;
 
 namespace Poinpy.Core
 {
-    /// <summary>Nhóm hành vi của SFX khi Tạm dừng.</summary>
     public enum SfxKind
     {
-        /// <summary>UI / màn đóng băng (chọn buff, Gacha, nút Tạm dừng…): vẫn phát khi game dừng.</summary>
         Ui,
-        /// <summary>Gameplay: dừng hẳn khi Tạm dừng (đang phát bị cắt, mới không phát).</summary>
         Gameplay,
-        /// <summary>Tiếng báo kết cục (chết, hết giờ): phát đúng lúc game vừa bị đóng băng nên không bị cắt.</summary>
         Stinger,
     }
 

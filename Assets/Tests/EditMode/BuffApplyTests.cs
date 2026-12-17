@@ -6,7 +6,6 @@ using UnityEngine;
 
 namespace Poinpy.Tests
 {
-    /// <summary>Hiệu ứng buff áp vào gameplay: số hiển thị khớp GameBalance, độ cao phóng, nam châm.</summary>
     public class BuffApplyTests
     {
         private static BuffRules Rules => new BuffRules(1f, 2.5f, 1, 1, 2, 0.2f, 0.2f);
@@ -29,7 +28,6 @@ namespace Poinpy.Tests
             var height = RunBuffs.EffectiveMaxLaunchHeight(7f, buffs.LaunchHeightBonus, 0f);
             Assert.AreEqual(9f, height, 1e-4f);
 
-            // v = sqrt(2·g·h): đỉnh cao hơn → tốc độ lớn hơn, đúng tỉ lệ √(9/7).
             var baseSpeed = LaunchMath.SpeedForDrag(3f, 0.5f, 3f, 2f, 7f, 20f, 1f);
             var buffedSpeed = LaunchMath.SpeedForDrag(3f, 0.5f, 3f, 2f, height, 20f, 1f);
             Assert.AreEqual(Mathf.Sqrt(9f / 7f), buffedSpeed / baseSpeed, 1e-3f);
@@ -40,7 +38,7 @@ namespace Poinpy.Tests
         {
             var buffs = new RunBuffs(Rules);
             for (var i = 0; i < 5; i++) buffs.Add(BuffEffect.ExtraLaunch);
-            Assert.AreEqual(4, buffs.MaxLaunches(2)); // cap +2
+            Assert.AreEqual(4, buffs.MaxLaunches(2));
         }
 
         [Test]
@@ -52,7 +50,7 @@ namespace Poinpy.Tests
 
             var inside = new Vector2(2f, 0f);
             var moved = MagnetMath.Step(inside, target, 2.5f, 10f, 0.1f);
-            Assert.AreEqual(1f, moved.x, 1e-4f); // 10 u/s × 0.1 s
+            Assert.AreEqual(1f, moved.x, 1e-4f);
         }
 
         [Test]

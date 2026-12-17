@@ -6,7 +6,6 @@ using UnityEngine;
 
 namespace Poinpy.Tests
 {
-    /// <summary>Sở hữu / trang bị / làm sạch skin trên SaveData.</summary>
     public class SkinInventoryTests
     {
         private const string Default = "Classic_Cat";
@@ -86,7 +85,7 @@ namespace Poinpy.Tests
 
         [TestCase(null)]
         [TestCase("")]
-        [TestCase("Golden_King")] // có trong catalog nhưng chưa sở hữu
+        [TestCase("Golden_King")]
         [TestCase("Ma_Khong_Co")]
         public void Sanitize_BadEquipped_BecomesDefault(string equipped)
         {

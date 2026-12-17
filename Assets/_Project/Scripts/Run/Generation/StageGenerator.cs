@@ -3,10 +3,6 @@ using Poinpy.Core;
 
 namespace Poinpy.Run
 {
-    /// <summary>
-    /// Sinh một ải từ pool chunk + seed: ghép chunk → dựng ô Ground → đặt đối tượng.
-    /// Cùng (pool, loại ải, biome, rules, seed) → cùng <see cref="StageLayout"/> trên mọi nền tảng.
-    /// </summary>
     public static class StageGenerator
     {
         public static StageLayout Generate(IReadOnlyList<ChunkDefinition> pool, StageType stage, int biomeIndex,

@@ -3,10 +3,6 @@ using UnityEngine;
 
 namespace Poinpy.Gameplay
 {
-    /// <summary>
-    /// Quái bay (Bat, Ghost, Bird): bay ngang qua lại giữa hai tường, lượn sin theo trục dọc (<see cref="FlyerMotion"/>).
-    /// Kinematic: không rơi, không bị player đẩy lệch; vẫn va chạm với player để <see cref="PlayerStomp"/> xử lý.
-    /// </summary>
     public class FlyingEnemy : EnemyBase
     {
         private static readonly int Move = Animator.StringToHash("Move");
@@ -44,7 +40,7 @@ namespace Poinpy.Gameplay
                 amplitude = useBirdStats ? balance.birdWaveAmplitude : balance.flyerWaveAmplitude;
             }
             baseY = transform.position.y + hoverHeight;
-            phase = transform.position.x * 1.7f; // lệch pha theo vị trí: các quái không lượn đồng bộ
+            phase = transform.position.x * 1.7f;
             if (animator != null) animator.Play(Move, 0, Random.value);
             Face(direction);
         }

@@ -3,11 +3,6 @@ using UnityEngine;
 
 namespace Poinpy.Gameplay
 {
-    /// <summary>
-    /// Khiên của skin Legendary: chặn chết do trúng đòn (<see cref="ShieldRules"/>), khiên −1, bất tử ngắn + nảy lên.
-    /// Thứ tự với phần còn lại: khiên (ở đây) → mạng dự phòng → bảng hồi sinh quảng cáo (đều ở GameFlowController, sau khi thật sự chết).
-    /// Tạo trong Awake (API dùng được ngay); RunDirector gọi <see cref="ResetForStage"/> mỗi ải.
-    /// </summary>
     [RequireComponent(typeof(Rigidbody2D), typeof(PlayerLife))]
     public class PlayerShield : MonoBehaviour, IDeathGuard
     {
@@ -32,11 +27,10 @@ namespace Poinpy.Gameplay
             if (life != null && ReferenceEquals(life.DeathGuard, this)) life.DeathGuard = null;
         }
 
-        /// <summary>Đầu ải: hồi đầy <paramref name="perStage"/> khiên.</summary>
         public void ResetForStage(int perStage)
         {
             Charges.Reset(perStage);
-            OnChanged(); // luôn báo HUD (ải mới, kể cả khi số không đổi)
+            OnChanged();
         }
 
         public bool TryBlock(DeathCause cause)

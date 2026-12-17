@@ -4,10 +4,6 @@ using UnityEngine;
 
 namespace Poinpy.Core
 {
-    /// <summary>
-    /// Đặt trong scene Boot. Sống suốt game (DontDestroyOnLoad), giữ <see cref="GameBalance"/>,
-    /// rồi chuyển sang Hub. Service toàn cục (SaveSystem, Economy, Audio) sẽ được gắn vào đây.
-    /// </summary>
     public class Bootstrap : MonoBehaviour
     {
         [SerializeField] private GameBalance balance;
@@ -40,12 +36,12 @@ namespace Poinpy.Core
             UnityEditor.SessionState.EraseBool(FtueRouter.EditorForceKey);
 #endif
             var defaultSkin = balance != null ? balance.defaultSkinId : SaveData.DefaultSkinId;
-            if (FtueRouter.ShouldAutoComplete(save.Data, defaultSkin)) save.SetFtueCompleted(true); // người chơi cũ
+            if (FtueRouter.ShouldAutoComplete(save.Data, defaultSkin)) save.SetFtueCompleted(true);
             Localization.SetLanguage(save.Data.settings.language);
-            GraphicsQualityService.ApplySaved(); // 30/60 fps theo Chất lượng đồ hoạ đã lưu
-            AudioManager.Create(gameObject, save.Data.settings); // áp âm lượng từ save trước khi phát nhạc (Start → SceneLoader.Load)
-            AchievementService.Create(gameObject); // thành tựu + chỉ số + bảng xếp hạng
-            AchievementPopupLayer.Create(gameObject); // popup "Đạt thành tựu!" nhỏ, không chặn chơi
+            GraphicsQualityService.ApplySaved();
+            AudioManager.Create(gameObject, save.Data.settings);
+            AchievementService.Create(gameObject);
+            AchievementPopupLayer.Create(gameObject);
         }
 
         private void Start()
@@ -60,10 +56,8 @@ namespace Poinpy.Core
         }
 
 #if UNITY_EDITOR
-        /// <summary>Khoá SessionState do menu Poinpy/Play From Boot ghi: scene đang mở lúc bấm Play.</summary>
         public const string EditorReturnSceneKey = "Poinpy.PlayFromBoot.ReturnScene";
 
-        /// <summary>Editor-only: bấm Play ở scene nào thì sau khi qua Boot quay lại đúng scene đó (thay vì Hub).</summary>
         private static bool TryLoadEditorReturnScene()
         {
             var path = UnityEditor.SessionState.GetString(EditorReturnSceneKey, string.Empty);
@@ -73,7 +67,6 @@ namespace Poinpy.Core
             if (SceneLoader.TryGetSceneId(path, out var id))
                 return id != SceneId.Boot && SceneLoader.Load(id);
 
-            // Scene thử nghiệm không nằm trong Build Settings (vd. AnimTest).
             if (!System.IO.File.Exists(path)) return false;
             UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(
                 path, new UnityEngine.SceneManagement.LoadSceneParameters(UnityEngine.SceneManagement.LoadSceneMode.Single));

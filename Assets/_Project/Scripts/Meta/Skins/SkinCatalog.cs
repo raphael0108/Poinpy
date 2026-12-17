@@ -6,7 +6,6 @@ using UnityEngine;
 
 namespace Poinpy.Meta
 {
-    /// <summary>Danh sách đủ 8 skin, sắp theo <see cref="SkinDefinition.order"/>.</summary>
     [CreateAssetMenu(menuName = "Poinpy/Skin Catalog", fileName = "SkinCatalog")]
     public class SkinCatalog : ScriptableObject
     {
@@ -32,7 +31,6 @@ namespace Poinpy.Meta
         public SkinDefinition Default(GameBalance balance) =>
             Find(balance.defaultSkinId) ?? (skins.Length > 0 ? skins[0] : null);
 
-        /// <summary>Id theo từng độ hiếm (index = (int)Rarity) – đầu vào của Gacha.</summary>
         public string[][] IdsByRarity()
         {
             var result = new string[Enum.GetValues(typeof(Rarity)).Length][];
@@ -41,7 +39,6 @@ namespace Poinpy.Meta
             return result;
         }
 
-        /// <summary>Dùng cho builder/test.</summary>
         public void SetSkins(SkinDefinition[] value) => skins = value ?? Array.Empty<SkinDefinition>();
     }
 }

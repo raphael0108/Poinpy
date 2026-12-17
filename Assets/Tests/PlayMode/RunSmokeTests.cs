@@ -11,10 +11,6 @@ using UnityEngine.TestTools;
 
 namespace Poinpy.Tests.PlayMode
 {
-    /// <summary>
-    /// Smoke test đường đi thật: Boot → Hub → (RunLauncher) → Game. Fail nếu có bất kỳ LogType.Error/Exception/Assert.
-    /// Bắt lỗi thứ tự khởi tạo (Awake/Start) mà EditMode test không thấy.
-    /// </summary>
     public partial class RunSmokeTests
     {
         private const float RunSeconds = 3f;
@@ -24,10 +20,6 @@ namespace Poinpy.Tests.PlayMode
         private string realSavePath;
         private byte[] realSaveSnapshot;
 
-        /// <summary>
-        /// Test KHÔNG sao lưu/khôi phục save thật nữa (cách cũ để lọt coin test vào save thật): SaveSystem tự dùng thư mục
-        /// test (<see cref="SavePaths"/>). Ở đây chỉ chụp save thật để cuối fixture kiểm tra không byte nào đổi.
-        /// </summary>
         [OneTimeSetUp]
         public void SnapshotRealSave()
         {
@@ -43,7 +35,6 @@ namespace Poinpy.Tests.PlayMode
             var exists = File.Exists(realSavePath);
             Assert.AreEqual(realSaveSnapshot != null, exists, $"Test đã tạo/xoá save thật {realSavePath}.");
             if (!exists) return;
-            // Không so mtime: editor (thoát Play Mode, mất focus…) có thể ghi lại đúng nội dung cũ; ý định là dữ liệu không đổi.
             CollectionAssert.AreEqual(realSaveSnapshot, File.ReadAllBytes(realSavePath), $"Nội dung save thật bị đổi: {realSavePath}.");
         }
 
@@ -52,16 +43,14 @@ namespace Poinpy.Tests.PlayMode
         [SetUp]
         public void SetUp()
         {
-            // MockAdService.Mode nằm trong EditorPrefs (menu Poinpy/Debug/Ad Mode): test tay để CloseEarly/NotReady sẽ làm hỏng test → ghim AlwaysSucceed, trả lại sau test.
             savedAdMode = Poinpy.Core.MockAdService.Mode;
             Poinpy.Core.MockAdService.Mode = Poinpy.Core.MockAdMode.AlwaysSucceed;
             errors.Clear();
             DeathProbe.Start();
-            FtueRouter.TestOverride = SceneId.Hub; // save test mới có ftueCompleted = false → Boot sẽ vào Tutorial
-            LogAssert.ignoreFailingMessages = true; // tự gom lỗi bên dưới để báo gộp, đủ nội dung
+            FtueRouter.TestOverride = SceneId.Hub;
+            LogAssert.ignoreFailingMessages = true;
             Application.logMessageReceived += OnLog;
 #if UNITY_EDITOR
-            // Hook "Play From Boot" của editor ghi scene đang mở (InitTestScene) làm scene quay lại → Bootstrap sẽ bỏ qua Hub.
             UnityEditor.SessionState.EraseString(Bootstrap.EditorReturnSceneKey);
 #endif
         }
@@ -87,27 +76,20 @@ namespace Poinpy.Tests.PlayMode
         private void AssertNoErrors() =>
             Assert.IsEmpty(errors, "Log lỗi trong lúc chạy:\n" + string.Join("\n---\n", errors));
 
-        // Giới hạn chờ KHÔNG dựa riêng thời gian thật (máy/batch chậm → chập chờn): fail chỉ khi vượt CẢ số frame lẫn
-        // thời gian tối thiểu. Máy chậm (ít fps) → số frame quyết định; máy nhanh → thời gian tối thiểu đủ cho fade/quảng cáo.
         private const int MaxWaitFrames = 1800;
         private const float MinWaitSeconds = 5f;
 
-        /// <summary>Scene Game đã dựng ải đầu (do <see cref="EnterGameReady"/> gán).</summary>
         private RunDirector Director;
 
         private static IEnumerator WaitForScene(string name)
         {
             yield return WaitUntil(() => SceneManager.GetActiveScene().name == name,
                 $"chưa vào scene {name} (đang ở {SceneManager.GetActiveScene().name}).");
-            // Scene active trước khi op.completed của SceneLoader chạy (Hub nhiều UI hơn): chờ hết "đang load", kẻo Load tiếp theo bị từ chối.
             yield return WaitUntil(() => !SceneLoader.IsLoading, "SceneLoader vẫn báo đang load.");
-            yield return null; // để Start của scene chạy xong
+            yield return null;
         }
-        /// <summary>Boot → Hub → Game đúng như nút Play ở Hub (RunLauncher.Begin rồi SceneLoader.Load).</summary>
         private static IEnumerator EnterGameFromHub()
         {
-            // Hook "Play From Boot" của editor đã chạy Boot trước khi test bắt đầu (Bootstrap sống qua DontDestroyOnLoad,
-            // nạp lại Boot chỉ tạo bản trùng tự huỷ). Chưa có Bootstrap (chạy ngoài editor) thì tự đi từ Boot.
             if (Bootstrap.Instance == null)
                 SceneManager.LoadScene(SceneId.Boot.ToString());
             else
@@ -119,7 +101,6 @@ namespace Poinpy.Tests.PlayMode
             yield return WaitForScene(SceneId.Game.ToString());
         }
 
-        /// <summary>Hết lượt quảng cáo: không đếm ngầm – quá thời gian đếm ngược mà popup vẫn đứng yên, vòng/số ẩn, chưa sang Game Over.</summary>
         private static IEnumerator AssertPopupWaitsForPlayer(GameFlowController flow, Poinpy.UI.RevivePanel revive)
         {
             var ring = revive.transform.Find("Card/CountdownRoot");
@@ -148,20 +129,16 @@ namespace Poinpy.Tests.PlayMode
             }
         }
 
-        /// <summary>Chờ đúng <paramref name="frames"/> frame (thay WaitForSeconds thời gian thật).</summary>
         private static IEnumerator WaitFrames(int frames)
         {
             for (var i = 0; i < frames; i++) yield return null;
         }
 
-        /// <summary>Vào Game từ Hub, rút ngắn quảng cáo giả (1.5s thời gian thật → 0.05s) và chờ ải đầu dựng xong.</summary>
         private IEnumerator EnterGameReady()
         {
             yield return EnterGameFromHub();
             Director = Object.FindObjectOfType<RunDirector>();
             Assert.IsNotNull(Director, "Scene Game không có RunDirector.");
-            // Cửa sổ test batch nằm ngang (640x480) làm giới hạn đẩy camera ở ải Boss không giữ nổi khoảng cách đáy boss ↔ đầu player
-            // (thân boss chạm mèo). Game là dọc → ép khung 9:16 (1080x1920) như máy thật, trước khi ải đầu dựng xong.
             Object.FindObjectOfType<GameCameraRig>()?.SetAspectOverride(PortraitAspect);
             var ad = Object.FindObjectOfType<MockAdService>();
             if (ad != null)
@@ -170,13 +147,11 @@ namespace Poinpy.Tests.PlayMode
             var director = Director;
             yield return WaitUntil(() => director.Stage != null && !director.Transitioning, "ải đầu chưa sẵn sàng.");
         }
-        /// <summary>Sau Portal ải 1–3 game dừng ở màn chọn buff: chờ panel hiện rồi chạm thẻ <paramref name="index"/>.</summary>
         private static IEnumerator PickBuff(int index = 0)
         {
             var panel = Object.FindObjectOfType<Poinpy.UI.BuffChoicePanel>(true);
             Assert.IsNotNull(panel, "Scene Game không có BuffChoicePanel – chạy Poinpy/Build/Game UI.");
             yield return WaitUntil(() => panel.gameObject.activeSelf, "màn chọn buff không hiện sau Portal.");
-            // Buff được rút ngẫu nhiên theo seed run: tránh ExtraLife (tự hồi sinh) kẻo test chết-ở-ải-sau chập chờn.
             for (var i = 0; i < panel.Shown.Count && panel.Shown[index].effect == BuffEffect.ExtraLife; i++) index = (index + 1) % panel.Shown.Count;
             panel.Pick(index);
         }
@@ -216,7 +191,6 @@ namespace Poinpy.Tests.PlayMode
             Assert.IsFalse(group.interactable);
             Assert.IsTrue(Object.FindObjectOfType<PlayerLauncher>().InputEnabled, "Input mở khi banner đang hiện.");
 
-            // Không đè HUD (chỉ có nghĩa trên canvas dọc – cửa sổ test có thể là ngang).
             if (Screen.height > Screen.width * 1.6f)
             {
                 var hud = Object.FindObjectOfType<Poinpy.UI.HudView>();
@@ -231,7 +205,6 @@ namespace Poinpy.Tests.PlayMode
 
             yield return WaitUntil(() => !banner.IsShowing, "banner không tự mờ đi.");
 
-            // Tắt trong Cài đặt → ải sau không hiện banner.
             SaveSystem.Instance.SetShowStageGoal(false);
             GameEvents.RaisePortalReached();
             yield return PickBuff();
@@ -241,7 +214,6 @@ namespace Poinpy.Tests.PlayMode
             AssertNoErrors();
         }
 
-        /// <summary>Tạm dừng → Cài đặt (không có "Xem lại hướng dẫn") → đổi ngôn ngữ cập nhật HUD ngay → Back đóng Cài đặt trước → Tiếp tục.</summary>
         [UnityTest]
         public IEnumerator Pause_Settings_LanguageChangeUpdatesHud_BackClosesSettingsFirst_ResumeRestoresTime()
         {
@@ -302,7 +274,7 @@ namespace Poinpy.Tests.PlayMode
         private static Rect ScreenRect(RectTransform rt)
         {
             var corners = new Vector3[4];
-            rt.GetWorldCorners(corners); // canvas Overlay: world = pixel
+            rt.GetWorldCorners(corners);
             return Rect.MinMaxRect(corners[0].x, corners[0].y, corners[2].x, corners[2].y);
         }
 
@@ -414,7 +386,6 @@ namespace Poinpy.Tests.PlayMode
             Assert.IsNotNull(magnet);
             Assert.AreEqual(balance.roguelikeFruitMagnetRadius, magnet.Radius, 1e-4f);
 
-            // Fruit Coin trong trường hút (nhưng ngoài tầm chạm) phải bay tới và được nhặt.
             var collected = false;
             System.Action<Vector3> onCoin = _ => collected = true;
             GameEvents.CoinCollected += onCoin;
@@ -430,7 +401,6 @@ namespace Poinpy.Tests.PlayMode
             AssertNoErrors();
         }
 
-        /// <summary>Cấp + mặc skin trong save test (SaveSystem đang trỏ thư mục test) trước khi vào Game.</summary>
         private static void EquipForTest(string skinId)
         {
             var save = SaveSystem.Instance;
@@ -496,7 +466,6 @@ namespace Poinpy.Tests.PlayMode
             AssertNoErrors();
         }
 
-        /// <summary>Chữ của con "Count" (TMP_Text; asmdef test không tham chiếu TMPro nên đọc qua reflection).</summary>
         private static string ChipCount(Transform chip)
         {
             var text = chip.Find("Count").GetComponent("TMP_Text");
@@ -527,7 +496,6 @@ namespace Poinpy.Tests.PlayMode
             System.Action<Vector3> onBroken = _ => broken++;
             GameEvents.ShieldBroken += onBroken;
 
-            // Bẫy thật chồng lên player: khiên chặn, không chết, không mở bảng hồi sinh.
             var hazard = SpawnHazard("Garden", false, life.transform.position + Vector3.up * 0.3f);
             yield return WaitUntil(() => shield.Charges.Remaining == 0, "khiên không chặn bẫy.");
             Assert.AreEqual(1, broken);
@@ -537,11 +505,9 @@ namespace Poinpy.Tests.PlayMode
             Assert.AreEqual(balance.shieldBreakBounceVelocity, rb.velocity.y, 0.5f, "phải nảy lên khi khiên vỡ.");
             Object.Destroy(hazard);
 
-            // Còn bất tử: đòn tiếp theo không trừ gì thêm.
             Assert.IsFalse(life.Die(DeathCause.Enemy));
             Assert.AreEqual(1, broken);
 
-            // Hết bất tử, hết khiên: chết thật.
             life.SetInvulnerable(0f);
             Assert.IsTrue(life.Die(DeathCause.Enemy));
             GameEvents.ShieldBroken -= onBroken;
@@ -585,11 +551,9 @@ namespace Poinpy.Tests.PlayMode
             var shield = Director.Shield;
             Director.Run.Buffs.Add(BuffEffect.ExtraLife);
 
-            // 1) khiên
             Assert.IsFalse(life.Die(DeathCause.Hazard));
             Assert.AreEqual(1, Director.Run.Buffs.ExtraLivesRemaining, "khiên dùng trước: mạng dự phòng còn nguyên.");
 
-            // 2) mạng dự phòng
             life.SetInvulnerable(0f);
             Assert.IsTrue(life.Die(DeathCause.Hazard));
             yield return WaitUntil(() => !life.IsDead, "mạng dự phòng không tự hồi sinh.");
@@ -597,7 +561,6 @@ namespace Poinpy.Tests.PlayMode
             Assert.AreEqual(GameFlowState.Playing, flow.State);
             Assert.AreEqual(0, shield.Charges.Remaining, "hồi sinh trong cùng ải không hồi khiên.");
 
-            // 3) bảng hồi sinh
             life.SetInvulnerable(0f);
             Assert.IsTrue(life.Die(DeathCause.Hazard));
             yield return null;
@@ -645,7 +608,6 @@ namespace Poinpy.Tests.PlayMode
             AssertNoErrors();
         }
 
-        /// <summary>Lỗi coin 9,7 triệu: mọi lần ghi save trong lúc test phải vào thư mục test, save thật không đổi một byte.</summary>
         [UnityTest]
         public IEnumerator Save_DuringTests_WritesOnlyToTestFolder_RealSaveUntouched()
         {
@@ -657,7 +619,6 @@ namespace Poinpy.Tests.PlayMode
             Assert.IsTrue(SavePaths.SamePath(Path.GetDirectoryName(save.FilePath), SavePaths.TestDirectory),
                 $"SaveSystem khi chạy test không ở thư mục test: {save.FilePath}");
 
-            // Thắng run thật (chốt thưởng + Huy hiệu) rồi cộng coin lớn: tất cả chỉ được rơi vào save test.
             var director = Object.FindObjectOfType<RunDirector>();
             yield return WaitUntil(() => director.Stage != null && !director.Transitioning, "ải đầu chưa sẵn sàng.");
             var badgesBefore = save.Data.badges;
@@ -671,7 +632,6 @@ namespace Poinpy.Tests.PlayMode
                 yield return null;
             }
             Assert.IsTrue(director.Run.Won, "Run không thắng sau Portal ải cuối." + DeathProbe.Report());
-            // Portal hút player ~0.4s rồi mới chốt thắng run → chờ chốt thưởng.
             yield return WaitUntil(() => save.Data.badges != badgesBefore, "thắng run không chốt Huy hiệu.");
             Assert.AreEqual(badgesBefore + Bootstrap.Balance.badgesPerFullRun, save.Data.badges, "thắng run phải cộng Huy hiệu (vào save test).");
             save.AddCoins(9_700_000);
@@ -682,10 +642,6 @@ namespace Poinpy.Tests.PlayMode
             AssertNoErrors();
         }
 
-        /// <summary>
-        /// Lỗi kẹt cứng: player nằm yên tựa hai mặt dốc đứng (pháp tuyến y < ngưỡng đáp) với 0 lượt.
-        /// Phải được nhận là đáp (nằm yên) hoặc được cấp lượt cứu hộ, rồi phóng thoát ra khỏi khe.
-        /// </summary>
         [UnityTest]
         public IEnumerator StuckInSteepWedge_ZeroCharges_RecoversAndEscapes()
         {
@@ -698,7 +654,6 @@ namespace Poinpy.Tests.PlayMode
             var body = launcher.GetComponent<Collider2D>();
             Assert.Less(body.bounds.size.x, 1.8f, "Collider player quá rộng để kẹt trong khe thử.");
 
-            // Khe chữ V hẹp ngoài vùng chơi: đáy phẳng 0.2, miệng rộng 2 ở cao 4 → mặt dốc ≈ 73°, pháp tuyến y ≈ 0.3 < 0.5.
             var layer = 0;
             while (((1 << layer) & sensor.GroundMask.value) == 0) layer++;
             var origin = new Vector2(60f, rb.position.y + 20f);
@@ -745,13 +700,11 @@ namespace Poinpy.Tests.PlayMode
             var life = Object.FindObjectOfType<PlayerLife>();
             Assert.IsNotNull(life);
 
-            // Bất tử: bẫy chồng lên player không giết.
             life.SetInvulnerable(0.6f);
             var hazard = SpawnHazard("Garden", false, life.transform.position + Vector3.up * 0.3f);
             for (var i = 0; i < 10; i++) yield return new WaitForFixedUpdate();
             Assert.IsFalse(life.IsDead, "Bẫy giết player đang bất tử.");
 
-            // Hết bất tử mà còn đứng trong bẫy → chết do Hazard.
             yield return WaitUntil(() => life.IsDead, "player không chết sau khi hết bất tử trong bẫy.");
             Assert.AreEqual(DeathCause.Hazard, life.LastCause);
             Object.Destroy(hazard);
@@ -779,7 +732,7 @@ namespace Poinpy.Tests.PlayMode
             Assert.Less(max - min, 4.1f);
             Assert.IsFalse(life.IsDead);
 
-            go.transform.position = life.transform.position; // đặt sát người chơi: chạm = chết
+            go.transform.position = life.transform.position;
             go.GetComponent<MovingHazard>().Configure(Vector2.zero, 0f);
             yield return WaitUntil(() => life.IsDead, "chướng ngại di động không giết player.");
             Assert.AreEqual(DeathCause.Hazard, life.LastCause);
@@ -797,12 +750,10 @@ namespace Poinpy.Tests.PlayMode
             var margin = Bootstrap.Balance.cameraFallMargin;
             yield return WaitFrames(12);
 
-            // Đưa player lên cao, đứng yên (tắt vật lý) để camera đi lên theo.
             var rb = life.GetComponent<Rigidbody2D>();
             rb.simulated = false;
             life.transform.position = new Vector3(life.transform.position.x, 30f, 0f);
             yield return WaitUntil(() => Mathf.Abs(cam.transform.position.y - 30f) < 0.3f, "camera không đi lên theo player.");
-            // Chờ camera dừng hẳn (damping chạy theo thời gian thật; có giới hạn fps thì 10 frame dài hơn trước nhiều) rồi mới đo mép dưới.
             var lastY = float.NaN;
             var still = 0;
             yield return WaitUntil(() =>
@@ -814,7 +765,6 @@ namespace Poinpy.Tests.PlayMode
             }, "camera không dừng lại sau khi lên theo player.");
             var bottom = cam.transform.position.y - cam.orthographicSize;
 
-            // Rơi xuống tầng dưới còn trong khung + lề: sống, và camera không đi xuống.
             life.transform.position = new Vector3(life.transform.position.x, bottom - margin + 0.5f, 0f);
             for (var i = 0; i < 10; i++) yield return null;
             Assert.IsFalse(life.IsDead, "Chết khi mới thấp hơn mép camera nhưng còn trong lề.");
@@ -859,7 +809,6 @@ namespace Poinpy.Tests.PlayMode
             AssertNoErrors();
         }
 
-        /// <summary>Đồng hồ ≤ 10s – chữ số đỏ, đập phóng to mỗi giây rồi thu về, khung nhấp nháy rõ, SFX tích tắc (khẩn cấp ≤ 3s riêng).</summary>
         [UnityTest]
         public IEnumerator SpeedRush_LastSeconds_RedDigitsPulseFrameBlinksAndTicks()
         {
@@ -900,7 +849,6 @@ namespace Poinpy.Tests.PlayMode
             Assert.GreaterOrEqual(audio.DebugSfxPlays(SfxId.TimerTick) - ticksBefore, 1, "Phải có tiếng tích tắc mỗi giây trong 10s cuối.");
             Assert.GreaterOrEqual(audio.DebugSfxPlays(SfxId.TimerTickUrgent) - urgentBefore, 1, "≤ 3s dùng tiếng tích tắc khẩn cấp.");
 
-            // Hết cảnh báo (ví dụ +15s sau quảng cáo) → trả về bình thường.
             clock.DebugSetRemaining(40f);
             yield return null;
             yield return null;
@@ -910,7 +858,6 @@ namespace Poinpy.Tests.PlayMode
             AssertNoErrors();
         }
 
-        /// <summary>Nhạc gameplay phát một lần xuyên các ải; Tạm dừng hạ nhạc + dừng SFX gameplay (UI vẫn phát), Tiếp tục khôi phục.</summary>
         [UnityTest]
         public IEnumerator Audio_GameMusicContinuous_PauseDucksMusicAndStopsGameplaySfx()
         {
@@ -919,7 +866,7 @@ namespace Poinpy.Tests.PlayMode
             Assert.IsNotNull(audio);
             Assert.AreEqual(1, Object.FindObjectsOfType<Poinpy.Core.AudioManager>().Length);
             Assert.AreEqual(MusicId.Gameplay, audio.CurrentMusic);
-            var startsAtEntry = audio.DebugMusicStarts(MusicId.Gameplay); // bộ đếm cộng dồn qua các test dùng chung Bootstrap
+            var startsAtEntry = audio.DebugMusicStarts(MusicId.Gameplay);
             Assert.GreaterOrEqual(startsAtEntry, 1);
 
             var flow = Object.FindObjectOfType<GameFlowController>();
@@ -947,7 +894,6 @@ namespace Poinpy.Tests.PlayMode
             AssertNoErrors();
         }
 
-        /// <summary>Run Băng Tuyết / Dung Nham dựng đúng màu nền, tint tile, quái + boss của biome đó.</summary>
         [UnityTest]
         public IEnumerator IceAndLavaRuns_BuildBiomeColorsEnemiesAndBoss([NUnit.Framework.Values(1, 2)] int biomeIndex)
         {
@@ -1024,7 +970,6 @@ namespace Poinpy.Tests.PlayMode
             Assert.Greater(maxY - minY, 0.3f, "Quái bay không lượn.");
             Assert.IsFalse(life.IsDead);
 
-            // Chạm cạnh (đặt đè lên player) = chết do quái.
             bat.transform.position = life.transform.position + Vector3.up * 0.8f;
             yield return WaitUntil(() => life.IsDead, "quái bay chạm player mà player không chết.");
             Assert.AreEqual(DeathCause.Enemy, life.LastCause);
@@ -1032,9 +977,6 @@ namespace Poinpy.Tests.PlayMode
             AssertNoErrors();
         }
 
-        // ---------- Boss bất tử (thiết kế lại) ----------
-
-        /// <summary>Dựng boss thật; <paramref name="onlySkill"/> != null → bản sao BossDefinition chỉ có đúng skill đó (test từng skill).</summary>
         private BossController SpawnBoss(PlayerLife life, string bossId, BossSkillKind? onlySkill)
         {
             var def = UnityEditor.AssetDatabase.LoadAssetAtPath<BossDefinition>($"Assets/_Project/Data/Bosses/Boss_{bossId}.asset");
@@ -1058,10 +1000,8 @@ namespace Poinpy.Tests.PlayMode
             yield return EnterGameReady();
             var director = Director;
             var life = Object.FindObjectOfType<PlayerLife>();
-            // Đóng băng camera: boss neo theo camera, nếu camera đi lên theo player thả trên đầu boss thì boss chạy mất.
             var brain = Camera.main.GetComponent("CinemachineBrain") as Behaviour;
             if (brain != null) brain.enabled = false;
-            // Khung hình test batch có thể nằm ngang (ortho rất nhỏ): ép về tỉ lệ dọc 9:16 như máy thật.
             Camera.main.orthographicSize = Poinpy.Gameplay.CameraFraming.OrthoSize(
                 Bootstrap.Balance.levelWidth, Bootstrap.Balance.cameraWidthMargin, 1080f / 1920f);
             var boss = SpawnBoss(life, bossId, onlySkill);
@@ -1085,7 +1025,6 @@ namespace Poinpy.Tests.PlayMode
             Assert.GreaterOrEqual(attackAt - telegraphAt, Bootstrap.Balance.GetBoss(bossId).telegraphSeconds - 0.1f,
                 $"Telegraph của {skill} ngắn hơn telegraphSeconds.");
 
-            // Đặt player vào đúng vật sát thương: phải chết với lý do boss.
             life.transform.position = strike.transform.position;
             Physics2D.SyncTransforms();
             yield return WaitUntil(() => life.IsDead, $"chạm vật sát thương của {skill} mà player không chết.");
@@ -1138,7 +1077,6 @@ namespace Poinpy.Tests.PlayMode
                 var bounds = boss.GetComponentInChildren<Collider2D>().bounds;
                 var top = cam.transform.position.y + cam.orthographicSize;
                 Assert.AreEqual(top - viewHeight * balance.bossHudReserveRatio, bounds.max.y, 0.05f, "đỉnh boss phải ngay dưới hàng HUD.");
-                // Mép trong tường = ±chunkWidthCells/2; mép boss phải cách ≥ bossWallMargin.
                 var wallLimit = balance.chunkWidthCells * 0.5f - balance.bossWallMargin + 0.02f;
                 Assert.LessOrEqual(bounds.max.x, cam.transform.position.x + wallLimit, "boss sát/chạm tường phải.");
                 Assert.GreaterOrEqual(bounds.min.x, cam.transform.position.x - wallLimit, "boss sát/chạm tường trái.");
@@ -1155,13 +1093,9 @@ namespace Poinpy.Tests.PlayMode
             yield return StartBossScene((d, l, b) => { director = d; life = l; boss = b; });
             var rb = life.GetComponent<Rigidbody2D>();
             yield return new WaitForFixedUpdate();
-            yield return new WaitForFixedUpdate(); // Collider2D.bounds chỉ đúng sau khi physics đồng bộ vị trí/scale mới
-            // Boss luôn tự giữ cách đầu player ≥ bossMinPlayerGap (đẩy camera lên) nên bình thường không thể chạm thân:
-            // tắt controller để boss đứng yên rồi đặt player đè lên, chỉ kiểm tra va chạm thân = chết + boss bất tử.
+            yield return new WaitForFixedUpdate();
             boss.enabled = false;
             Assert.IsFalse(life.IsDead);
-            // Chống chập chờn: đặt player ĐÈ đúng tâm thân boss (gốc prefab = tâm thân), đồng bộ physics rồi chờ vài khung vật lý;
-            // thử lại tối đa 5 lần x 45 bước (đếm bước vật lý, không phụ thuộc thời gian thật).
             var bodyCollider = boss.GetComponentInChildren<Collider2D>();
             var bossRb = boss.GetComponent<Rigidbody2D>();
             for (var attempt = 0; attempt < 5 && !life.IsDead; attempt++)
@@ -1184,18 +1118,13 @@ namespace Poinpy.Tests.PlayMode
             AssertNoErrors();
         }
 
-        /// <summary>
-        /// Ải Boss: player leo nhanh hơn camera (Cinemachine damping) tới ngang boss. Camera THẬT (brain bật):
-        /// player bay lên liên tục + vài cú vọt lên 8u trong 1 frame; mỗi frame (sau LateUpdate) đáy boss phải cao hơn
-        /// đầu player ≥ bossMinPlayerGap.
-        /// </summary>
         [UnityTest]
         public IEnumerator Boss_PlayerRisingFasterThanCamera_StaysAtLeastMinGapBelowBoss()
         {
             yield return EnterGameReady();
             var director = Director;
             var life = Object.FindObjectOfType<PlayerLife>();
-            Object.FindObjectOfType<GameCameraRig>().SetAspectOverride(1080f / 1920f); // batch có thể là cửa sổ ngang
+            Object.FindObjectOfType<GameCameraRig>().SetAspectOverride(1080f / 1920f);
             yield return null;
             life.SetInvulnerable(60f);
             var boss = SpawnBoss(life, "King_Slime", null);
@@ -1203,14 +1132,14 @@ namespace Poinpy.Tests.PlayMode
 
             Physics2D.SyncTransforms();
             var headOffset = life.GetComponent<Collider2D>().bounds.max.y - life.transform.position.y;
-            life.GetComponent<Rigidbody2D>().simulated = false; // bay xuyên platform, không va chạm/rơi
+            life.GetComponent<Rigidbody2D>().simulated = false;
             var startY = life.transform.position.y;
             var minGap = float.MaxValue;
             for (var i = 0; i < 240; i++)
             {
-                var step = i % 40 == 39 ? 8f : 0.5f; // 30u/s ở 60fps, không phụ thuộc tốc độ frame của batch
+                var step = i % 40 == 39 ? 8f : 0.5f;
                 life.transform.position += Vector3.up * step;
-                yield return null; // LateUpdate của frame trước đã chạy (WaitForEndOfFrame không chạy trong batch)
+                yield return null;
                 var gap = boss.BottomY - (life.transform.position.y + headOffset);
                 minGap = Mathf.Min(minGap, gap);
                 Assert.GreaterOrEqual(gap, balance.bossMinPlayerGap - 0.01f,

@@ -2,7 +2,6 @@ using UnityEngine;
 
 namespace Poinpy.Gameplay
 {
-    /// <summary>Lật sprite theo dải frame (coin xoay…), fps theo Strips_Manifest (mặc định 10).</summary>
     [RequireComponent(typeof(SpriteRenderer))]
     public class SpriteFlipbook : MonoBehaviour
     {
@@ -15,7 +14,7 @@ namespace Poinpy.Gameplay
         private void Awake()
         {
             spriteRenderer = GetComponent<SpriteRenderer>();
-            offset = Random.value * 10f; // lệch pha để nhiều coin không xoay đồng bộ
+            offset = Random.value * 10f;
         }
 
         private void Update()

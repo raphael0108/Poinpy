@@ -3,7 +3,6 @@ using UnityEngine;
 
 namespace Poinpy.Gameplay
 {
-    /// <summary>Vùng chết vô hình (vực): player chạm vào = chết ngay.</summary>
     public class KillZone : MonoBehaviour
     {
         [SerializeField] private DeathCause cause = DeathCause.Fall;

@@ -3,7 +3,6 @@ using UnityEngine;
 
 namespace Poinpy.Gameplay
 {
-    /// <summary>Portal cuối ải: chạm lần đầu thì đổi sprite sang Active và báo <see cref="GameEvents.PortalReached"/>.</summary>
     public class Portal : MonoBehaviour
     {
         [SerializeField] private SpriteRenderer spriteRenderer;
@@ -12,7 +11,6 @@ namespace Poinpy.Gameplay
 
         public bool Reached { get; private set; }
 
-        /// <summary>Tâm hình Portal (thế giới) – nơi hạt xoáy và hút player.</summary>
         public Vector3 Center => spriteRenderer != null ? spriteRenderer.bounds.center : transform.position;
 
         public void Configure(Sprite idle, Sprite active)

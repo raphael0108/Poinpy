@@ -3,7 +3,6 @@ using UnityEngine;
 
 namespace Poinpy.Editor.Setup
 {
-    /// <summary>Tên layer physics của gameplay + menu tạo layer và ma trận va chạm.</summary>
     public static class LayerSetup
     {
         public const string Ground = "Ground";
@@ -64,7 +63,6 @@ namespace Poinpy.Editor.Setup
             return -1;
         }
 
-        /// <summary>Pickup và Hazard chỉ va Player; Enemy không va Enemy.</summary>
         private static void ApplyCollisionMatrix()
         {
             var player = LayerOf(Player);

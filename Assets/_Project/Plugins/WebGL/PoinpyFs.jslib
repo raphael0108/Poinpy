@@ -1,5 +1,3 @@
-// Đẩy hệ file ảo (/idbfs) xuống IndexedDB. C# gọi qua WebGLFsSync; kết quả trả về bằng SendMessage
-// (chuỗi rỗng = thành công, khác rỗng = thông báo lỗi).
 mergeInto(LibraryManager.library, {
   PoinpyFs_Sync: function (gameObjectNamePtr, methodNamePtr) {
     var gameObjectName = UTF8ToString(gameObjectNamePtr);

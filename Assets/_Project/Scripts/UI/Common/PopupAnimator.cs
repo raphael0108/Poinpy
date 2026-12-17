@@ -2,7 +2,6 @@ using UnityEngine;
 
 namespace Poinpy.UI
 {
-    /// <summary>Popup bật bằng <see cref="Open"/>: thẻ <c>content</c> phóng 0.85 → 1 và mờ vào trong 0.15s (thời gian thật, không bị timeScale).</summary>
     [RequireComponent(typeof(CanvasGroup))]
     public class PopupAnimator : MonoBehaviour
     {
@@ -17,11 +16,10 @@ namespace Poinpy.UI
 
         public bool IsOpen => gameObject.activeSelf;
 
-        public void Open() => gameObject.SetActive(true); // OnEnable bắt đầu hoạt cảnh
+        public void Open() => gameObject.SetActive(true);
 
         public void Close() => gameObject.SetActive(false);
 
-        // Không phát tiếng lúc scene vừa dựng/đang chuyển scene (popup bật/tắt hàng loạt khi load/unload).
         private static bool SoundAllowed => Time.timeSinceLevelLoad > 0.3f && !Poinpy.Core.SceneLoader.IsLoading;
 
         private void OnEnable()

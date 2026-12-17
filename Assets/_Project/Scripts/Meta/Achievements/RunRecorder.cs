@@ -4,7 +4,6 @@ using Poinpy.Core;
 
 namespace Poinpy.Meta
 {
-    /// <summary>Kết quả chốt một run để ghi sổ.</summary>
     public readonly struct RunSummary
     {
         public readonly int Score;
@@ -21,7 +20,6 @@ namespace Poinpy.Meta
         }
     }
 
-    /// <summary>Kết quả ghi sổ: hạng trong top 10 (−1 = không vào), có phải kỷ lục mới, thành tựu vừa mở.</summary>
     public sealed class RunRecordResult
     {
         public int Rank = -1;
@@ -29,10 +27,6 @@ namespace Poinpy.Meta
         public readonly List<AchievementDef> Unlocked = new List<AchievementDef>();
     }
 
-    /// <summary>
-    /// Chốt run vào save (thuần, một lần trong <c>SaveSystem.Transact</c>): cộng bộ đếm của run (<c>pending</c>) + run đã chơi/thắng,
-    /// ghi bảng xếp hạng, đánh dấu run vừa chơi, mở thành tựu. Gọi đúng một lần mỗi run (GameFlowController.Settle đã chặn lặp bằng RunRewards.Settled).
-    /// </summary>
     public static class RunRecorder
     {
         public static RunRecordResult Apply(SaveData data, PlayerStats pending, RunSummary run, long nowTicks,

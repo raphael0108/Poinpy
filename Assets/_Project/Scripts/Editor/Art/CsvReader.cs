@@ -3,7 +3,6 @@ using System.Text;
 
 namespace Poinpy.Editor.Art
 {
-    /// <summary>Parser CSV tối giản: bỏ BOM, hỗ trợ ô trong ngoặc kép, bỏ dòng trống.</summary>
     public static class CsvReader
     {
         public static List<string[]> Parse(string text)
@@ -43,7 +42,6 @@ namespace Poinpy.Editor.Art
             return rows;
         }
 
-        /// <summary>Các dòng dữ liệu dạng dictionary theo header (key không phân biệt hoa thường).</summary>
         public static List<Dictionary<string, string>> ParseWithHeader(string text)
         {
             var result = new List<Dictionary<string, string>>();
@@ -61,7 +59,6 @@ namespace Poinpy.Editor.Art
             return result;
         }
 
-        /// <summary>Ghép 1 ô CSV, thêm ngoặc kép khi cần.</summary>
         public static string Escape(string value)
         {
             if (string.IsNullOrEmpty(value)) return string.Empty;

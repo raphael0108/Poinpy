@@ -2,17 +2,12 @@ using System;
 
 namespace Poinpy.Gameplay
 {
-    /// <summary>
-    /// Số lần phóng trên không còn lại. Ăn quả/diệt quái hồi N lần nhưng không vượt tối đa;
-    /// chạm đất hồi đầy. Thuần C# để test.
-    /// </summary>
     public class LaunchCharges
     {
         public int Max { get; private set; }
         public int Remaining { get; private set; }
         public bool HasCharge => Remaining > 0;
 
-        /// <summary>Phát khi <see cref="Remaining"/> hoặc <see cref="Max"/> đổi.</summary>
         public event Action Changed;
 
         public LaunchCharges(int max)
@@ -21,7 +16,6 @@ namespace Poinpy.Gameplay
             Remaining = Max;
         }
 
-        /// <summary>Đổi tối đa (buff skin Legendary +1…), giữ số còn lại trong giới hạn mới.</summary>
         public void SetMax(int max)
         {
             var (oldMax, oldRemaining) = (Max, Remaining);

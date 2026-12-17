@@ -3,7 +3,6 @@ using UnityEngine;
 
 namespace Poinpy.Run
 {
-    /// <summary>Danh sách chunk dùng để sinh ải (ghi bởi <c>Poinpy/Chunks/Bake Chunks</c>).</summary>
     [CreateAssetMenu(menuName = "Poinpy/Chunk Pool", fileName = "ChunkPool")]
     public class ChunkPool : ScriptableObject
     {

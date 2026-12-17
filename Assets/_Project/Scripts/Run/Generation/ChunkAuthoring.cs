@@ -2,11 +2,6 @@ using UnityEngine;
 
 namespace Poinpy.Run
 {
-    /// <summary>
-    /// Gắn ở gốc prefab chunk (<c>Prefabs/Chunks/&lt;Id&gt;.prefab</c>): thẻ của chunk. Menu <c>Poinpy/Chunks/Bake Chunks</c>
-    /// đọc prefab này (tilemap Ground + <see cref="ChunkMarkerAuthoring"/> con) rồi ghi <see cref="ChunkDefinition"/>.
-    /// Gốc prefab = góc dưới-giữa chunk: ô (x, y) nằm ở [x, x+1] × [y, y+1].
-    /// </summary>
     public class ChunkAuthoring : MonoBehaviour
     {
         public ChunkRole role = ChunkRole.Normal;

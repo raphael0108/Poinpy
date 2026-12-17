@@ -6,7 +6,6 @@ using UnityEngine;
 
 namespace Poinpy.Tests
 {
-    /// <summary>SaveSystem JSON: mặc định, ghi/đọc, ghi an toàn, migrate, FTUE.</summary>
     public class SaveStoreTests
     {
         private class FakePrefs : IPrefs
@@ -99,7 +98,7 @@ namespace Poinpy.Tests
             d.coins = 100;
             store.Save(d);
             d.coins = 200;
-            store.Save(d); // .bak giữ coin = 100
+            store.Save(d);
 
             File.WriteAllText(store.FilePath, "{ this is not json");
             var loaded = store.Load();
@@ -124,7 +123,7 @@ namespace Poinpy.Tests
             var d = store.Load();
             d.coins = 50;
             store.Save(d);
-            File.WriteAllText(store.TempPath, "{ \"coins\": 999999 }"); // ghi dở bị ngắt điện
+            File.WriteAllText(store.TempPath, "{ \"coins\": 999999 }");
 
             Assert.AreEqual(50, store.Load().coins);
         }
@@ -153,7 +152,7 @@ namespace Poinpy.Tests
                 coins = -5,
                 badges = -1,
                 unlockedBiomeCount = 0,
-                equippedSkin = "Golden_King", // chưa sở hữu
+                equippedSkin = "Golden_King",
                 ownedSkins = new List<string> { "Sakura_Cat", "Sakura_Cat", "" },
             };
             var changed = SaveMigrator.Migrate(d);

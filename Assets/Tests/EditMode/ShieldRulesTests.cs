@@ -4,7 +4,6 @@ using Poinpy.Gameplay;
 
 namespace Poinpy.Tests
 {
-    /// <summary>Khiên Legendary: loại chết chặn được + số khiên mỗi ải.</summary>
     public class ShieldRulesTests
     {
         [TestCase(DeathCause.Enemy, true)]

@@ -3,7 +3,6 @@ namespace Poinpy.Run
     public readonly struct TutorialRequest
     {
         public readonly TutorialMode Mode;
-        /// <summary>Chỉ số bài (0-based) khi <see cref="Mode"/> = Lesson, ngược lại -1.</summary>
         public readonly int Lesson;
 
         public TutorialRequest(TutorialMode mode, int lesson = -1)
@@ -13,10 +12,6 @@ namespace Poinpy.Run
         }
     }
 
-    /// <summary>
-    /// Chuyển tham số từ Hub/Boot sang scene Tutorial (static handoff như <see cref="RunLauncher"/>).
-    /// Mở thẳng scene Tutorial (không qua Begin) → <see cref="TryConsume"/> trả false, director dùng mode Ftue.
-    /// </summary>
     public static class TutorialLauncher
     {
         private static TutorialRequest? pending;

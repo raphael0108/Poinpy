@@ -19,7 +19,6 @@ namespace Poinpy.Tests
 
             Assert.IsTrue(RunSettlement.TrySettle(rewards, run, 2, 250d, 0f, Ppc, 2f, 1, out var coins, out var badges));
 
-            // Thua/thoát: (5+3+2) + (1000+500+250)/100 = 10 + 17.5 → 27
             Assert.AreEqual(27, coins);
             Assert.AreEqual(0, badges);
             Assert.IsFalse(rewards.Won);
@@ -35,7 +34,6 @@ namespace Poinpy.Tests
 
             RunSettlement.TrySettle(rewards, run, 0, 0d, 0.05f, Ppc, 2f, 1, out var coins, out var badges);
 
-            // Thắng: (20 + 1200/100) × (1 + 0.05) × 2 = 32 × 2.1 = 67.2 → 67
             Assert.AreEqual(67, coins);
             Assert.AreEqual(1, badges);
             Assert.IsTrue(rewards.Won);
@@ -51,7 +49,7 @@ namespace Poinpy.Tests
 
             RunSettlement.TrySettle(rewards, run, 0, 0d, 0f, Ppc, 2f, 1, out var coins, out _);
 
-            Assert.AreEqual(96, coins); // 40 × 1.2 × 2
+            Assert.AreEqual(96, coins);
         }
 
         [Test]

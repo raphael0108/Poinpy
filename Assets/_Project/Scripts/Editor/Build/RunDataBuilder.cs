@@ -11,11 +11,6 @@ using UnityEngine.Tilemaps;
 
 namespace Poinpy.Editor.Build
 {
-    /// <summary>
-    /// Menu <c>Poinpy/Build/Run Data</c>: tạo (nếu chưa có) các ScriptableObject dữ liệu run –
-    /// Stage×4, Biome×3 + Catalog, Boss×3, Buff×6. Asset đã có thì GIỮ NGUYÊN (không ghi đè chỉnh tay),
-    /// chỉ điền lại tham chiếu còn trống. Số liệu cân bằng nằm trong <see cref="GameBalance"/>, không ở đây.
-    /// </summary>
     public static class RunDataBuilder
     {
         public const string DataRoot = "Assets/_Project/Data";
@@ -35,12 +30,10 @@ namespace Poinpy.Editor.Build
             public Color FarTint;
             public Color NearTint;
             public string BossId;
-            /// <summary>Trang trí lùi về nền: giảm bão hoà + tối nhẹ – xem <c>DecorTone</c>; Băng tối hơn vì Bird sáng.</summary>
             public float DecorSaturation;
             public float DecorBrightness;
         }
 
-        // Băng Tuyết / Dung Nham: đổi màu tileset + nền trước, art riêng sau.
         private static readonly BiomeSpec[] Biomes =
         {
             new BiomeSpec
@@ -73,7 +66,6 @@ namespace Poinpy.Editor.Build
             Debug.Log("[RunDataBuilder] Xong. Asset đã có được giữ nguyên; xem Assets/_Project/Data/{Stages,Biomes,Bosses,Buffs}.");
         }
 
-        /// <summary>Điểm vào cho batchmode: <c>-executeMethod Poinpy.Editor.Build.RunDataBuilder.BuildAllBatch</c>.</summary>
         public static void BuildAllBatch() => BuildAll();
 
         public static void BuildAll()
@@ -93,12 +85,10 @@ namespace Poinpy.Editor.Build
             BuildCatalog(biomes);
             BuildBuffs(roles);
 
-            EditorUtility.SetDirty(balance); // ghi các trường mới vào GameBalance.asset (giá trị khởi đầu)
+            EditorUtility.SetDirty(balance);
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
         }
-
-        // ---------- Ải ----------
 
         private static void BuildStages()
         {
@@ -119,12 +109,9 @@ namespace Poinpy.Editor.Build
             EditorUtility.SetDirty(asset);
         }
 
-        // ---------- Boss ----------
-
         private static Dictionary<string, BossDefinition> BuildBosses(GameBalance balance)
         {
             var result = new Dictionary<string, BossDefinition>();
-            //: mỗi boss 2 skill.
             result["King_Slime"] = Boss("King_Slime", "boss.king_slime", BossSkillKind.JumpSlamShockwave, BossSkillKind.SpawnMinions);
             result["Bat_King"] = Boss("Bat_King", "boss.bat_king", BossSkillKind.DiveStrike, BossSkillKind.ProjectileRain);
             result["Lava_Golem"] = Boss("Lava_Golem", "boss.lava_golem", BossSkillKind.MeteorRain, BossSkillKind.FireColumn);
@@ -137,11 +124,6 @@ namespace Poinpy.Editor.Build
             return result;
         }
 
-        /// <summary>
-        /// Field mới <c>BossBalance.attackSeconds</c>/<c>shockwaveCount</c>: BossBalance không có ctor mặc định nên Unity nạp asset cũ với giá trị 0.
-        /// Điền giá trị khởi đầu (1s / 1 dải) cho mọi boss còn ≤ 0 – không đè giá trị đã chỉnh tay.
-        /// </summary>
-        /// <summary>Khiên Legendary: điền giá trị khởi đầu (1s bất tử, nảy 6) khi asset cũ còn ≤ 0; không đè giá trị đã chỉnh.</summary>
         public static void MigrateShieldBalance(GameBalance balance)
         {
             var so = new SerializedObject(balance);
@@ -178,7 +160,6 @@ namespace Poinpy.Editor.Build
         private static BossDefinition Boss(string id, string nameKey, params BossSkillKind[] skills)
         {
             var asset = LoadOrCreate<BossDefinition>($"{BossesDir}/Boss_{id}.asset", out var created);
-            // Prefab boss: gán khi còn trống, không đè lựa chọn tay. Slime con chỉ cho King_Slime.
             if (asset.prefab == null) asset.prefab = AssetDatabase.LoadAssetAtPath<GameObject>(GameplayPrefabBuilder.BossPrefab(id));
             if (id == "King_Slime" && asset.minionPrefab == null) asset.minionPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(GameplayPrefabBuilder.SlimePrefab);
             EditorUtility.SetDirty(asset);
@@ -190,8 +171,6 @@ namespace Poinpy.Editor.Build
             return asset;
         }
 
-        // ---------- Biome ----------
-
         private static List<BiomeConfig> BuildBiomes(IReadOnlyDictionary<string, string> roles, Dictionary<string, BossDefinition> bosses)
         {
             var list = new List<BiomeConfig>();
@@ -200,16 +179,12 @@ namespace Poinpy.Editor.Build
             {
                 var asset = LoadOrCreate<BiomeConfig>($"{BiomesDir}/Biome_{spec.Id}.asset", out var created);
                 list.Add(asset);
-                // Bẫy theo biome: gán cả khi asset đã có nếu còn trống – không đè lựa chọn tay.
                 if (asset.staticHazardPrefabs == null || asset.staticHazardPrefabs.Length == 0)
                     asset.staticHazardPrefabs = new[] { AssetDatabase.LoadAssetAtPath<GameObject>(GameplayPrefabBuilder.HazardPrefab(spec.Id, false)) };
                 if (asset.movingHazardPrefabs == null || asset.movingHazardPrefabs.Length == 0)
                     asset.movingHazardPrefabs = new[] { AssetDatabase.LoadAssetAtPath<GameObject>(GameplayPrefabBuilder.HazardPrefab(spec.Id, true)) };
-                // Quái theo biome: thay danh sách trống hoặc placeholder cũ (chỉ Slime); không đè lựa chọn tay khác.
                 if (IsPlaceholder(asset.enemyPrefabs, slime) || IsPreviousDefault(asset.enemyPrefabs, spec.Id))
                     asset.enemyPrefabs = System.Array.ConvertAll(BiomeEnemies(spec.Id), n => AssetDatabase.LoadAssetAtPath<GameObject>(GameplayPrefabBuilder.EnemyPrefabPath(n)));
-                // Màu riêng biome (placeholder đổi màu): Băng/Dung Nham luôn lấy lại preset khi chạy menu,
-                // để chỉnh số ở đây là thấy ngay. Khu Vườn là gốc – không đè.
                 if (!created && spec.Id != "Garden")
                 {
                     asset.skyColor = spec.Sky;
@@ -218,7 +193,6 @@ namespace Poinpy.Editor.Build
                     asset.parallaxFarTint = spec.FarTint;
                     asset.parallaxNearTint = spec.NearTint;
                 }
-                // Trang trí lùi về nền: dữ liệu mới nên áp cho cả Khu Vườn.
                 asset.tiles.decorSaturation = spec.DecorSaturation;
                 asset.tiles.decorBrightness = spec.DecorBrightness;
                 EditorUtility.SetDirty(asset);
@@ -260,7 +234,6 @@ namespace Poinpy.Editor.Build
             }
         }
 
-        /// <summary>danh sách mặc định cũ (Vườn = Slime+Snail, Băng = Bat+Ghost, chưa Flower/Bird) → nâng lên bộ mới; lựa chọn tay khác giữ nguyên.</summary>
         private static bool IsPreviousDefault(GameObject[] prefabs, string biomeId)
         {
             if (prefabs == null) return false;
@@ -278,16 +251,12 @@ namespace Poinpy.Editor.Build
         {
             var catalog = LoadOrCreate<BiomeCatalog>(BiomeCatalog.AssetPath, out _);
             if (catalog.biomes != null && catalog.biomes.Length == biomes.Count) return;
-            catalog.biomes = biomes.ToArray(); // thứ tự = thứ tự mở khoá
+            catalog.biomes = biomes.ToArray();
             EditorUtility.SetDirty(catalog);
         }
 
-        // ---------- Buff ----------
-
         private static void BuildBuffs(System.Collections.Generic.IReadOnlyDictionary<string, string> roles)
         {
-            // Pool Solo: 5 buff; RopeRange chỉ Co-op. Độ lớn nằm trong GameBalance.
-            // Icon theo IconChoices.csv: đổi số ứng viên ở đó rồi chạy Poinpy/Art/Apply Icon Choices.
             Buff(roles, "LaunchHeight", BuffEffect.LaunchHeight, solo: true, coop: true);
             Buff(roles, "FruitMagnet", BuffEffect.FruitMagnet, true, true);
             Buff(roles, "ExtraLife", BuffEffect.ExtraLife, true, true);
@@ -317,8 +286,6 @@ namespace Poinpy.Editor.Build
             asset.weight = 1f;
             EditorUtility.SetDirty(asset);
         }
-
-        // ---------- Tiện ích ----------
 
         private static T LoadOrCreate<T>(string path, out bool created) where T : ScriptableObject
         {

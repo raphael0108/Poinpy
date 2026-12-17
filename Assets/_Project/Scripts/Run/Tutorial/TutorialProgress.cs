@@ -2,7 +2,6 @@ using UnityEngine;
 
 namespace Poinpy.Run
 {
-    /// <summary>Bài luyện tập đã xong trong lượt chạy này (không lưu save) – Tutorial Hub hiện dấu OK.</summary>
     public static class TutorialProgress
     {
         private static readonly bool[] done = new bool[TutorialSteps.Lessons.Length];

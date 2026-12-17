@@ -5,10 +5,6 @@ using UnityEngine.UI;
 
 namespace Poinpy.UI
 {
-    /// <summary>
-    /// Tutorial Hub: 5 bài luyện tập + "Chơi toàn bộ". Bài/Replay chạy scene Tutorial ở mode Lesson/Replay (không ghi save)
-    /// rồi quay về Hub mở lại màn này. Dấu OK = bài đã xong trong phiên (không lưu).
-    /// </summary>
     public class TutorialHubScreen : MonoBehaviour
     {
         [SerializeField] private Button[] lessonButtons;
@@ -48,7 +44,7 @@ namespace Poinpy.UI
 
         private void Begin(TutorialMode mode, int lesson)
         {
-            SetInteractable(false); // chặn bấm đúp khi đang load
+            SetInteractable(false);
             TutorialLauncher.Begin(mode, lesson);
             if (SceneLoader.Load(SceneId.Tutorial)) return;
             TutorialLauncher.Clear();

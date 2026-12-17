@@ -7,7 +7,6 @@ using UnityEngine;
 
 namespace Poinpy.Editor.Setup
 {
-    /// <summary>Tạo GameBalance.asset, scene Boot/Hub/Game/Tutorial và Build Settings Boot → Hub → Game.</summary>
     public static class ProjectSetupMenu
     {
         private static readonly Color BootColor = new Color(0.05f, 0.05f, 0.08f);
@@ -52,7 +51,6 @@ namespace Poinpy.Editor.Setup
             var balance = CreateOrGetGameBalance();
             AnimationGenerator.EnsureFolder(SceneLoader.ScenesFolder);
 
-            // Boot: Bootstrap giữ GameBalance rồi load Hub.
             var boot = NewScene();
             CreateCamera(BootColor);
             var bootstrap = new GameObject("Bootstrap").AddComponent<Bootstrap>();
@@ -70,7 +68,6 @@ namespace Poinpy.Editor.Setup
                 EditorSceneManager.SaveScene(scene, SceneLoader.GetScenePath(id));
             }
 
-            // Tutorial: bản tạm có nút Hoàn thành (Poinpy.Editor.Build.TutorialSceneBuilder).
             Poinpy.Editor.Build.TutorialSceneBuilder.Build();
 
             EditorBuildSettings.scenes = SceneLoader.BuildOrder

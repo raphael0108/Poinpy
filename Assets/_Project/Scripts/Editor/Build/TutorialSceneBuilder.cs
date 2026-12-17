@@ -14,11 +14,6 @@ using UnityEngine.UI;
 
 namespace Poinpy.Editor.Build
 {
-    /// <summary>
-    /// Menu <c>Poinpy/Build/Tutorial Scene</c>: dựng <c>Tutorial.unity</c>. Chỉ gồm hệ thống: camera, player, KillZone,
-    /// <see cref="StageBuilder"/>, <see cref="TutorialDirector"/>, HUD + chữ tutorial + màn chọn buff. KHÔNG có RunDirector/GameFlowController
-    /// nên không thể cộng coin/thưởng. Intro Stage dựng lúc chạy từ <see cref="TutorialChunkLibrary"/>.
-    /// </summary>
     public static class TutorialSceneBuilder
     {
         private static readonly string[] TutorialBuffAssets = { "Buff_ExtraLaunch", "Buff_LaunchHeight", "Buff_FruitMagnet" };
@@ -33,7 +28,6 @@ namespace Poinpy.Editor.Build
             Debug.Log($"[Poinpy] Đã dựng {path}.");
         }
 
-        /// <summary>Batchmode: <c>-executeMethod Poinpy.Editor.Build.TutorialSceneBuilder.BuildBatch</c>.</summary>
         public static void BuildBatch() => Build();
 
         public static void Build()
@@ -50,7 +44,6 @@ namespace Poinpy.Editor.Build
 
             AnimationGenerator.EnsureFolder(SceneLoader.ScenesFolder);
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            // NewScene(Single) dọn asset không còn tham chiếu → nạp lại sau khi tạo scene.
             balance = AssetDatabase.LoadAssetAtPath<GameBalance>(GameBalance.AssetPath);
             var catalog = AssetDatabase.LoadAssetAtPath<BiomeCatalog>(BiomeCatalog.AssetPath);
 
@@ -86,7 +79,6 @@ namespace Poinpy.Editor.Build
             EditorSerialized.SetObjects(director, "buffs", TutorialBuffAssets
                 .Select(n => AssetDatabase.LoadAssetAtPath<RoguelikeBuff>($"{RunDataBuilder.BuffsDir}/{n}.asset")).ToArray());
             EditorSerialized.Set(fall, "viewCamera", cam);
-            // fader phải ở cuối thứ tự sibling để phủ cả chữ hướng dẫn (hộp xác nhận Bỏ qua ngay dưới fader)
             overlay.GetComponentInChildren<ConfirmPopup>(true).transform.SetAsLastSibling();
             ui.Fader.transform.SetAsLastSibling();
             EditorUtility.SetDirty(systems);
@@ -118,7 +110,7 @@ namespace Poinpy.Editor.Build
             var rig = systems.AddComponent<GameCameraRig>();
             EditorSerialized.Set(rig, "vcam", vcam);
             EditorSerialized.Set(rig, "target", player.transform);
-            EditorSerialized.SetFloat(rig, "levelCenterX", 0f); // giữa hai tường (−6 và 5, như GameSceneBuilder)
+            EditorSerialized.SetFloat(rig, "levelCenterX", 0f);
 
             var stageGo = new GameObject("StageBuilder");
             var builder = stageGo.AddComponent<StageBuilder>();
@@ -140,7 +132,6 @@ namespace Poinpy.Editor.Build
 
             fall = systems.AddComponent<FallDeathLine>();
             EditorSerialized.Set(fall, "life", life);
-            // director của FallDeathLine là RunDirector – để trống (chỉ dùng để chặn chết lúc chuyển ải).
             return systems;
         }
 
@@ -151,17 +142,12 @@ namespace Poinpy.Editor.Build
         private static readonly Vector2 PanelSize = TutorialPanelPlacement.PanelSize;
         private static readonly Vector2 Center = new Vector2(0.5f, 0.5f);
 
-        /// <summary>
-        /// Lớp hướng dẫn đầy đủ (UiFactory + TMP, không dùng PNG có chữ vẽ sẵn). Cây: lớp tối (chặn chạm ngoài vùng sáng) →
-        /// viền sáng → gợi ý Tap/Drag → khung hướng dẫn (trong vùng an toàn; tiêu đề, nội dung, dòng nhắc, Bỏ qua, nút xác nhận) → hộp xác nhận Bỏ qua.
-        /// </summary>
         private static TutorialOverlay BuildOverlay(Transform parent, HudView hud)
         {
             var root = UiFactory.Rect(parent, "TutorialOverlay");
             UiFactory.Stretch(root);
             var overlay = root.gameObject.AddComponent<TutorialOverlay>();
 
-            // Lớp tối: 4 tấm quanh lỗ sáng, chặn chạm (raycastTarget).
             var maskRoot = UiFactory.Rect(root, "SpotlightMask");
             UiFactory.Stretch(maskRoot);
             var mask = maskRoot.gameObject.AddComponent<SpotlightMask>();
@@ -192,18 +178,16 @@ namespace Poinpy.Editor.Build
             EditorSerialized.SetSprites(gesture, "tapFrames", LoadStrip($"{HandStrips}/TUT_Tap_Strip_6f_96px.png"));
             EditorSerialized.SetSprites(gesture, "dragFrames", LoadStrip($"{HandStrips}/TUT_Drag_Strip_8f_96px.png"));
 
-            // Khung hướng dẫn: nằm trong vùng an toàn, đặt lại theo khe ở runtime.
             var safe = UiFactory.Rect(root, "Safe");
             UiFactory.Stretch(safe);
             safe.gameObject.AddComponent<SafeAreaFitter>();
 
             var panelImage = UiFactory.Popup(safe, "InstructionPanel");
             panelImage.raycastTarget = false;
-            // Rộng theo anchor (4%–96% vùng an toàn), cao cố định: không tràn mép khi canvas hẹp. TutorialOverlay dời anchor Y theo khe.
             var panelRect = panelImage.rectTransform;
             panelRect.anchorMin = new Vector2(TutorialPanelPlacement.PanelXMin, 0.2f);
             panelRect.anchorMax = new Vector2(TutorialPanelPlacement.PanelXMax, 0.2f);
-            panelRect.pivot = new Vector2(0.5f, 0.5f); // anchor = TÂM khung
+            panelRect.pivot = new Vector2(0.5f, 0.5f);
             panelRect.anchoredPosition = Vector2.zero;
             panelRect.sizeDelta = new Vector2(0f, PanelSize.y);
             var noteButton = panelImage.gameObject.AddComponent<Button>();
@@ -212,7 +196,6 @@ namespace Poinpy.Editor.Build
             var panel = panelImage.rectTransform;
 
             var title = UiFactory.Text(panel, "Title", null, 54, new Color(1f, 0.85f, 0.3f), TextAlignmentOptions.TopLeft);
-            // Trái 34px; phải chừa chỗ nút Bỏ qua (200 + lề 18 + khe 16).
             var titleRect = title.rectTransform;
             titleRect.anchorMin = new Vector2(0f, 1f);
             titleRect.anchorMax = new Vector2(1f, 1f);
@@ -249,20 +232,17 @@ namespace Poinpy.Editor.Build
             hint.fontSizeMax = 36;
             hint.fontSizeMin = 24;
 
-            // Bỏ qua: góc trên-phải BÊN TRONG khung (không đè nhãn ải / HUD).
             var skip = UiFactory.Button(panel, "SkipButton", "tut.skip", UiFactory.Purple, new Vector2(200f, 66f));
             UiFactory.Place((RectTransform)skip.transform, new Vector2(1f, 1f), new Vector2(-18f, -16f), new Vector2(200f, 66f));
             ((RectTransform)skip.transform).pivot = new Vector2(1f, 1f);
 
-            // Nút xác nhận (Welcome/Complete): ngay dưới khung đang ở giữa màn.
             var confirm = UiFactory.Button(panel, "ConfirmButton", null, UiFactory.Orange, new Vector2(560f, 130f));
             UiFactory.Place((RectTransform)confirm.transform, new Vector2(0.5f, 0f), new Vector2(0f, -24f), new Vector2(560f, 130f));
-            ((RectTransform)confirm.transform).pivot = new Vector2(0.5f, 1f); // treo ngay dưới đáy khung
+            ((RectTransform)confirm.transform).pivot = new Vector2(0.5f, 1f);
             var confirmLabel = confirm.GetComponentInChildren<TMP_Text>().gameObject;
             var confirmText = confirmLabel.GetComponent<LocalizedText>();
             if (confirmText == null) confirmText = confirmLabel.AddComponent<LocalizedText>();
 
-            // Màn kết "Bạn đã sẵn sàng!": phủ tối toàn màn (trên cả HUD), chữ to giữa màn, chạm bất kỳ đâu để tiếp. Không có nút nào khác.
             var finaleImage = UiFactory.Panel(root, "Finale", new Color(0.02f, 0.01f, 0.07f, 0.92f), false);
             UiFactory.Stretch(finaleImage.rectTransform);
             var finaleButton = finaleImage.gameObject.AddComponent<Button>();

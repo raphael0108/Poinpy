@@ -3,10 +3,6 @@ using UnityEngine;
 
 namespace Poinpy.Core
 {
-    /// <summary>
-    /// Gộp các yêu cầu đồng bộ: đang chạy một lần thì yêu cầu mới chỉ đánh dấu "cần chạy lại" (một lần duy nhất khi lần
-    /// trước xong), không gọi chồng. Lỗi (từ <c>start</c> hoặc từ <see cref="Complete"/>) được log ra Console.
-    /// </summary>
     public class SyncCoalescer
     {
         private readonly Action start;
@@ -39,7 +35,6 @@ namespace Poinpy.Core
             }
         }
 
-        /// <summary>Lần đồng bộ đang chạy đã xong. <paramref name="error"/> rỗng/null = thành công.</summary>
         public void Complete(string error)
         {
             running = false;

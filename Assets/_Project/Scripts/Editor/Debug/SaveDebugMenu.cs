@@ -5,10 +5,6 @@ using UnityEngine;
 
 namespace Poinpy.Editor.DebugTools
 {
-    /// <summary>
-    /// Sửa save THẬT (persistentDataPath) bằng tay: Poinpy/Debug/Reset Save, Poinpy/Debug/Set Coins….
-    /// Đang Play: sửa qua <see cref="SaveSystem.Instance"/> (để dữ liệu trong bộ nhớ không ghi đè lại file); không Play: sửa thẳng file.
-    /// </summary>
     public class SaveDebugMenu : EditorWindow
     {
         private const int DefaultCoins = 1200;
@@ -25,7 +21,6 @@ namespace Poinpy.Editor.DebugTools
 
             foreach (var path in new[] { store.FilePath, store.TempPath, store.BackupPath })
                 if (File.Exists(path)) File.Delete(path);
-            // Ghi luôn bản mặc định: không để lần Load sau nhập lại coin legacy từ PlayerPrefs.
             store.Save(SaveData.CreateDefault(DefaultSkinId()));
             ReloadLiveSave();
             Debug.Log($"[SaveDebugMenu] Đã reset save: {store.FilePath}");
@@ -51,7 +46,6 @@ namespace Poinpy.Editor.DebugTools
             Debug.Log("[SaveDebugMenu] Biome về trạng thái ban đầu (chỉ Khu Vườn).");
         }
 
-        /// <summary>Sửa save thật (đang Play: qua SaveSystem sống, không thì sửa file).</summary>
         internal static void EditSave(System.Action<SaveData> edit)
         {
             var live = LiveSave();
@@ -107,7 +101,6 @@ namespace Poinpy.Editor.DebugTools
             return live != null ? live.Data.coins : RealStore().Load().coins;
         }
 
-        /// <summary>SaveSystem đang chạy và đúng là save thật (không phải save của lượt test).</summary>
         internal static SaveSystem LiveSave()
         {
             var live = EditorApplication.isPlaying ? SaveSystem.Instance : null;

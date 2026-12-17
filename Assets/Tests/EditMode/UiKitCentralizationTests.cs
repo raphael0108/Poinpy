@@ -4,10 +4,6 @@ using UnityEngine;
 
 namespace Poinpy.Tests
 {
-    /// <summary>
-    /// Chốt yêu cầu "mọi màn dùng UI kit qua một chỗ chung": builder không được tự đọc sprite kit/skin,
-    /// chỉ <c>UiFactory</c> (và công cụ kit) được phép – để đổi kit chỉ phải sửa kit.
-    /// </summary>
     public class UiKitCentralizationTests
     {
         private static readonly string[] Allowed = { "UiFactory.cs", "UiKitPreviewBuilder.cs", "UiRebuild.cs" };

@@ -4,7 +4,6 @@ using Poinpy.Run;
 
 namespace Poinpy.Tests
 {
-    /// <summary>Trạng thái run 4 ải: chuyển ải, cộng dồn điểm/coin, seed con, thắng/thua.</summary>
     public class RunStateTests
     {
         private static BuffRules Rules => new BuffRules(1f, 2.5f, 1, 1, 2, 0.2f, 0.2f);

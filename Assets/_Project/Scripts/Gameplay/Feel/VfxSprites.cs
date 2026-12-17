@@ -2,10 +2,6 @@ using UnityEngine;
 
 namespace Poinpy.Gameplay
 {
-    /// <summary>
-    /// Sprite hạt vẽ bằng code (trắng, nhuộm màu lúc phát) – không phụ thuộc art: ô vuông pixel, chấm mềm, vòng, sao 4 cánh.
-    /// Mỗi sprite có kích thước thế giới 1 unit (nhân localScale để đổi cỡ).
-    /// </summary>
     public static class VfxSprites
     {
         private static Sprite square;
@@ -29,7 +25,6 @@ namespace Poinpy.Gameplay
             return outer * inner;
         });
 
-        /// <summary>Sao lấp lánh 4 cánh (hai đường chéo mảnh giao nhau).</summary>
         public static Sprite Star => star != null ? star : star = Build(16, FilterMode.Point, (x, y, n) =>
         {
             var dx = Mathf.Abs(x - (n - 1) * 0.5f) / (n * 0.5f);
@@ -48,7 +43,6 @@ namespace Poinpy.Gameplay
         private const int CloudHeight = 20;
         private const float CloudPixelsPerUnit = 16f;
 
-        // Mỗi vòng (tâm x, tâm y, bán kính) tính theo pixel của ảnh 56×20; đáy cắt phẳng ở CloudBaseRow.
         private static readonly float[][][] CloudShapes =
         {
             new[] { new[] { 13f, 8f, 6f }, new[] { 25f, 11f, 8f }, new[] { 38f, 9f, 7f }, new[] { 47f, 7f, 5f } },
@@ -57,13 +51,8 @@ namespace Poinpy.Gameplay
         private const int CloudBaseRow = 3;
         private static readonly Sprite[] pixelClouds = new Sprite[2];
 
-        /// <summary>Số kiểu mây pixel-art (<see cref="PixelCloud"/>).</summary>
         public static int PixelCloudVariants => pixelClouds.Length;
 
-        /// <summary>
-        /// Mây pixel-art (Point filter, cạnh cứng không khử răng cưa, 2 tông: thân trắng + 2 hàng đáy xanh nhạt) – cùng "chất" với pixel-art của gói,
-        /// gói không có sprite mây. Kích thước 56×20 px = 3.5×1.25 unit; độ mờ đặt bằng màu của SpriteRenderer.
-        /// </summary>
         public static Sprite PixelCloud(int variant)
         {
             variant = Mathf.Abs(variant) % pixelClouds.Length;

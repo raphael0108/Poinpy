@@ -7,7 +7,6 @@ using UnityEditor;
 
 namespace Poinpy.Core
 {
-    /// <summary>Chế độ giả lập của <see cref="MockAdService"/> (chọn qua menu <c>Poinpy/Debug/Ad Mode</c>).</summary>
     public enum MockAdMode
     {
         AlwaysSucceed,
@@ -17,10 +16,6 @@ namespace Poinpy.Core
         Delay3s,
     }
 
-    /// <summary>
-    /// Quảng cáo giả cho Editor/test: hiện panel "Đang xem video" rồi trả kết quả theo <see cref="Mode"/>.
-    /// Chế độ lưu ở EditorPrefs (sống qua domain reload) – test phải khôi phục sau khi đổi.
-    /// </summary>
     public class MockAdService : MonoBehaviour, IAdService
     {
         public const float DelaySeconds = 3f;
@@ -91,7 +86,6 @@ namespace Poinpy.Core
             StartCoroutine(Watch(watchSeconds, onClosed, onClosed));
         }
 
-        /// <summary>Hiện panel <paramref name="seconds"/> giây thời gian thật rồi gọi <paramref name="onDone"/> (hoặc <paramref name="onClosedEarly"/> nếu onDone null).</summary>
         private IEnumerator Watch(float seconds, Action onDone, Action onClosedEarly)
         {
             IsShowing = true;

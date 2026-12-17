@@ -8,10 +8,6 @@ using UnityEngine.UI;
 
 namespace Poinpy.UI
 {
-    /// <summary>
-    /// Một ô trong lưới x10: thẻ úp (Card_Back lặp) → lật 10 frame Reveal → tấm tên đè chữ vẽ sẵn → bên phải hiện độ hiếm
-    /// và nhãn "MỚI!" / "+225". Quầng sáng tròn và nảy theo độ hiếm. Dùng giờ không scale.
-    /// </summary>
     public class GachaGridCell : MonoBehaviour
     {
         private const float PunchSeconds = 0.3f;
@@ -52,7 +48,6 @@ namespace Poinpy.UI
             glow.type = Image.Type.Simple;
         }
 
-        /// <summary>Gán kết quả của ô và hiện thẻ úp. Chưa lộ gì về skin/độ hiếm.</summary>
         public void Setup(GachaPull pull, RarityStyle rarityStyle)
         {
             Pull = pull;
@@ -74,14 +69,12 @@ namespace Poinpy.UI
 
         public void SetTapEnabled(bool value) => tapButton.interactable = value && !IsRevealed;
 
-        /// <summary>Ô kế tiếp theo thứ tự lật: nhấp nhẹ để người chơi biết chạm sẽ lật ô nào.</summary>
         public void SetHighlight(bool value)
         {
             highlight = value && !IsRevealed;
             if (!highlight && !IsFlipping) body.localScale = Vector3.one;
         }
 
-        /// <summary>Coroutine lật ô (chạy bằng StartCoroutine của màn để nhiều ô lật chồng nhau). Gọi lại khi đã lật/đang lật: bỏ qua.</summary>
         public IEnumerator Flip(Sprite[] frames, float fps, string skinName, string rarityName, bool instant)
         {
             if (IsRevealed || IsFlipping) yield break;

@@ -4,10 +4,6 @@ using UnityEngine;
 
 namespace Poinpy.Gameplay
 {
-    /// <summary>
-    /// Rơi vực: player thấp hơn mép dưới khung camera + <c>cameraFallMargin</c> = chết (<see cref="DeathCause.Fall"/>).
-    /// Camera chỉ đi lên (<see cref="GameCameraRig"/>) nên đây là "vạch chết" bám theo độ cao cao nhất; rơi xuống tầng dưới còn trong khung thì sống.
-    /// </summary>
     public class FallDeathLine : MonoBehaviour
     {
         [SerializeField] private PlayerLife life;
@@ -32,7 +28,6 @@ namespace Poinpy.Gameplay
 
         private void OnStageStarted(int index, int total, StageType type, int biome) => OnTeleported();
 
-        /// <summary>Vừa dịch chuyển player (hồi sinh/sang ải): camera cần vài frame để nhảy theo, chưa xét rơi.</summary>
         private void OnTeleported() => ignoreUntilFrame = Time.frameCount + GraceFrames;
 
         private void LateUpdate()

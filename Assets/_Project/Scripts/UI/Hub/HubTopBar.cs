@@ -5,7 +5,6 @@ using UnityEngine.UI;
 
 namespace Poinpy.UI
 {
-    /// <summary>Thanh trên Hub: Fruit Coin, Huy hiệu (chỉ hiển thị số), nút Cài đặt. Nghe <see cref="SaveSystem.Changed"/>.</summary>
     public class HubTopBar : MonoBehaviour
     {
         [SerializeField] private TMP_Text coinsText;
@@ -14,7 +13,6 @@ namespace Poinpy.UI
 
         private bool frozen;
 
-        /// <summary>Giữ nguyên số đang hiện (Gacha đang quay: không lộ kết quả qua số xu); tắt thì làm tươi ngay.</summary>
         public bool Frozen
         {
             get => frozen;

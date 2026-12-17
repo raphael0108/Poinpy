@@ -3,7 +3,6 @@ using Poinpy.Core;
 
 namespace Poinpy.Tests
 {
-    /// <summary>Save mới → Tutorial; có tiến trình hoặc đã xong → Hub.</summary>
     public class FtueRouterTests
     {
         private const string Default = "Classic_Cat";

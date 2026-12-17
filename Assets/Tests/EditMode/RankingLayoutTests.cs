@@ -9,10 +9,6 @@ using UnityEngine.UI;
 
 namespace Poinpy.Tests
 {
-    /// <summary>
-    /// Màn Xếp hạng + Thành tựu ở các tỉ lệ dọc (cùng cách dựng canvas như HubCollectionLayoutTests): tab/tiêu đề/Back không chồng,
-    /// danh sách không tràn ngang, và dòng thành tựu với chữ DÀI NHẤT (cả vi lẫn en, thưởng 4 chữ số, nút Nhận hiện) không có khối chồng nhau.
-    /// </summary>
     public class RankingLayoutTests
     {
         [TestCase(1080, 1920)]

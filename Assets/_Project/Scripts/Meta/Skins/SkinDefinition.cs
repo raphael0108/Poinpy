@@ -3,10 +3,6 @@ using UnityEngine;
 
 namespace Poinpy.Meta
 {
-    /// <summary>
-    /// Art + id của một skin. Số liệu buff KHÔNG nằm ở đây: luôn tra <see cref="GameBalance.GetSkinBuff"/>.
-    /// <see cref="rarity"/> chỉ là bản chép của <c>GameBalance.skinRarities</c> do menu Build ghi (test bắt buộc khớp).
-    /// </summary>
     [CreateAssetMenu(menuName = "Poinpy/Skin Definition", fileName = "Skin")]
     public class SkinDefinition : ScriptableObject
     {

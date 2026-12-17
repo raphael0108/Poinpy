@@ -61,10 +61,10 @@ namespace Poinpy.Tests
         [Test]
         public void ArtRotation_PointsHeadAlongVelocity()
         {
-            Assert.AreEqual(0f, BossStrike.ArtRotation(new Vector2(0f, -3f)), 1e-3f);   // thẳng xuống = hình gốc
+            Assert.AreEqual(0f, BossStrike.ArtRotation(new Vector2(0f, -3f)), 1e-3f);
             Assert.AreEqual(0f, BossStrike.ArtRotation(Vector2.zero), 1e-3f);
-            Assert.AreEqual(-45f, BossStrike.ArtRotation(new Vector2(-1f, -1f)), 1e-3f); // xuống-trái
-            Assert.AreEqual(45f, BossStrike.ArtRotation(new Vector2(1f, -1f)), 1e-3f);   // xuống-phải
+            Assert.AreEqual(-45f, BossStrike.ArtRotation(new Vector2(-1f, -1f)), 1e-3f);
+            Assert.AreEqual(45f, BossStrike.ArtRotation(new Vector2(1f, -1f)), 1e-3f);
         }
 
         [TestCase(BossStrikeArtKind.Dive, 1.8f, 1.6f)]
@@ -78,7 +78,6 @@ namespace Poinpy.Tests
 
             Assert.AreEqual(SpriteDrawMode.Tiled, sr.drawMode);
             Assert.AreEqual(size, sr.size);
-            // Scale thế giới của con = 1 → mỗi ô sprite 16px luôn rộng 1u bất kể scale của cha.
             Assert.AreEqual(1f, child.lossyScale.x, 1e-4f);
             Assert.AreEqual(1f, child.lossyScale.y, 1e-4f);
         }
@@ -91,7 +90,6 @@ namespace Poinpy.Tests
             var child = BossStrikeArt.Attach(parent, BossStrikeArtKind.Shockwave, size, 20, 0f, mirrorX: true);
             Assert.Less(child.localScale.x, 0f);
             Assert.Greater(parent.localScale.x, 0f);
-            // Kích thước thế giới của hình khớp hộp va chạm.
             var sprite = BossStrikeArt.Get(BossStrikeArtKind.Shockwave);
             Assert.AreEqual(size.x, Mathf.Abs(child.lossyScale.x) * sprite.bounds.size.x, 1e-3f);
             Assert.AreEqual(size.y, child.lossyScale.y * sprite.bounds.size.y, 1e-3f);
@@ -115,14 +113,12 @@ namespace Poinpy.Tests
         [Test]
         public void SlimeWaveColors_ContrastWithSkyAndGrass()
         {
-            // Hồng đậm khác xa xanh lá (cỏ) và xanh dương (trời) theo kênh: đỏ cao, xanh lá thấp hơn đỏ rõ rệt.
             var px = ReadPixelsViaRenderTexture(BossStrikeArt.Get(BossStrikeArtKind.Shockwave).texture);
             var mid = new Color32(255, 51, 140, 255);
             Assert.Contains(mid, px);
             Assert.Greater(mid.r - mid.g, 150);
         }
 
-        /// <summary>Texture của chiêu boss không bật Read/Write → chép qua RenderTexture rồi đọc lại.</summary>
         private static Color32[] ReadPixelsViaRenderTexture(Texture2D tex)
         {
             var rt = RenderTexture.GetTemporary(tex.width, tex.height, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);

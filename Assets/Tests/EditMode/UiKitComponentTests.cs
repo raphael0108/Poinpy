@@ -50,7 +50,7 @@ namespace Poinpy.Tests
             element.Apply(skin);
             Assert.AreSame(a, root.GetComponent<Image>().sprite);
 
-            skin.Set(UiSkinSlot.Popup, b); // đổi kit chỉ ở một chỗ
+            skin.Set(UiSkinSlot.Popup, b);
             element.Apply(skin);
             Assert.AreSame(b, root.GetComponent<Image>().sprite);
             Assert.AreEqual(Image.Type.Sliced, root.GetComponent<Image>().type);
@@ -97,7 +97,7 @@ namespace Poinpy.Tests
             Assert.IsTrue(last);
             Assert.AreEqual(144f - 60f - UiSwitch.KnobMargin, knob.anchoredPosition.x, 0.01f);
 
-            toggle.SetIsOn(true); // không đổi → không bắn lại
+            toggle.SetIsOn(true);
             Assert.AreEqual(1, events);
         }
 
@@ -136,7 +136,7 @@ namespace Poinpy.Tests
                 Assert.AreEqual(1, clicks);
                 Assert.AreSame(button, sender);
 
-                button.interactable = false; // nút mờ không phát tiếng
+                button.interactable = false;
                 feedback.OnPointerClick(new PointerEventData(null) { button = PointerEventData.InputButton.Left });
                 feedback.OnPointerClick(new PointerEventData(null) { button = PointerEventData.InputButton.Right });
                 Assert.AreEqual(1, clicks);

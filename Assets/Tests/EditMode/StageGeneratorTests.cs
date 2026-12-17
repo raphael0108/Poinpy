@@ -8,10 +8,6 @@ using UnityEngine;
 
 namespace Poinpy.Tests
 {
-    /// <summary>
-    /// Sinh màn đầy đủ (ghép chunk + đặt đối tượng) và luật kiểm tra: tái lập theo seed,
-    /// item không kẹt trong đất, luôn còn chỗ đáp, Portal đúng độ cao, quét mọi ải × biome × seed.
-    /// </summary>
     public class StageGeneratorTests
     {
         private static readonly StageType[] AllStages = { StageType.SpeedRush, StageType.Survival, StageType.Hybrid, StageType.Boss };
@@ -151,7 +147,6 @@ namespace Poinpy.Tests
         [Test]
         public void SlotOnWallColumn_NeverBecomesEnemyOrHazard()
         {
-            // Hàng platform sát tường trái: ô thân (−5,·) có tường bên trái → không đặt quái/bẫy, đổi thành quả.
             var start = factory.Start();
             var normal = factory.Make("EdgeSlots", ChunkRole.Normal, 8);
             ChunkFactory.Row(normal, 1, ChunkFactory.MinX, -1);
@@ -171,7 +166,6 @@ namespace Poinpy.Tests
         [Test]
         public void HazardSlot_OnShortPlatform_FallsBackSoLandingCellsStayFree()
         {
-            // Platform 3 ô, safeLandingCells = 3 → đặt bẫy sẽ chỉ còn 2 ô trống → phải đổi thành quả.
             var start = factory.Start();
             var normal = factory.Make("Short", ChunkRole.Normal, 8);
             ChunkFactory.Row(normal, 1, -2, 0);
@@ -179,7 +173,7 @@ namespace Poinpy.Tests
             ChunkFactory.Marker(normal, MarkerKind.Slot, -1, 2);
             var pool = new List<ChunkDefinition> { start, normal, factory.Top() };
             var rules = new GenerationRules { HeightToPortal = 20f, FruitRate = 0f, EnemyRate = 0f, HazardRate = 100f };
-            var shortSlot = new Vector2Int(-1, 11); // chunk Short bắt đầu ở y=9, platform y=1 → ô thân y=11
+            var shortSlot = new Vector2Int(-1, 11);
             for (var seed = 0; seed < 20; seed++)
             {
                 var layout = StageGenerator.Generate(pool, StageType.Survival, 0, rules, seed);
@@ -207,7 +201,7 @@ namespace Poinpy.Tests
             var normal = factory.Make("Narrow", ChunkRole.Normal, 8);
             ChunkFactory.Row(normal, 1, -5, 4);
             ChunkFactory.Row(normal, 5, -1, 1);
-            ChunkFactory.Marker(normal, MarkerKind.Slot, 3, 2); // path ±2 từ x=3 vượt x=4 (tường ở 5) → không đi được
+            ChunkFactory.Marker(normal, MarkerKind.Slot, 3, 2);
             var pool = new List<ChunkDefinition> { start, normal, factory.Top() };
             var rules = new GenerationRules { HeightToPortal = 20f, FruitRate = 0f, EnemyRate = 0f, HazardRate = 100f, MovingHazardShare = 1f };
             var blockedSlot = new Vector2Int(3, 11);
@@ -247,8 +241,6 @@ namespace Poinpy.Tests
             Assert.IsNotEmpty(StageLayoutValidator.Validate(layout, new GenerationRules()));
         }
 
-        // ---------- Validator ----------
-
         [Test]
         public void Validator_AllStages_AllBiomes_ManySeeds_NoErrors()
         {
@@ -281,7 +273,6 @@ namespace Poinpy.Tests
         {
             var rules = GenerationRules.FromBalance(balance, StageType.SpeedRush);
             var layout = Generate(StageType.SpeedRush, 1, rules: rules);
-            // ô ngay trên mặt sàn: trống nhưng sát đất (clearance 1 bị vi phạm)
             layout.Spawns.Add(new LayoutSpawn(SpawnKind.Fruit, new Vector2Int(-2, 3), MarkerAnchor.Air));
             Assert.That(StageLayoutValidator.Validate(layout, rules), Has.Some.Contains("#37"));
         }
@@ -312,7 +303,6 @@ namespace Poinpy.Tests
         {
             var rules = GenerationRules.FromBalance(balance, StageType.Survival);
             var layout = Generate(StageType.Survival, 1, rules: rules);
-            // Đặt bẫy kín cả hàng sàn xuất phát (mặt y=3, x −5..4).
             for (var x = rules.MinX; x <= rules.MaxX; x++)
                 layout.Spawns.Add(new LayoutSpawn(SpawnKind.StaticHazard, new Vector2Int(x, 3), MarkerAnchor.Surface));
             Assert.That(StageLayoutValidator.Validate(layout, rules), Has.Some.Contains("ô đáp"));

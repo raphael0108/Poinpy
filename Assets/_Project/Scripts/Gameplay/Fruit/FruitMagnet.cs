@@ -3,10 +3,6 @@ using UnityEngine;
 
 namespace Poinpy.Gameplay
 {
-    /// <summary>
-    /// Buff Nam châm: hút quả + Fruit Coin trong <see cref="Radius"/> về phía player. Được <c>RunBuffApplier</c> thêm vào
-    /// player khi chọn buff; bán kính/tốc độ lấy từ GameBalance. Nhặt vẫn qua trigger của quả/coin khi chúng bay tới.
-    /// </summary>
     public class FruitMagnet : MonoBehaviour
     {
         private PlayerLife life;

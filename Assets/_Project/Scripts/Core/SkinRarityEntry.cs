@@ -2,7 +2,6 @@ using System;
 
 namespace Poinpy.Core
 {
-    /// <summary>Gán độ hiếm mặc định cho 1 skin.</summary>
     [Serializable]
     public class SkinRarityEntry
     {

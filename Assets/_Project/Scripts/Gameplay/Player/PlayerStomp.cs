@@ -3,10 +3,6 @@ using UnityEngine;
 
 namespace Poinpy.Gameplay
 {
-    /// <summary>
-    /// Va chạm với quái: trúng từ phía trên → quái chết, người chơi nảy lên, hồi lần phóng;
-    /// cạnh hoặc từ dưới → người chơi chết.
-    /// </summary>
     [RequireComponent(typeof(Rigidbody2D), typeof(PlayerLife), typeof(PlayerLauncher))]
     public class PlayerStomp : MonoBehaviour
     {
@@ -54,13 +50,11 @@ namespace Poinpy.Gameplay
             }
         }
 
-        /// <summary>Boss bất tử, không dẫm được: mọi chạm thân = chết. Player thường không với tới (camera/vị trí boss đủ cao).</summary>
         private void ResolveBoss(BossController boss)
         {
             life.Die(DeathCause.Enemy);
         }
 
-        /// <summary>Nảy lên sau khi dẫm. Dậm trúng = stomp: thoát trạng thái dậm trước, nếu không dive sẽ ghi đè vận tốc.</summary>
         private void BounceOff()
         {
             var balance = GameContext.Balance;
@@ -71,10 +65,6 @@ namespace Poinpy.Gameplay
             rb.velocity = v;
         }
 
-        /// <summary>
-        /// Pháp tuyến tiếp xúc quy về chiều "từ quái hướng tới người chơi" (không phụ thuộc quy ước
-        /// của Unity), y &gt; ngưỡng = đáp từ trên.
-        /// </summary>
         private bool IsFromAbove(Collision2D collision, float threshold)
         {
             var center = (Vector2)rb.worldCenterOfMass;

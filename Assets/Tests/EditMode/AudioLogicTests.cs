@@ -6,7 +6,6 @@ using UnityEngine;
 
 namespace Poinpy.Tests
 {
-    /// <summary>Logic thuần của âm thanh: quy đổi dB, pitch combo, chống dồn tiếng, nhóm SFX, chọn nhạc, chọn clip.</summary>
     public class AudioLogicTests
     {
         [TestCase(1f, 0f)]
@@ -36,7 +35,7 @@ namespace Poinpy.Tests
         [TestCase(1, 1f)]
         [TestCase(0, 1f)]
         [TestCase(13, 2f)]
-        [TestCase(100, 2f)] // trần ×2.0
+        [TestCase(100, 2f)]
         public void ComboPitch_StartsAtOne_CapsAtMax(int combo, float expected)
         {
             Assert.AreEqual(expected, ComboPitch.Multiplier(combo, 1f, 2f), 0.001f);
@@ -131,7 +130,6 @@ namespace Poinpy.Tests
         }
     }
 
-    /// <summary>Đồng hồ Speed Rush ≤ 10s: mức khẩn cấp, nhịp đập chữ số, nhấp nháy khung + số liệu trong FeelConfig.</summary>
     public class TimerWarningRulesTests
     {
         [TestCase(10f, false)]

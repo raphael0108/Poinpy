@@ -7,11 +7,6 @@ using UnityEngine;
 
 namespace Poinpy.Editor.Chunks
 {
-    /// <summary>
-    /// Kiểm tra chunk đang vẽ cho người không biết code: gom luật của <see cref="ChunkDefinition.Validate"/>, validator ải
-    /// (<see cref="StageLayoutValidator.CheckSpawns"/>: quái đứng yên/Flower, chỗ đáp, quả sát tường…) và luật leo (khoảng trống ≤ maxPlatformGap),
-    /// mỗi lỗi kèm danh sách ô để khoanh đỏ trong Scene view.
-    /// </summary>
     public static class ChunkAuthoringValidator
     {
         private static readonly Regex CellPattern = new Regex(@"\((-?\d+),\s?(-?\d+)\)");
@@ -37,21 +32,16 @@ namespace Poinpy.Editor.Chunks
             }
         }
 
-        /// <param name="pool">Pool chunk hiện có (để kiểm tra chunk này nối được với chunk khác); null = bỏ qua bước nối.</param>
-        /// <param name="enemyBehaviors">Hành vi quái theo thứ tự prefab của biome (null = coi đi tuần).</param>
         public static Report Check(ChunkDefinition chunk, GenerationRules rules, EnemyBehavior[] enemyBehaviors, IReadOnlyList<ChunkDefinition> pool)
         {
             var report = new Report();
             var id = chunk.Id;
 
-            // 1. Luật cơ bản của chunk (ô trong lòng màn, marker đứng trên mặt đáp, đủ marker theo vai trò, khe hẹp 1 ô…).
             foreach (var error in chunk.Validate(rules.MinX, rules.MaxX))
                 report.Add(Clean(error, id), CellsIn(error).ToArray());
 
-            // 2. Leo được bằng 1 cú phóng: khoảng trống giữa hai mặt đáp liên tiếp ≤ maxPlatformGap.
             CheckClimb(chunk, rules, report);
 
-            // 3. Luật spawn của ải (quái đứng yên chặn đường, chỗ đáp an toàn, quả sát tường, bẫy không có chỗ đứng…).
             if (chunk.cells.Count > 0 && chunk.height > 0)
             {
                 var layout = new StageLayout { MinX = rules.MinX, MaxX = rules.MaxX, TotalHeight = chunk.height, Seed = 1 };
@@ -69,7 +59,6 @@ namespace Poinpy.Editor.Chunks
                 }
             }
 
-            // 4. Điểm vào/ra khớp: có chunk khác nối được phía dưới và phía trên.
             if (pool != null) CheckConnections(chunk, rules, pool, report);
             return report;
         }
@@ -77,7 +66,7 @@ namespace Poinpy.Editor.Chunks
         private static void CheckClimb(ChunkDefinition chunk, GenerationRules rules, Report report)
         {
             var solid = new HashSet<Vector2Int>(chunk.cells.Select(c => new Vector2Int(c.x, c.y)));
-            var tops = new SortedDictionary<int, List<Vector2Int>>(); // độ cao mặt đáp → ô mặt đáp
+            var tops = new SortedDictionary<int, List<Vector2Int>>();
             foreach (var c in solid)
             {
                 if (solid.Contains(c + Vector2Int.up)) continue;

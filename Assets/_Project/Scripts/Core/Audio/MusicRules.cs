@@ -1,6 +1,5 @@
 namespace Poinpy.Core
 {
-    /// <summary>Chọn nhạc nền theo scene / loại ải. Cùng bản nhạc → AudioManager không phát lại (nhạc không đứt khi chuyển ải).</summary>
     public static class MusicRules
     {
         public static MusicId ForScene(SceneId scene)
@@ -10,7 +9,7 @@ namespace Poinpy.Core
                 case SceneId.Game: return MusicId.Gameplay;
                 case SceneId.Hub:
                 case SceneId.Tutorial:
-                    return MusicId.Hub; // Tutorial dùng lại nhạc Hub
+                    return MusicId.Hub;
                 default: return MusicId.None;
             }
         }

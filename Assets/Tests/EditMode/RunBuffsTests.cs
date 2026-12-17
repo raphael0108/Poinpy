@@ -7,7 +7,6 @@ using UnityEngine;
 
 namespace Poinpy.Tests
 {
-    /// <summary>Buff roguelike: cộng dồn, giới hạn, mạng dự phòng, rút 3 buff khác nhau.</summary>
     public class RunBuffsTests
     {
         private readonly List<Object> created = new List<Object>();
@@ -55,7 +54,6 @@ namespace Poinpy.Tests
             Assert.AreEqual(7f, RunBuffs.EffectiveMaxLaunchHeight(7f, 0f, 0f), 1e-5f);
             Assert.AreEqual(8f, RunBuffs.EffectiveMaxLaunchHeight(7f, 1f, 0f), 1e-5f);
             Assert.AreEqual(7.35f, RunBuffs.EffectiveMaxLaunchHeight(7f, 0f, 0.05f), 1e-4f);
-            // (7 + 2) × 1.05 = 9.45
             Assert.AreEqual(9.45f, RunBuffs.EffectiveMaxLaunchHeight(7f, 2f, 0.05f), 1e-4f);
         }
 

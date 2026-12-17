@@ -8,10 +8,6 @@ using UnityEngine;
 
 namespace Poinpy.Editor.Art
 {
-    /// <summary>
-    /// Cắt các dải animation theo lưới trong manifest. Tên frame "&lt;file&gt;_&lt;i&gt;",
-    /// spriteID sinh từ tên → cắt lại không làm mất reference trong AnimationClip.
-    /// </summary>
     public static class StripSlicer
     {
         [MenuItem("Poinpy/Art/Slice Strips", priority = 11)]
@@ -57,7 +53,6 @@ namespace Poinpy.Editor.Art
 
         private enum SliceResult { Sliced, AlreadyCorrect, Failed }
 
-        /// <summary>Cắt một dải ngoài pipeline manifest (ví dụ variant quái): alignment lấy từ <paramref name="strip"/>.</summary>
         public static bool SliceOne(StripEntry strip)
         {
             var factory = new SpriteDataProviderFactories();
@@ -99,7 +94,6 @@ namespace Poinpy.Editor.Art
             return SliceResult.Sliced;
         }
 
-        /// <summary>Rect từng frame (gốc toạ độ texture ở góc dưới trái, frame 0 ở góc trên trái).</summary>
         public static SpriteRect[] BuildRects(StripEntry strip, SpriteAlignment alignment)
         {
             var columns = strip.Columns > 0 ? strip.Columns : strip.Frames;
@@ -125,7 +119,6 @@ namespace Poinpy.Editor.Art
 
         public static string FrameName(string fileName, int index) => $"{fileName}_{index}";
 
-        /// <summary>GUID cố định suy ra từ tên frame (MD5).</summary>
         public static GUID StableSpriteId(string name)
         {
             using (var md5 = MD5.Create())

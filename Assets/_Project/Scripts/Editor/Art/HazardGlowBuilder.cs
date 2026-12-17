@@ -5,13 +5,6 @@ using UnityEngine;
 
 namespace Poinpy.Editor.Art
 {
-    /// <summary>
-    /// Menu <c>Poinpy/Art/Build Hazard Glow</c>: sinh bản sprite bẫy Khu Vườn có viền sáng để nổi trên cỏ, GIỮ NGUYÊN PNG gốc trong Assets/Art/Poinpy.
-    /// Đầu ra <see cref="GardenGlowPath"/> (Point, cùng PPU với gốc, đệm <see cref="Pad"/>px mỗi cạnh, pivot dời đúng <see cref="Pad"/>px nên hình gốc
-    /// nằm đúng chỗ cũ). Chỉ dùng để HIỂN THỊ: hộp va chạm của Hazard_Garden / MovingHazard_Garden vẫn tính từ sprite GỐC
-    /// (<see cref="GardenOriginal"/>) – viền không làm bẫy dễ chết hơn. Chạy lại luôn xử lý từ bản gốc (xác định).
-    /// Batchmode: <c>-executeMethod Poinpy.Editor.Art.HazardGlowBuilder.BuildBatch</c>.
-    /// </summary>
     public static class HazardGlowBuilder
     {
         public const string Root = "Assets/_Project/Art/Hazards";
@@ -19,13 +12,10 @@ namespace Poinpy.Editor.Art
         public const string GardenGlowPath = Root + "/Hazard_Garden_Glow.png";
         public const int Pad = 3;
 
-        /// <summary>Sprite GỐC của bẫy Khu Vườn (nguồn của hộp va chạm).</summary>
         public static Sprite GardenOriginal() => SpriteRoles.Require(GardenRole);
 
-        /// <summary>Sprite có viền sáng (chỉ để hiển thị); null nếu chưa dựng.</summary>
         public static Sprite GardenGlow() => AssetDatabase.LoadAssetAtPath<Sprite>(GardenGlowPath);
 
-        /// <summary>Dựng nếu chưa có, rồi trả sprite có viền.</summary>
         public static Sprite EnsureGardenGlow()
         {
             if (GardenGlow() == null) BuildBatch();
@@ -89,7 +79,6 @@ namespace Poinpy.Editor.Art
             importer.SaveAndReimport();
         }
 
-        /// <summary>Pivot (chuẩn hoá 0..1) của bản có đệm sao cho cùng điểm hình gốc với pivot gốc (tính bằng pixel).</summary>
         public static Vector2 PivotOf(Vector2 originalPivotPixels, int pad, int paddedWidth, int paddedHeight) =>
             new Vector2((originalPivotPixels.x + pad) / paddedWidth, (originalPivotPixels.y + pad) / paddedHeight);
     }

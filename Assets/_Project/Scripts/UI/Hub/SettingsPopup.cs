@@ -5,10 +5,6 @@ using UnityEngine.UI;
 
 namespace Poinpy.UI
 {
-    /// <summary>
-    /// Cài đặt (Hub): âm lượng Nhạc / Hiệu ứng (ghi save khi nhả tay hoặc đóng popup), ngôn ngữ vi/en (đổi chữ ngay + ghi save),
-    /// Chất lượng đồ hoạ (Thấp/Vừa/Cao, đổi ngay), "Hiện mục tiêu ải" + "Rung màn hình" bật/tắt, và nút "Xem lại hướng dẫn" (HubController mở màn Tutorial Hub).
-    /// </summary>
     public class SettingsPopup : MonoBehaviour
     {
         [SerializeField] private Slider musicSlider;
@@ -42,7 +38,6 @@ namespace Poinpy.UI
         public Slider SfxSlider => sfxSlider;
         public bool StageGoalOn { get; private set; } = true;
         public bool ScreenShakeOn { get; private set; } = true;
-        /// <summary>Mức chất lượng đồ hoạ đang chọn (0 Thấp / 1 Vừa / 2 Cao).</summary>
         public int GraphicsQualityLevel { get; private set; } = GraphicsQuality.Default;
 
         private static SaveSystem Save => SaveSystem.Instance;
@@ -58,7 +53,6 @@ namespace Poinpy.UI
                 var notifier = slider.GetComponent<SliderReleaseNotifier>() ?? slider.gameObject.AddComponent<SliderReleaseNotifier>();
                 notifier.Released += FlushVolumes;
             }
-            // Nhả slider SFX: phát một tiếng mẫu để nghe mức vừa chọn.
             sfxSlider.GetComponent<SliderReleaseNotifier>().Released += () => AudioManager.Play(SfxId.SliderSample);
             viButton.onClick.AddListener(() => SelectLanguage(SaveSettings.LanguageVi));
             enButton.onClick.AddListener(() => SelectLanguage(SaveSettings.LanguageEn));
@@ -71,7 +65,6 @@ namespace Poinpy.UI
             }
         }
 
-        /// <summary>Kéo slider: mixer đổi ngay (nghe được lúc đang kéo); save chỉ ghi khi nhả tay / đóng.</summary>
         private void OnVolumeDragged()
         {
             volumeDirty = true;
@@ -96,7 +89,6 @@ namespace Poinpy.UI
 
         private void OnDisable() => FlushVolumes();
 
-        /// <summary>Ghi âm lượng đang chọn vào save (nếu có thay đổi).</summary>
         public void FlushVolumes()
         {
             if (!volumeDirty) return;
@@ -104,10 +96,6 @@ namespace Poinpy.UI
             if (Save != null) Save.SetVolumes(musicSlider.value, sfxSlider.value);
         }
 
-        /// <summary>
-        /// Đổi ngôn ngữ ngay toàn UI (LocalizedText nghe <see cref="Localization.LanguageChanged"/>; các màn vẽ bằng code nghe
-        /// SaveSystem.Changed) rồi ghi save.
-        /// </summary>
         public void SelectLanguage(string language)
         {
             if (!SaveSettings.IsValidLanguage(language)) return;
@@ -123,7 +111,6 @@ namespace Poinpy.UI
             if (Save != null) Save.SetShowStageGoal(on);
         }
 
-        /// <summary>Bật/tắt rung màn hình (<see cref="Poinpy.Gameplay.CameraShake"/> đọc save); lưu ngay.</summary>
         public void SetScreenShake(bool on)
         {
             ScreenShakeOn = on;
@@ -131,7 +118,6 @@ namespace Poinpy.UI
             if (Save != null) Save.SetScreenShake(on);
         }
 
-        /// <summary>Đổi chất lượng đồ hoạ: áp ngay (fps, hạt, mây, xoáy – không cần khởi động lại) và ghi save.</summary>
         public void SetGraphicsQuality(int level)
         {
             GraphicsQualityLevel = GraphicsQuality.Normalize(level);
@@ -151,7 +137,6 @@ namespace Poinpy.UI
             Style(enElement, enOutline, enLabel, language == SaveSettings.LanguageEn);
         }
 
-        /// <summary>Ô đang chọn: nút kit cam + viền trắng + chữ rõ; ô còn lại nút xám, chữ nhạt.</summary>
         private static void Style(UiSkinElement element, Outline outline, TMP_Text label, bool selected)
         {
             element.ConfigureButton(selected ? UiButtonStyle.Orange : UiButtonStyle.Gray, UiButtonShape.Large);

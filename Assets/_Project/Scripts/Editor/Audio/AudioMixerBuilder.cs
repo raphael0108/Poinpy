@@ -7,12 +7,6 @@ using UnityEngine.Audio;
 
 namespace Poinpy.Editor.Audio
 {
-    /// <summary>
-    /// Dựng <c>Audio/Poinpy.mixer</c>: Master → Music, SFX; tham số expose <see cref="AudioManager.MusicParam"/> / <see cref="AudioManager.SfxParam"/>.
-    /// Unity không có API công khai tạo AudioMixer nên dùng reflection lên <c>UnityEditor.Audio.AudioMixerController</c> (API nội bộ,
-    /// đã kiểm trên 2022.3.62f3 – nếu đổi bản Unity mà lỗi, tạo tay mixer theo cấu trúc trên rồi chạy lại menu Build Audio Library).
-    /// Mixer đã tồn tại thì giữ nguyên (không ghi đè chỉnh tay).
-    /// </summary>
     public static class AudioMixerBuilder
     {
         private const BindingFlags Any = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
@@ -21,7 +15,7 @@ namespace Poinpy.Editor.Audio
         {
             var existing = AssetDatabase.LoadAssetAtPath<AudioMixer>(AudioPaths.MixerPath);
             if (existing != null && IsComplete(existing)) return existing;
-            if (existing != null) AssetDatabase.DeleteAsset(AudioPaths.MixerPath); // dở dang → dựng lại
+            if (existing != null) AssetDatabase.DeleteAsset(AudioPaths.MixerPath);
 
             var asm = typeof(EditorApplication).Assembly;
             var controllerType = Need(asm, "UnityEditor.Audio.AudioMixerController");
@@ -47,7 +41,6 @@ namespace Poinpy.Editor.Audio
             return AssetDatabase.LoadAssetAtPath<AudioMixer>(AudioPaths.MixerPath);
         }
 
-        /// <summary>Có đủ nhóm Master/Music, Master/SFX và 2 tham số expose.</summary>
         public static bool IsComplete(AudioMixer mixer)
         {
             if (mixer == null) return false;

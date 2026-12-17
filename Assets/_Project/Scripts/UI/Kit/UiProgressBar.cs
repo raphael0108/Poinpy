@@ -2,7 +2,6 @@ using UnityEngine;
 
 namespace Poinpy.UI
 {
-    /// <summary>Thanh tiến độ 0..1: phần đầy là con của rãnh, co theo anchor (không dùng Image.Filled để 9-slice không méo).</summary>
     public class UiProgressBar : MonoBehaviour
     {
         [SerializeField] private RectTransform fill;

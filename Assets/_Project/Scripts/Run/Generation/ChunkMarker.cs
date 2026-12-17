@@ -3,11 +3,6 @@ using UnityEngine;
 
 namespace Poinpy.Run
 {
-    /// <summary>
-    /// Marker trong chunk. <see cref="cell"/> là ô trống chứa đối tượng (đứng trên mặt platform thì là ô ngay trên mặt).
-    /// <see cref="travel"/> chỉ dùng cho MovingHazard: biên độ di chuyển (ô, mỗi phía).
-    /// <see cref="tag"/>: TutorialZone = zoneId; Enemy/StaticHazard/MovingHazard = chỉ số prefab của biome + 1 (0 = tự chọn theo ô).
-    /// </summary>
     [Serializable]
     public struct ChunkMarker
     {

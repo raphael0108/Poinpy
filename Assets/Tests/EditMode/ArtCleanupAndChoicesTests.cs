@@ -9,12 +9,11 @@ using UnityEngine;
 
 namespace Poinpy.Tests
 {
-    /// <summary>Dọn viền boss (logic thuần + hitbox không đổi trên PNG thật) và lựa chọn icon buff/khiên (một chỗ: IconChoices.csv).</summary>
     public class ArtCleanupAndChoicesTests
     {
         private const int W = 64;
         private const int H = 32;
-        private static readonly RectInt Frame = new RectInt(32, 0, 32, 32); // frame thứ hai của ảnh 64×32
+        private static readonly RectInt Frame = new RectInt(32, 0, 32, 32);
 
         private static Color32[] Blank() => new Color32[W * H];
 
@@ -27,15 +26,13 @@ namespace Poinpy.Tests
 
         private static int Alpha(Color32[] px, int x, int y) => px[y * W + x].a;
 
-        // ---------- EdgeCleanup ----------
-
         [Test]
         public void Clean_FadesOnlyPixelsBelowCutoff()
         {
             var px = Blank();
             Fill(px, 40, 8, 10, 10, 255);
-            px[10 * W + 39] = new Color32(200, 40, 40, 30);   // viền mờ, liền thân
-            px[10 * W + 50] = new Color32(200, 40, 40, 100);  // viền vừa, trên ngưỡng
+            px[10 * W + 39] = new Color32(200, 40, 40, 30);
+            px[10 * W + 50] = new Color32(200, 40, 40, 100);
             var result = EdgeCleanup.Clean(px, W, Frame, 48, 16);
             Assert.AreEqual(1, result.FadedPixels);
             Assert.AreEqual(0, Alpha(px, 39, 10));
@@ -47,10 +44,10 @@ namespace Poinpy.Tests
         public void Clean_RemovesSmallIslandInsideBounds_KeepsBodyAndBigIslands()
         {
             var px = Blank();
-            Fill(px, 40, 4, 16, 20, 255);   // thân 320px, hình chữ nhật đặc x40..55, y4..23
-            Fill(px, 44, 10, 1, 1, 255);    // 1px nằm trong... (dính thân) – không phải cụm rời
-            Fill(px, 58, 12, 4, 4, 255);    // cụm 16px = minIsland → giữ (không nhỏ hơn)
-            Fill(px, 42, 27, 2, 2, 255);    // chấm 4px phía trên thân → điểm cao nhất → được giữ để hitbox đứng yên
+            Fill(px, 40, 4, 16, 20, 255);
+            Fill(px, 44, 10, 1, 1, 255);
+            Fill(px, 58, 12, 4, 4, 255);
+            Fill(px, 42, 27, 2, 2, 255);
             var result = EdgeCleanup.Clean(px, W, Frame, 48, 16);
             Assert.AreEqual(255, Alpha(px, 45, 12), "Thân còn.");
             Assert.AreEqual(255, Alpha(px, 59, 13), "Cụm đủ lớn còn.");
@@ -62,12 +59,11 @@ namespace Poinpy.Tests
         public void Clean_RemovesIslandThatDoesNotDefineBounds()
         {
             var px = Blank();
-            Fill(px, 36, 4, 24, 24, 255);     // thân lớn, hình chữ nhật đặc x36..59, y4..27
-            Fill(px, 34, 2, 1, 1, 255);       // cụm 1px bên ngoài → là điểm xa nhất → giữ (định hình hitbox)
-            // Chấm nhỏ thứ hai nằm trong khoảng hình chữ nhật đặc nhưng rời thân bằng khe trong suốt: tạo bằng thân có lỗ.
+            Fill(px, 36, 4, 24, 24, 255);
+            Fill(px, 34, 2, 1, 1, 255);
             for (var y = 14; y < 18; y++)
             for (var x = 44; x < 50; x++) px[y * W + x] = new Color32(0, 0, 0, 0);
-            Fill(px, 46, 15, 2, 2, 255);      // đảo 4px giữa lỗ, không chạm thân (khe 2px) và không ở mép
+            Fill(px, 46, 15, 2, 2, 255);
             var result = EdgeCleanup.Clean(px, W, Frame, 48, 16);
             Assert.AreEqual(0, Alpha(px, 46, 15), "Đảo nhỏ bên trong phải bị xoá.");
             Assert.AreEqual(1, result.IslandsRemoved);
@@ -79,7 +75,7 @@ namespace Poinpy.Tests
         {
             var px = Blank();
             Fill(px, 40, 8, 12, 12, 255);
-            Fill(px, 60, 10, 2, 2, 255); // chấm 4px nhưng là điểm xa nhất bên phải → quyết định hitbox
+            Fill(px, 60, 10, 2, 2, 255);
             Assert.IsTrue(OpaqueBounds.TryCompute(px, W, Frame, OpaqueBounds.SolidAlpha, out var before));
             var result = EdgeCleanup.Clean(px, W, Frame, 48, 16);
             Assert.IsTrue(OpaqueBounds.TryCompute(px, W, Frame, OpaqueBounds.SolidAlpha, out var after));
@@ -92,13 +88,11 @@ namespace Poinpy.Tests
         public void Clean_OnlyTouchesTheGivenFrame()
         {
             var px = Blank();
-            Fill(px, 4, 4, 2, 2, 255); // chấm trong frame thứ nhất (x 0..31)
+            Fill(px, 4, 4, 2, 2, 255);
             Fill(px, 40, 8, 12, 12, 255);
             EdgeCleanup.Clean(px, W, Frame, 48, 16);
             Assert.AreEqual(255, Alpha(px, 4, 4), "Frame khác không bị đụng.");
         }
-
-        // ---------- Boss thật ----------
 
         [Test]
         public void BossMetaFiles_StillExist()
@@ -122,8 +116,6 @@ namespace Poinpy.Tests
                 Object.DestroyImmediate(tex);
             }
         }
-
-        // ---------- Icon choices ----------
 
         [Test]
         public void Candidates_Numbered_AllFilesExist_Unique()

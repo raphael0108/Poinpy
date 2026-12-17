@@ -4,10 +4,6 @@ using UnityEditor.SceneManagement;
 
 namespace Poinpy.Editor.Setup
 {
-    /// <summary>
-    /// Bấm Play ở bất kỳ scene nào → chạy từ Boot (để có Bootstrap/SaveSystem), rồi <see cref="Bootstrap"/>
-    /// nạp lại scene đang mở. Dừng Play thì Unity tự trả về scene đang chỉnh sửa. Bật/tắt: menu Poinpy/Play From Boot.
-    /// </summary>
     [InitializeOnLoad]
     public static class PlayFromBoot
     {
@@ -48,7 +44,6 @@ namespace Poinpy.Editor.Setup
                 return;
             }
 
-            // null nếu Boot.unity chưa có (chưa chạy Poinpy/Setup/Build Scenes) → Play bình thường.
             EditorSceneManager.playModeStartScene =
                 AssetDatabase.LoadAssetAtPath<SceneAsset>(SceneLoader.GetScenePath(SceneId.Boot));
         }

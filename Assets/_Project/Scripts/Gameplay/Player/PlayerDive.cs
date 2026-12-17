@@ -4,12 +4,6 @@ using UnityEngine;
 
 namespace Poinpy.Gameplay
 {
-    /// <summary>
-    /// Dậm xuống: giữ vận tốc (0, −diveSpeed) mỗi bước vật lý tới khi đáp đất (qua cùng
-    /// <see cref="PlayerGroundSensor"/>/<see cref="LandingRules"/>), dẫm quái (<see cref="PlayerStomp"/> gọi
-    /// <see cref="EndDive"/>), phóng tiếp, chết hoặc hồi sinh. Platform một chiều chặn từ trên nên không xuyên.
-    /// Input do <see cref="PlayerLauncher"/> xử lý.
-    /// </summary>
     [RequireComponent(typeof(Rigidbody2D), typeof(PlayerGroundSensor), typeof(PlayerLife))]
     public class PlayerDive : MonoBehaviour
     {
@@ -20,7 +14,6 @@ namespace Poinpy.Gameplay
 
         public bool IsDiving => state.IsDiving;
         public event Action DiveStarted;
-        /// <summary>Đáp đất khi đang dậm (trước khi thoát trạng thái dậm).</summary>
         public event Action Impacted;
 
         private void Awake()

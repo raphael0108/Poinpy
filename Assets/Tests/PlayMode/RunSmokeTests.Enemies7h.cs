@@ -8,7 +8,6 @@ using UnityEngine.TestTools;
 
 namespace Poinpy.Tests.PlayMode
 {
-    /// <summary>Flower (đứng yên, dẫm được) và Bird (bay nhanh hơn Bat), biome dùng đúng quái.</summary>
     public partial class RunSmokeTests
     {
         private static GameObject LoadEnemyPrefab(string name)
@@ -41,7 +40,7 @@ namespace Poinpy.Tests.PlayMode
             var balance = Bootstrap.Balance;
             var bird = Object.Instantiate(LoadEnemyPrefab("Bird"), life.transform.position + new Vector3(0f, 8f, 0f), Quaternion.identity);
             Assert.AreEqual(EnemyBehavior.Flyer, bird.GetComponent<EnemyBase>().Behavior);
-            yield return new WaitForFixedUpdate(); // Start đọc số liệu
+            yield return new WaitForFixedUpdate();
             yield return new WaitForFixedUpdate();
             var x0 = bird.transform.position.x;
             const int steps = 20;
@@ -57,7 +56,6 @@ namespace Poinpy.Tests.PlayMode
             AssertNoErrors();
         }
 
-        /// <summary>Flower phải "sống" (nhún theo nhịp) để không bị nhầm với hoa trang trí đứng yên – chỉ đổi scale child hình.</summary>
         [UnityTest]
         public IEnumerator Flower_BobsItsVisual_NotTheRootOrCollider_AndStopsWhenDead()
         {
@@ -103,7 +101,6 @@ namespace Poinpy.Tests.PlayMode
             Assert.AreEqual(spot.y, flowerGo.transform.position.y, 0.001f, "Flower không được rơi/bay.");
             Assert.IsFalse(life.IsDead);
 
-            // Dẫm từ trên: thả player xuống đầu Flower.
             body.position = (Vector2)spot + new Vector2(0f, 2.5f);
             body.velocity = new Vector2(0f, -8f);
             yield return WaitUntil(() => flower == null || flower.IsDead || life.IsDead, "Player thả xuống đầu Flower mà không có gì xảy ra.");

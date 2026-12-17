@@ -8,10 +8,6 @@ using UnityEngine;
 
 namespace Poinpy.Editor.Art
 {
-    /// <summary>
-    /// Tạo ảnh lưới (contact sheet) cho các thư mục sprite chưa có tên rõ
-    /// vào ContactSheets~/ và tạo/gộp _Manifests/sprite_roles.csv để người dùng điền vai trò.
-    /// </summary>
     public static class ContactSheetBuilder
     {
         public static readonly string[] Folders =
@@ -75,7 +71,6 @@ namespace Poinpy.Editor.Art
                 .ToList();
         }
 
-        /// <summary>Ghép các PNG thành một ảnh lưới; <paramref name="labels"/> (nếu có, cùng thứ tự) thay cho tên file làm nhãn.</summary>
         public static byte[] BuildSheet(List<string> files, IList<string> labels = null)
         {
             var labelHeight = PixelFont.LineHeight(FontScale) * LabelLines + Padding;
@@ -88,7 +83,7 @@ namespace Poinpy.Editor.Art
             for (var i = 0; i < files.Count; i++)
             {
                 var cx = (i % Columns) * CellSize;
-                var cellTop = height - (i / Columns) * cellH; // exclusive
+                var cellTop = height - (i / Columns) * cellH;
                 DrawCell(pixels, width, height, files[i], labels != null ? labels[i] : null, cx, cellTop, labelHeight);
             }
 
@@ -102,7 +97,6 @@ namespace Poinpy.Editor.Art
 
         private static void DrawCell(Color32[] pixels, int width, int height, string file, string label, int cx, int cellTop, int labelHeight)
         {
-            // Nền ô ảnh (ô cờ để thấy vùng trong suốt) + dải nhãn.
             var imageBottom = cellTop - labelHeight - CellSize;
             for (var y = imageBottom; y < cellTop; y++)
             for (var x = cx; x < cx + CellSize; x++)
@@ -150,7 +144,6 @@ namespace Poinpy.Editor.Art
             }
         }
 
-        /// <summary>Thêm mọi file của các thư mục contact sheet vào sprite_roles.csv, giữ nguyên role/notes đã điền.</summary>
         public static int UpdateSpriteRoles()
         {
             var existing = new Dictionary<string, (string role, string notes)>(StringComparer.OrdinalIgnoreCase);

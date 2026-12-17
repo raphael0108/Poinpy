@@ -26,7 +26,6 @@ namespace Poinpy.Tests
         [Test]
         public void FallingToLowerRowStillInFrame_Survives()
         {
-            // Camera đã lên tới đáy 30; rơi từ 40 xuống tầng 32 vẫn trong khung.
             Assert.IsFalse(FallRules.IsFallen(32f, 30f, 1.5f));
         }
     }

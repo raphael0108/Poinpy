@@ -8,7 +8,6 @@ namespace Poinpy.Tests
     {
         private static readonly BossSkillKind[] Skills = { BossSkillKind.JumpSlamShockwave, BossSkillKind.SpawnMinions };
 
-        // cooldown 2.5, telegraph 1, attack 1 (giá trị GameBalance mặc định)
         private static BossBrain Make() => new BossBrain(new BossTimings(2.5f, 1f, 1f), Skills);
 
         private static void Run(BossBrain brain, float seconds, float step = 0.1f)

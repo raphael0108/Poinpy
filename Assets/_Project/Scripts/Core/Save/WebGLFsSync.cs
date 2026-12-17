@@ -4,10 +4,6 @@ using UnityEngine;
 
 namespace Poinpy.Core
 {
-    /// <summary>
-    /// Đẩy <c>/idbfs</c> xuống IndexedDB (<c>FS.syncfs</c>) sau khi ghi save. Thư mục cố định nằm ngoài
-    /// <c>persistentDataPath</c> nên không được Unity tự đồng bộ. Kết quả JS trả về bằng SendMessage.
-    /// </summary>
     public class WebGLFsSync : MonoBehaviour
     {
         private const string ObjectName = "PoinpyFsSync";
@@ -28,7 +24,6 @@ namespace Poinpy.Core
 
         public void Request() => coalescer.Request();
 
-        // Gọi từ PoinpyFs.jslib qua SendMessage; message rỗng = thành công.
         private void OnSyncResult(string message) => coalescer.Complete(message);
     }
 }

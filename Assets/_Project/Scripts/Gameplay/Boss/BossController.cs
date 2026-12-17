@@ -5,16 +5,8 @@ using UnityEngine;
 
 namespace Poinpy.Gameplay
 {
-    /// <summary>
-    /// Boss BẤT TỬ: kinematic, gắn cứng vào đỉnh khung camera ngay dưới hàng HUD (không làm mượt), rộng
-    /// <c>bossWidthRatio</c> × bề ngang màn, đung đưa ngang trong lòng tường (cách tường ≥ <c>bossWallMargin</c>).
-    /// Đáy boss luôn cao hơn đầu player ≥ <c>bossMinPlayerGap</c>: player leo nhanh hơn camera (Cinemachine có damping)
-    /// thì camera + boss bị đẩy lên ngay trong cùng frame. Không có điểm yếu / máu: qua ải bằng cách né skill và leo tới Portal.
-    /// Chạm thân = chết. Chu kỳ do <see cref="BossBrain"/>: Idle → Telegraph (vẽ cảnh báo) → Attack → Idle.
-    /// Số liệu từ <see cref="BossBalance"/> + <see cref="GameBalance"/>.
-    /// </summary>
     [RequireComponent(typeof(Rigidbody2D))]
-    [DefaultExecutionOrder(500)] // sau CinemachineBrain (0): đọc/sửa vị trí camera cuối cùng của frame, trước khi render
+    [DefaultExecutionOrder(500)]
     public partial class BossController : MonoBehaviour
     {
         private const float StripHeight = 1.2f;
@@ -66,17 +58,13 @@ namespace Poinpy.Gameplay
 
         public BossBrain Brain { get; private set; }
         public float Width => width;
-        /// <summary>Đáy thân boss (world Y).</summary>
         public float BottomY => transform.position.y - extents.y;
-        /// <summary>Nửa kích thước thân sau khi co theo <c>bossWidthRatio</c>.</summary>
         public Vector2 ScaledExtents => extents;
         public int Minions => minions.Count(m => m != null);
-        /// <summary>0..1 tiến độ leo của player trong ải (độ cao / độ cao Portal) – điều khiển độ dày skill.</summary>
         public float Progress => life == null || stageTargetHeight <= 0f
             ? 0f
             : Mathf.Clamp01((life.transform.position.y - stageStartY) / stageTargetHeight);
 
-        /// <summary>Chiều cao thân sau khi co theo <c>bossWidthRatio</c> – RunDirector tính khoảng trống phía trên Portal từ đây.</summary>
         public float ScaledHeight(GameBalance b) =>
             bodyExtents.y * 2f * BossLayout.Scale(bodyExtents.x * 2f, BossLayout.Width(b.levelWidth, b.bossWidthRatio));
 
@@ -89,7 +77,6 @@ namespace Poinpy.Gameplay
             if (colliders == null || colliders.Length == 0) colliders = GetComponentsInChildren<Collider2D>();
         }
 
-        /// <summary>Gọi ngay sau Instantiate (cùng frame, trước Update đầu).</summary>
         public void Initialize(BossDefinition boss, BossBalance bossData, GameBalance gameBalance, PlayerLife player, Camera camera,
             float startY, float targetHeight)
         {
@@ -109,7 +96,6 @@ namespace Poinpy.Gameplay
             transform.localScale = Vector3.one * scale;
             extents = bodyExtents * scale;
 
-            // Đỉnh đầu so với pivot player; player vừa bị dịch chuyển (sang ải) nên đồng bộ physics trước khi đọc bounds.
             Physics2D.SyncTransforms();
             playerHeadOffset = playerCollider != null ? playerCollider.bounds.max.y - player.transform.position.y : 1f;
 
@@ -127,8 +113,6 @@ namespace Poinpy.Gameplay
             GameEvents.PlayerRespawned -= OnPlayerRespawned;
             if (Brain != null) Brain.PhaseChanged -= OnPhaseChanged;
         }
-
-        // ---------- Vòng đời ----------
 
         private void Update()
         {
@@ -153,20 +137,17 @@ namespace Poinpy.Gameplay
         private void OnPlayerRespawned()
         {
             if (!initialized) return;
-            cameraFloorY = float.NegativeInfinity; // hồi sinh ở checkpoint thấp hơn: camera được hạ theo player
+            cameraFloorY = float.NegativeInfinity;
             Brain.ResetCycle();
             ClearAttacks();
             PlayLoop(IdleState);
         }
-
-        // ---------- Vị trí ----------
 
         private Vector2 TargetPosition() => new Vector2(
             BossLayout.SwayX(cam.transform.position.x, balance.chunkWidthCells, width, balance.bossWallMargin,
                 balance.bossSwayRange, balance.bossSwaySpeed, Time.time),
             BossLayout.AnchorY(cam.transform.position.y, cam.orthographicSize * 2f, balance.bossHudReserveRatio, extents.y * 2f));
 
-        /// <summary>Đỉnh đầu player (world Y); lấy vị trí cao hơn giữa transform (nội suy) và rigidbody (vật lý).</summary>
         public float PlayerHeadY
         {
             get
@@ -178,11 +159,6 @@ namespace Poinpy.Gameplay
             }
         }
 
-        /// <summary>
-        /// Camera (Cinemachine damping) có thể trễ sau player: nếu đáy boss sẽ thấp hơn đầu player + bossMinPlayerGap
-        /// thì đẩy camera lên ngay frame này (boss neo theo camera nên lên cùng). Camera ở ải Boss không bao giờ hạ
-        /// xuống dưới mức đã đẩy (trừ khi hồi sinh).
-        /// </summary>
         private void KeepAbovePlayer()
         {
             if (cam == null || life == null) return;
@@ -191,7 +167,6 @@ namespace Poinpy.Gameplay
             if (!life.IsDead)
                 y = Mathf.Max(y, BossLayout.MinCameraYForGap(PlayerHeadY, balance.bossMinPlayerGap, cam.orthographicSize * 2f,
                     balance.bossHudReserveRatio, extents.y * 2f));
-            // Khung quá thấp (cửa sổ ngang/thiết bị lạ) thì không đẩy camera quá nửa khung kẻo player rơi khỏi màn (chết Fall).
             y = Mathf.Max(p.y, Mathf.Min(y, life.transform.position.y + cam.orthographicSize * 0.5f));
             cameraFloorY = y;
             if (y > p.y) cam.transform.position = new Vector3(p.x, y, p.z);
@@ -202,8 +177,6 @@ namespace Poinpy.Gameplay
             transform.position = new Vector3(position.x, position.y, 0f);
             rb.position = position;
         }
-
-        // ---------- Pha ----------
 
         private void OnPhaseChanged(BossPhase phase, BossSkillKind skill)
         {
@@ -217,7 +190,7 @@ namespace Poinpy.Gameplay
                     PlayLoop(TelegraphState);
                     break;
                 case BossPhase.Attack:
-                    Attack(skill); // dùng hàng cảnh báo đã khoá để sinh sóng, rồi mới xoá
+                    Attack(skill);
                     GameEvents.RaiseBossSkillFired(transform.position);
                     ClearWarnings();
                     PlayLoop(AttackState);
@@ -273,13 +246,10 @@ namespace Poinpy.Gameplay
             }
         }
 
-        // ---------- JumpSlamShockwave: dậm tạo sóng quét ngang vùng đang chơi ----------
-
         private float PlayerBandY() => playerCollider != null ? playerCollider.bounds.center.y : life.transform.position.y;
 
         private float HalfView() => cam.orthographicSize * cam.aspect + 1f;
 
-        /// <summary>Hàng sóng quanh độ cao player: 0, +gap, −gap, … (hàng chính trước).</summary>
         private static IEnumerable<float> RowOffsets(int count)
         {
             for (var i = 0; i < count; i++)
@@ -318,9 +288,6 @@ namespace Poinpy.Gameplay
                     row.LockedY, StripHeight, data.shockwaveSpeed, life, new Color(1f, 0.45f, 0.2f, 0.95f)));
         }
 
-        // ---------- SpawnMinions ----------
-
-        /// <summary>Slime con rơi từ đáy boss, rải đều dưới thân (số lượng tăng nhẹ theo tiến độ, trần <c>bossMaxMinions</c> cùng lúc).</summary>
         private IEnumerable<Vector3> MinionSpawnPoints()
         {
             var cap = Mathf.Max(0, balance.bossMaxMinions);
@@ -361,8 +328,6 @@ namespace Poinpy.Gameplay
             }
         }
 
-        // ---------- Cảnh báo / dọn ----------
-
         private void UpdateWarnings()
         {
             if (Brain.Phase != BossPhase.Telegraph) return;
@@ -395,8 +360,6 @@ namespace Poinpy.Gameplay
             foreach (var m in minions) if (m != null) Destroy(m);
             minions.Clear();
         }
-
-        // ---------- Hiển thị ----------
 
         private void UpdateTint()
         {

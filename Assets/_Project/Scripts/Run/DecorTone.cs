@@ -2,13 +2,8 @@ using UnityEngine;
 
 namespace Poinpy.Run
 {
-    /// <summary>
-    /// Quy tắc "trang trí lùi về nền": hoa/cây của lớp parallax bị giảm bão hoà + tối nhẹ để quái (màu đậm, có viền) luôn nổi hơn.
-    /// Thuần (test được): <see cref="MapPixels"/> = palette swap của biome (nếu bật) rồi giảm bão hoà/độ sáng theo <see cref="TileTheme"/>.
-    /// </summary>
     public static class DecorTone
     {
-        /// <summary>true khi không đổi gì (không gradient, bão hoà ≥ 1, sáng ≥ 1).</summary>
         public static bool IsIdentity(TileTheme t) =>
             t == null || (!t.gradientMap && t.decorSaturation >= 1f && t.decorBrightness >= 1f);
 

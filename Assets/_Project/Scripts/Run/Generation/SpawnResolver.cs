@@ -6,12 +6,6 @@ using UnityEngine;
 
 namespace Poinpy.Run
 {
-    /// <summary>
-    /// Biến marker của các chunk đã xếp thành đối tượng thật của ải. Slot được chọn quả / quái / bẫy
-    /// theo tỷ lệ của ải; bẫy chia tĩnh / di động theo <c>MovingHazardShare</c>. Quả/coin cách Ground/Wall ≥ clearance;
-    /// quái/bẫy chỉ đặt khi đoạn platform còn ≥ <c>SafeLandingCells</c> ô trống để đáp. Marker cứng (Enemy, StaticHazard…)
-    /// giữ nguyên – nếu người vẽ chunk đặt sai, <see cref="StageLayoutValidator"/> báo lỗi.
-    /// </summary>
     public static class SpawnResolver
     {
         private const int ItemSearchRadius = 4;
@@ -19,8 +13,8 @@ namespace Poinpy.Run
 
         public static void Resolve(StageLayout layout, GenerationRules rules, SeededRandom rng)
         {
-            var occupied = new HashSet<Vector2Int>(); // ô thân quái/bẫy trên mặt platform
-            var taken = new HashSet<Vector2Int>();    // ô quả/coin đã đặt
+            var occupied = new HashSet<Vector2Int>();
+            var taken = new HashSet<Vector2Int>();
             var area = new RectInt(layout.MinX, 0, layout.ChunkWidthCells, layout.TotalHeight);
             var slots = new List<ChunkMarker>();
             var slotOrigins = new List<int>();
@@ -29,14 +23,13 @@ namespace Poinpy.Run
             {
                 if (!CellClearance.TryFindNearest(layout.IsSolid, c => taken.Contains(c) || occupied.Contains(c), desired,
                         rules.ItemClearance, area, ItemSearchRadius, out var cell))
-                    return; // không có chỗ hợp lệ → bỏ item này
+                    return;
                 taken.Add(cell);
                 var spawn = new LayoutSpawn(kind, cell, MarkerAnchor.Air);
                 if (kind == SpawnKind.Fruit) spawn.Fruit = (FruitType)rng.Range(0, FruitTypeCount);
                 layout.Spawns.Add(spawn);
             }
 
-            // Lượt 1: marker cứng, theo thứ tự chunk (quái/bẫy cứng chiếm chỗ trước khi xét Slot).
             foreach (var placement in layout.Placements)
             foreach (var marker in placement.Chunk.markers)
             {
@@ -80,7 +73,6 @@ namespace Poinpy.Run
                 }
             }
 
-            // Lượt 2: Slot → quả / quái / bẫy theo tỷ lệ ải.
             for (var i = 0; i < slots.Count; i++)
             {
                 var marker = slots[i];
@@ -116,14 +108,9 @@ namespace Poinpy.Run
                 }
             }
 
-            // Lượt 3: chọn kiểu quái theo biome, quái đứng yên không đặt ở chỗ chật.
             EnemyRules.Assign(layout, rules);
         }
 
-        /// <summary>
-        /// Quái/bẫy đứng được ở <paramref name="cell"/>: ô thân và hai ô cạnh trống, ô dưới đặc, và sau khi đặt đoạn platform
-        /// vẫn còn ≥ SafeLandingCells ô trống để đáp.
-        /// </summary>
         public static bool CanOccupy(StageLayout layout, GenerationRules rules, ICollection<Vector2Int> occupied, Vector2Int cell)
         {
             if (occupied.Contains(cell) || layout.IsSolid(cell)) return false;
@@ -137,7 +124,6 @@ namespace Poinpy.Run
             return right - left + 1 - used - 1 >= rules.SafeLandingCells;
         }
 
-        /// <summary>Đoạn platform liên tục ngay dưới hàng thân <paramref name="bodyY"/> chứa cột <paramref name="x"/>.</summary>
         public static void RunBounds(StageLayout layout, int x, int bodyY, out int left, out int right)
         {
             bool Floor(int cx) => layout.IsGround(new Vector2Int(cx, bodyY - 1)) && !layout.IsSolid(new Vector2Int(cx, bodyY));

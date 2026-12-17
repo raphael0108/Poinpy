@@ -8,7 +8,6 @@ using UnityEditor;
 
 namespace Poinpy.Tests
 {
-    /// <summary>Asset dữ liệu do menu <c>Poinpy/Build/Run Data</c> tạo phải đủ và khớp.</summary>
     public class RunDataAssetTests
     {
         private const string StringsPath = "Assets/_Project/Data/Resources/Localization/strings.csv";
@@ -52,7 +51,6 @@ namespace Poinpy.Tests
         private static float Dist(UnityEngine.Color a, UnityEngine.Color b) =>
             UnityEngine.Mathf.Sqrt(UnityEngine.Mathf.Pow(a.r - b.r, 2) + UnityEngine.Mathf.Pow(a.g - b.g, 2) + UnityEngine.Mathf.Pow(a.b - b.b, 2));
 
-        /// <summary>Băng Tuyết / Dung Nham phải đổi màu tile + trời + nền rõ rệt so với Khu Vườn và với nhau.</summary>
         [Test]
         public void Biomes_AreVisuallyDistinct_TilesSkyBackgroundEnemiesBoss()
         {
@@ -92,7 +90,6 @@ namespace Poinpy.Tests
             return n == 0 ? UnityEngine.Color.black : sum / n;
         }
 
-        /// <summary>Băng Tuyết: sau palette swap, màu trung bình của MỌI tile (đất, platform, tường) và nền không còn ưu thế kênh xanh lá, nghiêng về xanh lam.</summary>
         [Test]
         public void IceTiles_AfterRecolor_HaveNoGreenDominance_ButGardenDoes()
         {

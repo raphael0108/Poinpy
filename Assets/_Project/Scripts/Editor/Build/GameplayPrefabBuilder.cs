@@ -10,11 +10,6 @@ using UnityEngine.Tilemaps;
 
 namespace Poinpy.Editor.Build
 {
-    /// <summary>
-    /// Menu <c>Poinpy/Build/Gameplay Prefabs</c>: tạo prefab Player cho mọi skin (collider chung tính từ sprite Idle
-    /// của Classic_Cat), 4 quả, Fruit Coin, Slime, Checkpoint
-    /// và các Tile asset Khu Vườn. Chạy lại = cập nhật đè prefab/tile cũ.
-    /// </summary>
     public static class GameplayPrefabBuilder
     {
         public const string PrefabDir = "Assets/_Project/Prefabs/Gameplay";
@@ -50,10 +45,8 @@ namespace Poinpy.Editor.Build
 
         public static string FruitPrefab(FruitType type) => $"{PrefabDir}/Fruit_{type}.prefab";
 
-        /// <summary>"Classic_Cat" → Player_ClassicCat.prefab.</summary>
         public static string PlayerPrefabPath(string skinId) => $"{PrefabDir}/Player_{skinId.Replace("_", "")}.prefab";
 
-        /// <summary>Frame 0 dải Idle của skin (Animation_Strips/Player/&lt;skin&gt;/PLR_&lt;skin&gt;_Idle_Strip_*.png).</summary>
         public static Sprite IdleSprite(string skinId)
         {
             var dir = $"{ArtPaths.StripsRoot}/Player/{skinId}";
@@ -62,7 +55,6 @@ namespace Poinpy.Editor.Build
             return SpriteRoles.RequireStrip($"Player/{skinId}/{Path.GetFileName(files[0])}")[0];
         }
 
-        /// <summary>Mọi frame Idle của skin (theo thứ tự frame).</summary>
         public static Sprite[] IdleFrames(string skinId)
         {
             var dir = $"{ArtPaths.StripsRoot}/Player/{skinId}";
@@ -71,13 +63,8 @@ namespace Poinpy.Editor.Build
             return SpriteRoles.RequireStrip($"Player/{skinId}/{Path.GetFileName(files[0])}");
         }
 
-        /// <summary>
-        /// Hình collider player (units, gốc = chân/pivot): vùng pixel đặc của frame Idle 0 skin gốc.
-        /// Đáy = đáy pixel đặc, tâm = giữa thân.
-        /// </summary>
         public static Rect PlayerBodyRect() => OpaqueBounds.ComputeLocalRect(IdleSprite(BaseSkin));
 
-        /// <summary>Bộ prefab dùng chung cho <see cref="Run.StageBuilder"/> (scene Game và Preview Stage).</summary>
         public static Run.StagePrefabs LoadStagePrefabs() => new Run.StagePrefabs
         {
             fruits = Array.ConvertAll((FruitType[])Enum.GetValues(typeof(FruitType)),
@@ -94,7 +81,6 @@ namespace Poinpy.Editor.Build
             EditorUtility.DisplayDialog("Poinpy", $"Đã tạo prefab trong {PrefabDir}\nvà tile trong {TileDir}.", "OK");
         }
 
-        /// <summary>Batchmode: <c>-executeMethod Poinpy.Editor.Build.GameplayPrefabBuilder.BuildAllBatch</c>.</summary>
         public static void BuildAllBatch() => BuildAll();
 
         public static bool AllExist() =>
@@ -155,9 +141,6 @@ namespace Poinpy.Editor.Build
             AnimationGenerator.GenerateAll();
         }
 
-        // ---------- Tường ----------
-
-        /// <summary>Friction 0, bounciness 0: không dính/trượt; việc nảy do <see cref="PlayerWallBounce"/>.</summary>
         public static PhysicsMaterial2D BuildWallMaterial()
         {
             AnimationGenerator.EnsureFolder(Path.GetDirectoryName(WallMaterial));
@@ -175,8 +158,6 @@ namespace Poinpy.Editor.Build
             }
             return mat;
         }
-
-        // ---------- Tile ----------
 
         private static void BuildTiles(System.Collections.Generic.IReadOnlyDictionary<string, string> roles)
         {
@@ -197,8 +178,6 @@ namespace Poinpy.Editor.Build
             else EditorUtility.SetDirty(tile);
         }
 
-        // ---------- Player ----------
-
         private static void BuildPlayer(GameBalance balance, string skinId, Rect body)
         {
             var root = new GameObject("Player") { layer = LayerSetup.LayerOf(LayerSetup.Player) };
@@ -212,7 +191,6 @@ namespace Poinpy.Editor.Build
                 rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
                 rb.freezeRotation = true;
 
-                // Transform ở pivot (Bottom Center). Capsule = vùng pixel đặc: đáy trùng chân, tâm giữa thân.
                 var collider = root.AddComponent<CapsuleCollider2D>();
                 collider.isTrigger = false;
                 collider.direction = body.height >= body.width ? CapsuleDirection2D.Vertical : CapsuleDirection2D.Horizontal;
@@ -286,8 +264,6 @@ namespace Poinpy.Editor.Build
             return line;
         }
 
-        // ---------- Quả / coin ----------
-
         private static void BuildFruit(FruitType type, System.Collections.Generic.IReadOnlyDictionary<string, string> roles)
         {
             var sprite = SpriteRoles.RequireAt(roles, $"Fruit_{type}");
@@ -339,12 +315,6 @@ namespace Poinpy.Editor.Build
             c.offset = sprite.bounds.center;
         }
 
-        // ---------- Quái ----------
-
-        /// <summary>
-        /// Quái theo biome: Vườn = Slime + Snail + Flower (đứng yên), Băng = Bat + Ghost + Bird (bay),
-        /// Dung Nham = Mushroom (tint đỏ) + Cactus.
-        /// </summary>
         public static readonly EnemySpec[] Enemies =
         {
             new EnemySpec("Slime", EnemyBehavior.Patrol, Color.white),
@@ -405,7 +375,7 @@ namespace Poinpy.Editor.Build
                 collider.direction = CapsuleDirection2D.Horizontal;
                 if (spec.Name == "Slime")
                 {
-                    collider.size = new Vector2(1.0f, 0.7f); // giữ đúng cảm giác ban đầu
+                    collider.size = new Vector2(1.0f, 0.7f);
                     collider.offset = new Vector2(0f, 0.35f);
                 }
                 else
@@ -419,7 +389,7 @@ namespace Poinpy.Editor.Build
                 var visual = new GameObject("Visual");
                 visual.transform.SetParent(root.transform, false);
                 var sr = visual.AddComponent<SpriteRenderer>();
-                sr.sprite = EnemyVariantBuilder.IdleSprite(spec.Name); // bản có viền tối 1px (+ tô lại Bird/Flower); collider vẫn tính từ bản gốc
+                sr.sprite = EnemyVariantBuilder.IdleSprite(spec.Name);
                 sr.color = spec.Tint;
                 sr.sortingOrder = 8;
                 var animator = visual.AddComponent<Animator>();
@@ -453,12 +423,6 @@ namespace Poinpy.Editor.Build
             }
         }
 
-        // ---------- Boss ----------
-
-        /// <summary>
-        /// Boss bất tử (King_Slime/Bat_King/Lava_Golem – cùng một khuôn): gốc = tâm thân, MỘT collider thân (chạm = chết), không điểm yếu. Prefab ở scale gốc rộng
-        /// <see cref="BossTargetWidth"/> u; <c>BossController</c> co/giãn tới <c>GameBalance.bossWidthRatio</c> × bề ngang màn lúc chạy.
-        /// </summary>
         private static void BuildBoss(string name)
         {
             var idleDir = $"{ArtPaths.StripsRoot}/Bosses/{name}";
@@ -509,8 +473,6 @@ namespace Poinpy.Editor.Build
             }
         }
 
-        // ---------- Checkpoint ----------
-
         private static void BuildCheckpoint(System.Collections.Generic.IReadOnlyDictionary<string, string> roles)
         {
             var inactive = SpriteRoles.RequireAt(roles, "Checkpoint_Inactive");
@@ -542,12 +504,6 @@ namespace Poinpy.Editor.Build
             }
         }
 
-        // ---------- Portal ----------
-
-        /// <summary>
-        /// Portal cuối ải: gốc = mặt platform (marker Surface), hình đặt sao cho đáy sprite chạm mặt.
-        /// Sprite mặc định Khu Vườn; <see cref="Run.StageBuilder"/> đổi theo biome qua <see cref="Portal.Configure"/>.
-        /// </summary>
         private static void BuildPortal(System.Collections.Generic.IReadOnlyDictionary<string, string> roles)
         {
             var idle = SpriteRoles.RequireAt(roles, "Portal_Garden_Idle");
@@ -583,18 +539,11 @@ namespace Poinpy.Editor.Build
             }
         }
 
-        // ---------- Bẫy ----------
-
-        /// <summary>
-        /// Bẫy tĩnh + chướng ngại di động cho 3 biome. Gốc = chân (Surface); trigger layer Hazard, chạm = chết.
-        /// Chướng ngại di động = cùng sprite bẫy của biome (Dung Nham: khối dung nham) + <see cref="MovingHazard"/>.
-        /// </summary>
         private static void BuildHazards(System.Collections.Generic.IReadOnlyDictionary<string, string> roles)
         {
             foreach (var biome in HazardBiomes)
             {
                 var sprite = SpriteRoles.RequireAt(roles, $"Hazard_{biome}");
-                // Khu Vườn: hình có viền sáng (bản dẫn xuất, PNG gốc giữ nguyên) nhưng hộp va chạm vẫn tính từ sprite GỐC.
                 var glow = biome == "Garden" ? HazardGlowBuilder.EnsureGardenGlow() : null;
                 BuildHazard(HazardPrefab(biome, false), $"Hazard_{biome}", sprite, 1f, moving: false, glow);
                 var movingSprite = biome == "Lava" ? SpriteRoles.RequireAt(roles, "HazardMoving_Lava") : sprite;
@@ -602,8 +551,6 @@ namespace Poinpy.Editor.Build
             }
         }
 
-        /// <param name="sprite">Sprite GỐC: nguồn của hộp va chạm và của vị trí hình.</param>
-        /// <param name="glowSprite">Sprite hiển thị thay cho <paramref name="sprite"/> (bản có viền, cùng pivot nội dung); null = dùng sprite gốc.</param>
         private static void BuildHazard(string path, string name, Sprite sprite, float scale, bool moving, Sprite glowSprite = null)
         {
             var root = new GameObject(name) { layer = LayerSetup.LayerOf(LayerSetup.Hazard) };
@@ -625,7 +572,7 @@ namespace Poinpy.Editor.Build
                 box.offset = new Vector2(0f, size.y * 0.5f);
 
                 root.AddComponent<Hazard>();
-                if (moving) root.AddComponent<MovingHazard>(); // RequireComponent thêm Rigidbody2D (kinematic ở Awake)
+                if (moving) root.AddComponent<MovingHazard>();
 
                 PrefabUtility.SaveAsPrefabAsset(root, path);
             }

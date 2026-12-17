@@ -6,7 +6,6 @@ using UnityEngine;
 
 namespace Poinpy.Tests
 {
-    /// <summary>Buff skin theo độ hiếm và cách kết hợp với roguelike / coin cuối run.</summary>
     public class SkinLoadoutTests
     {
         private GameBalance balance;
@@ -97,9 +96,7 @@ namespace Poinpy.Tests
         {
             var legendary = SkinLoadout.From(balance, "Golden_King");
             var epic = SkinLoadout.From(balance, "Galaxy_Cat");
-            // thắng: (10 + 0) × (1 + 0.10 + 0.20) × 2 = 26
             Assert.AreEqual(26, RunRewards.WinCoins(10, 0d, legendary.CoinBonus, 0.2f, balance.pointsPerFruitCoin, balance.fullRunCoinMultiplier));
-            // thua: không roguelike, không ×2: 100 × 1.05 = 105
             Assert.AreEqual(105, RunRewards.LossCoins(100, 0d, epic.CoinBonus, balance.pointsPerFruitCoin));
         }
 

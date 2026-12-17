@@ -2,19 +2,12 @@ using UnityEngine;
 
 namespace Poinpy.Editor.Art
 {
-    /// <summary>
-    /// Viền sáng quanh bẫy (thuần, test được). Texture đầu ra rộng/cao hơn gốc <c>2 × pad</c> pixel, hình gốc nằm nguyên vẹn ở giữa
-    /// (lệch <c>pad</c>); pixel đặc của gốc (alpha ≥ <see cref="SolidAlpha"/>) không bị đụng tới. Vòng 1 (kề pixel đặc, 4 hướng) đặc hẳn,
-    /// vòng 2 mờ một nửa để viền có độ toả nhẹ. Hàng 0 ở dưới (như Texture2D.GetPixels32).
-    /// </summary>
     public static class HazardGlowPainter
     {
         public const byte SolidAlpha = 128;
         public const byte Ring2Alpha = 110;
-        /// <summary>Số vòng viền → đệm tối thiểu cho mỗi cạnh.</summary>
         public const int Rings = 2;
 
-        /// <summary>Vàng kem sáng: nổi trên cỏ xanh, trời xanh và thân bụi xanh/hồng.</summary>
         public static readonly Color32 GardenGlow = new Color32(255, 244, 150, 255);
 
         public static Color32[] Paint(Color32[] source, int width, int height, int pad, Color32 glow, out int outWidth, out int outHeight)

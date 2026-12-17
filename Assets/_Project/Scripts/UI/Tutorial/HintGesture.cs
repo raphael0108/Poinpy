@@ -3,11 +3,6 @@ using UnityEngine.UI;
 
 namespace Poinpy.UI
 {
-    /// <summary>
-    /// Gợi ý thao tác bằng art của gói Tutorial (không có bàn tay): <b>Tap</b> = vòng chạm (TUT_Tap) co giãn tại một điểm;
-    /// <b>Drag</b> = vòng chạm trượt từ A tới B (hướng ngón tay kéo) + mũi tên TUT_Drag quay theo hướng đó. Toạ độ viewport (0..1);
-    /// đặt bằng anchor trên một RectTransform phủ kín màn nên không cần biết tỉ lệ màn. Chạy theo thời gian thật.
-    /// </summary>
     public class HintGesture : MonoBehaviour
     {
         public const float DragSeconds = 1.2f;

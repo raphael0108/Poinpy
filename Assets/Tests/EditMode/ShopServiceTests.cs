@@ -5,7 +5,6 @@ using UnityEngine;
 
 namespace Poinpy.Tests
 {
-    /// <summary>Shop: giá theo độ hiếm, không trừ khi đã sở hữu / thiếu coin, không tự trang bị.</summary>
     public class ShopServiceTests
     {
         private GameBalance balance;

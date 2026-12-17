@@ -9,10 +9,6 @@ using UnityEngine.UI;
 
 namespace Poinpy.Tests
 {
-    /// <summary>
-    /// UI Hub và icon khiên HUD không chồng nhau / tràn mép ở các tỉ lệ dọc (canvas hiệu dụng: scale = sqrt((w/1080)*(h/1920))).
-    /// Dùng canvas WorldSpace có đúng kích thước canvas hiệu dụng rồi so các khung (cùng cách HudLayoutTests).
-    /// </summary>
     public class HubLayoutTests
     {
         [TestCase(1080, 1920)]
@@ -96,14 +92,12 @@ namespace Poinpy.Tests
                 Assert.AreEqual(((RectTransform)template).sizeDelta, ((RectTransform)chip).sizeDelta, "Khiên cùng kích thước icon buff.");
                 Assert.IsNotNull(chip.GetComponent<Image>(), "Khiên phải có nền như icon buff.");
 
-                // Bật tạm để layout xếp chỗ rồi kiểm tra icon không đè số đếm và khiên nằm trên ô Lượt phóng.
                 var wasActive = chip.gameObject.activeSelf;
                 chip.gameObject.SetActive(true);
                 LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)row);
                 var chipRect = WorldRect((RectTransform)chip);
                 var launchRect = WorldRect((RectTransform)launch);
                 Assert.IsFalse(chipRect.Overlaps(launchRect));
-                // Hàng buff ở góc trên trái dưới thanh tên ải: không còn che bục/quái ở góc dưới trái.
                 Assert.LessOrEqual(chipRect.yMax, WorldRect((RectTransform)stagePlate).yMin, "Hàng buff phải nằm dưới thanh tên ải.");
                 Assert.Greater(chipRect.yMin, canvasRt.rect.center.y, "Hàng buff phải ở nửa trên màn, không che vùng chơi phía dưới.");
                 var rowRect = WorldRect((RectTransform)row);

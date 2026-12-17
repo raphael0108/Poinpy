@@ -10,10 +10,6 @@ using UnityEngine.Tilemaps;
 
 namespace Poinpy.Editor.Chunks
 {
-    /// <summary>
-    /// Tạo tài nguyên cho công cụ vẽ chunk: Tile Palette từng biome (<see cref="PaletteDir"/>), tile bẫy, và prefab marker
-    /// (<see cref="MarkerDir"/>) lấy hình từ prefab thật của game. Chạy lại = cập nhật đè.
-    /// </summary>
     public static class ChunkAuthoringAssets
     {
         public const string PaletteDir = "Assets/_Project/Art/Palettes";
@@ -69,7 +65,6 @@ namespace Poinpy.Editor.Chunks
             if (File.Exists(path)) AssetDatabase.DeleteAsset(path);
             var prefab = GridPaletteUtility.CreateNewPalette(PaletteDir, $"Palette_{biome.biomeId}", GridLayout.CellLayout.Rectangle,
                 GridPalette.CellSizing.Automatic, Vector3.one, GridLayout.CellSwizzle.XYZ);
-            // Sửa trực tiếp asset prefab (SaveAsPrefabAsset sẽ làm mất sub-asset GridPalette → palette không hiện trong Tile Palette).
             var map = prefab.GetComponentInChildren<Tilemap>();
             map.SetTile(new Vector3Int(0, 0, 0), biome.tiles.groundTop);
             map.SetTile(new Vector3Int(1, 0, 0), biome.tiles.groundFill);
@@ -80,8 +75,6 @@ namespace Poinpy.Editor.Chunks
             EditorUtility.SetDirty(prefab);
             AssetDatabase.SaveAssets();
         }
-
-        // ---------- Marker ----------
 
         private struct Spec
         {
@@ -149,7 +142,7 @@ namespace Poinpy.Editor.Chunks
             sr.color = s.Tint;
             sr.sortingOrder = 50;
             var size = s.Sprite != null ? s.Sprite.bounds.size : Vector3.one;
-            var scale = 0.9f / Mathf.Max(size.x, size.y, 0.01f); // vừa 1 ô
+            var scale = 0.9f / Mathf.Max(size.x, size.y, 0.01f);
             visual.transform.localScale = new Vector3(scale, scale, 1f);
             go.transform.position = new Vector3(0.5f, 0.5f, 0f);
 

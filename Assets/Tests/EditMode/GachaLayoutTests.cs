@@ -7,10 +7,6 @@ using UnityEngine.UI;
 
 namespace Poinpy.Tests
 {
-    /// <summary>
-    /// Màn Gacha: nút quay không chồng chữ/giá, nút Tỷ lệ ngay dưới máy (giữa), thanh pity chiếm hết ngang, máy đủ lớn,
-    /// 10 ô lưới không chồng nhau ở các tỉ lệ dọc (cách dựng canvas hiệu dụng như HubCollectionLayoutTests).
-    /// </summary>
     public class GachaLayoutTests
     {
         [TestCase(1080, 1920)]
@@ -29,7 +25,6 @@ namespace Poinpy.Tests
                 var size = $"{screenWidth}x{screenHeight}";
                 var bounds = canvasRt.rect;
 
-                // 1) Nút quay: tên nằm trên hàng giá, hai khối không chồng nhau; cả hai nằm trong nút.
                 foreach (var button in new[] { "Pull1Button", "Pull10Button" })
                 {
                     var root = RectOf(screen, button);
@@ -42,14 +37,12 @@ namespace Poinpy.Tests
                     Assert.LessOrEqual(label.yMax, root.yMax + 0.01f, $"{button}: tên tràn trên ({size})");
                 }
 
-                // 2) Pity chiếm hết chiều ngang (trừ lề), không có nút Tỷ lệ cạnh nó.
                 var pity = RectOf(screen, "PityBar");
                 var rate = RectOf(screen, "RateButton");
                 var machine = RectOf(screen, "Machine");
                 Assert.AreEqual(bounds.width - 2f * 24f, pity.width, 2f, $"Pity phải chiếm hết ngang ({size})");
                 Assert.IsFalse(pity.Overlaps(rate), $"Tỷ lệ chồng pity ({size})");
 
-                // 3) Tỷ lệ: ngay dưới máy, căn giữa, nhỏ hơn nút Quay.
                 var pull1 = RectOf(screen, "Pull1Button");
                 Assert.Less(rate.yMax, machine.yMin + 0.01f, $"Tỷ lệ phải dưới máy ({size})");
                 Assert.AreEqual(bounds.center.x, rate.center.x, 1f, $"Tỷ lệ phải căn giữa ({size})");
@@ -57,15 +50,13 @@ namespace Poinpy.Tests
                 Assert.Greater(rate.yMin, pull1.yMax, $"Tỷ lệ chồng hàng nút ({size})");
                 Assert.Less(machine.yMax, pity.yMin, $"Máy chồng pity ({size})");
 
-                // 4) Máy ≥ 1.5× bản cũ (600) và cụm [máy + Tỷ lệ] cân giữa đáy NextLabel (dưới pity) ↔ hàng nút.
                 Assert.GreaterOrEqual(machine.height, 899f, $"Máy phải phóng ~1.5× ({size})");
-                var nextLabel = RectOf(screen, "PityBar", "NextLabel"); // vùng NextLabel treo dưới pity luôn được chừa chỗ
+                var nextLabel = RectOf(screen, "PityBar", "NextLabel");
                 var gapTop = nextLabel.yMin - machine.yMax;
                 var gapBottom = rate.yMin - pull1.yMax;
                 Assert.AreEqual(gapTop, gapBottom, 2f, $"Cụm máy phải cân giữa ({size})");
                 Assert.Greater(gapTop, 0f);
 
-                // 5) Lưới x10: 10 ô, không chồng nhau, nằm trong sân khấu.
                 var grid = Find(screen, "ResultGrid");
                 Assert.IsNotNull(grid, "Thiếu ResultGrid.");
                 grid.gameObject.SetActive(true);

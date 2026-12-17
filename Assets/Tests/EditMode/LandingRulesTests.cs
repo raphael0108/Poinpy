@@ -3,13 +3,12 @@ using Poinpy.Gameplay;
 
 namespace Poinpy.Tests
 {
-    /// <summary>Điều kiện "đáp": đang rơi + pháp tuyến hướng lên + đáy collider trên mặt platform.</summary>
     public class LandingRulesTests
     {
         private const float Normal = 0.5f;
         private const float MaxVy = 0.05f;
         private const float Tol = 0.05f;
-        private const float Surface = 4f; // mặt trên platform
+        private const float Surface = 4f;
 
         private static bool Land(float vy, float normalY, float bottomY) =>
             LandingRules.IsLanding(vy, normalY, bottomY, Surface, Normal, MaxVy, Tol);
@@ -39,7 +38,6 @@ namespace Poinpy.Tests
         [Test]
         public void StartsFallingWhileInsidePlatformBody_IsNotLanding()
         {
-            // Đỉnh cú bay nằm giữa thân platform: vy đã ≤ 0 nhưng đáy collider còn dưới mặt.
             Assert.IsFalse(Land(-0.5f, 1f, Surface - 0.4f));
             Assert.IsFalse(Land(-2f, 1f, Surface - Tol - 0.01f));
         }

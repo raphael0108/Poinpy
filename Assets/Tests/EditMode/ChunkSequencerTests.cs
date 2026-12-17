@@ -5,7 +5,6 @@ using Poinpy.Run;
 
 namespace Poinpy.Tests
 {
-    /// <summary>Ghép chunk thành một ải: thứ tự, gap, checkpoint, nảy tường, tái lập theo seed.</summary>
     public class ChunkSequencerTests
     {
         private ChunkFactory factory;
@@ -176,7 +175,6 @@ namespace Poinpy.Tests
         [Test]
         public void NoConnectingChunk_ReportsError_NotInfiniteLoop()
         {
-            // Chunk Normal duy nhất có khoảng trống phía trên quá lớn (28) → sau nó không còn chunk nào nối được.
             var tall = factory.Make("Tall", ChunkRole.Normal, 30);
             ChunkFactory.Row(tall, 1, ChunkFactory.MinX, ChunkFactory.MaxX);
             var pool = factory.StandardPool().Where(c => c.role != ChunkRole.Normal).Concat(new[] { tall }).ToList();

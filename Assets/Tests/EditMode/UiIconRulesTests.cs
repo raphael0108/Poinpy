@@ -11,16 +11,15 @@ using UnityEngine.UI;
 
 namespace Poinpy.Tests
 {
-    /// <summary>Quy tắc icon trên nút chữ (UiFactory): khung icon khác màu nút; trong một popup hoặc mọi nút có icon hoặc không nút nào.</summary>
     public class UiIconRulesTests
     {
         private const string GameUi = "GameUI";
 
-        [TestCase("UI_Button_02", UiButtonStyle.Orange)] // Play
-        [TestCase("UI_Button_03", UiButtonStyle.Orange)] // Pause
-        [TestCase("UI_Button_05", UiButtonStyle.Blue)]   // Home xanh
-        [TestCase("UI_Button_08", UiButtonStyle.Purple)] // Video
-        [TestCase("UI_Button_11", UiButtonStyle.Purple)] // Cài đặt
+        [TestCase("UI_Button_02", UiButtonStyle.Orange)]
+        [TestCase("UI_Button_03", UiButtonStyle.Orange)]
+        [TestCase("UI_Button_05", UiButtonStyle.Blue)]
+        [TestCase("UI_Button_08", UiButtonStyle.Purple)]
+        [TestCase("UI_Button_11", UiButtonStyle.Purple)]
         public void FrameStyleOf_KnownPackIcons(string spriteName, UiButtonStyle expected)
         {
             Assert.AreEqual(expected, UiIconRules.FrameStyleOf(Sprite(spriteName)));

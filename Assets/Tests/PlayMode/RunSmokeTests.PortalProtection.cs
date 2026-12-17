@@ -9,10 +9,6 @@ using UnityEngine.TestTools;
 
 namespace Poinpy.Tests.PlayMode
 {
-    /// <summary>
-    /// Từ lúc chạm Cổng tới khi ải mới hiện xong, player được bảo vệ (PlayerLife.IsPortalProtected): Die() luôn false với mọi nguyên nhân
-    /// và không tốn khiên / mạng dự phòng. BossStrike/BossShockwave không dùng vật lý nên trước đây vẫn giết được player đang bị hút vào Cổng.
-    /// </summary>
     public partial class RunSmokeTests
     {
         [UnityTest]
@@ -25,7 +21,6 @@ namespace Poinpy.Tests.PlayMode
             var revive = Object.FindObjectOfType<Poinpy.UI.RevivePanel>(true);
             var shield = director.Shield;
 
-            // Tới ải Boss (ải cuối).
             for (var i = 1; i < director.Run.StageCount; i++)
             {
                 GameEvents.RaisePortalReached();
@@ -45,7 +40,6 @@ namespace Poinpy.Tests.PlayMode
             Assert.AreEqual(1, livesBefore);
             Assert.Greater(shieldBefore, 0, "Golden_King phải có khiên ở ải Boss.");
 
-            // Chạm Cổng, rồi trong lúc bị hút: chiêu boss (không dùng vật lý) trúng ngay người player.
             GameEvents.RaisePortalReached();
             Assert.IsTrue(life.IsPortalProtected);
             var here = (Vector2)life.transform.position;
@@ -73,10 +67,6 @@ namespace Poinpy.Tests.PlayMode
             yield return DrainAchievementPopups();
         }
 
-        /// <summary>
-        /// Thắng run có thể mở thành tựu (first_win): popup bị giữ trong hàng đợi bởi bảng Hoàn thành rồi hiện ở test kế tiếp, làm hỏng test
-        /// đọc tiêu đề popup. Về Hub (bảng đóng → hết giữ) rồi chờ popup hiện xong.
-        /// </summary>
         private static IEnumerator DrainAchievementPopups()
         {
             var popup = Object.FindObjectOfType<Poinpy.UI.AchievementPopupLayer>();
@@ -106,13 +96,11 @@ namespace Poinpy.Tests.PlayMode
             Assert.AreEqual(1, shield.Charges.Remaining, "Die() sau khi chạm Cổng không được tốn khiên.");
             Assert.AreEqual(1, director.Run.Buffs.ExtraLivesRemaining, "Die() sau khi chạm Cổng không được tốn mạng dự phòng.");
 
-            // Vẫn được bảo vệ suốt lúc chọn buff (ải mới chưa hiện).
             yield return PickBuff();
             Assert.IsTrue(life.IsPortalProtected, "mất bảo vệ trước khi ải mới hiện xong.");
             yield return WaitUntil(() => !director.Transitioning && director.Run.StageIndex == 1, "chưa sang ải 2.");
             yield return null;
 
-            // Ải mới bắt đầu: bảo vệ tắt, khiên làm việc lại bình thường rồi tới rơi vực giết thật.
             Assert.IsFalse(life.IsPortalProtected, "bảo vệ Cổng phải tắt khi ải mới hiện xong.");
             life.SetInvulnerable(0f);
             Assert.IsFalse(life.Die(DeathCause.Enemy), "khiên ải mới phải chặn quái.");

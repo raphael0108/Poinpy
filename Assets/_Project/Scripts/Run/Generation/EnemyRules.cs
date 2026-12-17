@@ -4,13 +4,8 @@ using UnityEngine;
 
 namespace Poinpy.Run
 {
-    /// <summary>
-    /// Luật đặt quái theo hành vi (thuần): chọn kiểu quái cho từng ô (cùng công thức với <c>StageBuilder.Pick</c>) và đảm bảo
-    /// quái đứng yên (Flower) không chặn hết chỗ đáp của đoạn platform.
-    /// </summary>
     public static class EnemyRules
     {
-        /// <summary>Chỉ số prefab quái ở ô này: <c>Tag − 1</c> nếu chunk chỉ định, ngược lại băm toạ độ ô (xác định).</summary>
         public static int IndexFor(LayoutSpawn spawn, int optionCount)
         {
             if (optionCount <= 0) return 0;
@@ -18,11 +13,9 @@ namespace Poinpy.Run
             return ((spawn.Cell.x * 31 + spawn.Cell.y) % optionCount + optionCount) % optionCount;
         }
 
-        /// <summary>Số ô trống tối thiểu của đoạn platform sau khi đặt quái này.</summary>
         public static int RequiredFreeCells(EnemyBehavior behavior, GenerationRules rules) =>
             behavior == EnemyBehavior.Stationary ? rules.SafeLandingCells + rules.StationaryExtraLandingCells : rules.SafeLandingCells;
 
-        /// <summary>Số ô trống (không bị quái/bẫy chiếm) của đoạn platform chứa <paramref name="cell"/>.</summary>
         public static int FreeCellsInRun(StageLayout layout, ICollection<Vector2Int> occupied, Vector2Int cell)
         {
             SpawnResolver.RunBounds(layout, cell.x, cell.y, out var left, out var right);
@@ -32,11 +25,6 @@ namespace Poinpy.Run
             return right - left + 1 - used;
         }
 
-        /// <summary>
-        /// Gán <see cref="LayoutSpawn.Tag"/> + <see cref="LayoutSpawn.Behavior"/> cho mọi quái. Quái đứng yên ở chỗ chật (đoạn platform sau khi đặt còn
-        /// &lt; <see cref="RequiredFreeCells"/>) được đổi sang kiểu quái khác của biome; không có kiểu nào khác thì bỏ quái đó.
-        /// Không làm gì nếu <see cref="GenerationRules.EnemyBehaviors"/> trống (giữ nguyên hành vi cũ).
-        /// </summary>
         public static void Assign(StageLayout layout, GenerationRules rules)
         {
             var behaviors = rules.EnemyBehaviors;
@@ -70,7 +58,6 @@ namespace Poinpy.Run
             }
         }
 
-        /// <summary>Đoạn platform quanh <paramref name="cell"/> (đã tính cả quái ở đó) còn đủ ô trống cho kiểu quái <paramref name="behavior"/>.</summary>
         public static bool Fits(StageLayout layout, GenerationRules rules, ICollection<Vector2Int> occupied, Vector2Int cell, EnemyBehavior behavior) =>
             FreeCellsInRun(layout, occupied, cell) >= RequiredFreeCells(behavior, rules);
 

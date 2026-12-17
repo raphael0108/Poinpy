@@ -11,11 +11,6 @@ using UnityEngine.UI;
 
 namespace Poinpy.Tests
 {
-    /// <summary>
-    /// Vòng đếm ngược Hồi sinh từng hiện thành ô vuông vàng vì sprite vòng là sprite sinh lúc chạy (không lưu được vào scene).
-    /// Validator: mọi Image Filled trong các scene dựng bằng code phải có sprite là asset. Popup Hồi sinh: số nằm giữa vòng và vẽ trên vòng;
-    /// hết lượt quảng cáo → ẩn vòng và thẻ co vừa nội dung.
-    /// </summary>
     public class ReviveRingLayoutTests
     {
         [TestCase(SceneId.Boot)]
@@ -63,7 +58,6 @@ namespace Poinpy.Tests
                 var expected = group.padding.top + group.padding.bottom + visible.Sum(c => c.sizeDelta.y) + group.spacing * (visible.Count - 1);
                 Assert.AreEqual(expected, card.rect.height, 0.5f, "Thẻ phải vừa nội dung (không chừa trống dưới đáy).");
 
-                // Khối cuối cách đáy thẻ đúng lề dưới (không khoảng trống thừa).
                 var corners = new Vector3[4];
                 visible.Last().GetWorldCorners(corners);
                 var lastBottom = card.InverseTransformPoint(corners[0]).y;

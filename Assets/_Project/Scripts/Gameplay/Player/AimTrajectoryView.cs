@@ -2,10 +2,6 @@ using UnityEngine;
 
 namespace Poinpy.Gameplay
 {
-    /// <summary>
-    /// Đường ngắm parabol (LineRenderer, công thức từ PlayerController cũ) + vòng giới hạn kéo quanh điểm chạm
-    /// + điểm kéo hiện tại. Mờ đi khi độ kéo chưa đủ để phóng.
-    /// </summary>
     public class AimTrajectoryView : MonoBehaviour
     {
         private const int CircleSegments = 40;

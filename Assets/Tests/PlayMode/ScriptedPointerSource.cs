@@ -4,10 +4,6 @@ using UnityEngine;
 
 namespace Poinpy.Tests.PlayMode
 {
-    /// <summary>
-    /// Nguồn input giả lập cho <see cref="PlayerLauncher"/>: bot nhấn / kéo / thả như ngón tay thật.
-    /// Mẫu Began/Ended được xếp hàng và phát đúng thứ tự; khi còn giữ, mỗi frame phát một mẫu Moved (launcher yêu cầu).
-    /// </summary>
     public class ScriptedPointerSource : IPointerSource
     {
         public const int FingerId = 7;
@@ -18,7 +14,6 @@ namespace Poinpy.Tests.PlayMode
         public bool Held { get; private set; }
         private bool divePending;
 
-        /// <summary>Launcher đọc thuộc tính này ngay đầu Update: trả true đúng một lần sau <see cref="PressDiveKey"/>.</summary>
         public bool DivePressed
         {
             get
@@ -52,7 +47,6 @@ namespace Poinpy.Tests.PlayMode
             queue.Add(new PointerSample(FingerId, PointerPhase.Canceled, position));
         }
 
-        /// <summary>Bấm phím Dậm (S) ở frame kế tiếp.</summary>
         public void PressDiveKey() => divePending = true;
 
         public int GetSamples(List<PointerSample> buffer)

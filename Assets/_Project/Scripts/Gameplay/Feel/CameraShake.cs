@@ -4,13 +4,6 @@ using UnityEngine.Rendering;
 
 namespace Poinpy.Gameplay
 {
-    /// <summary>
-    /// Rung màn hình CHỈ Ở LỚP HIỂN THỊ: độ lệch được cộng vào <c>transform</c> camera ngay trước khi camera render và
-    /// trả lại đúng vị trí cũ ngay sau đó. Mọi code logic (<see cref="FallDeathLine"/>, <see cref="BossController"/>, <see cref="GameCameraRig"/>…)
-    /// chạy trong Update/LateUpdate nên luôn đọc vị trí camera KHÔNG rung → rung không làm chết oan, không lệch boss/hitbox.
-    /// (Cách này thay cho CinemachineImpulse: Impulse ghi vào transform camera nên mọi code đọc <c>Camera.main</c> sẽ thấy vị trí rung.)
-    /// Công tắc "Rung màn hình" trong Cài đặt (<see cref="SaveSettings.screenShake"/>) tắt hẳn: xung bị bỏ, offset = 0.
-    /// </summary>
     [RequireComponent(typeof(Camera))]
     public class CameraShake : MonoBehaviour
     {
@@ -21,7 +14,6 @@ namespace Poinpy.Gameplay
 
         public static CameraShake Instance { get; private set; }
 
-        /// <summary>Công tắc người chơi (mặc định bật nếu chưa có save).</summary>
         public static bool Enabled
         {
             get
@@ -33,13 +25,10 @@ namespace Poinpy.Gameplay
 
         public float Trauma => trauma.Trauma;
 
-        /// <summary>Độ lệch đã cộng ở lần render gần nhất (test: chứng minh rung có ra hình).</summary>
         public Vector2 LastRenderOffset { get; private set; }
 
-        /// <summary>Số lần camera này được render (test: biết có render thật không).</summary>
         public int RenderCount { get; private set; }
 
-        /// <summary>Độ lệch đang cộng vào transform (khác 0 chỉ trong khoảng render; ngoài đó luôn 0).</summary>
         public Vector3 AppliedOffset { get; private set; }
 
         private void Awake()
@@ -66,7 +55,6 @@ namespace Poinpy.Gameplay
             if (Instance == this) Instance = null;
         }
 
-        /// <summary>Thêm một cú rung (trauma 0..1). Bỏ qua khi người chơi tắt rung.</summary>
         public static void Add(float amount)
         {
             if (Instance == null || !Enabled) return;
@@ -85,7 +73,6 @@ namespace Poinpy.Gameplay
             trauma.Decay(Time.unscaledDeltaTime, FeelConfig.Current.shakeDecayPerSecond);
         }
 
-        // URP: sự kiện bắn trước/sau khi dựng camera. KHÔNG đặt tên OnPreCull/OnPostRender (Unity coi là message MonoBehaviour và báo lỗi nếu có tham số).
         private void OnBeginSrp(ScriptableRenderContext context, Camera rendering) => Apply(rendering);
 
         private void OnEndSrp(ScriptableRenderContext context, Camera rendering) => Restore(rendering);
@@ -116,7 +103,7 @@ namespace Poinpy.Gameplay
         private void Restore()
         {
             if (!applied) return;
-            transform.position = savedPosition; // trả đúng giá trị đã lưu (không cộng/trừ → không trôi số học)
+            transform.position = savedPosition;
             AppliedOffset = Vector3.zero;
             applied = false;
         }

@@ -3,7 +3,6 @@ using UnityEngine;
 
 namespace Poinpy.Gameplay
 {
-    /// <summary>Quả (trigger): chỉ cộng điểm, KHÔNG hồi lượt phóng, qua <see cref="GameEvents.FruitCollected"/>, nhấp nhô nhẹ.</summary>
     public class FruitPickup : MonoBehaviour, IMagnetic
     {
         [SerializeField] private FruitType type;
@@ -16,7 +15,6 @@ namespace Poinpy.Gameplay
 
         public Vector3 Position => transform.position;
 
-        /// <summary>Bị nam châm hút: dời cả điểm gốc để dao động nhấp nhô đi theo.</summary>
         public void PullTo(Vector3 position)
         {
             basePosition += position - transform.position;

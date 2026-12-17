@@ -4,7 +4,6 @@ using UnityEngine;
 
 namespace Poinpy.UI
 {
-    /// <summary>Kiểu hiển thị của một độ hiếm (khung, glow, tên). Không phải số gameplay.</summary>
     [Serializable]
     public class RarityStyle
     {

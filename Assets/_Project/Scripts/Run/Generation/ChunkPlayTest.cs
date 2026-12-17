@@ -5,13 +5,8 @@ using Poinpy.Core;
 
 namespace Poinpy.Run
 {
-    /// <summary>
-    /// Móc Play Test chunk (chỉ Editor): menu <c>Poinpy/Chunk/Play Test</c> đăng ký <see cref="Provider"/>;
-    /// <c>RunDirector</c> hỏi nó trước khi sinh ải. Không đăng ký = chạy bình thường.
-    /// </summary>
     public static class ChunkPlayTest
     {
-        /// <summary>(loại ải, luật, biome, seed) → layout thử, hoặc null để sinh ải bình thường.</summary>
         public static Func<StageType, GenerationRules, int, int, StageLayout> Provider;
 
         public static bool TryBuild(StageType stage, GenerationRules rules, int biomeIndex, int seed, out StageLayout layout)
@@ -21,10 +16,6 @@ namespace Poinpy.Run
         }
     }
 
-    /// <summary>
-    /// Ghép ải thử: chunk cần thử lặp <see cref="Repeat"/> lần ngay sau đoạn Start (Normal/Checkpoint), có Top đóng ải.
-    /// Chunk Start/Top được đặt đúng vị trí của chúng. Thuần logic.
-    /// </summary>
     public static class ChunkPlayTestLayout
     {
         public const int Repeat = 3;
@@ -64,7 +55,6 @@ namespace Poinpy.Run
             return layout;
         }
 
-        /// <summary>Chunk vai trò <paramref name="role"/> nối được với <paramref name="below"/>/<paramref name="above"/>, dễ nhất trước.</summary>
         private static ChunkDefinition Filler(IReadOnlyList<ChunkDefinition> pool, ChunkRole role, int biome,
             ChunkDefinition below, ChunkDefinition above, GenerationRules rules)
         {

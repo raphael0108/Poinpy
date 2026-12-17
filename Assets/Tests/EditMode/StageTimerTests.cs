@@ -3,7 +3,6 @@ using Poinpy.Run;
 
 namespace Poinpy.Tests
 {
-    /// <summary>Đồng hồ Speed Rush 90s và +15s khi xem quảng cáo.</summary>
     public class StageTimerTests
     {
         [Test]

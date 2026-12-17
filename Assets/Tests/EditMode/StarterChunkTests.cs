@@ -9,10 +9,6 @@ using UnityEngine;
 
 namespace Poinpy.Tests
 {
-    /// <summary>
-    /// Bộ chunk khởi đầu (mô tả bằng code): hợp lệ, sinh được mọi ải × biome × 50 seed qua <see cref="StageLayoutValidator"/>,
-    /// và round-trip prefab → Bake giữ nguyên dữ liệu.
-    /// </summary>
     public class StarterChunkTests
     {
         private static readonly StageType[] AllStages = { StageType.SpeedRush, StageType.Survival, StageType.Hybrid, StageType.Boss };

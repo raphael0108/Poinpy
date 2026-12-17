@@ -4,7 +4,6 @@ using UnityEngine;
 
 namespace Poinpy.Editor.Build
 {
-    /// <summary>Tạo <c>Data/Resources/AdConfig.asset</c> (ID test của Google, ID thật để trống). Không ghi đè asset đã có (giữ ID thật người dùng đã điền).</summary>
     internal static class AdConfigBuilder
     {
         public const string AssetPath = "Assets/_Project/Data/Resources/AdConfig.asset";

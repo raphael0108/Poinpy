@@ -6,10 +6,6 @@ using UnityEngine;
 
 namespace Poinpy.Tests.PlayMode
 {
-    /// <summary>
-    /// Chẩn đoán test PlayMode chập chờn: ghi lại hoàn cảnh MỖI lần player chết (nguyên nhân, ải, biome, seed, kích thước màn hình,
-    /// khoảng đáy boss → đầu player, Transitioning...) để đính vào thông báo khi test hỏng. Không đổi hành vi game/test.
-    /// </summary>
     public static class DeathProbe
     {
         private static readonly List<string> Entries = new List<string>();

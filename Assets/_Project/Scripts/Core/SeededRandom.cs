@@ -3,11 +3,6 @@ using System.Collections.Generic;
 
 namespace Poinpy.Core
 {
-    /// <summary>
-    /// Bộ sinh số giả ngẫu nhiên PCG32 tự viết: cùng seed → cùng chuỗi trên mọi nền tảng/phiên bản Unity
-    /// (không dùng <c>UnityEngine.Random</c> / <c>System.Random</c>). Dùng cho sinh màn, chọn buff, chọn biome;
-    /// Chế độ Co-op đồng bộ chỉ cần seed.
-    /// </summary>
     public sealed class SeededRandom : IRandom
     {
         private const ulong Multiplier = 6364136223846793005UL;
@@ -23,7 +18,6 @@ namespace Poinpy.Core
             Next();
         }
 
-        /// <summary>Seed con ổn định từ seed cha + muối (vd. seed run + chỉ số ải).</summary>
         public static int SubSeed(int seed, int salt)
         {
             unchecked
@@ -38,7 +32,6 @@ namespace Poinpy.Core
             }
         }
 
-        /// <summary>Random mới độc lập, dẫn xuất từ seed gốc (không làm xê dịch chuỗi hiện tại).</summary>
         public SeededRandom Fork(int salt) => new SeededRandom(SubSeed((int)(state >> 32), salt));
 
         public uint Next()
@@ -53,15 +46,13 @@ namespace Poinpy.Core
             }
         }
 
-        /// <summary>Số thực trong [0, 1).</summary>
         public float Value => (Next() >> 8) * (1f / (1 << 24));
 
-        /// <summary>Số nguyên trong [min, maxExclusive).</summary>
         public int Range(int min, int maxExclusive)
         {
             if (maxExclusive <= min) return min;
             var span = (uint)(maxExclusive - min);
-            var threshold = (uint)(-(int)span) % span; // bỏ vùng lệch (rejection sampling)
+            var threshold = (uint)(-(int)span) % span;
             uint r;
             do { r = Next(); } while (r < threshold);
             return min + (int)(r % span);
@@ -71,7 +62,6 @@ namespace Poinpy.Core
 
         public bool Chance(float probability) => Value < probability;
 
-        /// <summary>Chỉ số theo trọng số (trọng số ≤ 0 bị bỏ qua); -1 nếu tổng trọng số = 0.</summary>
         public int PickWeighted(IReadOnlyList<float> weights)
         {
             var total = 0f;

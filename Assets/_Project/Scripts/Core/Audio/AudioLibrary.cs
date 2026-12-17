@@ -28,7 +28,6 @@ namespace Poinpy.Core
             }
         }
 
-        /// <summary>Chọn một clip hợp lệ (bỏ ô trống); <paramref name="roll01"/> ∈ [0,1).</summary>
         public AudioClip Pick(float roll01)
         {
             if (clips == null || clips.Length == 0) return null;
@@ -55,11 +54,6 @@ namespace Poinpy.Core
         public bool loop = true;
     }
 
-    /// <summary>
-    /// Bảng ánh xạ tên âm → AudioClip + AudioMixer. Thay âm thanh thật: kéo file vào ô <c>clips</c>/<c>clip</c> của dòng tương ứng
-    /// (không sửa code), hoặc đặt file <c>SFX_&lt;Id&gt;*.wav</c> vào Audio/Sfx/ rồi chạy menu <c>Poinpy/Audio/Build Audio Library</c>.
-    /// Asset: <c>Data/Resources/AudioLibrary.asset</c>.
-    /// </summary>
     [CreateAssetMenu(menuName = "Poinpy/Audio Library", fileName = "AudioLibrary")]
     public class AudioLibrary : ScriptableObject
     {

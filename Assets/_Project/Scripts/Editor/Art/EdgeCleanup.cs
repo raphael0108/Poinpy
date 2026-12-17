@@ -3,7 +3,6 @@ using UnityEngine;
 
 namespace Poinpy.Editor.Art
 {
-    /// <summary>Kết quả dọn một frame.</summary>
     public readonly struct EdgeCleanupResult
     {
         public readonly int FadedPixels;
@@ -20,11 +19,6 @@ namespace Poinpy.Editor.Art
         }
     }
 
-    /// <summary>
-    /// Dọn viền sprite pixel-art (thuần, test được): (1) pixel alpha &lt; <c>alphaCutoff</c> → trong suốt hẳn; (2) cụm pixel rời (8-liên thông)
-    /// nhỏ hơn <c>minIslandPixels</c> và không phải cụm lớn nhất → xoá. Cụm nào chứa pixel quyết định hình chữ nhật đặc
-    /// (alpha ≥ <see cref="OpaqueBounds.SolidAlpha"/>) của frame thì được GIỮ → hitbox boss (tính từ hình chữ nhật đặc) không đổi.
-    /// </summary>
     public static class EdgeCleanup
     {
         private static readonly Vector2Int[] Neighbours =
@@ -33,12 +27,10 @@ namespace Poinpy.Editor.Art
             new Vector2Int(1, 0), new Vector2Int(-1, 1), new Vector2Int(0, 1), new Vector2Int(1, 1),
         };
 
-        /// <param name="pixels">Toàn texture (hàng 0 ở dưới). Bị sửa tại chỗ.</param>
         public static EdgeCleanupResult Clean(Color32[] pixels, int textureWidth, RectInt frame, byte alphaCutoff, int minIslandPixels)
         {
             var hasSolid = OpaqueBounds.TryCompute(pixels, textureWidth, frame, OpaqueBounds.SolidAlpha, out var solid);
 
-            // 1) Cắt viền mờ.
             var faded = 0;
             for (var y = frame.yMin; y < frame.yMax; y++)
             for (var x = frame.xMin; x < frame.xMax; x++)
@@ -49,7 +41,6 @@ namespace Poinpy.Editor.Art
                 faded++;
             }
 
-            // 2) Cụm rời nhỏ.
             var width = frame.width;
             var height = frame.height;
             var label = new int[width * height];
@@ -107,7 +98,6 @@ namespace Poinpy.Editor.Art
         private static bool Visible(Color32[] pixels, int textureWidth, RectInt frame, int localIndex) =>
             pixels[(frame.yMin + localIndex / frame.width) * textureWidth + frame.xMin + localIndex % frame.width].a > 0;
 
-        /// <summary>Cụm có pixel đặc nằm trên một trong 4 mép của hình chữ nhật đặc ban đầu → xoá nó sẽ làm đổi hitbox.</summary>
         private static bool DefinesSolidBounds(Color32[] pixels, int textureWidth, RectInt frame, List<int> members, RectInt solid)
         {
             foreach (var index in members)

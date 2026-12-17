@@ -6,7 +6,6 @@ using UnityEngine;
 
 namespace Poinpy.Tests
 {
-    /// <summary>SaveSystem.TryGachaPull / TryBuySkin / TryEquipSkin: một lần ghi, thất bại không đổi gì, sống qua tải lại.</summary>
     public class SaveMetaHelpersTests
     {
         private string dir;

@@ -4,7 +4,6 @@ using Poinpy.Core;
 
 namespace Poinpy.Tests
 {
-    /// <summary>PCG32 tự viết: tái lập theo seed (cần cho sinh màn và Co-op).</summary>
     public class SeededRandomTests
     {
         private static List<uint> Sequence(int seed, int count)

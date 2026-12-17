@@ -6,13 +6,6 @@ using UnityEngine.EventSystems;
 
 namespace Poinpy.Gameplay
 {
-    /// <summary>
-    /// Solo: chạm giữ → kéo để ngắm (đường ngắm + slow-mo) → thả để phóng ngược hướng kéo. Không có dây.
-    /// Chạm rồi thả nhanh (≤ tapMaxDuration, kéo &lt; minDragDistance) hoặc phím S / ↓ / chuột phải = Dậm xuống,
-    /// phân loại bằng <see cref="PointerGesture"/>. Đường ngắm chỉ hiện khi chắc chắn không phải chạm nhanh.
-    /// Lõi phóng: kẹp độ kéo, đặt thẳng <c>rb.velocity</c> theo <see cref="LaunchMath"/>; chi phí theo <see cref="LaunchRules"/>.
-    /// Độ kéo đo trên màn hình rồi quy ra units, nên camera trôi trong lúc ngắm không làm lệch hướng.
-    /// </summary>
     [RequireComponent(typeof(Rigidbody2D), typeof(PlayerGroundSensor), typeof(PlayerLife))]
     public class PlayerLauncher : MonoBehaviour
     {
@@ -30,7 +23,6 @@ namespace Poinpy.Gameplay
         private Camera cam;
         private readonly IdleTimer stuckTimer = new IdleTimer();
 
-        /// <summary>Ngón/chuột đang nhấn (chưa chắc đã ngắm).</summary>
         private int pointerId = NoPointer;
         private bool aiming;
         private float pressStartRealtime;
@@ -38,17 +30,13 @@ namespace Poinpy.Gameplay
         private Vector2 currentScreen;
 
         public LaunchCharges Charges { get; private set; }
-        /// <summary>Đang hiện đường ngắm + slow-mo (không gồm giai đoạn chạm nhanh).</summary>
         public bool IsAiming => aiming;
         private bool IsPressing => pointerId != NoPointer;
-        /// <summary>Hệ số lực từ buff (skin Epic +5%, roguelike +10%/lần). Mặc định = 1.</summary>
         public float ForceMultiplier { get; set; } = 1f;
         public bool InputEnabled { get; set; } = true;
-        /// <summary>Nguồn input (mặc định Input Manager). Test/tutorial bot gán nguồn giả lập.</summary>
         public IPointerSource PointerSource { get; set; } = new LegacyPointerSource();
 
         private InputGate gate = InputGate.All;
-        /// <summary>Cổng input của tutorial; mặc định <see cref="InputGate.All"/> = hành vi run thật. Đổi cổng huỷ lần ngắm đang có.</summary>
         public InputGate Gate
         {
             get => gate;
@@ -59,21 +47,13 @@ namespace Poinpy.Gameplay
             }
         }
         private readonly List<PointerSample> samples = new List<PointerSample>();
-        /// <summary>+units vào <c>maxLaunchHeight</c> từ buff roguelike; 0 = không buff. Đặt bởi <c>RunBuffApplier</c>.</summary>
         public float MaxLaunchHeightBonus { get; set; }
-        /// <summary>Buff skin (tỉ lệ, 0.05 = +5%) nhân lên độ cao đỉnh tối đa.</summary>
         public float SkinLaunchHeightBonus { get; set; }
 
-        /// <summary>Tham số: phóng từ mặt đất?</summary>
         public event Action<bool> Launched;
-        /// <summary>Vận tốc vừa đặt cho lần phóng gần nhất (hướng + độ lớn), để juice quay theo hướng phóng.</summary>
         public Vector2 LastLaunchVelocity { get; private set; }
         public event Action AimStarted;
 
-        /// <summary>
-        /// Mọi thứ <see cref="RunDirector"/> có thể gọi sớm (<see cref="ResetForStage"/> trong Start của nó) phải sẵn sàng
-        /// ngay sau Awake – thứ tự Start giữa các component không được đảm bảo.
-        /// </summary>
         private void Awake()
         {
             rb = GetComponent<Rigidbody2D>();
@@ -99,7 +79,7 @@ namespace Poinpy.Gameplay
         private void Start()
         {
             cam = Camera.main;
-            OnChargesChanged(); // HUD đã đăng ký event ở Awake/OnEnable của nó
+            OnChargesChanged();
         }
 
         private void OnDied(DeathCause _) => CancelAim();
@@ -120,7 +100,6 @@ namespace Poinpy.Gameplay
 
         public bool CanLaunch => LaunchRules.CanLaunch(ground.IsGrounded, GroundConsumes, Charges);
 
-        /// <summary>Áp luật hồi lượt. Landing đi qua <see cref="OnLanded"/>, nên chỉ Stomp cần gọi từ ngoài.</summary>
         public void ApplyRefill(RefillSource source)
         {
             LaunchRefillRules.Apply(source, Charges, balance != null ? balance.launchRefillOnKill : 1);
@@ -130,12 +109,10 @@ namespace Poinpy.Gameplay
 
         private void OnLanded()
         {
-            // Landing hồi đầy + reset combo (StageSession nghe PlayerLanded). Đáp sau khi dậm cũng đi qua đây.
             if (LaunchRefillRules.Apply(RefillSource.Landing, Charges, 0))
                 GameEvents.RaisePlayerLanded();
         }
 
-        /// <summary>Ải mới: huỷ ngắm, reset sensor đất, hồi đầy lượt.</summary>
         public void ResetForStage()
         {
             CancelAim();
@@ -150,10 +127,6 @@ namespace Poinpy.Gameplay
             Charges.RefillAll();
         }
 
-        /// <summary>
-        /// Cứu kẹt (anti-softlock): hết lượt, không đáp được, gần như đứng yên đủ lâu → cấp lượt phóng cứu hộ.
-        /// Lượt phóng 0 + trên không + đứng yên chỉ xảy ra khi kẹt (đỉnh quỹ đạo chỉ dưới 1 khung vật lý).
-        /// </summary>
         private void FixedUpdate()
         {
             if (balance == null) return;
@@ -209,11 +182,9 @@ namespace Poinpy.Gameplay
                 }
             }
 
-            // Con trỏ đang nhấn biến mất mà không có Ended (mất focus…) → huỷ. Nguồn phải phát mẫu mỗi frame khi còn giữ.
             if (IsPressing && !seenPressed) CancelAim();
         }
 
-        /// <summary>Bắt đầu theo dõi một lần nhấn; chưa hiện đường ngắm (có thể chỉ là chạm nhanh để dậm).</summary>
         private void TryBeginPress(int id, Vector2 screenPos)
         {
             if (IsPointerOverUi(id)) return;
@@ -239,7 +210,6 @@ namespace Poinpy.Gameplay
             return id == MouseId ? es.IsPointerOverGameObject() : es.IsPointerOverGameObject(id);
         }
 
-        /// <summary>Vector phóng (ngược hướng kéo) theo units, đã kẹp ở maxDragDistance.</summary>
         private Vector2 DragVector()
         {
             var pixelsPerUnit = Screen.height / (2f * cam.orthographicSize);
@@ -247,7 +217,6 @@ namespace Poinpy.Gameplay
             return Vector2.ClampMagnitude(drag, balance.maxDragDistance);
         }
 
-        /// <summary>Vận tốc phóng: hướng = vector kéo, độ lớn theo độ cao đỉnh. Không phụ thuộc mass.</summary>
         private Vector2 LaunchVelocity(Vector2 drag)
         {
             if (drag.sqrMagnitude < 0.000001f) return Vector2.zero;
@@ -284,13 +253,11 @@ namespace Poinpy.Gameplay
                     if (CanLaunch && Gate.AllowsLaunch) Launch(drag);
                     break;
                 case GestureKind.Tap:
-                    // Đã hiện đường ngắm rồi kéo về tâm = huỷ ngắm, không phải chạm nhanh.
                     if (!wasAiming) RequestDive();
                     break;
             }
         }
 
-        /// <summary>Dậm xuống: chỉ trên không, không tốn lượt; huỷ ngắm/slow-mo đang có.</summary>
         private void RequestDive()
         {
             if (dive == null || ground.IsGrounded || !Gate.AllowsDive) return;
@@ -298,7 +265,6 @@ namespace Poinpy.Gameplay
             dive.TryDive();
         }
 
-        /// <summary>Phóng theo vector kéo (units) như khi thả tay; dùng cho test/AI. false nếu không được phóng.</summary>
         public bool TryLaunch(Vector2 drag)
         {
             if (balance == null || !CanLaunch) return false;
@@ -311,7 +277,7 @@ namespace Poinpy.Gameplay
             var fromGround = ground.IsGrounded;
             if (!LaunchRules.TryPay(fromGround, GroundConsumes, Charges)) return;
 
-            if (dive != null) dive.EndDive(); // phóng huỷ trạng thái dậm
+            if (dive != null) dive.EndDive();
             rb.velocity = LaunchVelocity(drag);
             LastLaunchVelocity = rb.velocity;
             ground.SuppressAfterLaunch();
@@ -336,12 +302,10 @@ namespace Poinpy.Gameplay
             if (aimView != null) aimView.Hide();
         }
 
-        /// <summary>Lực kéo hiện tại 0..1 (độ kéo / maxDragDistance); 0 nếu không ngắm. Dùng cho squash khi ngắm.</summary>
         public float AimStrength => aiming && balance != null && cam != null && balance.maxDragDistance > 0f
             ? Mathf.Clamp01(DragVector().magnitude / balance.maxDragDistance)
             : 0f;
 
-        /// <summary>Hướng đang ngắm (để quay mặt nhân vật), zero nếu không ngắm.</summary>
         public Vector2 AimDirection => aiming && balance != null && cam != null ? DragVector() : Vector2.zero;
     }
 }

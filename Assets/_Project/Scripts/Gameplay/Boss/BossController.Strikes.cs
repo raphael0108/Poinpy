@@ -5,10 +5,6 @@ using UnityEngine;
 
 namespace Poinpy.Gameplay
 {
-    /// <summary>
-    /// Skill "làn dọc/xiên" của Bat_King (DiveStrike, ProjectileRain) và Lava_Golem (MeteorRain, FireColumn).
-    /// Cùng khung Telegraph → Attack với King_Slime; luôn chừa ≥ <see cref="MinFreeLanes"/> làn trống (BossLanes).
-    /// </summary>
     public partial class BossController
     {
         private const int MinFreeLanes = 2;

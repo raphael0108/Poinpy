@@ -5,7 +5,6 @@ using UnityEngine;
 
 namespace Poinpy.Run
 {
-    /// <summary>Một bài của Tutorial Hub: dải bước [firstStep, lastStep] của Intro Stage.</summary>
     public readonly struct TutorialLesson
     {
         public readonly string TitleKey;
@@ -22,10 +21,6 @@ namespace Poinpy.Run
         }
     }
 
-    /// <summary>
-    /// 11 bước mặc định (2 thẻ ghi chú, 1 màn kết) + 5 bài. Chữ tối đa 1–2 dòng ngắn. Zone hạ cánh dùng
-    /// <c>zoneId = số bước</c> (Z02..Z09, xem <see cref="TutorialChunkLibrary"/>). Số tinh chỉnh lấy từ <see cref="GameBalance"/>.
-    /// </summary>
     public static class TutorialSteps
     {
         public const int StepCount = 11;
@@ -51,11 +46,9 @@ namespace Poinpy.Run
             var noDive = new InputGate { allowAim = true, allowLaunch = true };
             var all = InputGate.All;
 
-            // Yêu cầu quả/coin/combo của hai bước Trái cây & Combo (cũ) không còn: hai bước này là thẻ ghi chú (xem Note).
             return new List<TutorialStepSpec>
             {
                 Step(TutorialStepId.Welcome, none, minShow, Req(TutorialSignalKind.Confirm)),
-                // Ngắm + Phóng gộp một bước: kéo rồi thả (một lần) là phóng; hoàn thành khi đáp lên bục sáng.
                 Step(TutorialStepId.Launch, aimLaunch, minShow, Req(TutorialSignalKind.Landed, 1, TutorialChunkLibrary.ZoneLaunch))
                     .WithHint(TutorialHintKind.Drag, TutorialHighlight.WorldZone),
                 Step(TutorialStepId.Charges, noDive, minShow,
@@ -73,12 +66,11 @@ namespace Poinpy.Run
                 Note(TutorialStepId.Fruit, all, minShow, noteSeconds, TutorialChunkLibrary.ZoneFruit),
                 Note(TutorialStepId.Combo, all, minShow, noteSeconds, TutorialChunkLibrary.ZoneCombo),
                 Step(TutorialStepId.Stomp, all, minShow,
-                        TutorialRequirement.Of(TutorialSignalKind.EnemyKilled, keepOnReset: true), // quái đã chết không hồi lại
+                        TutorialRequirement.Of(TutorialSignalKind.EnemyKilled, keepOnReset: true),
                         Req(TutorialSignalKind.Landed, 1, TutorialChunkLibrary.ZoneStomp))
                     .WithHint(TutorialHintKind.None, TutorialHighlight.WorldZone).Ordered().WithHintKey("tut.hint.enemy_side"),
                 Step(TutorialStepId.Hazard, all, minShow, Req(TutorialSignalKind.Landed, 1, TutorialChunkLibrary.ZoneHazard))
                     .WithHint(TutorialHintKind.None, TutorialHighlight.WorldZone),
-                // Chạm Cổng đích → mới hiện màn chọn buff (1/3) → chọn xong sang màn kết.
                 Step(TutorialStepId.Portal, all, minShow,
                         Req(TutorialSignalKind.PortalReached),
                         Req(TutorialSignalKind.BuffPicked))
@@ -87,7 +79,6 @@ namespace Poinpy.Run
             };
         }
 
-        /// <summary>Thẻ ghi chú: không yêu cầu thao tác, không khoá input, tự qua sau <paramref name="seconds"/> hoặc khi chạm thẻ.</summary>
         private static TutorialStepSpec Note(TutorialStepId id, InputGate gate, float minShow, float seconds, int goalZone)
         {
             var spec = Step(id, gate, minShow * 0.5f, Req(TutorialSignalKind.Confirm));
@@ -98,7 +89,6 @@ namespace Poinpy.Run
             return spec;
         }
 
-        /// <summary>Màn kết: thẻ ghi chú phủ tối toàn màn; tự qua sau <paramref name="seconds"/> hoặc khi chạm.</summary>
         private static TutorialStepSpec Finale(TutorialStepId id, InputGate gate, float minShow, float seconds)
         {
             var spec = Note(id, gate, minShow, seconds, -1);
@@ -127,7 +117,6 @@ namespace Poinpy.Run
             return spec;
         }
 
-        /// <summary>Zone đặt lại khi chết: bục đích của bước trước (Launch → sàn xuất phát; Portal → bục bẫy).</summary>
         private static int RespawnZone(TutorialStepId id)
         {
             switch (id)
@@ -166,7 +155,6 @@ namespace Poinpy.Run
             return s;
         }
 
-        /// <summary>Khoá chuỗi (<c>tut.step.&lt;key&gt;.title/body</c>) của một bước.</summary>
         public static string StepKey(TutorialStepId id)
         {
             switch (id)

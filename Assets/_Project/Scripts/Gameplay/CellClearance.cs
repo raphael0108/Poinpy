@@ -3,10 +3,6 @@ using UnityEngine;
 
 namespace Poinpy.Gameplay
 {
-    /// <summary>
-    /// Đặt item vào ô trống cách ô đặc (Ground/Wall) ít nhất <c>clearance</c> ô theo cả ngang lẫn dọc.
-    /// Thuần logic (ô đặc hỏi qua delegate) để builder và spawner dùng chung + test.
-    /// </summary>
     public static class CellClearance
     {
         public static bool IsClear(Func<Vector2Int, bool> isSolid, Vector2Int cell, int clearance)
@@ -17,10 +13,6 @@ namespace Poinpy.Gameplay
             return true;
         }
 
-        /// <summary>
-        /// Ô thoả <see cref="IsClear"/> gần <paramref name="desired"/> nhất (vòng Chebyshev tăng dần; trong cùng vòng
-        /// ưu tiên ít lệch dọc rồi ít lệch ngang), nằm trong <paramref name="area"/> và chưa bị chiếm.
-        /// </summary>
         public static bool TryFindNearest(Func<Vector2Int, bool> isSolid, Func<Vector2Int, bool> isTaken,
             Vector2Int desired, int clearance, RectInt area, int maxRadius, out Vector2Int result)
         {
@@ -45,7 +37,6 @@ namespace Poinpy.Gameplay
             return false;
         }
 
-        /// <summary>Ô lưới (cell size 1) chứa điểm thế giới.</summary>
         public static Vector2Int CellOf(Vector2 world) => new Vector2Int(Mathf.FloorToInt(world.x), Mathf.FloorToInt(world.y));
 
         public static Vector3 CellCenter(Vector2Int cell) => new Vector3(cell.x + 0.5f, cell.y + 0.5f, 0f);

@@ -2,14 +2,10 @@ using UnityEngine;
 
 namespace Poinpy.Gameplay
 {
-    /// <summary>
-    /// Bong bóng khiên quanh player, vẽ bằng code: nhấp nháy nhẹ khi còn khiên;
-    /// vỡ = phóng to + mờ dần. Hiển thị trên sprite player một bậc.
-    /// </summary>
     public class ShieldBubbleView : MonoBehaviour
     {
         private const int TextureSize = 128;
-        private const float FitMargin = 1.1f; // đường kính = đường chéo collider thân × hệ số này (ôm cả 4 góc)
+        private const float FitMargin = 1.1f;
         private const float PulseAmount = 0.04f;
         private const float AlphaPulseAmount = 0.1f;
         private const float CoreAlpha = 0.25f;
@@ -17,7 +13,7 @@ namespace Poinpy.Gameplay
         private const float PulseHz = 1.6f;
         private const float BreakSeconds = 0.3f;
         private const float BreakScale = 1.6f;
-        private const float BubbleAlpha = 1f; // độ trong suốt đã nằm trong texture (lõi ~0.25, viền ~0.8)
+        private const float BubbleAlpha = 1f;
         private static readonly Color BubbleColor = new Color(0.45f, 0.8f, 1f, 1f);
 
         private static Sprite sprite;
@@ -28,7 +24,6 @@ namespace Poinpy.Gameplay
         private bool active;
         private float breakTimer = -1f;
 
-        /// <summary>Bong bóng đang hiện ở trạng thái "còn khiên" (không tính lúc đang vỡ).</summary>
         public bool IsShown => active && breakTimer < 0f && bubbleRenderer != null && bubbleRenderer.enabled;
 
         public static ShieldBubbleView Create(Transform player)
@@ -66,7 +61,6 @@ namespace Poinpy.Gameplay
             }
         }
 
-        /// <summary>Phát hiệu ứng vỡ (gọi sau khi khiên vừa bị trừ; <see cref="SetActive"/>(false) lúc hết khiên không cắt hiệu ứng).</summary>
         public void PlayBreak()
         {
             breakTimer = 0f;
@@ -92,14 +86,13 @@ namespace Poinpy.Gameplay
             Apply(BubbleAlpha * (1f - AlphaPulseAmount * 0.5f * (1f - wave)), 1f + PulseAmount * wave);
         }
 
-        /// <summary>Đặt tâm bong bóng ở tâm collider thân (pivot sprite ở chân nên không dùng gốc player) và cỡ vừa ôm thân.</summary>
         private void Fit()
         {
             var parent = transform.parent;
             if (parent == null || body == null) return;
             var b = body.bounds;
             transform.localPosition = parent.InverseTransformPoint(b.center);
-            var diameter = new Vector2(b.size.x, b.size.y).magnitude * FitMargin; // sprite 1 đơn vị = 1 đường kính
+            var diameter = new Vector2(b.size.x, b.size.y).magnitude * FitMargin;
             var lossy = parent.lossyScale;
             var parentScale = Mathf.Max(0.0001f, Mathf.Max(Mathf.Abs(lossy.x), Mathf.Abs(lossy.y)));
             baseScale = diameter / parentScale;
@@ -113,7 +106,6 @@ namespace Poinpy.Gameplay
             transform.localScale = Vector3.one * (baseScale * scale);
         }
 
-        /// <summary>Vòng tròn: lõi mờ (CoreAlpha), viền rõ (RimAlpha) ở mép.</summary>
         private static Sprite GetSprite()
         {
             if (sprite != null) return sprite;
@@ -129,7 +121,7 @@ namespace Poinpy.Gameplay
                 for (var x = 0; x < TextureSize; x++)
                 {
                     var d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(half, half)) / half;
-                    var edge = Mathf.Clamp01((1f - d) * half / 2f); // mép mịn ~2px
+                    var edge = Mathf.Clamp01((1f - d) * half / 2f);
                     var a = d < 1f ? Mathf.Lerp(CoreAlpha, RimAlpha, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.7f, 0.97f, d))) * edge : 0f;
                     pixels[y * TextureSize + x] = new Color(1f, 1f, 1f, a);
                 }

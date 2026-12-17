@@ -4,13 +4,11 @@ using UnityEngine;
 
 namespace Poinpy.Tests
 {
-    /// <summary>Công thức nảy tường.</summary>
     public class WallBounceTests
     {
         [Test]
         public void RightWall_ReversesAndScalesHorizontal_KeepsVertical()
         {
-            // Đang bay sang phải, tường phải có pháp tuyến hướng về trái.
             Assert.IsTrue(WallBounce.TryReflect(new Vector2(10f, 5f), -1f, 4.2f, 0.6f, out var v));
             Assert.AreEqual(-6f, v.x, 0.0001f);
             Assert.AreEqual(4.2f, v.y, 0.0001f);

@@ -8,11 +8,6 @@ using UnityEngine.UI;
 
 namespace Poinpy.UI
 {
-    /// <summary>
-    /// Màn "Xếp hạng &amp; Thành tựu" của Hub, 2 tab. Xếp hạng: top 10 run (điểm, biome, skin, ngày, thắng/thua), dòng của run vừa chơi được tô sáng
-    /// + nhãn "Vừa chơi"; chân màn: độ cao / combo cao nhất. Thành tựu: danh sách (đã nhận xuống cuối, nhận được lên đầu), thanh tiến độ, nút Nhận
-    /// (một giao dịch save, không nhận hai lần). Dòng được nhân bản từ mẫu lúc chạy nên sửa Achievements.csv không cần dựng lại scene.
-    /// </summary>
     public class RankingScreen : MonoBehaviour
     {
         private static readonly string[] BiomeKeys = { "biome.garden", "biome.ice", "biome.lava" };
@@ -59,7 +54,7 @@ namespace Poinpy.UI
         private void OnEnable()
         {
             Wire();
-            ShowTab(false); // mở từ nút Xếp hạng → bảng xếp hạng trước (highlight run vừa chơi)
+            ShowTab(false);
             if (SaveSystem.Instance != null) SaveSystem.Instance.Changed += Refresh;
             Localization.LanguageChanged += Refresh;
         }
@@ -83,7 +78,6 @@ namespace Poinpy.UI
         private static void Style(Button tab, bool selected)
         {
             var element = tab.GetComponent<UiSkinElement>();
-            // Chưa chọn = tím của kit (xám chỉ dành cho Disabled thật, tránh nhầm với nút bị khoá).
             element.ConfigureButton(selected ? UiButtonStyle.Orange : UiButtonStyle.Purple, UiButtonShape.Large);
             element.Apply(UiSkin.Current);
             var label = tab.GetComponentInChildren<TMP_Text>();
@@ -97,8 +91,6 @@ namespace Poinpy.UI
             RefreshBoard(data);
             RefreshAchievements(data);
         }
-
-        // ---------- Xếp hạng ----------
 
         private void RefreshBoard(SaveData data)
         {
@@ -133,15 +125,12 @@ namespace Poinpy.UI
         private static string DateText(LeaderboardEntry entry) =>
             entry.DateLocal.ToString(Localization.Language == SaveSettings.LanguageVi ? "dd/MM/yyyy" : "MMM d, yyyy", CultureInfo.InvariantCulture);
 
-        // ---------- Thành tựu ----------
-
         private void RefreshAchievements(SaveData data)
         {
             Clear(achievementRows);
             var table = AchievementTable.Current;
             var legendary = LegendaryCheck();
             var ordered = new List<AchievementDef>(table.All);
-            // List.Sort không ổn định → nhóm trước, phá hoà bằng thứ tự trong bảng CSV.
             var order = new Dictionary<string, int>();
             for (var i = 0; i < table.All.Count; i++) order[table.All[i].Id] = i;
             ordered.Sort((a, b) => Group(data, a) != Group(data, b) ? Group(data, a).CompareTo(Group(data, b)) : order[a.Id].CompareTo(order[b.Id]));
@@ -158,7 +147,6 @@ namespace Poinpy.UI
             achievementTabDot.SetActive(AchievementTracker.ClaimableCount(data, table) > 0);
         }
 
-        /// <summary>0 = nhận được (lên đầu), 1 = đang làm, 2 = đã nhận (xuống cuối).</summary>
         private static int Group(SaveData data, AchievementDef def) =>
             AchievementTracker.IsClaimed(data, def.Id) ? 2 : AchievementTracker.IsUnlocked(data, def.Id) ? 0 : 1;
 
@@ -170,7 +158,7 @@ namespace Poinpy.UI
 
         private void OnClaim(string id)
         {
-            var reward = AchievementService.Claim(id); // Changed → Refresh (xu top bar, dòng, chấm đỏ)
+            var reward = AchievementService.Claim(id);
             if (reward <= 0) return;
             AudioManager.Play(SfxId.PurchaseSuccess);
             var hub = HubController.Current;
@@ -182,7 +170,7 @@ namespace Poinpy.UI
             foreach (var row in rows)
             {
                 if (row == null) continue;
-                row.gameObject.SetActive(false); // Destroy chỉ có hiệu lực cuối frame: ẩn ngay để layout không tính hai lần
+                row.gameObject.SetActive(false);
                 Destroy(row.gameObject);
             }
             rows.Clear();

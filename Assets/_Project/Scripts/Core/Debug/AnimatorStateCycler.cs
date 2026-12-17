@@ -2,7 +2,6 @@ using UnityEngine;
 
 namespace Poinpy.Core.Debugging
 {
-    /// <summary>Tự phát lần lượt các state của Animator – dùng trong scene test animation.</summary>
     [RequireComponent(typeof(Animator))]
     public class AnimatorStateCycler : MonoBehaviour
     {

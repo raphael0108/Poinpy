@@ -4,7 +4,6 @@ using UnityEngine;
 
 namespace Poinpy.Tests
 {
-    /// <summary>Bảo vệ lỗi coin 9,7 triệu: lượt chạy test không bao giờ được dùng thư mục save thật.</summary>
     public class SavePathsTests
     {
         [Test]
@@ -57,7 +56,6 @@ namespace Poinpy.Tests
         [Test]
         public void DuringThisTestRun_CurrentIsNotTheRealSaveDirectory()
         {
-            // Lượt EditMode này chạy bằng -runTests (batch) hoặc Test Runner (cờ SessionState) → phải là thư mục test.
             Assert.IsTrue(SavePaths.IsTestRun, "Không nhận ra đang chạy test – SaveSystem sẽ ghi vào save thật.");
             Assert.IsFalse(SavePaths.SamePath(SavePaths.Current, Application.persistentDataPath),
                 $"Save khi chạy test trỏ vào save thật: {SavePaths.Current}");

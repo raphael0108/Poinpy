@@ -8,10 +8,6 @@ using UnityEngine;
 
 namespace Poinpy.Editor.DebugTools
 {
-    /// <summary>
-    /// Scene kiểm tra animation: Classic_Cat + Slime ở giữa (tự chuyển state), hàng dưới là 7 skin còn lại
-    /// và 2 boss chạy Idle. Không nằm trong Build Settings.
-    /// </summary>
     public static class SpawnTestScene
     {
         public const string ScenePath = "Assets/_Project/Scenes/Debug/AnimTest.unity";

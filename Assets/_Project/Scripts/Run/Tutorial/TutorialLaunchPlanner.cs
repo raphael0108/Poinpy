@@ -6,7 +6,6 @@ using UnityEngine;
 
 namespace Poinpy.Run
 {
-    /// <summary>Hằng số vật lý dùng để mô phỏng đường bay (chép từ <see cref="GameBalance"/> + kích thước player).</summary>
     public sealed class PlannerPhysics
     {
         public float Gravity = 9.81f;
@@ -16,11 +15,9 @@ namespace Poinpy.Run
         public float MaxHeight = 7f;
         public float BounceFactor = 0.6f;
         public float HalfWidth = 0.5f;
-        /// <summary>Tâm thân cao hơn chân bao nhiêu (tâm collider − đáy collider).</summary>
         public float BodyCenter = 0.6f;
         public float WallMin = -5f;
         public float WallMax = 5f;
-        /// <summary>Chân phải nằm cách mép bục ≥ giá trị này mới tính là đáp được (an toàn cho capsule).</summary>
         public float LandInset = 0.1f;
 
         public static PlannerPhysics From(GameBalance b, float gravityY)
@@ -45,7 +42,6 @@ namespace Poinpy.Run
         }
     }
 
-    /// <summary>Mặt đáp một chiều: chân hạ xuống cắt <see cref="S"/> trong [X0, X1] thì đáp.</summary>
     public readonly struct PlannerSurface
     {
         public readonly float S;
@@ -60,7 +56,6 @@ namespace Poinpy.Run
         }
     }
 
-    /// <summary>Mặt đáp di động (đầu quái): độ cao cố định, tâm x thay đổi theo thời gian bay.</summary>
     public sealed class PlannerMovingSurface
     {
         public float S;
@@ -74,17 +69,14 @@ namespace Poinpy.Run
         public readonly List<PlannerSurface> Surfaces = new List<PlannerSurface>();
         public readonly List<Vector2> Pickups = new List<Vector2>();
         public float PickupRadius = 0.55f;
-        /// <summary>Hộp nguy hiểm (thế giới): đường bay của tâm thân chạm vào = loại.</summary>
         public readonly List<Rect> Avoid = new List<Rect>();
         public PlannerMovingSurface Moving;
         public float HeightBonus;
     }
 
-    /// <summary>Kết quả mô phỏng một cú phóng.</summary>
     public struct PlannerOutcome
     {
         public bool Landed;
-        /// <summary>Chỉ số trong <see cref="PlannerWorld.Surfaces"/>; −2 = mặt đáp di động; −1 = không đáp.</summary>
         public int Surface;
         public float LandX;
         public float LandTime;
@@ -94,10 +86,6 @@ namespace Poinpy.Run
         public bool HitAvoid;
     }
 
-    /// <summary>
-    /// Mô phỏng đạn đạo thuần (không Unity physics) để chọn vector kéo: dùng cho gợi ý hướng kéo mẫu của tutorial (TUT_Drag)
-    /// và bot kiểm thử. Sai số so với vật lý thật nhỏ (capsule, dt cố định) nên luôn đo biên đáp (<see cref="Margin"/>).
-    /// </summary>
     public static class TutorialLaunchPlanner
     {
         private const float Dt = 0.01f;
@@ -182,7 +170,6 @@ namespace Poinpy.Run
             return n;
         }
 
-        /// <summary>Thế giới mô phỏng từ <see cref="StageLayout"/> (toạ độ tương đối so với sàn xuất phát, như sau khi StageBuilder dịch ải).</summary>
         public static PlannerWorld FromLayout(StageLayout layout, PlannerPhysics physics)
         {
             var world = new PlannerWorld { Physics = physics };
@@ -231,12 +218,8 @@ namespace Poinpy.Run
             return world;
         }
 
-        /// <summary>Khoảng cách từ điểm đáp tới mép gần nhất của đoạn [x0, x1] (âm = ngoài).</summary>
         public static float Margin(float x, float x0, float x1) => Mathf.Min(x - x0, x1 - x);
 
-        /// <summary>
-        /// Tìm vector kéo tốt nhất (điểm cao nhất) trong lưới góc × độ kéo thoả <paramref name="accept"/>.
-        /// </summary>
         public static bool TryPlan(PlannerWorld world, Vector2 feet, Func<PlannerOutcome, bool> accept,
             Func<PlannerOutcome, float> score, out Vector2 bestDrag, out PlannerOutcome best)
         {
@@ -266,7 +249,6 @@ namespace Poinpy.Run
             return found;
         }
 
-        /// <summary>Vector kéo mẫu (units) để đáp vào đoạn [x0, x1] của mặt đáp <paramref name="surface"/> từ <paramref name="feet"/>; zero nếu không có.</summary>
         public static Vector2 DemoDrag(PlannerWorld world, Vector2 feet, int surface, float x0, float x1)
         {
             var found = TryPlan(world, feet,

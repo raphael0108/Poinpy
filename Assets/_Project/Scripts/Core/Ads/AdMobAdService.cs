@@ -1,13 +1,10 @@
 #if POINPY_ADMOB
-// CHƯA biên dịch thử: file này chỉ được biên dịch sau khi import Google Mobile Ads Unity plugin và bật define POINPY_ADMOB.
-// Khi bật lần đầu, đối chiếu API với phiên bản plugin đã cài (tên sự kiện/overload có thể khác giữa các bản).
 using System;
 using GoogleMobileAds.Api;
 using UnityEngine;
 
 namespace Poinpy.Core
 {
-    /// <summary>Adapter AdMob (Rewarded + Interstitial). ID lấy từ <see cref="AdConfig"/>. Tải trước, tải lại sau mỗi lần dùng / lỗi.</summary>
     public sealed class AdMobAdService : IAdService
     {
         private static AdMobAdService instance;
@@ -26,7 +23,6 @@ namespace Poinpy.Core
         private AdMobAdService()
         {
             MobileAds.RaiseAdEventsOnUnityMainThread = true;
-            // TODO: hỏi đồng ý UMP/GDPR (ConsentInformation) TRƯỚC khi khởi tạo SDK ở EEA/UK.
             MobileAds.Initialize(_ =>
             {
                 initialized = true;
@@ -69,7 +65,7 @@ namespace Poinpy.Core
                 IsShowing = false;
                 ad.Destroy();
                 LoadRewarded();
-                if (earned) onRewarded?.Invoke(); else onFailed?.Invoke(); // đóng giữa chừng → không thưởng
+                if (earned) onRewarded?.Invoke(); else onFailed?.Invoke();
             };
             ad.OnAdFullScreenContentFailed += error =>
             {

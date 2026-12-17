@@ -1,6 +1,5 @@
 namespace Poinpy.Run
 {
-    /// <summary>Loại đối tượng sau khi SpawnResolver đã quyết (không còn Slot).</summary>
     public enum SpawnKind
     {
         PlayerStart = 0,
@@ -11,7 +10,6 @@ namespace Poinpy.Run
         Enemy = 5,
         StaticHazard = 6,
         MovingHazard = 7,
-        /// <summary>Vùng của Intro Stage; <see cref="LayoutSpawn.Tag"/> = zoneId.</summary>
         TutorialZone = 8,
     }
 }

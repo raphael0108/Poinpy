@@ -4,7 +4,6 @@ using UnityEngine;
 
 namespace Poinpy.UI
 {
-    /// <summary>Bảng kiểu theo độ hiếm + thời lượng animation Gacha, dùng chung Tủ đồ / Shop / Gacha / khung buff Hub.</summary>
     [CreateAssetMenu(menuName = "Poinpy/Rarity Theme", fileName = "RarityTheme")]
     public class RarityTheme : ScriptableObject
     {

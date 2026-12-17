@@ -6,7 +6,6 @@ using UnityEngine;
 
 namespace Poinpy.Tests
 {
-    /// <summary>Asset <c>UiSkin</c> đã dựng (menu Poinpy/Art/Build UI Skin) phải đủ sprite, có 9-slice, nút đủ 3 trạng thái.</summary>
     public class UiSkinAssetTests
     {
         private static readonly UiSkinSlot[] Sliced =

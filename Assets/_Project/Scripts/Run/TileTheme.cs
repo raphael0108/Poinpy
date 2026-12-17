@@ -4,10 +4,6 @@ using UnityEngine.Tilemaps;
 
 namespace Poinpy.Run
 {
-    /// <summary>
-    /// Bộ tile của một biome. Biome mới ban đầu dùng tile Khu Vườn + <see cref="tint"/> (đổi màu trước);
-    /// khi có tile riêng chỉ cần gán vào đây.
-    /// </summary>
     [Serializable]
     public class TileTheme
     {

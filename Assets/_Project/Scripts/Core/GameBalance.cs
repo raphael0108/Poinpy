@@ -4,11 +4,6 @@ using UnityEngine.Serialization;
 
 namespace Poinpy.Core
 {
-    /// <summary>
-    /// Mọi hằng số gameplay/kinh tế.
-    /// Giá trị khởi tạo dưới đây là giá trị "khởi đầu"; chỉnh trên asset
-    /// <c>Assets/_Project/Data/GameBalance.asset</c>, không hard-code ở nơi khác.
-    /// </summary>
     [CreateAssetMenu(menuName = "Poinpy/Game Balance", fileName = "GameBalance")]
     public class GameBalance : ScriptableObject
     {
@@ -349,7 +344,6 @@ namespace Poinpy.Core
             throw new ArgumentException($"GameBalance thiếu cấu hình ải {type}", nameof(type));
         }
 
-        /// <summary>Tổng lượt phóng tối đa cho skin độ hiếm <paramref name="rarity"/> (Legendary +1).</summary>
         public int MaxLaunchesFor(Rarity rarity) => maxLaunches + GetSkinBuff(rarity).extraLaunches;
 
         public SkinRarityBuff GetSkinBuff(Rarity rarity)

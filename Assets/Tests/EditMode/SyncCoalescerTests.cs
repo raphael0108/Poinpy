@@ -5,7 +5,6 @@ using UnityEngine.TestTools;
 
 namespace Poinpy.Tests
 {
-    /// <summary>Gộp lần đồng bộ IndexedDB: không gọi chồng, lỗi hiện ra Console.</summary>
     public class SyncCoalescerTests
     {
         private int started;

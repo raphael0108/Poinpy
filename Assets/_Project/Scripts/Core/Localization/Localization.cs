@@ -3,10 +3,6 @@ using UnityEngine;
 
 namespace Poinpy.Core
 {
-    /// <summary>
-    /// Truy cập chuỗi hiển thị theo ngôn ngữ (vi/en). Bảng nằm ở <c>Resources/Localization/strings.csv</c>
-    /// (Assets/_Project/Data/Resources/Localization). Thiếu chuỗi → thử tiếng Việt → trả về chính key.
-    /// </summary>
     public static class Localization
     {
         public const string ResourcePath = "Localization/strings";
@@ -26,7 +22,6 @@ namespace Poinpy.Core
             LanguageChanged?.Invoke();
         }
 
-        /// <summary>Nạp bảng từ nội dung CSV (test hoặc nguồn khác thay cho Resources).</summary>
         public static void Load(string csv) => table = LocalizationTable.Parse(csv);
 
         public static string Get(string key)

@@ -3,13 +3,9 @@ using UnityEngine.UI;
 
 namespace Poinpy.UI
 {
-    /// <summary>
-    /// Khung độ hiếm dùng chung (Hub, Tủ đồ, Shop, Gacha): viền màu + quầng sáng nhấp nháy theo <see cref="RarityStyle"/>.
-    /// Cấu trúc do builder dựng: Glow (sau cùng, nới ra ngoài) → Frame (viền) → Inner (nền, nội dung đặt vào đây).
-    /// </summary>
     public class RarityFrame : MonoBehaviour
     {
-        private const float GlowPaddingPerScale = 30f; // glowScale 1.55 → quầng nới ~16px mỗi cạnh
+        private const float GlowPaddingPerScale = 30f;
         private const float GlowAlphaFactor = 0.55f;
 
         [SerializeField] private Image frame;

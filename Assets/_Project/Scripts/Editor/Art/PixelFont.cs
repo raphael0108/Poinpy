@@ -3,7 +3,6 @@ using UnityEngine;
 
 namespace Poinpy.Editor.Art
 {
-    /// <summary>Font bitmap 3×5 (A–Z, 0–9, _ - .) để ghi tên file lên contact sheet, không cần font asset.</summary>
     public static class PixelFont
     {
         public const int GlyphWidth = 3;
@@ -27,12 +26,10 @@ namespace Poinpy.Editor.Art
             { '_', "000000000000111" }, { '-', "000000111000000" }, { '.', "000000000000010" },
         };
 
-        /// <summary>Số pixel ngang của 1 ký tự (kể cả khoảng cách) ở tỉ lệ <paramref name="scale"/>.</summary>
         public static int Advance(int scale) => (GlyphWidth + 1) * scale;
 
         public static int LineHeight(int scale) => (GlyphHeight + 1) * scale;
 
-        /// <summary>Vẽ chữ (in hoa) vào buffer, (x, yTop) là góc trên trái, gốc buffer ở dưới trái.</summary>
         public static void Draw(Color32[] pixels, int width, int height, string text, int x, int yTop, int scale, Color32 color)
         {
             foreach (var raw in text.ToUpperInvariant())

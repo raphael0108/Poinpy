@@ -3,7 +3,6 @@ using UnityEngine;
 
 namespace Poinpy.Editor.Audio
 {
-    /// <summary>Áp <see cref="AudioImportRules"/> cho mọi file âm thanh dưới Assets/_Project/Audio khi import.</summary>
     public class AudioImportPostprocessor : AssetPostprocessor
     {
         private const uint Version = 1;

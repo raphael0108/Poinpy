@@ -1,6 +1,5 @@
 namespace Poinpy.Run
 {
-    /// <summary>Một chunk đã được xếp vào ải: <see cref="OriginY"/> = y thế giới của đáy chunk.</summary>
     public class ChunkPlacement
     {
         public ChunkDefinition Chunk;

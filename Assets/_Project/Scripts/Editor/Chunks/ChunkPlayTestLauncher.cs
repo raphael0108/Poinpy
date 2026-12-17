@@ -7,10 +7,6 @@ using UnityEngine;
 
 namespace Poinpy.Editor.Chunks
 {
-    /// <summary>
-    /// <c>Poinpy/Chunk/Play Test</c>: lưu chunk đang vẽ vào SessionState (JSON, sống qua domain reload), mở scene Game và vào Play Mode;
-    /// <see cref="ChunkPlayTest.Provider"/> ghép ải thử có chunk lặp ngay đầu. Thoát Play Mode → tự mở lại scene vẽ chunk.
-    /// </summary>
     [InitializeOnLoad]
     public static class ChunkPlayTestLauncher
     {

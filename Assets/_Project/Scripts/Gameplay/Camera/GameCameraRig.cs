@@ -4,12 +4,7 @@ using UnityEngine;
 
 namespace Poinpy.Gameplay
 {
-    /// <summary>
-    /// Camera Solo: X cố định ở giữa màn chơi, chỉ theo player theo trục Y (vcam bám một target phụ có x cố định);
-    /// cỡ ortho tính từ bề rộng màn chơi + aspect (<see cref="CameraFraming"/>), cập nhật khi đổi kích thước màn hình.
-    /// Chỉ đi lên: giữ độ cao cao nhất đã đạt, reset khi hồi sinh/sang ải. Khi hồi sinh báo Cinemachine biết target vừa dịch chuyển (không lướt qua).
-    /// </summary>
-    [DefaultExecutionOrder(100)] // trước CinemachineBrain (200) để target phụ đã cập nhật trong frame
+    [DefaultExecutionOrder(100)]
     public class GameCameraRig : MonoBehaviour
     {
         [SerializeField] private CinemachineVirtualCamera vcam;
@@ -65,17 +60,14 @@ namespace Poinpy.Gameplay
             vcam.m_Lens.OrthographicSize = CameraFraming.OrthoSize(balance.levelWidth, balance.cameraWidthMargin, aspect);
         }
 
-        /// <summary>Tỉ lệ khung đang dùng để tính cỡ ortho (ép bằng <see cref="SetAspectOverride"/> hoặc theo màn hình).</summary>
         public float Aspect => aspectOverride ?? (Screen.height > 0 ? (float)Screen.width / Screen.height : 9f / 16f);
 
-        /// <summary>Test: ép tỉ lệ khung (vd. dọc 9:16 khi chạy batch với cửa sổ ngang). <c>null</c> = theo màn hình.</summary>
         public void SetAspectOverride(float? aspect)
         {
             aspectOverride = aspect;
             ApplySize();
         }
 
-        /// <summary>Đặt vị trí dọc của player trên màn (0..1); <c>null</c> = trả về giá trị mặc định của scene (ải Boss đặt thấp hơn để xa thân boss).</summary>
         public void SetPlayerScreenY(float? screenY)
         {
             if (vcam == null) return;
@@ -85,13 +77,12 @@ namespace Poinpy.Gameplay
             framing.m_ScreenY = screenY ?? defaultScreenY;
         }
 
-        /// <summary>Gọi sau khi dịch chuyển player (sang ải mới): camera nhảy tới ngay, không lướt.</summary>
         public void Warp() => OnRespawned();
 
         private void OnRespawned()
         {
             if (vcam == null || target == null) return;
-            highestY = target.position.y; // hồi sinh/sang ải: camera theo player ở vị trí mới, kể cả thấp hơn
+            highestY = target.position.y;
             SyncProxy();
             vcam.OnTargetObjectWarped(followProxy, followProxy.position - lastProxyPosition);
             lastProxyPosition = followProxy.position;

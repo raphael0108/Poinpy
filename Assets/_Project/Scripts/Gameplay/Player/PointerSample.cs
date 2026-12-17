@@ -4,7 +4,6 @@ namespace Poinpy.Gameplay
 {
     public enum PointerPhase { Began, Moved, Ended, Canceled }
 
-    /// <summary>Một mẫu con trỏ (ngón/chuột) – đầu ra của <see cref="IPointerSource"/>.</summary>
     public readonly struct PointerSample
     {
         public readonly int Id;

@@ -2,17 +2,14 @@ using System;
 
 namespace Poinpy.Run
 {
-    /// <summary>Một yêu cầu của luật hoàn thành: nhận <see cref="count"/> tín hiệu khớp.</summary>
     [Serializable]
     public struct TutorialRequirement
     {
         public TutorialSignalKind kind;
         public int count;
-        /// <summary>-1 = mọi zone.</summary>
         public int zoneId;
         public int minValue;
         public int maxValue;
-        /// <summary>Chết/đặt lại bước không xoá bộ đếm này (quả/coin đã ăn không hồi lại).</summary>
         public bool keepOnReset;
 
         public static TutorialRequirement Of(TutorialSignalKind kind, int count = 1, int zoneId = -1,

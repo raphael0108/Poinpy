@@ -3,7 +3,6 @@ using Poinpy.Core;
 
 namespace Poinpy.Tests
 {
-    /// <summary>Ánh xạ đường dẫn scene → SceneId (dùng cho Play From Boot).</summary>
     public class SceneLoaderPathTests
     {
         [TestCase("Assets/_Project/Scenes/Boot.unity", SceneId.Boot)]

@@ -2,7 +2,6 @@ using UnityEngine;
 
 namespace Poinpy.Run
 {
-    /// <summary>Danh sách biome theo thứ tự mở khoá: Khu Vườn → Băng Tuyết → Dung Nham.</summary>
     [CreateAssetMenu(menuName = "Poinpy/Biome Catalog", fileName = "BiomeCatalog")]
     public class BiomeCatalog : ScriptableObject
     {
@@ -12,7 +11,6 @@ namespace Poinpy.Run
 
         public int Count => biomes != null ? biomes.Length : 0;
 
-        /// <summary>Biome ở chỉ số <paramref name="index"/> (kẹp vào khoảng hợp lệ); null nếu catalog rỗng.</summary>
         public BiomeConfig Get(int index)
         {
             if (Count == 0) return null;

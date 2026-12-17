@@ -8,13 +8,9 @@ using UnityEngine.UI;
 
 namespace Poinpy.Tests
 {
-    /// <summary>
-    /// Tủ đồ / Shop: ô đủ to để bấm, lưới không tràn ngang, các khối trong ô và trong header không chồng nhau ở các tỉ lệ dọc
-    /// (cùng cách dựng canvas hiệu dụng như HubLayoutTests).
-    /// </summary>
     public class HubCollectionLayoutTests
     {
-        private const float MinTapSize = 200f; // px canvas (≈ 9 mm trên máy 6")
+        private const float MinTapSize = 200f;
 
         [TestCase("ShopScreen", 1080, 1920)]
         [TestCase("ShopScreen", 1080, 2340)]
@@ -31,7 +27,7 @@ namespace Poinpy.Tests
             {
                 var screen = Find(scene, screenName);
                 Assert.IsNotNull(screen, $"Hub.unity chưa có {screenName} – chạy Poinpy/Build/Hub Scene.");
-                screen.gameObject.SetActive(true); // layout chỉ tính cho object đang bật
+                screen.gameObject.SetActive(true);
                 Prepare(screen, screenWidth, screenHeight, out var canvasRt);
                 var bounds = canvasRt.rect;
                 var size = $"{screenWidth}x{screenHeight}";
@@ -64,7 +60,6 @@ namespace Poinpy.Tests
                     CheckCardContents(card, r, size);
                 }
 
-                // Số hàng quá viewport (Shop) thì phải cuộn được: nội dung cao hơn khung nhìn.
                 var grid = (RectTransform)FindChild(screen, "Grid");
                 var scroll = screen.GetComponentInChildren<ScrollRect>(true);
                 Assert.IsNotNull(scroll, "Thiếu ScrollRect.");
@@ -114,7 +109,7 @@ namespace Poinpy.Tests
             for (var i = 0; i < parts.Count; i++)
                 for (var j = i + 1; j < parts.Count; j++)
                 {
-                    if (parts[i] == "Price" && parts[j] == "Status") continue; // cùng một dải đáy, chỉ hiện một
+                    if (parts[i] == "Price" && parts[j] == "Status") continue;
                     Assert.IsFalse(rects[parts[i]].Overlaps(rects[parts[j]]), $"{card.name}: {parts[i]} chồng {parts[j]} ({size})");
                 }
         }
@@ -129,7 +124,6 @@ namespace Poinpy.Tests
             canvasRt.localScale = Vector3.one;
             canvasRt.position = Vector3.zero;
             Canvas.ForceUpdateCanvases();
-            // Từ ngoài vào trong để LayoutGroup/ContentSizeFitter lồng nhau ổn định.
             var groups = canvasRt.GetComponentsInChildren<LayoutGroup>(false);
             for (var pass = 0; pass < 2; pass++)
                 foreach (var layout in groups)

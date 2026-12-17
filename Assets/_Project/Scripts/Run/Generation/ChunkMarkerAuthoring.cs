@@ -2,10 +2,6 @@ using UnityEngine;
 
 namespace Poinpy.Run
 {
-    /// <summary>
-    /// Marker trong prefab chunk. Ô của marker = floor(localPosition) (đặt tâm object ở giữa ô). Với
-    /// <see cref="MarkerKind.MovingHazard"/>, <see cref="travel"/> là biên độ di chuyển (ô, mỗi phía).
-    /// </summary>
     public class ChunkMarkerAuthoring : MonoBehaviour
     {
         public MarkerKind kind = MarkerKind.Slot;

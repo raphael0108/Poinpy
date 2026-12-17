@@ -4,11 +4,6 @@ using UnityEngine;
 
 namespace Poinpy.UI
 {
-    /// <summary>
-    /// Cửa vào chuyển cảnh trong scene (giữa các ải, hồi sinh Tutorial): uỷ quyền cho <see cref="SceneTransition"/> để mọi nơi dùng CÙNG một kiểu wipe.
-    /// Thời lượng lấy từ <c>FeelConfig.wipeSeconds</c> (tham số giây của lời gọi cũ bị bỏ qua). Dùng thời gian thật.
-    /// Component giữ lại để scene cũ không phải dựng lại; lớp phủ đen cũ luôn trong suốt.
-    /// </summary>
     [RequireComponent(typeof(CanvasGroup))]
     public class ScreenFader : MonoBehaviour
     {

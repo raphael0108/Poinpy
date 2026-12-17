@@ -3,7 +3,6 @@ using Poinpy.Gameplay;
 
 namespace Poinpy.Tests
 {
-    /// <summary>Lượt phóng trên không.</summary>
     public class LaunchChargesTests
     {
         [Test]
@@ -64,7 +63,7 @@ namespace Poinpy.Tests
             Assert.AreEqual(1, c.Max);
             Assert.AreEqual(1, c.Remaining);
 
-            c.SetMax(3); // buff Legendary +1…
+            c.SetMax(3);
             Assert.AreEqual(1, c.Remaining, "không tự hồi khi tăng max");
             c.RefillAll();
             Assert.AreEqual(3, c.Remaining);

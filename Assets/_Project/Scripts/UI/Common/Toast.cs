@@ -5,7 +5,6 @@ using UnityEngine;
 
 namespace Poinpy.UI
 {
-    /// <summary>Thông báo nổi ngắn ("Sắp ra mắt", "Không đủ xu"): hiện rồi mờ dần, không chặn bấm.</summary>
     [RequireComponent(typeof(CanvasGroup))]
     public class Toast : MonoBehaviour
     {

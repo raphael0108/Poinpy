@@ -3,7 +3,6 @@ using UnityEngine;
 
 namespace Poinpy.Gameplay
 {
-    /// <summary>Màu hạt/chữ theo loại quả.</summary>
     public static class FruitColors
     {
         public static Color For(FruitType type)

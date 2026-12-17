@@ -3,7 +3,6 @@ using UnityEngine;
 
 namespace Poinpy.UI
 {
-    /// <summary>Ba trạng thái của một nút (Sprite Swap). Hover bỏ vì mobile.</summary>
     [Serializable]
     public struct UiButtonSprites
     {

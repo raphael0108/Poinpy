@@ -13,7 +13,6 @@ using UnityEngine.UI;
 
 namespace Poinpy.Tests.PlayMode
 {
-    /// <summary>Chơi run → dòng xếp hạng, "Kỷ lục mới!", thành tựu first_run/first_win mở + popup không chặn, nhận thưởng đúng một lần.</summary>
     public partial class RunSmokeTests
     {
         private string recordSnapshot;
@@ -27,7 +26,6 @@ namespace Poinpy.Tests.PlayMode
             recordSnapshot = null;
         }
 
-        /// <summary>Chụp save (khôi phục ở TearDown) rồi xoá phần xếp hạng/thống kê/thành tựu để run bắt đầu từ trạng thái sạch.</summary>
         private SaveSystem CleanRecordSave()
         {
             var save = SaveSystem.Instance;
@@ -56,7 +54,6 @@ namespace Poinpy.Tests.PlayMode
         {
             var save = CleanRecordSave();
             yield return EnterGameReady();
-            // Popup thành tựu của test trước (singleton qua scene) có thể còn trong hàng đợi và sẽ chiếm tiêu đề popup: chờ hiện xong rồi mới đo.
             var leftover = Object.FindObjectOfType<AchievementPopupLayer>();
             if (leftover != null)
                 yield return WaitUntil(() => !leftover.IsShowing && leftover.QueueCount == 0, "popup thành tựu của test trước không hết.");
@@ -91,7 +88,6 @@ namespace Poinpy.Tests.PlayMode
             Assert.IsTrue(AchievementTracker.IsUnlocked(save.Data, "first_run"), "Chơi xong 1 run → first_run.");
             Assert.IsFalse(AchievementTracker.IsUnlocked(save.Data, "first_win"));
 
-            // Popup "Đạt thành tựu!": hiện, không chặn chạm, không đè HUD (chỉ kiểm vị trí trên màn dọc).
             var popup = Object.FindObjectOfType<AchievementPopupLayer>();
             Assert.IsNotNull(popup, "Bootstrap phải tạo AchievementPopupLayer.");
             Assert.IsTrue(popup.IsShowing, "Thành tựu vừa mở phải hiện popup.");
@@ -114,7 +110,6 @@ namespace Poinpy.Tests.PlayMode
                 }
             }
 
-            // Nhận thưởng: đúng một lần.
             var coins = save.Data.coins;
             Assert.AreEqual(table.Find("first_run").Reward, AchievementService.Claim("first_run"));
             Assert.AreEqual(coins + table.Find("first_run").Reward, save.Data.coins);

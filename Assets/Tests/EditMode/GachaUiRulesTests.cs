@@ -6,7 +6,6 @@ using UnityEngine;
 
 namespace Poinpy.Tests
 {
-    /// <summary>Phần thuần của UI Gacha: thanh pity, tỷ lệ hiển thị, kích thước máy, frame lật thẻ.</summary>
     public class GachaUiRulesTests
     {
         [TestCase(0, 50, 0, 50, false)]
@@ -58,7 +57,6 @@ namespace Poinpy.Tests
         [Test]
         public void MachineSize_SameScaleForAllSprites_TallestFillsFrame()
         {
-            // Idle 122×147, Shake 154×153, Spin 156×153 trong khung cao 600: cùng một tỉ lệ → không nhảy kích thước.
             const float frame = 600f;
             var idle = GachaMachineView.SizeFor(new Vector2(122f, 147f), 153f, frame);
             var shake = GachaMachineView.SizeFor(new Vector2(154f, 153f), 153f, frame);
@@ -125,7 +123,7 @@ namespace Poinpy.Tests
         [TestCase(0f, 12f, 10, 0)]
         [TestCase(0.09f, 12f, 10, 1)]
         [TestCase(0.5f, 12f, 10, 6)]
-        [TestCase(5f, 12f, 10, 9)]   // kẹp frame cuối, không lặp vòng
+        [TestCase(5f, 12f, 10, 9)]
         [TestCase(-1f, 12f, 10, 0)]
         [TestCase(1f, 0f, 10, 0)]
         public void RevealFrameAt_ClampsToLastFrame(float time, float fps, int count, int expected) =>

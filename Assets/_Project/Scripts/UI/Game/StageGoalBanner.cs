@@ -4,11 +4,6 @@ using UnityEngine;
 
 namespace Poinpy.UI
 {
-    /// <summary>
-    /// Banner mục tiêu đầu ải: hiện giữa màn ngay khi ải lộ ra sau fade vào, giữ <c>stageGoalHoldSeconds</c> rồi mờ dần
-    /// (<c>stageGoalFadeSeconds</c>). Không chặn input (CanvasGroup không nhận raycast), nằm giữa màn nên không đè HUD.
-    /// Tắt được trong Cài đặt ("Hiện mục tiêu ải"). Luôn active (nghe event), ẩn bằng alpha. Dùng thời gian thật nên không bị ảnh hưởng bởi slow-mo/pause.
-    /// </summary>
     [RequireComponent(typeof(CanvasGroup))]
     public class StageGoalBanner : MonoBehaviour
     {
@@ -73,7 +68,7 @@ namespace Poinpy.UI
         {
             if (routine != null) StopCoroutine(routine);
             routine = null;
-            if (group != null) group.alpha = 0f; // luôn bật để còn nghe event; ẩn bằng alpha
+            if (group != null) group.alpha = 0f;
         }
 
         private IEnumerator Run()

@@ -2,7 +2,6 @@ using UnityEngine;
 
 namespace Poinpy.Gameplay
 {
-    /// <summary>Khối màu 1×1 đơn vị dựng từ texture trắng: vùng cảnh báo (Telegraph) và dải sóng của boss, không cần art riêng.</summary>
     public static class BossWarning
     {
         private static Sprite whiteSprite;
@@ -31,7 +30,6 @@ namespace Poinpy.Gameplay
             return sr;
         }
 
-        /// <summary>Nhấp nháy: alpha dao động giữa low..high, nhanh hơn khi <paramref name="progress"/> → 1.</summary>
         public static float BlinkAlpha(float time, float progress, float low, float high)
         {
             var speed = Mathf.Lerp(8f, 20f, Mathf.Clamp01(progress));

@@ -3,10 +3,6 @@ using UnityEngine;
 
 namespace Poinpy.Gameplay
 {
-    /// <summary>
-    /// Sóng dậm của King_Slime: dải ngang cao <c>height</c> quét từ boss sang phía bên kia ở <c>speed</c> u/s,
-    /// chạm người chơi = chết (<see cref="DeathCause.BossProjectile"/>). Tự huỷ khi qua <c>endX</c>.
-    /// </summary>
     public class BossShockwave : MonoBehaviour
     {
         private PlayerLife life;

@@ -13,19 +13,13 @@ using UnityEngine.Tilemaps;
 
 namespace Poinpy.Editor.Build
 {
-    /// <summary>
-    /// Menu <c>Poinpy/Build/Game Scene</c>: dựng <c>Game.unity</c> (ghi đè scene cũ) chỉ gồm hệ thống – camera, player, KillZone,
-    /// <see cref="StageBuilder"/>, <see cref="RunDirector"/>, UI. Màn chơi KHÔNG nằm trong scene: <see cref="RunDirector"/> sinh từng ải
-    /// bằng chunk lúc chạy. Sau khi dựng, builder sinh thử 4 loại ải Khu Vườn bằng <see cref="StageBuilder"/>
-    /// để kiểm tra (validator + tilemap + item), rồi xoá ải thử khỏi scene.
-    /// </summary>
     public static class GameSceneBuilder
     {
         internal static readonly Color SkyColor = new Color(0.62f, 0.85f, 0.98f);
 
         private const int WallLeftX = -6;
         private const int WallRightX = 5;
-        private const float CameraBoundsHalfWidth = StageFraming.HalfWidth; // RunDirector đặt lại theo từng ải
+        private const float CameraBoundsHalfWidth = StageFraming.HalfWidth;
         private const float InitialBoundsBottom = -6f;
         private const float InitialBoundsTop = 66f;
         private const float KillZoneY = -6f;
@@ -63,7 +57,6 @@ namespace Poinpy.Editor.Build
 
             AnimationGenerator.EnsureFolder(SceneLoader.ScenesFolder);
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            // NewScene(Single) dọn asset không còn tham chiếu (ScriptableObject đã nạp bị huỷ) → nạp lại sau khi tạo scene.
             balance = AssetDatabase.LoadAssetAtPath<GameBalance>(GameBalance.AssetPath);
             catalog = AssetDatabase.LoadAssetAtPath<BiomeCatalog>(BiomeCatalog.AssetPath);
             pool = AssetDatabase.LoadAssetAtPath<ChunkPool>(ChunkPool.AssetPath);
@@ -111,7 +104,6 @@ namespace Poinpy.Editor.Build
             return ok;
         }
 
-        /// <summary>Mọi field object-reference của RunDirector/GameFlowController/HudView/GameCameraRig phải được gán (không missing lúc chạy).</summary>
         private static bool ValidateReferencesAssigned()
         {
             var ok = true;
@@ -141,7 +133,6 @@ namespace Poinpy.Editor.Build
             return ok;
         }
 
-        /// <summary>Sinh thử 4 loại ải Khu Vườn bằng đúng pipeline runtime rồi dọn đi: validator, collider tilemap, item không chồng đất.</summary>
         private static bool ValidateGeneratedStages(StageBuilder builder, GameBalance balance, BiomeCatalog catalog, ChunkPool pool)
         {
             var ok = true;
@@ -184,7 +175,6 @@ namespace Poinpy.Editor.Build
             return false;
         }
 
-        /// <summary>Quả, coin, quái, checkpoint: collider không được chồng lên ô Ground/Wall; quả/coin phải là trigger tĩnh.</summary>
         private static bool ValidateItemsClearOfGround(Tilemap ground, Tilemap walls)
         {
             var ok = true;
@@ -220,7 +210,6 @@ namespace Poinpy.Editor.Build
             return ok;
         }
 
-        /// <summary>Collider player không trigger, đáy collider trùng đáy pixel đặc frame Idle.</summary>
         private static bool ValidatePlayerCollider(GameObject player)
         {
             var col = player.GetComponent<CapsuleCollider2D>();
@@ -242,7 +231,6 @@ namespace Poinpy.Editor.Build
             return true;
         }
 
-        /// <summary>Hình chữ nhật thế giới của collider tính từ offset/size (không phụ thuộc physics world lúc edit).</summary>
         private static Rect ColliderWorldRect(Collider2D col)
         {
             var t = col.transform;
@@ -260,7 +248,6 @@ namespace Poinpy.Editor.Build
             return new Rect(center - worldSize * 0.5f, worldSize);
         }
 
-        /// <summary>Ô đặc đầu tiên mà <paramref name="rect"/> (toạ độ thế giới) chạm; đổi sang toạ độ ô qua tilemap vì StageRoot bị dịch.</summary>
         private static Vector3Int? FirstSolidCellIn(Tilemap map, Rect rect)
         {
             const float eps = 0.001f;
@@ -283,7 +270,6 @@ namespace Poinpy.Editor.Build
             return count;
         }
 
-        /// <returns>false nếu có tilemap có ô nhưng CompositeCollider2D.shapeCount = 0 (đã log lỗi đỏ).</returns>
         private static bool ValidateTilemapColliders(IEnumerable<Tilemap> tilemaps)
         {
             var ok = true;
@@ -306,8 +292,6 @@ namespace Poinpy.Editor.Build
             }
             return ok;
         }
-
-        // ---------- Camera ----------
 
         internal static CinemachineVirtualCamera BuildVirtualCamera(Transform target, GameBalance balance,
             out CinemachineConfiner2D confiner, out PolygonCollider2D bounds)
@@ -342,8 +326,6 @@ namespace Poinpy.Editor.Build
             return vcam;
         }
 
-        // ---------- Đối tượng ----------
-
         internal static Transform BuildKillZone()
         {
             var go = new GameObject("KillZone") { layer = LayerSetup.LayerOf(LayerSetup.Hazard) };
@@ -354,8 +336,6 @@ namespace Poinpy.Editor.Build
             go.AddComponent<KillZone>();
             return go.transform;
         }
-
-        // ---------- Hệ thống ----------
 
         private static StageBuilder BuildSystems(GameObject player, Camera cam, CinemachineVirtualCamera vcam, CinemachineConfiner2D confiner,
             PolygonCollider2D bounds, Transform killZone, BiomeCatalog catalog, ChunkPool pool)
@@ -404,7 +384,6 @@ namespace Poinpy.Editor.Build
             EditorSerialized.Set(fall, "life", player.GetComponent<PlayerLife>());
             EditorSerialized.Set(fall, "director", director);
             EditorSerialized.Set(fall, "viewCamera", cam);
-            // fader do GameUiBuilder gán (Canvas được dựng sau).
             return builder;
         }
     }

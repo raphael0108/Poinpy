@@ -9,10 +9,6 @@ using static Poinpy.Run.TutorialChunkLibrary;
 
 namespace Poinpy.Tests
 {
-    /// <summary>
-    /// Intro Stage: chunk hợp lệ, layout qua validator, đủ zone cho mọi bước, và mỗi đoạn leo được
-    /// (mô phỏng đạn đạo bằng <see cref="TutorialLaunchPlanner"/> – cùng thuật toán bot PlayMode dùng).
-    /// </summary>
     public class TutorialStageLayoutTests
     {
         private GameBalance balance;
@@ -109,8 +105,6 @@ namespace Poinpy.Tests
             Assert.AreEqual(1, layout.Spawns.Count(s => s.Kind == SpawnKind.Enemy && s.Tag == 1), "Slime là prefab quái số 0 của biome");
         }
 
-        // ---------- Leo được từng đoạn ----------
-
         private bool SingleLaunch(Vector2 from, Platform to, float x0, float x1, Func<PlannerOutcome, bool> extra = null)
         {
             var surface = SurfaceOf(to);
@@ -180,7 +174,6 @@ namespace Poinpy.Tests
         [Test]
         public void ZoneCoversTheLandingArea()
         {
-            // Zone đích của mỗi bước nằm trọn trong bục của nó (hộp hợp lệ: không tràn sang bục khác).
             var pairs = new[] { (ZoneLaunch, Z2), (ZoneCharges, Z3), (ZoneWall, Z4), (ZoneDive, Z5), (ZoneFruit, Z6), (ZoneCombo, Z7), (ZoneStomp, Z8), (ZoneHazard, Z9) };
             foreach (var (id, p) in pairs)
             {
@@ -191,7 +184,6 @@ namespace Poinpy.Tests
             }
         }
 
-        /// <summary>Phóng lần 1 (tại sàn) rồi lần 2 tại đỉnh quỹ đạo để đáp vào [x0, x1] của <paramref name="to"/>.</summary>
         private bool TwoLaunches(Vector2 from, Platform to, float x0, float x1, Func<PlannerOutcome, bool> extra)
         {
             var surface = SurfaceOf(to);

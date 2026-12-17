@@ -10,7 +10,6 @@ using UnityEngine.Audio;
 
 namespace Poinpy.Tests
 {
-    /// <summary>Bộ tổng hợp placeholder, quy tắc import, và asset do menu Poinpy/Audio/Build All Audio dựng.</summary>
     public class AudioAssetTests
     {
         [Test]
@@ -110,8 +109,6 @@ namespace Poinpy.Tests
                 Assert.GreaterOrEqual(d.MaxVoices, 1, id.ToString());
             }
         }
-
-        // ---------- Asset đã dựng (Poinpy/Audio/Build All Audio) ----------
 
         [Test]
         public void AudioLibraryAsset_HasEveryIdWithAClip()

@@ -5,15 +5,8 @@ using UnityEngine;
 
 namespace Poinpy.Meta
 {
-    /// <summary>
-    /// Logic thành tựu thuần (không Unity-object, không Commit – chạy trong <c>SaveSystem.Transact</c>): tính tiến độ,
-    /// mở khoá (giữ vĩnh viễn trong save) và nhận thưởng xu đúng một lần.
-    /// Tiến độ = bộ đếm trong save + bản "chờ" của run đang chơi (<c>pending</c>, chưa ghi vào save).
-    /// </summary>
     public static class AchievementTracker
     {
-        /// <param name="pending">Bộ đếm của run đang chơi chưa ghi vào save (null = không có).</param>
-        /// <param name="isLegendary">Skin id → là Legendary? (null = không đếm Legendary).</param>
         public static int Value(AchievementStat stat, SaveData data, PlayerStats pending, Func<string, bool> isLegendary)
         {
             var s = data.stats ?? new PlayerStats();
@@ -41,7 +34,6 @@ namespace Poinpy.Meta
             }
         }
 
-        /// <summary>Tiến độ hiển thị, kẹp 0..ngưỡng.</summary>
         public static int Progress(AchievementDef def, SaveData data, PlayerStats pending, Func<string, bool> isLegendary) =>
             Math.Min(def.Threshold, Value(def.Stat, data, pending, isLegendary));
 
@@ -51,7 +43,6 @@ namespace Poinpy.Meta
 
         public static bool CanClaim(SaveData data, string id) => IsUnlocked(data, id) && !IsClaimed(data, id);
 
-        /// <summary>Thành tựu vừa đủ ngưỡng nhưng chưa được ghi "đã đạt" (không sửa save).</summary>
         public static List<AchievementDef> Reached(SaveData data, PlayerStats pending, AchievementTable table, Func<string, bool> isLegendary)
         {
             var result = new List<AchievementDef>();
@@ -60,7 +51,6 @@ namespace Poinpy.Meta
             return result;
         }
 
-        /// <summary>Ghi "đã đạt" cho mọi thành tựu đủ ngưỡng; trả danh sách vừa mở (để hiện popup). Không đổi coin.</summary>
         public static List<AchievementDef> Unlock(SaveData data, PlayerStats pending, AchievementTable table, Func<string, bool> isLegendary)
         {
             var reached = Reached(data, pending, table, isLegendary);
@@ -69,7 +59,6 @@ namespace Poinpy.Meta
             return reached;
         }
 
-        /// <summary>Nhận thưởng: đã đạt + chưa nhận → cộng xu, ghi đã nhận. Nhận lần hai / chưa đạt / id lạ → false, save không đổi.</summary>
         public static bool TryClaim(SaveData data, AchievementTable table, string id, out int reward)
         {
             reward = 0;
@@ -82,7 +71,6 @@ namespace Poinpy.Meta
             return true;
         }
 
-        /// <summary>Số thành tựu đã đạt mà chưa nhận thưởng (chấm đỏ ở Hub).</summary>
         public static int ClaimableCount(SaveData data, AchievementTable table)
         {
             var count = 0;

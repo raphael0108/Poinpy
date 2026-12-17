@@ -5,11 +5,8 @@ using UnityEngine;
 
 namespace Poinpy.Tests
 {
-    /// <summary>Logic thuần của juice: ưu tiên timeScale, hit-stop, chuỗi dẫm, squash, rung, mật độ hạt, đường bay coin.</summary>
     public class FeelLogicTests
     {
-        // ---------- TimeScale ----------
-
         [TestCase(true, true, 0.1f, 0.3f, 0f, Description = "Tạm dừng thắng hit-stop")]
         [TestCase(true, false, 0.1f, 0.3f, 0f, Description = "Tạm dừng thắng slow-mo")]
         [TestCase(false, true, 0.1f, 0.3f, 0.1f, Description = "Hit-stop thắng slow-mo ngắm")]
@@ -30,20 +27,18 @@ namespace Poinpy.Tests
             Assert.IsTrue(timer.IsActive(10.05d));
             Assert.IsFalse(timer.IsActive(10.13d));
 
-            timer.Begin(10.05d, 0.06f); // ngắn hơn phần còn lại → không rút ngắn
+            timer.Begin(10.05d, 0.06f);
             Assert.IsTrue(timer.IsActive(10.11d));
-            timer.Begin(10.1d, 0.1f); // dài hơn → kéo dài
+            timer.Begin(10.1d, 0.1f);
             Assert.IsTrue(timer.IsActive(10.19d));
             Assert.IsFalse(timer.IsActive(10.21d));
 
-            timer.Begin(20d, 0f); // 0 giây: bỏ qua
+            timer.Begin(20d, 0f);
             Assert.IsFalse(timer.IsActive(20d));
             timer.Begin(30d, 1f);
             timer.Clear();
             Assert.IsFalse(timer.IsActive(30.1d));
         }
-
-        // ---------- Chuỗi dẫm ----------
 
         [Test]
         public void StompChain_OnlyFirstStompBeforeLandingGetsHitStop()
@@ -52,11 +47,9 @@ namespace Poinpy.Tests
             Assert.IsTrue(chain.RegisterStomp(), "Lần dẫm đầu được hit-stop.");
             Assert.IsFalse(chain.RegisterStomp(), "Dẫm tiếp trên không (combo) không hit-stop.");
             Assert.IsFalse(chain.RegisterStomp());
-            chain.Reset(); // chạm đất
+            chain.Reset();
             Assert.IsTrue(chain.RegisterStomp(), "Chuỗi mới sau khi chạm đất.");
         }
-
-        // ---------- Squash & stretch ----------
 
         [Test]
         public void SquashMath_ZeroIsIdentity_PositiveSquashes_NegativeStretches()
@@ -105,7 +98,7 @@ namespace Poinpy.Tests
             for (var i = 0; i < 120; i++)
             {
                 spring.Step(1f / 60f, 0f, 22f, 0.45f);
-                if (spring.Value < -0.001f) crossed = true; // bật qua dạng kéo dài (đáp: bẹp rồi bật lại)
+                if (spring.Value < -0.001f) crossed = true;
             }
             Assert.IsTrue(crossed, "Phải vượt qua 0 (bật lại).");
             Assert.AreEqual(0f, spring.Value, 0.005f, "Sau 2s phải lắng về 0.");
@@ -135,10 +128,10 @@ namespace Poinpy.Tests
         public void FallSpeedTracker_KeepsPeakOfRecentSteps_IgnoresUpward_AndForgets()
         {
             var tracker = new FallSpeedTracker();
-            tracker.Record(5f); // đi lên: không tính
+            tracker.Record(5f);
             Assert.AreEqual(0f, tracker.Peak);
             tracker.Record(-18f);
-            tracker.Record(-0.1f); // sau va chạm vận tốc ~0 nhưng đỉnh vẫn nhớ
+            tracker.Record(-0.1f);
             Assert.AreEqual(18f, tracker.Peak, 0.0001f);
             for (var i = 0; i < 4; i++) tracker.Record(0f);
             Assert.AreEqual(0f, tracker.Peak, 0.0001f);
@@ -146,8 +139,6 @@ namespace Poinpy.Tests
             tracker.Clear();
             Assert.AreEqual(0f, tracker.Peak);
         }
-
-        // ---------- Rung ----------
 
         [Test]
         public void ShakeTrauma_AddsClamped_DecaysToZero_AndZeroOffsetWhenCalm()
@@ -157,7 +148,7 @@ namespace Poinpy.Tests
             shake.Add(0.7f);
             shake.Add(0.7f);
             Assert.AreEqual(1f, shake.Trauma, 0.0001f, "Kẹp ở 1.");
-            shake.Add(-5f); // âm bị bỏ qua
+            shake.Add(-5f);
             Assert.AreEqual(1f, shake.Trauma, 0.0001f);
             shake.Decay(0.25f, 2f);
             Assert.AreEqual(0.5f, shake.Trauma, 0.0001f);
@@ -183,8 +174,6 @@ namespace Poinpy.Tests
             Assert.IsTrue(moved);
         }
 
-        // ---------- Hạt ----------
-
         [Test]
         public void VfxQuality_LowDisablesExtras_CountScalesLowMediumHigh()
         {
@@ -206,8 +195,6 @@ namespace Poinpy.Tests
                 Assert.IsTrue(seen.Add(FruitColors.For(type)), $"Màu {type} trùng loại khác.");
         }
 
-        // ---------- Coin bay ----------
-
         [Test]
         public void CoinFlyMath_BezierHitsEndpoints_AndControlBendsUpward()
         {
@@ -222,8 +209,6 @@ namespace Poinpy.Tests
             Assert.AreEqual(Vector2.zero, CoinFlyMath.Control(Vector2.zero, Vector2.zero, 0.25f));
             Assert.AreEqual(0.25f, CoinFlyMath.EaseIn(0.5f), 0.0001f);
         }
-
-        // ---------- Số liệu ----------
 
         [Test]
         public void FeelConfig_Defaults_MatchApprovedValues()

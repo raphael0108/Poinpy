@@ -7,11 +7,6 @@ using UnityEngine;
 
 namespace Poinpy.Editor.Art
 {
-    /// <summary>
-    /// Quy tắc nhận diện quái: trong cùng một biome, hoa/cây trang trí (lớp parallax, đúng như người chơi thấy: palette swap + giảm bão hoà/sáng + tint lớp)
-    /// KHÔNG được (a) dùng chung sprite với quái, (b) có màu chủ đạo trùng quái nào (<see cref="ColorDominance"/>).
-    /// Menu <c>Poinpy/Art/Validate Decor vs Enemies</c> in bảng màu chủ đạo từng biome; test <c>DecorEnemyRulesTests</c> gọi <see cref="Check"/>.
-    /// </summary>
     public static class DecorEnemyValidator
     {
         public readonly struct Entry
@@ -45,7 +40,6 @@ namespace Poinpy.Editor.Art
             if (problems.Count > 0) Debug.LogError("[DecorEnemyValidator] Vi phạm:\n" + string.Join("\n", problems));
         }
 
-        /// <summary>Danh sách vi phạm của một biome (rỗng = đạt); <paramref name="report"/> = bảng màu chủ đạo để xem.</summary>
         public static List<string> Check(BiomeConfig biome, out List<string> report)
         {
             var enemies = EnemyEntries(biome);
@@ -121,7 +115,6 @@ namespace Poinpy.Editor.Art
             return $"hue {h * 360f,3:0}°  sat {s:0.00}  val {v:0.00}";
         }
 
-        /// <summary>Pixel của sprite (đọc PNG gốc, không cần Read/Write): vùng rect của sprite, hàng 0 ở dưới.</summary>
         public static Color32[] ReadSprite(Sprite sprite)
         {
             var path = AssetDatabase.GetAssetPath(sprite);

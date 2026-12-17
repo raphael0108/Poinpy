@@ -5,17 +5,10 @@ using Poinpy.Core;
 
 namespace Poinpy.Meta
 {
-    /// <summary>
-    /// Bảng xếp hạng cục bộ: top <see cref="MaxEntries"/> run theo TỔNG điểm run. Thuần, không Commit – chạy trong
-    /// <c>SaveSystem.Transact</c>. Hoà điểm: run mới đứng SAU run cũ cùng điểm (và rớt khỏi bảng nếu bảng đã đầy toàn điểm ≥ nó).
-    /// Điểm ≤ 0 không ghi (thoát ngay khi vừa vào run). Tutorial/Lesson không bao giờ gọi (chỉ <c>GameFlowController</c> ở scene Game).
-    /// </summary>
     public static class LocalLeaderboard
     {
         public const int MaxEntries = 10;
 
-        /// <summary>Chèn <paramref name="entry"/>; trả vị trí (0 = hạng nhất) hoặc −1 nếu không vào top.</summary>
-        /// <param name="newRecord">Điểm cao hơn mọi run đã lưu (bảng trống: điểm &gt; 0 là kỷ lục).</param>
         public static int Submit(List<LeaderboardEntry> board, LeaderboardEntry entry, out bool newRecord)
         {
             newRecord = false;
@@ -34,14 +27,12 @@ namespace Poinpy.Meta
             return index;
         }
 
-        /// <summary>Id chưa trùng trong bảng (ticks tăng dần nếu trùng) – dùng làm khoá highlight.</summary>
         public static long UniqueTicks(IReadOnlyList<LeaderboardEntry> board, long ticks)
         {
             while (board.Any(e => e.dateTicks == ticks)) ticks++;
             return ticks;
         }
 
-        /// <summary>Vá save: bỏ dòng hỏng, sắp giảm dần (ổn định), cắt 10. Trả true nếu có đổi.</summary>
         public static bool Repair(SaveData data)
         {
             if (data.leaderboard == null)

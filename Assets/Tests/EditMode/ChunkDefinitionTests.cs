@@ -5,7 +5,6 @@ using UnityEngine;
 
 namespace Poinpy.Tests
 {
-    /// <summary>Chunk dữ liệu: mặt đáp, khoảng trống trên/dưới và kiểm tra chunk vẽ tay.</summary>
     public class ChunkDefinitionTests
     {
         private ChunkFactory factory;
@@ -30,7 +29,6 @@ namespace Poinpy.Tests
         public void StackedCells_OnlyTopCellCountsAsSurface()
         {
             var chunk = factory.Start();
-            // sàn dày 3 ô (y 0..2): chỉ đỉnh y=3 là mặt đáp, ô fill bên dưới thì không.
             Assert.AreEqual(3, chunk.LowestSurfaceTop);
             Assert.AreEqual(7, chunk.HighestSurfaceTop);
         }
@@ -75,7 +73,7 @@ namespace Poinpy.Tests
         {
             var chunk = factory.Normal("N");
             chunk.cells.Add(new ChunkCell(7, 2, TileKind.Platform));
-            chunk.cells.Add(new ChunkCell(0, 8, TileKind.Platform)); // y = height
+            chunk.cells.Add(new ChunkCell(0, 8, TileKind.Platform));
             Assert.AreEqual(2, chunk.Validate(ChunkFactory.MinX, ChunkFactory.MaxX).Count(e => e.Contains("ngoài lòng màn")));
         }
 
@@ -91,11 +89,11 @@ namespace Poinpy.Tests
         public void Validate_MarkerInsideSolidOrWithoutSupport_Error()
         {
             var inside = factory.Normal("Inside");
-            ChunkFactory.Marker(inside, MarkerKind.Fruit, -4, 1, MarkerAnchor.Air); // ô (−4,1) là platform
+            ChunkFactory.Marker(inside, MarkerKind.Fruit, -4, 1, MarkerAnchor.Air);
             Assert.That(inside.Validate(ChunkFactory.MinX, ChunkFactory.MaxX), Has.Some.Contains("trong ô đặc"));
 
             var floating = factory.Normal("Floating");
-            ChunkFactory.Marker(floating, MarkerKind.Enemy, 3, 3); // dưới (3,2) trống
+            ChunkFactory.Marker(floating, MarkerKind.Enemy, 3, 3);
             Assert.That(floating.Validate(ChunkFactory.MinX, ChunkFactory.MaxX), Has.Some.Contains("mặt đáp"));
         }
 
@@ -119,7 +117,7 @@ namespace Poinpy.Tests
             Assert.That(noTravel.Validate(ChunkFactory.MinX, ChunkFactory.MaxX), Has.Some.Contains("travel"));
 
             var blocked = factory.Normal("Blocked");
-            ChunkFactory.Marker(blocked, MarkerKind.MovingHazard, 0, 5, MarkerAnchor.Air, new Vector2Int(2, 0)); // y=5 có platform x 0..4
+            ChunkFactory.Marker(blocked, MarkerKind.MovingHazard, 0, 5, MarkerAnchor.Air, new Vector2Int(2, 0));
             Assert.That(blocked.Validate(ChunkFactory.MinX, ChunkFactory.MaxX), Has.Some.Contains("bị chặn"));
         }
     }

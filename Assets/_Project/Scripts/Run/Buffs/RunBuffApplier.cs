@@ -4,10 +4,6 @@ using Poinpy.Meta;
 
 namespace Poinpy.Run
 {
-    /// <summary>
-    /// Áp buff roguelike của run vào player đầu mỗi ải (và ngay khi chọn): độ cao phóng, số lượt tối đa, nam châm.
-    /// Độ lớn lấy từ <see cref="RunBuffs"/> (= GameBalance). Mạng dự phòng/coin xử lý ở GameFlowController/RunSettlement.
-    /// </summary>
     public sealed class RunBuffApplier
     {
         private readonly PlayerLauncher launcher;

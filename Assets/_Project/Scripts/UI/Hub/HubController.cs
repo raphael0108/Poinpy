@@ -4,10 +4,6 @@ using UnityEngine.UI;
 
 namespace Poinpy.UI
 {
-    /// <summary>
-    /// Router của scene Hub: <see cref="HubScreen.Home"/> | Gacha | Shop | Wardrobe | Tutorial (một màn một lúc, bottom bar chỉ ở Home).
-    /// Back/Esc đóng lớp trên cùng trước (xác nhận → cài đặt → chọn chế độ) rồi mới về Home.
-    /// </summary>
     public class HubController : MonoBehaviour
     {
         [Header("Khung chung")]
@@ -45,7 +41,6 @@ namespace Poinpy.UI
         public HubScreen CurrentScreen { get; private set; } = HubScreen.Home;
         public ConfirmPopup Confirm => confirmPopup;
         public HubTopBar TopBar => topBar;
-        /// <summary>Khoá Back/Esc/đổi màn (Gacha đang chạy hoạt cảnh): HandleBack không làm gì.</summary>
         public bool BackLocked { get; set; }
         public Toast Toast => toast;
         public bool IsModePopupOpen => modePopup.IsOpen;
@@ -63,7 +58,6 @@ namespace Poinpy.UI
             if (SaveSystem.Instance != null) SaveSystem.Instance.Changed -= RefreshRankingDot;
         }
 
-        /// <summary>Chấm đỏ ở ô Xếp hạng: còn thành tựu đã đạt chưa nhận thưởng.</summary>
         private void RefreshRankingDot()
         {
             if (rankingDot == null) return;
@@ -81,7 +75,7 @@ namespace Poinpy.UI
             playButton.onClick.AddListener(modePopup.Open);
             modeCloseButton.onClick.AddListener(modePopup.Close);
             soloButton.onClick.AddListener(StartSolo);
-            coopButton.interactable = false; // "Sắp ra mắt" – Co-op chưa làm
+            coopButton.interactable = false;
             topBar.SettingsButton.onClick.AddListener(settingsPopup.Open);
             settingsCloseButton.onClick.AddListener(settingsPopup.Close);
             replayTutorialButton.onClick.AddListener(OpenTutorialHub);
@@ -93,7 +87,7 @@ namespace Poinpy.UI
             if (rateTablePopup != null) rateTablePopup.Close();
             toast.gameObject.SetActive(false);
             Show(HubScreen.Home);
-            if (HubLaunchIntent.ConsumeTutorialHub()) Show(HubScreen.Tutorial); // quay về từ bài luyện tập
+            if (HubLaunchIntent.ConsumeTutorialHub()) Show(HubScreen.Tutorial);
         }
 
         private void OpenTutorialHub()
@@ -122,10 +116,9 @@ namespace Poinpy.UI
             if (previewRoot != null) previewRoot.SetActive(home);
         }
 
-        /// <summary>Back/Esc: đóng lớp trên cùng; không còn lớp nào thì từ màn con về Home. Trả về true nếu đã làm gì đó.</summary>
         public bool HandleBack()
         {
-            if (BackLocked) return true; // đang chạy hoạt cảnh Gacha
+            if (BackLocked) return true;
             if (confirmPopup.IsOpen) { confirmPopup.Close(); return true; }
             if (rateTablePopup != null && rateTablePopup.IsOpen) { rateTablePopup.Close(); return true; }
             if (settingsPopup.IsOpen) { settingsPopup.Close(); return true; }
@@ -136,8 +129,8 @@ namespace Poinpy.UI
 
         private void StartSolo()
         {
-            soloButton.interactable = false; // chặn bấm đúp khi đang load
-            Run.RunLauncher.Begin(Bootstrap.Balance); // chọn biome kế tiếp, ghi lastBiomeIndex
+            soloButton.interactable = false;
+            Run.RunLauncher.Begin(Bootstrap.Balance);
             if (!SceneLoader.Load(SceneId.Game))
             {
                 Run.RunLauncher.Clear();

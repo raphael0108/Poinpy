@@ -3,7 +3,6 @@ using Poinpy.Core;
 
 namespace Poinpy.Run
 {
-    /// <summary>Số hiển thị trong mô tả buff ({0} của strings.csv), lấy từ <see cref="BuffRules"/> (= GameBalance) để không lệch số thật.</summary>
     public static class BuffText
     {
         public static string Value(BuffEffect effect, BuffRules rules)

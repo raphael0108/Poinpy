@@ -3,7 +3,6 @@ using System.IO;
 
 namespace Poinpy.Editor.Art
 {
-    /// <summary>Đường dẫn cố định của pipeline art.</summary>
     public static class ArtPaths
     {
         public const string ArtRoot = "Assets/Art/Poinpy";
@@ -17,11 +16,8 @@ namespace Poinpy.Editor.Art
         public const string SpriteRolesCsv = ManifestDir + "/sprite_roles.csv";
         public const string ImportRulesCsv = "Assets/_Project/Scripts/Editor/Art/ArtImportRules.csv";
         public const string AnimationsRoot = "Assets/_Project/Animations";
-        /// <summary>Ngoài Assets/ → Unity không import; .gitignore bỏ qua.</summary>
         public const string ContactSheetDir = "ContactSheets~";
-        /// <summary>Contact sheet cần người dùng duyệt (được commit, khác <see cref="ContactSheetDir"/> là thư mục tạm).</summary>
         public const string DocsContactSheetDir = "docs/contact_sheets";
-        /// <summary>Bản gốc PNG boss trước khi dọn viền – ngoài Assets/ nên Unity không import.</summary>
         public const string BossBackupDir = "ArtSource~/BossOriginal";
 
         public static string Normalize(string path) => path.Replace('\\', '/');
@@ -29,7 +25,6 @@ namespace Poinpy.Editor.Art
         public static bool IsUnderArtRoot(string assetPath) =>
             Normalize(assetPath).StartsWith(ArtRoot + "/", StringComparison.OrdinalIgnoreCase);
 
-        /// <summary>Đường dẫn tính từ Assets/Art/Poinpy, ví dụ "Enemies/Slime/Frames/x.png".</summary>
         public static string RelativeToArtRoot(string assetPath)
         {
             var p = Normalize(assetPath);

@@ -7,32 +7,22 @@ using UnityEngine.UI;
 
 namespace Poinpy.UI
 {
-    /// <summary>
-    /// Popup "Đạt thành tựu!" nhỏ: trượt từ trên xuống rồi lên lại, hàng đợi (mỗi lần một cái), KHÔNG chặn chơi
-    /// (không raycast), chạy theo thời gian thật (vẫn hiện khi game dừng/hit-stop). Tự dựng Canvas Overlay lúc chạy trên GameObject Bootstrap
-    /// (sống qua mọi scene) nên dùng được ở Game lẫn Hub mà không phải dựng scene. Đặt dưới cụm HUD (xu/điểm/nhãn ải/đồng hồ/combo)
-    /// nên không đè HUD; sort dưới hiệu ứng toàn màn hình + chuyển cảnh.
-    /// </summary>
     public class AchievementPopupLayer : MonoBehaviour
     {
         public const int SortingOrder = 880;
-        /// <summary>Khoảng từ mép trên (trong vùng an toàn) tới đỉnh popup, canvas 1080×1920: dưới ô Combo của HUD (≈ 480px).</summary>
         public const float TopOffset = 520f;
         public static readonly Vector2 Size = new Vector2(760f, 124f);
 
         private const float SlideSeconds = 0.28f;
         private const float HoldSeconds = 2.4f;
-        /// <summary>Quãng trượt nhỏ + mờ dần: khi đang trượt vào popup còn trong suốt nên không "đè" ô Combo ngay phía trên.</summary>
         private const float HiddenRise = 30f;
 
         private static readonly Color Gold = new Color(1f, 0.85f, 0.3f, 1f);
 
         private static int holds;
 
-        /// <summary>Có bảng toàn màn (vd. thắng run) đang mở: popup nằm chờ trong hàng đợi, không hiện đè lên bảng.</summary>
         public static bool IsHeld => holds > 0;
 
-        /// <summary>Bảng mở → giữ popup trong hàng đợi. Mỗi lần gọi phải có một <see cref="Release"/> tương ứng.</summary>
         public static void Hold() => holds++;
 
         public static void Release() => holds = Mathf.Max(0, holds - 1);
@@ -48,7 +38,7 @@ namespace Poinpy.UI
         private Canvas canvas;
         private AchievementDef current;
         private float timer;
-        private int phase; // 0 rảnh, 1 trượt vào, 2 giữ, 3 trượt ra
+        private int phase;
 
         public bool IsShowing => phase != 0;
         public int QueueCount => queue.Count;
@@ -150,7 +140,6 @@ namespace Poinpy.UI
         {
             if (IsHeld)
             {
-                // Bảng vừa mở: trả popup đang hiện về đầu hàng đợi (hiện lại sau khi đóng bảng).
                 if (phase != 0)
                 {
                     if (current != null)
@@ -189,12 +178,11 @@ namespace Poinpy.UI
             }
         }
 
-        /// <summary>t = 0 ẩn phía trên màn, 1 = đúng vị trí (ease-out).</summary>
         private void Place(float t)
         {
             var eased = 1f - (1f - t) * (1f - t);
             var scale = canvas != null && canvas.scaleFactor > 0f ? canvas.scaleFactor : 1f;
-            var inset = (Screen.height - Screen.safeArea.yMax) / scale; // tai thỏ (canvas units)
+            var inset = (Screen.height - Screen.safeArea.yMax) / scale;
             var y = -(TopOffset + inset) + (1f - eased) * HiddenRise;
             panel.anchoredPosition = new Vector2(0f, y);
             group.alpha = Mathf.Clamp01(eased * 1.5f);

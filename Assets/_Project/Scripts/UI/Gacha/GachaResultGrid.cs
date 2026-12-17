@@ -7,10 +7,6 @@ using UnityEngine;
 
 namespace Poinpy.UI
 {
-    /// <summary>
-    /// Lưới kết quả x10 (2 cột × 5 hàng): 10 <see cref="GachaGridCell"/> + dòng chân (gợi ý "Chạm để lật" → tổng kết).
-    /// Thứ tự lật = thứ tự lượt, riêng Legendary dồn xuống cuối. Logic thứ tự/skin tốt nhất là hàm tĩnh thuần (có test).
-    /// </summary>
     public class GachaResultGrid : MonoBehaviour
     {
         public const int CellCount = 10;
@@ -32,7 +28,6 @@ namespace Poinpy.UI
             }
         }
 
-        /// <summary>Thứ tự lật: các lượt không phải Legendary theo thứ tự quay, rồi các lượt Legendary theo thứ tự quay.</summary>
         public static int[] FlipOrder(IReadOnlyList<GachaPull> pulls)
         {
             var order = new List<int>(pulls.Count);
@@ -43,7 +38,6 @@ namespace Poinpy.UI
             return order.ToArray();
         }
 
-        /// <summary>Chỉ số lượt của skin MỚI có độ hiếm cao nhất (hoà → lượt sớm hơn); -1 nếu không có skin mới. Dùng cho "Trang bị ngay".</summary>
         public static int BestNewIndex(IReadOnlyList<GachaPull> pulls)
         {
             var best = -1;
@@ -63,7 +57,6 @@ namespace Poinpy.UI
             return n;
         }
 
-        /// <summary>Gán 10 kết quả vào 10 ô (thẻ úp, ẩn cho tới <see cref="PopIn"/>). Số lượt ít hơn 10 → ẩn ô thừa.</summary>
         public void Show(GachaReport report, RarityTheme theme)
         {
             gameObject.SetActive(true);
@@ -92,7 +85,6 @@ namespace Poinpy.UI
             for (var i = 0; i < cells.Length; i++) cells[i].SetHighlight(i == index);
         }
 
-        /// <summary>Các ô nảy ra lần lượt (hoặc hiện ngay khi <paramref name="instant"/>).</summary>
         public IEnumerator PopIn(bool instant)
         {
             if (!instant)

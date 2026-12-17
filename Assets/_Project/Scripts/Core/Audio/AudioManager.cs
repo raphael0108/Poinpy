@@ -3,13 +3,6 @@ using UnityEngine.Audio;
 
 namespace Poinpy.Core
 {
-    /// <summary>
-    /// Dịch vụ âm thanh toàn cục (singleton hợp lệ; sống trên GameObject Bootstrap, DontDestroyOnLoad).
-    /// Nhạc: 2 nguồn crossfade. SFX: pool AudioSource, chống dồn (cooldown + giới hạn tiếng cùng id), pitch ngẫu nhiên nhẹ.
-    /// Âm lượng: slider tuyến tính → dB qua <see cref="VolumeMath"/> → AudioMixer (MusicVol, SfxVol); 0 = −80 dB (tắt hẳn).
-    /// Tạm dừng: nhạc hạ xuống <see cref="FeelConfig.pausedMusicFactor"/>, SFX gameplay dừng (UI + Stinger vẫn phát).
-    /// Khởi tạo trong <c>Awake</c>: API gọi được ngay sau đó. Thiếu bảng/mixer thì im lặng, không lỗi.
-    /// </summary>
     public class AudioManager : MonoBehaviour
     {
         public const string MusicParam = "MusicVol";
@@ -28,8 +21,8 @@ namespace Poinpy.Core
         private struct MusicChannel
         {
             public AudioSource Source;
-            public float Fade;       // 0..1 hiện tại
-            public float FadeTarget; // 0..1
+            public float Fade;
+            public float FadeTarget;
             public float FadeSeconds;
             public float EntryVolume;
         }
@@ -55,11 +48,10 @@ namespace Poinpy.Core
         public AudioMixer Mixer => library != null ? library.mixer : null;
         public int PoolSize => voices != null ? voices.Length : 0;
 
-        /// <summary>Gắn lên <paramref name="host"/> (đã DontDestroyOnLoad): AudioManager + cầu nối sự kiện, áp âm lượng từ save.</summary>
         public static AudioManager Create(GameObject host, SaveSettings settings)
         {
             if (Instance != null) return Instance;
-            var manager = host.AddComponent<AudioManager>(); // Awake chạy ngay
+            var manager = host.AddComponent<AudioManager>();
             host.AddComponent<AudioEventBridge>();
             if (settings != null) manager.SetVolumes(settings.musicVolume, settings.sfxVolume);
             return manager;
@@ -84,7 +76,7 @@ namespace Poinpy.Core
             SetPaused(TimeScaleService.Paused);
         }
 
-        private void Start() => ApplyMixer(); // SetFloat trong Awake có thể bị snapshot khởi tạo ghi đè → áp lại ở Start
+        private void Start() => ApplyMixer();
 
         private void OnDestroy()
         {
@@ -135,9 +127,6 @@ namespace Poinpy.Core
             return source;
         }
 
-        // ---------- Âm lượng ----------
-
-        /// <summary>Đặt âm lượng nhạc / SFX (tuyến tính 0..1) và áp vào mixer NGAY (nghe được khi đang kéo slider).</summary>
         public void SetVolumes(float music, float sfx)
         {
             MusicVolume = Mathf.Clamp01(music);
@@ -153,12 +142,9 @@ namespace Poinpy.Core
             mixer.SetFloat(SfxParam, VolumeMath.ToDecibels(SfxVolume));
         }
 
-        /// <summary>Không có mixer: nhân âm lượng tuyến tính trực tiếp lên nguồn.</summary>
         private float FallbackMusic => Mixer == null ? MusicVolume : 1f;
 
         private float FallbackSfx => Mixer == null ? SfxVolume : 1f;
-
-        // ---------- Tạm dừng ----------
 
         private void OnPausedChanged(bool value) => SetPaused(value);
 
@@ -173,9 +159,6 @@ namespace Poinpy.Core
             }
         }
 
-        // ---------- SFX ----------
-
-        /// <summary>Phát SFX nếu có thể; null-safe khi chưa có AudioManager (test/Play thẳng scene).</summary>
         public static void Play(SfxId id, float pitchMultiplier = 1f)
         {
             if (Instance != null) Instance.PlaySfx(id, pitchMultiplier);
@@ -218,7 +201,6 @@ namespace Poinpy.Core
             return count;
         }
 
-        /// <summary>Nguồn rảnh; hết thì cướp nguồn phát lâu nhất.</summary>
         private int AcquireVoice(float now)
         {
             var oldest = 0;
@@ -235,9 +217,6 @@ namespace Poinpy.Core
             return oldest;
         }
 
-        // ---------- Nhạc ----------
-
-        /// <summary>Chuyển nhạc có crossfade. Cùng bản đang phát → bỏ qua (không đứt). <see cref="MusicId.None"/> = tắt dần.</summary>
         public void PlayMusic(MusicId id)
         {
             if (library == null) return;
@@ -246,13 +225,11 @@ namespace Poinpy.Core
             var entry = id == MusicId.None ? null : library.FindMusic(id);
             var fadeSeconds = Mathf.Max(0.01f, feel.musicCrossfadeSeconds);
 
-            // Kênh đang phát: tắt dần.
             channels[activeChannel].FadeTarget = 0f;
             channels[activeChannel].FadeSeconds = fadeSeconds;
             CurrentMusic = id;
             if (entry == null || entry.clip == null) return;
 
-            // Kênh còn lại: vào bài mới.
             activeChannel = 1 - activeChannel;
             var channel = channels[activeChannel];
             channel.Source.Stop();
@@ -260,7 +237,7 @@ namespace Poinpy.Core
             channel.Source.loop = entry.loop;
             channel.Fade = 0f;
             channel.FadeTarget = 1f;
-            channel.FadeSeconds = entry.loop ? fadeSeconds : 0.05f; // jingle vào ngay
+            channel.FadeSeconds = entry.loop ? fadeSeconds : 0.05f;
             channel.EntryVolume = entry.volume;
             channel.Source.volume = 0f;
             channel.Source.Play();
@@ -289,7 +266,6 @@ namespace Poinpy.Core
         }
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-        /// <summary>Chỉ cho test: dB hiện tại của tham số mixer (null nếu thiếu mixer/tham số).</summary>
         public float? DebugGetMixerDb(string param) =>
             Mixer != null && Mixer.GetFloat(param, out var db) ? db : (float?)null;
 
@@ -298,10 +274,8 @@ namespace Poinpy.Core
         private readonly System.Collections.Generic.Dictionary<SfxId, int> sfxPlays = new System.Collections.Generic.Dictionary<SfxId, int>();
         private readonly System.Collections.Generic.Dictionary<MusicId, int> musicStarts = new System.Collections.Generic.Dictionary<MusicId, int>();
 
-        /// <summary>Chỉ cho test: số lần SFX <paramref name="id"/> đã thật sự phát (sau cooldown/giới hạn).</summary>
         public int DebugSfxPlays(SfxId id) => sfxPlays.TryGetValue(id, out var n) ? n : 0;
 
-        /// <summary>Chỉ cho test: số lần bản nhạc <paramref name="id"/> được BẮT ĐẦU phát (đổi ải cùng bản = không tăng).</summary>
         public int DebugMusicStarts(MusicId id) => musicStarts.TryGetValue(id, out var n) ? n : 0;
 #endif
     }

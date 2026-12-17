@@ -3,11 +3,6 @@ using UnityEngine;
 
 namespace Poinpy.Gameplay
 {
-    /// <summary>
-    /// Hạt xoáy quanh Portal: vài chấm sáng chạy xoắn ốc từ ngoài vào tâm rồi mờ đi; chạm Portal thì xoáy nhanh hơn (đang hút player).
-    /// Chỉ là SpriteRenderer con của Portal (không collider). Chất lượng Thấp: không tạo (hạt phụ). Số liệu ở <see cref="FeelConfig"/>.
-    /// <see cref="FeelDirector"/> gắn vào Portal mỗi ải.
-    /// </summary>
     [RequireComponent(typeof(Portal))]
     public class PortalSwirl : MonoBehaviour
     {
@@ -40,7 +35,6 @@ namespace Poinpy.Gameplay
 
         private void Update()
         {
-            // Đổi chất lượng giữa trận (Tạm dừng → Cài đặt): Thấp ẩn xoáy ngay, Vừa/Cao hiện lại.
             var on = VfxQuality.ExtrasEnabled(GraphicsQualityService.Current);
             if (dots[0].gameObject.activeSelf != on)
                 foreach (var dot in dots) dot.gameObject.SetActive(on);
@@ -50,10 +44,10 @@ namespace Poinpy.Gameplay
             var speed = portal.Reached ? ReachedSpeedup : 1f;
             clock += Time.deltaTime * speed;
             var center = portal.Center;
-            var parentScale = Mathf.Max(0.0001f, Mathf.Abs(transform.lossyScale.x)); // dot là con của Portal: bù scale để cỡ hạt theo đơn vị thế giới
+            var parentScale = Mathf.Max(0.0001f, Mathf.Abs(transform.lossyScale.x));
             for (var i = 0; i < dots.Length; i++)
             {
-                var phase = Mathf.Repeat(clock / CycleSeconds + (float)i / dots.Length, 1f); // 0 ngoài → 1 tâm
+                var phase = Mathf.Repeat(clock / CycleSeconds + (float)i / dots.Length, 1f);
                 var angle = (feel.portalSwirlSpeed * clock * Mathf.Deg2Rad) + phase * 5f + i * (Mathf.PI * 2f / dots.Length);
                 var radius = feel.portalSwirlRadius * (1f - phase);
                 var tr = dots[i].transform;

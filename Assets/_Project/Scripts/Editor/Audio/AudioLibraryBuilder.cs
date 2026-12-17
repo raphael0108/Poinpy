@@ -8,12 +8,6 @@ using UnityEngine;
 
 namespace Poinpy.Editor.Audio
 {
-    /// <summary>
-    /// Dựng / cập nhật <c>Data/Resources/AudioLibrary.asset</c>: mỗi <see cref="SfxId"/> / <see cref="MusicId"/> một dòng.
-    /// Ưu tiên clip: (1) clip người dùng đã kéo vào bảng (không phải placeholder) giữ nguyên; (2) file thật
-    /// <c>Audio/Sfx/SFX_&lt;Id&gt;*.wav|ogg|mp3</c> (<c>Audio/Music/MUSIC_&lt;Id&gt;*</c>); (3) placeholder tự sinh.
-    /// Dòng đã có giữ nguyên âm lượng/pitch/cooldown người dùng chỉnh; chỉ dòng mới lấy mặc định ở <see cref="Defaults"/>.
-    /// </summary>
     public static class AudioLibraryBuilder
     {
         private static readonly string[] Extensions = { ".wav", ".ogg", ".mp3" };
@@ -69,7 +63,6 @@ namespace Poinpy.Editor.Audio
             return entry;
         }
 
-        /// <summary>Thuần: clip người dùng tự gán (không phải placeholder) &gt; file thật theo tên &gt; placeholder.</summary>
         public static List<string> ChooseClipPaths(IReadOnlyList<string> existing, IReadOnlyList<string> real, string placeholder)
         {
             var custom = existing.Where(p => !string.IsNullOrEmpty(p) && !AudioPaths.IsPlaceholder(p)).ToList();
@@ -105,7 +98,6 @@ namespace Poinpy.Editor.Audio
             }
         }
 
-        /// <summary>Mặc định cho dòng mới: âm lượng cân theo loại tiếng, cooldown chống dồn (coin 0.03s…), giới hạn tiếng đồng thời.</summary>
         public static SfxDefaults Defaults(SfxId id)
         {
             switch (id)
@@ -120,7 +112,7 @@ namespace Poinpy.Editor.Audio
                 case SfxId.DiveStart: return new SfxDefaults(0.8f, 0.04f, 0.10f, 1);
                 case SfxId.WallBounce: return new SfxDefaults(0.7f, 0.06f, 0.05f, 2);
                 case SfxId.Stomp: return new SfxDefaults(0.9f, 0.05f, 0.05f, 2);
-                case SfxId.FruitCollect: return new SfxDefaults(0.7f, 0f, 0.03f, 3); // pitch do combo, không jitter thêm
+                case SfxId.FruitCollect: return new SfxDefaults(0.7f, 0f, 0.03f, 3);
                 case SfxId.CoinPickup: return new SfxDefaults(0.6f, 0.05f, 0.03f, 4);
                 case SfxId.ComboUp: return new SfxDefaults(0.8f, 0f, 0.20f, 1);
                 case SfxId.ShieldBreak: return new SfxDefaults(0.9f, 0.03f, 0.10f, 1);
@@ -136,7 +128,7 @@ namespace Poinpy.Editor.Audio
                 case SfxId.SliderSample: return new SfxDefaults(0.7f, 0f, 0.10f, 1);
                 case SfxId.PurchaseSuccess:
                 case SfxId.NotEnoughCoins: return new SfxDefaults(0.8f, 0f, 0.15f, 1);
-                default: return new SfxDefaults(0.9f, 0f, 0.05f, 1); // Gacha*
+                default: return new SfxDefaults(0.9f, 0f, 0.05f, 1);
             }
         }
 

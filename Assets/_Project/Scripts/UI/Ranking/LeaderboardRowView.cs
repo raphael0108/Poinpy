@@ -4,10 +4,6 @@ using UnityEngine.UI;
 
 namespace Poinpy.UI
 {
-    /// <summary>
-    /// Một dòng bảng xếp hạng (mẫu do <c>HubRankingUiBuilder</c> dựng, <see cref="RankingScreen"/> nhân bản).
-    /// Run vừa chơi: nền dòng vẫn tối như các dòng khác, chỉ thêm viền vàng nhấp nhẹ + pill "Vừa chơi" có nền riêng (để chữ luôn tương phản).
-    /// </summary>
     public class LeaderboardRowView : MonoBehaviour
     {
         private const float PulseHz = 1.2f;

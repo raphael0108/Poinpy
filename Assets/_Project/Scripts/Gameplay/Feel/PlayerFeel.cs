@@ -3,13 +3,6 @@ using UnityEngine;
 
 namespace Poinpy.Gameplay
 {
-    /// <summary>
-    /// Juice phía người chơi: squash &amp; stretch của child <c>Visual</c> (chỉ đổi <c>localScale</c> hình, KHÔNG đụng collider/rigidbody)
-    /// và báo va chạm đất (<see cref="GameEvents.PlayerImpact"/>) kèm tốc độ rơi.
-    /// Nén dần khi kéo ngắm (theo lực), kéo dài khi phóng/dậm, bẹp rồi bật lại khi đáp. Chân là gốc của Visual (sprite pivot đáy)
-    /// nên chân luôn đứng yên trên đất khi co giãn.
-    /// <see cref="FeelDirector"/> gắn vào player lúc chạy nếu prefab chưa có.
-    /// </summary>
     [RequireComponent(typeof(PlayerLauncher), typeof(PlayerGroundSensor), typeof(PlayerLife))]
     public class PlayerFeel : MonoBehaviour
     {
@@ -33,7 +26,6 @@ namespace Poinpy.Gameplay
         private bool pendingLand;
         private bool pendingDiveImpact;
 
-        /// <summary>Hệ số scale hiện tại áp lên Visual (test).</summary>
         public Vector2 CurrentSquash { get; private set; } = Vector2.one;
         public Transform Visual => visual;
 
@@ -55,7 +47,6 @@ namespace Poinpy.Gameplay
             }
         }
 
-        /// <summary>Portal hút: hình player (chỉ child Visual) bay về <paramref name="worldTarget"/>, thu nhỏ + xoay theo <c>t</c> 0..1. Collider/rigidbody không đổi.</summary>
         public void SetPull(Vector3 worldTarget, float t)
         {
             if (visual == null) return;
@@ -67,7 +58,6 @@ namespace Poinpy.Gameplay
             pullT = Mathf.Clamp01(t);
         }
 
-        /// <summary>Hết hút (ải mới / hồi sinh): hình về chỗ cũ.</summary>
         public void ClearPull()
         {
             pullT = 0f;
@@ -122,13 +112,12 @@ namespace Poinpy.Gameplay
 
         private void OnDiveImpacted() => pendingDiveImpact = true;
 
-        // Landed và Impacted bắn trong cùng bước vật lý, thứ tự không đảm bảo → gom lại xử lý ở Update kế tiếp.
         private void OnLanded() => pendingLand = true;
 
         private void OnStomp(Vector3 position)
         {
             horizontal = false;
-            spring.Kick(FeelConfig.Current.squashLandMin); // nhún nhẹ khi dẫm
+            spring.Kick(FeelConfig.Current.squashLandMin);
             pendingDiveImpact = false;
         }
 
@@ -181,7 +170,6 @@ namespace Poinpy.Gameplay
             GameEvents.RaisePlayerImpact(feet, speed, dived);
         }
 
-        // Chạy sau Animator (animator chỉ đổi sprite, không đụng scale) để hình luôn lấy từ lò xo của frame này.
         private void LateUpdate()
         {
             if (visual == null) return;
@@ -189,7 +177,7 @@ namespace Poinpy.Gameplay
             var scale = new Vector3(baseScale.x * CurrentSquash.x, baseScale.y * CurrentSquash.y, baseScale.z);
             if (pullT > 0f)
             {
-                var eased = pullT * pullT; // chậm lúc đầu rồi hút vào
+                var eased = pullT * pullT;
                 visual.position = Vector3.Lerp(pullFrom, pullTo, eased);
                 visual.rotation = baseLocalRotation * Quaternion.Euler(0f, 0f, 540f * eased);
                 scale *= Mathf.Lerp(1f, 0.1f, eased);

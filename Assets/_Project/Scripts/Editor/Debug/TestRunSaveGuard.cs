@@ -5,10 +5,6 @@ using UnityEngine;
 
 namespace Poinpy.Editor.DebugTools
 {
-    /// <summary>
-    /// Test Runner trong editor (không có <c>-runTests</c> trên dòng lệnh): bật cờ SessionState khi lượt test bắt đầu
-    /// để <see cref="SavePaths"/> chuyển save sang thư mục test; tắt khi xong. SessionState sống qua domain reload vào Play Mode.
-    /// </summary>
     [InitializeOnLoad]
     public static class TestRunSaveGuard
     {

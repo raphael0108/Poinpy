@@ -3,10 +3,6 @@ using Poinpy.Core;
 
 namespace Poinpy.Meta
 {
-    /// <summary>
-    /// Logic Gacha thuần (không Unity, không Commit). <see cref="TryPull"/> sửa <see cref="SaveData"/> chỉ khi thành công;
-    /// chạy nó trong <see cref="SaveSystem.Transact"/> để ghi đúng một lần (xem <see cref="SaveSystem.TryGachaPull"/>).
-    /// </summary>
     public sealed class GachaService
     {
         private const int RarityCount = 4;
@@ -15,7 +11,6 @@ namespace Poinpy.Meta
         private readonly string[][] idsByRarity;
         private readonly IRandom random;
 
-        /// <param name="idsByRarity">Id skin theo độ hiếm (index = (int)Rarity), thường từ <see cref="SkinCatalog.IdsByRarity"/>.</param>
         public GachaService(GachaConfig config, string[][] idsByRarity, IRandom random)
         {
             this.config = config ?? throw new ArgumentNullException(nameof(config));
@@ -30,10 +25,6 @@ namespace Poinpy.Meta
 
         public bool CanAfford(SaveData data, GachaKind kind) => data.coins >= config.Cost(kind);
 
-        /// <summary>
-        /// Trừ trọn giá trước; không đủ coin → false và <paramref name="data"/> KHÔNG đổi. Thành công: cập nhật coin
-        /// (trừ giá, cộng hoàn tiền), <c>ownedSkins</c>, <c>gachaPity</c>.
-        /// </summary>
         public bool TryPull(SaveData data, GachaKind kind, out GachaReport report)
         {
             report = null;
@@ -61,7 +52,7 @@ namespace Poinpy.Meta
 
             data.gachaPity = pity;
             data.stats ??= new PlayerStats();
-            data.stats.gachaPulls = (int)Math.Min((long)data.stats.gachaPulls + count, int.MaxValue); // thành tựu "Quay Gacha N lượt"
+            data.stats.gachaPulls = (int)Math.Min((long)data.stats.gachaPulls + count, int.MaxValue);
             data.coins = (int)Math.Min((long)data.coins - cost + r.TotalRefund, int.MaxValue);
             r.PityAfter = pity;
             r.CoinsAfter = data.coins;
@@ -69,7 +60,6 @@ namespace Poinpy.Meta
             return true;
         }
 
-        /// <summary>Roll độ hiếm theo trọng số tỷ lệ gốc (độ hiếm không có skin hoặc tỷ lệ ≤ 0 bị bỏ qua).</summary>
         public Rarity RollRarity()
         {
             var total = 0f;

@@ -3,7 +3,6 @@ using UnityEngine;
 
 namespace Poinpy.Run
 {
-    /// <summary>Prefab đối tượng dùng chung mọi biome khi dựng ải (quả, coin, checkpoint, Portal). Quái/bẫy lấy từ <see cref="BiomeConfig"/>.</summary>
     [Serializable]
     public class StagePrefabs
     {

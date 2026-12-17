@@ -9,7 +9,6 @@ using UnityEngine;
 
 namespace Poinpy.Editor.Chunks
 {
-    /// <summary>Menu <c>Poinpy/Chunk/</c>: New, Load, Save As Chunk, Validate, Play Test.</summary>
     public static class ChunkAuthoringMenu
     {
         [MenuItem("Poinpy/Chunk/New…", priority = 0)]
@@ -68,7 +67,6 @@ namespace Poinpy.Editor.Chunks
             SceneView.lastActiveSceneView?.Frame(new Bounds(new Vector3(0f, frame.Height * 0.5f, 0f), new Vector3(frame.widthCells + 4, frame.Height + 2, 1f)), true);
         }
 
-        /// <summary>Đọc scene + kiểm tra. Khoanh đỏ ô lỗi, log từng lỗi. Trả null nếu không có scene vẽ chunk.</summary>
         public static ChunkAuthoringValidator.Report Validate(bool showDialog)
         {
             var frame = ChunkAuthoringScene.FindFrame();
@@ -105,7 +103,6 @@ namespace Poinpy.Editor.Chunks
 
         public static string Sanitize(string id) => Regex.Replace((id ?? "").Trim(), @"[^A-Za-z0-9_]", "_");
 
-        /// <summary>Ghi prefab chunk + bake ra asset + cập nhật ChunkPool. Trả false nếu bị chặn.</summary>
         public static bool Save(ChunkAuthoringFrame frame)
         {
             frame.chunkId = Sanitize(frame.chunkId);

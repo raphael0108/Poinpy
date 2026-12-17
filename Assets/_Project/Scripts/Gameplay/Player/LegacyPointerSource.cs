@@ -3,7 +3,6 @@ using UnityEngine;
 
 namespace Poinpy.Gameplay
 {
-    /// <summary>Đọc <see cref="Input"/> (touch ưu tiên, không có thì chuột trái). Cảm giác y như code gốc của PlayerLauncher.</summary>
     public class LegacyPointerSource : IPointerSource
     {
         public const int MouseId = -1;

@@ -5,7 +5,6 @@ using UnityEngine;
 
 namespace Poinpy.Tests
 {
-    /// <summary>Cài đặt lưu trong save: âm lượng kẹp 0–1, ngôn ngữ hợp lệ, cờ mục tiêu ải; ghi xuống đĩa và đọc lại được.</summary>
     public class SettingsSaveTests
     {
         private string dir;

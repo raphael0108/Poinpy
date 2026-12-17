@@ -7,10 +7,6 @@ using UnityEngine.UI;
 
 namespace Poinpy.Editor.Build
 {
-    /// <summary>
-    /// Màn Tutorial Hub (UiFactory + TMP, không dùng PNG có chữ vẽ sẵn): tiêu đề + phụ đề, 5 thẻ bài
-    /// (số thứ tự, tên, mô tả ngắn, dấu OK nếu xong trong phiên) xếp dọc bằng VerticalLayoutGroup, nút "Chơi toàn bộ" dưới đáy.
-    /// </summary>
     internal static class HubTutorialUiBuilder
     {
         public const float CardHeight = 180f;
@@ -76,7 +72,6 @@ namespace Poinpy.Editor.Build
             var button = card.gameObject.AddComponent<Button>();
             button.targetGraphic = card;
 
-            // Ô số = mặt nút kit tím (huy hiệu tĩnh), cùng ngôn ngữ hình với nút.
             card.gameObject.AddComponent<UiButtonFeedback>();
             var number = UiFactory.Badge(card.transform, "Number", UiButtonStyle.Purple, UiButtonShape.Icon, Vector2.one * 108f);
             UiFactory.Place(number.rectTransform, new Vector2(0f, 0.5f), new Vector2(28f, 0f), Vector2.one * 108f);
@@ -85,7 +80,7 @@ namespace Poinpy.Editor.Build
             UiFactory.Stretch(numberText.rectTransform);
             numberText.text = (index + 1).ToString();
             numberText.fontStyle = FontStyles.Bold;
-            numberText.rectTransform.offsetMin = new Vector2(0f, UiFactory.ButtonLabelLift); // chữ giữa mặt nút (trừ dải cạnh đáy)
+            numberText.rectTransform.offsetMin = new Vector2(0f, UiFactory.ButtonLabelLift);
 
             const float left = 150f;
             const float right = 150f;
@@ -102,7 +97,6 @@ namespace Poinpy.Editor.Build
             desc.fontSizeMax = 38;
             desc.fontSizeMin = 24;
 
-            // Dấu hoàn thành = mặt nút kit xanh lá + dấu tick của kit.
             var badge = UiFactory.Badge(card.transform, "DoneBadge", UiButtonStyle.Green, UiButtonShape.Icon, Vector2.one * 96f);
             UiFactory.Place(badge.rectTransform, new Vector2(1f, 0.5f), new Vector2(-24f, 0f), Vector2.one * 96f);
             badge.rectTransform.pivot = new Vector2(1f, 0.5f);
@@ -114,7 +108,6 @@ namespace Poinpy.Editor.Build
             return button;
         }
 
-        /// <summary>Hàng chữ nằm trong nửa [yMin, yMax] của thẻ, chừa lề trái/phải.</summary>
         private static void Row(TMP_Text text, float yMin, float yMax, float left, float right)
         {
             var rt = text.rectTransform;

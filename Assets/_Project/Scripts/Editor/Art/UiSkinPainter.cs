@@ -10,19 +10,15 @@ namespace Poinpy.Editor.Art
         Disabled,
     }
 
-    /// <summary>
-    /// Vẽ từng mảnh UI kit bằng code: tông tím đậm + cam, viền kem, bóng đáy, nét mượt. Thuần pixel nên test được.
-    /// Một pixel sprite = một đơn vị canvas (PPU 100) nên viền 9-slice và độ lún nút đo đúng bằng px màn hình tham chiếu.
-    /// </summary>
     public static class UiSkinPainter
     {
-        public const int PressDepth = 4;     // nút lún: mặt hạ 4px (khớp UiButtonFeedback.PressOffset)
-        public const int LedgeNormal = 10;   // dải cạnh dày phía dưới
+        public const int PressDepth = 4;
+        public const int LedgeNormal = 10;
         public const int LedgePressed = 6;
-        public const float PressedDarken = 0.75f; // 0.88 cũ quá giống Normal; tối thêm ~15% (0.88 × 0.85)
+        public const float PressedDarken = 0.75f;
 
         public static readonly Color Outline = new Color(0.10f, 0.05f, 0.22f, 1f);
-        public static readonly Color Cream = new Color(1f, 0.906f, 0.659f, 1f); // #FFE7A8
+        public static readonly Color Cream = new Color(1f, 0.906f, 0.659f, 1f);
         public static readonly Color PopupTop = new Color(0.28f, 0.19f, 0.52f, 1f);
         public static readonly Color PopupBottom = new Color(0.17f, 0.10f, 0.34f, 1f);
 
@@ -38,7 +34,6 @@ namespace Poinpy.Editor.Art
             }
         }
 
-        /// <summary>Kiểu nút gần nhất với một màu (builder cũ truyền màu; kit chỉ có 5 kiểu).</summary>
         public static UiButtonStyle NearestStyle(Color color)
         {
             var best = UiButtonStyle.Orange;
@@ -53,8 +48,6 @@ namespace Poinpy.Editor.Art
             }
             return best;
         }
-
-        // ---------- Nút ----------
 
         public static UiPaintCanvas Button(UiButtonShape shape, UiButtonStyle style, UiButtonState state)
         {
@@ -90,8 +83,6 @@ namespace Poinpy.Editor.Art
             }
             return canvas;
         }
-
-        // ---------- Khung ----------
 
         public static UiPaintCanvas Popup()
         {
@@ -132,9 +123,6 @@ namespace Poinpy.Editor.Art
             return canvas;
         }
 
-        // ---------- Thanh / slider / công tắc ----------
-
-        /// <summary>Rãnh tối hình viên thuốc (thanh tiến độ cao 48, slider cao 32).</summary>
         public static UiPaintCanvas Track(int height)
         {
             const int width = 96;
@@ -147,7 +135,6 @@ namespace Poinpy.Editor.Art
             return canvas;
         }
 
-        /// <summary>Phần đầy: cam sáng dần lên trên, có dải bóng.</summary>
         public static UiPaintCanvas Fill(int height, Color baseColor)
         {
             const int width = 96;
@@ -188,7 +175,6 @@ namespace Poinpy.Editor.Art
             return canvas;
         }
 
-        /// <summary>Vành tròn trắng (tô màu bằng Image.color) cho vòng đếm ngược Filled/Radial360.</summary>
         public static UiPaintCanvas Ring()
         {
             const int size = 256;
@@ -196,8 +182,6 @@ namespace Poinpy.Editor.Art
             canvas.FillRing(size * 0.5f, size * 0.5f, size * 0.5f - 2f, size * 0.5f - 26f, Color.white);
             return canvas;
         }
-
-        // ---------- Icon ----------
 
         public static UiPaintCanvas Tick()
         {
@@ -214,7 +198,6 @@ namespace Poinpy.Editor.Art
             return canvas;
         }
 
-        /// <summary>Viền tối cho mọi đoạn trước, rồi nét trắng đè lên (để chỗ giao nhau không bị viền cắt).</summary>
         private static void Stroke(UiPaintCanvas canvas, params (Vector2 a, Vector2 b)[] segments)
         {
             foreach (var (a, b) in segments)

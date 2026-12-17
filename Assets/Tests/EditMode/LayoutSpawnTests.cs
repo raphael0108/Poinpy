@@ -5,7 +5,6 @@ using UnityEngine;
 
 namespace Poinpy.Tests
 {
-    /// <summary>Vị trí pivot của spawn: bẫy di động lơ lửng phải có tâm collider trùng tâm ô.</summary>
     public class LayoutSpawnTests
     {
         private static readonly Vector2Int Cell = new Vector2Int(3, 7);

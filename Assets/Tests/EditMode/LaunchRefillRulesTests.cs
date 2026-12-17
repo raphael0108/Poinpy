@@ -5,7 +5,6 @@ using UnityEngine;
 
 namespace Poinpy.Tests
 {
-    /// <summary>Luật hồi lượt phóng + reset combo.</summary>
     public class LaunchRefillRulesTests
     {
         private LaunchCharges charges;
@@ -39,7 +38,6 @@ namespace Poinpy.Tests
         [Test]
         public void PassingUpThroughPlatform_IsNotLanding_SoNoRefillNoComboReset()
         {
-            // Sensor chỉ gọi Apply(Landing) khi LandingRules.IsLanding = true; xuyên từ dưới lên thì false.
             Assert.IsFalse(LandingRules.IsLanding(8f, 1f, 3.2f, 4f, 0.5f, 0.05f, 0.05f));
             Assert.AreEqual(0, charges.Remaining);
             Assert.AreEqual(6, combo.Count);

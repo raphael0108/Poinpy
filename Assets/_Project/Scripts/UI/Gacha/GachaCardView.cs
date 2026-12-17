@@ -6,13 +6,8 @@ using UnityEngine.UI;
 
 namespace Poinpy.UI
 {
-    /// <summary>
-    /// Thẻ Gacha: mặt sau (Card_Back lặp lấp lánh) → lật bằng 10 frame Reveal → tấm tên TMP đè dải chữ vẽ sẵn ở đáy frame
-    /// cuối. Quầng sáng phía sau dâng theo <see cref="RarityStyle"/>. Dùng giờ không scale.
-    /// </summary>
     public class GachaCardView : MonoBehaviour
     {
-        /// <summary>Từ frame này trở đi che dải đáy bằng tấm tên (chữ vẽ sẵn nằm ở ~25% đáy frame cuối).</summary>
         public const int PlateFromFrame = 7;
         public const float BackFps = 6f;
 
@@ -42,11 +37,10 @@ namespace Poinpy.UI
         private void Awake()
         {
             tapButton.onClick.AddListener(() => Tapped?.Invoke());
-            glow.sprite = RadialGlow.Sprite; // quầng tròn mờ dần, không phải ô vuông
+            glow.sprite = RadialGlow.Sprite;
             glow.type = Image.Type.Simple;
         }
 
-        /// <summary>Số frame tại thời điểm t của lần lật (không lặp, kẹp frame cuối).</summary>
         public static int RevealFrameAt(float time, float fps, int count)
         {
             if (count <= 0) return 0;
@@ -54,7 +48,6 @@ namespace Poinpy.UI
             return Mathf.Min((int)(time * fps), count - 1);
         }
 
-        /// <summary>Hiện thẻ úp (mặt sau lặp), quầng sáng tắt. <paramref name="rarityStyle"/> quyết định màu/độ mạnh khi dâng.</summary>
         public void ShowBack(RarityStyle rarityStyle)
         {
             style = rarityStyle;
@@ -72,14 +65,12 @@ namespace Poinpy.UI
 
         public void SetTapEnabled(bool value) => tapButton.interactable = value;
 
-        /// <summary>Quầng sáng 0..1 (× glowAlpha/glowScale của độ hiếm) và độ rung của thẻ úp (độ).</summary>
         public void SetGlow(float level, float shakeDegrees)
         {
             glowLevel = Mathf.Clamp01(level);
             shakeAmplitude = shakeDegrees;
         }
 
-        /// <summary>Lật 10 frame rồi hiện tấm tên.</summary>
         public IEnumerator Reveal(Sprite[] frames, float fps, string skinName, string rarityName, bool instant)
         {
             StopBackLoop();

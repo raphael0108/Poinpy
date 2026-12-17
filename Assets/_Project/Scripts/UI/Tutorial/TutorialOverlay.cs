@@ -6,13 +6,6 @@ using UnityEngine.UI;
 
 namespace Poinpy.UI
 {
-    /// <summary>
-    /// Toàn bộ lớp hướng dẫn trên màn Tutorial: khung hướng dẫn (tiêu đề + 1–2 dòng + dòng nhắc), lớp tối chặn chạm ngoài vùng
-    /// (<see cref="SpotlightMask"/>), viền sáng quanh mục tiêu, gợi ý Tap/Drag (<see cref="HintGesture"/>), nút Bỏ qua + hộp xác nhận.
-    /// Khung đặt ở một trong hai khe nằm NGOÀI HUD (<see cref="TutorialPanelPlacement"/>) và tự đổi khe để né player/highlight.
-    /// <see cref="ShowStep"/> luôn dọn sạch mọi thứ của bước trước trước khi hiện bước mới, và <see cref="HideAll"/> tắt hết –
-    /// không có đường nào để chữ/gợi ý của bước cũ còn sót lại.
-    /// </summary>
     public class TutorialOverlay : MonoBehaviour
     {
         private const float PlayerHalfWidth = 0.12f;
@@ -85,7 +78,6 @@ namespace Poinpy.UI
             HideAll();
         }
 
-        /// <summary>Camera game + player để tính vị trí viewport (né player, đặt highlight/gợi ý theo thế giới).</summary>
         public void Bind(Camera gameCamera, Transform playerTransform, float panelSwitchSeconds)
         {
             cam = gameCamera;
@@ -93,9 +85,6 @@ namespace Poinpy.UI
             switchSeconds = Mathf.Max(0f, panelSwitchSeconds);
         }
 
-        // ---------- Bước ----------
-
-        /// <param name="confirmKey">Khoá chuỗi nút xác nhận (Welcome/Complete); null = không có nút.</param>
         public void ShowStep(TutorialStepSpec step, string confirmKey)
         {
             ClearVisuals();
@@ -119,7 +108,6 @@ namespace Poinpy.UI
             if (step.hintKind == TutorialHintKind.Drag && step.demoDrag.sqrMagnitude > 0.0001f) ShowDragHint(step.demoDrag);
         }
 
-        /// <summary>Màn kết: tắt khung hướng dẫn (và nút Bỏ qua trong đó), phủ tối toàn màn, hiện chữ to giữa màn.</summary>
         public void ShowFinale(TutorialStepSpec step)
         {
             ClearVisuals();
@@ -136,12 +124,11 @@ namespace Poinpy.UI
             var height = 2f * cam.orthographicSize;
             var width = height * cam.aspect;
             var from = GestureAnchor;
-            var to = from - new Vector2(demoDrag.x / width, demoDrag.y / height); // ngón tay đi NGƯỢC hướng bay
+            var to = from - new Vector2(demoDrag.x / width, demoDrag.y / height);
             to = new Vector2(Mathf.Clamp(to.x, 0.08f, 0.92f), Mathf.Clamp(to.y, 0.08f, 0.92f));
             gesture.ShowDrag(from, to);
         }
 
-        /// <summary>Vòng chạm (bước Dậm xuống) – chỉ gọi khi player đang trên không.</summary>
         public void SetTapPrompt(bool on)
         {
             if (on) gesture.ShowTap(GestureAnchor);
@@ -154,7 +141,6 @@ namespace Poinpy.UI
             hasGlowWorld = true;
         }
 
-        /// <summary>Dòng nhắc ngắn dưới chữ chính (vd. "Bay xuyên bục không hồi lượt!"); tự ẩn sau <paramref name="seconds"/> giây thật.</summary>
         public void ShowHintLine(string key, float seconds)
         {
             hintLine.Key = key;
@@ -168,7 +154,6 @@ namespace Poinpy.UI
             if (hintLine != null) hintLine.gameObject.SetActive(false);
         }
 
-        /// <summary>Tắt gợi ý/lớp tối/viền sáng/dòng nhắc (không tắt khung chữ).</summary>
         public void ClearVisuals()
         {
             if (mask != null) mask.Hide();
@@ -179,7 +164,6 @@ namespace Poinpy.UI
             HideHintLine();
         }
 
-        /// <summary>Bảng chọn buff mở: ẩn thẻ hướng dẫn (và gợi ý) để không chồng lên tiêu đề "Chọn 1 sức mạnh". Bước kế dựng lại thẻ qua <see cref="ShowStep"/>.</summary>
         public void HideForBuffChoice()
         {
             ClearVisuals();
@@ -187,7 +171,6 @@ namespace Poinpy.UI
             if (skipPopup != null) skipPopup.Close();
         }
 
-        /// <summary>Tắt toàn bộ lớp hướng dẫn (hết bước / kết thúc).</summary>
         public void HideAll()
         {
             ClearVisuals();
@@ -195,8 +178,6 @@ namespace Poinpy.UI
             if (finale != null) finale.SetActive(false);
             if (skipPopup != null) skipPopup.Close();
         }
-
-        // ---------- Bỏ qua ----------
 
         public void ShowSkipPrompt(string message, Action yes)
         {
@@ -207,8 +188,6 @@ namespace Poinpy.UI
         {
             if (skipPopup != null) skipPopup.Close();
         }
-
-        // ---------- Mỗi frame ----------
 
         private void LateUpdate()
         {
@@ -255,7 +234,7 @@ namespace Poinpy.UI
         private static Rect ViewportOf(RectTransform target)
         {
             var corners = new Vector3[4];
-            target.GetWorldCorners(corners); // Canvas Overlay: world = pixel màn hình
+            target.GetWorldCorners(corners);
             var w = Mathf.Max(1f, Screen.width);
             var h = Mathf.Max(1f, Screen.height);
             return Rect.MinMaxRect(corners[0].x / w, corners[0].y / h, corners[2].x / w, corners[2].y / h);
@@ -277,7 +256,6 @@ namespace Poinpy.UI
 
             var targetY = centered ? 0.5f : TutorialPanelPlacement.SlotRect(slot).center.y;
             panelY = Mathf.Lerp(panelY, targetY, 1f - Mathf.Exp(-PanelFollowRate * Time.unscaledDeltaTime));
-            // Rộng theo khe (co theo canvas), chỉ cao cố định → không tràn mép ở tỉ lệ hẹp.
             panel.anchorMin = new Vector2(TutorialPanelPlacement.PanelXMin, panelY);
             panel.anchorMax = new Vector2(TutorialPanelPlacement.PanelXMax, panelY);
             panel.anchoredPosition = Vector2.zero;

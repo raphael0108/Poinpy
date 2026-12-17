@@ -7,7 +7,6 @@ using UnityEditor;
 
 namespace Poinpy.Tests
 {
-    /// <summary>8 SkinDefinition + SkinCatalog + RarityTheme do menu Poinpy/Build/Skin Data tạo.</summary>
     public class SkinDataAssetTests
     {
         private static GameBalance Balance => AssetDatabase.LoadAssetAtPath<GameBalance>(GameBalance.AssetPath);

@@ -12,20 +12,19 @@ using UnityEngine.UI;
 
 namespace Poinpy.Tests.PlayMode
 {
-    /// <summary>Router Hub: mở/đóng các màn, Back theo lớp, Toast "Sắp ra mắt", skin đang mặc đổi bệ + khung buff. Fail nếu có Error/Exception.</summary>
     public class HubFlowTests
     {
         private const int MaxWaitFrames = 1800;
 
         private readonly List<string> errors = new List<string>();
         private HubController hub;
-        private string saveSnapshot; // save (thư mục test) trước khi test đổi skin – khôi phục để test khác không dính Golden_King/khiên
+        private string saveSnapshot;
 
         [SetUp]
         public void SetUp()
         {
             errors.Clear();
-            FtueRouter.TestOverride = SceneId.Hub; // save test mới có ftueCompleted = false → Boot sẽ vào Tutorial
+            FtueRouter.TestOverride = SceneId.Hub;
             LogAssert.ignoreFailingMessages = true;
             Application.logMessageReceived += OnLog;
 #if UNITY_EDITOR
@@ -58,7 +57,7 @@ namespace Poinpy.Tests.PlayMode
 
         private IEnumerator EnterHub()
         {
-            for (var i = 0; SceneLoader.IsLoading; i++) // load còn dở từ test trước / từ Boot
+            for (var i = 0; SceneLoader.IsLoading; i++)
             {
                 Assert.Less(i, MaxWaitFrames, "SceneLoader kẹt ở trạng thái đang load.");
                 yield return null;
@@ -144,16 +143,13 @@ namespace Poinpy.Tests.PlayMode
             AssertNoErrors();
         }
 
-        // Xếp hạng + Thành tựu ----------
-
         private static Rect ScreenRect(RectTransform rt)
         {
             var corners = new Vector3[4];
-            rt.GetWorldCorners(corners); // canvas Overlay: world = pixel
+            rt.GetWorldCorners(corners);
             return Rect.MinMaxRect(corners[0].x, corners[0].y, corners[2].x, corners[2].y);
         }
 
-        /// <summary>Save test sạch phần xếp hạng (xếp hạng, thống kê, thành tựu) để mọi test bắt đầu từ cùng một trạng thái.</summary>
         private SaveSystem PrepareRankingSave(int coins, System.Action<SaveData> seed = null)
         {
             var save = PrepareSave(coins);
@@ -200,7 +196,7 @@ namespace Poinpy.Tests.PlayMode
                 d.leaderboard.Add(new LeaderboardEntry { score = 5400, biomeIndex = 1, won = true, skinId = "Classic_Cat", dateTicks = ticks + 3 });
                 d.leaderboard.Add(new LeaderboardEntry { score = 3100, biomeIndex = 0, won = false, skinId = "Classic_Cat", dateTicks = ticks + 2 });
                 d.leaderboard.Add(new LeaderboardEntry { score = 900, biomeIndex = 2, won = false, skinId = "Classic_Cat", dateTicks = ticks + 1 });
-                d.lastRunTicks = ticks + 2; // run vừa chơi = dòng thứ hai
+                d.lastRunTicks = ticks + 2;
             });
             var language = Localization.Language;
             Localization.SetLanguage(SaveSettings.LanguageVi);
@@ -254,7 +250,6 @@ namespace Poinpy.Tests.PlayMode
             Assert.IsFalse(screen.AchievementRows[1].ClaimVisible, "Thành tựu chưa đạt không có nút Nhận.");
             Assert.Less(screen.AchievementRows[1].Progress01, 1f);
 
-            // Bố cục dòng: tên / thưởng / tiến độ / nút Nhận không chồng nhau.
             var row = first.transform;
             var name = ScreenRect((RectTransform)row.Find("Name"));
             var reward = ScreenRect((RectTransform)row.Find("Reward"));
@@ -298,7 +293,6 @@ namespace Poinpy.Tests.PlayMode
             AssertNoErrors();
         }
 
-        /// <summary>Chụp save để TearDown khôi phục, rồi đặt xu và chỉ sở hữu/mặc skin mặc định.</summary>
         private SaveSystem PrepareSave(int coins)
         {
             var save = SaveSystem.Instance;
@@ -384,7 +378,7 @@ namespace Poinpy.Tests.PlayMode
             Assert.AreEqual(1999, save.Data.coins);
             Assert.IsFalse(SkinInventory.Owns(save.Data, "Panda_Poinpy"));
 
-            CardOf(shop.Cards, SaveData.DefaultSkinId).OnClick.Invoke(); // đã sở hữu: bấm không làm gì
+            CardOf(shop.Cards, SaveData.DefaultSkinId).OnClick.Invoke();
             yield return null;
             Assert.IsFalse(hub.Confirm.IsOpen);
             Assert.AreEqual(1999, save.Data.coins);
@@ -429,7 +423,7 @@ namespace Poinpy.Tests.PlayMode
 
             Assert.Greater(flipbook.FrameCount, 1, "Preview phải có dải Idle nhiều frame.");
             var seen = new HashSet<int> { flipbook.FrameIndex };
-            var until = Time.realtimeSinceStartup + 2f; // Idle 6 fps: frame mới sau ~0.17s thật
+            var until = Time.realtimeSinceStartup + 2f;
             while (Time.realtimeSinceStartup < until && seen.Count < 2)
             {
                 yield return null;
@@ -437,15 +431,12 @@ namespace Poinpy.Tests.PlayMode
             }
             Assert.GreaterOrEqual(seen.Count, 2, "Preview không chạy Idle.");
 
-            // Bệ Hub bị ẩn khi ở Tủ đồ; về Home thì hiện đúng skin vừa trang bị.
             Assert.IsTrue(hub.HandleBack());
             yield return null;
             Assert.AreEqual(HubScreen.Home, hub.CurrentScreen);
             Assert.AreEqual("Panda_Poinpy", preview.AppliedSkinId, "Bệ Hub phải đổi theo skin vừa trang bị.");
             AssertNoErrors();
         }
-
-        // ---------- Gacha x1 ----------
 
         private static Button GachaButton(GachaScreen screen, string name)
         {
@@ -501,7 +492,6 @@ namespace Poinpy.Tests.PlayMode
             Assert.IsTrue(hub.HandleBack(), "Back khi đang quay: nuốt phím, không làm gì.");
             Assert.AreEqual(HubScreen.Gacha, hub.CurrentScreen);
 
-            // Bấm liên tục: các lượt thêm bị bỏ qua, không trừ thêm.
             Assert.IsFalse(screen.TryStart(GachaKind.Single));
             GachaButton(screen, "Pull1Button").onClick.Invoke();
             Assert.AreEqual(expectedCoins, save.Data.coins);
@@ -600,8 +590,6 @@ namespace Poinpy.Tests.PlayMode
             AssertNoErrors();
         }
 
-        // ---------- Gacha x10 ----------
-
         private static string Short(int coins) => CoinFormat.Short(coins);
 
         [UnityTest]
@@ -666,8 +654,7 @@ namespace Poinpy.Tests.PlayMode
         {
             GachaScreen screen = null;
             SaveSystem save = null;
-            yield return OpenGacha(4500, 45, (g, s) => { screen = g; save = s; }); // pity 45 → lượt thứ 5 chắc chắn Legendary
-            // Chọn seed mà bốn lượt đầu không tự ra Legendary (tránh test chập chờn), rồi tiêm RNG cố định đó.
+            yield return OpenGacha(4500, 45, (g, s) => { screen = g; save = s; });
             var config = GachaConfig.FromBalance(Bootstrap.Balance);
             var ids = Bootstrap.SkinCatalog.IdsByRarity();
             var seed = 0;
@@ -688,7 +675,7 @@ namespace Poinpy.Tests.PlayMode
             Assert.AreEqual(Rarity.Legendary, report.Pulls[4].Rarity);
             var order = GachaResultGrid.FlipOrder(report.Pulls);
 
-            var deadline = Time.realtimeSinceStartup + 20f; // theo giờ thật: batchmode chạy hàng nghìn frame/giây nên không đếm frame
+            var deadline = Time.realtimeSinceStartup + 20f;
             while (screen.Current != GachaScreen.Phase.WaitTap)
             {
                 Assert.Less(Time.realtimeSinceStartup, deadline, $"Gacha x10 kẹt ở pha {screen.Current}.");
@@ -698,7 +685,6 @@ namespace Poinpy.Tests.PlayMode
             Assert.AreEqual(Localization.Get("gacha.tap_to_flip"), screen.SummaryLabel);
             for (var i = 0; i < 10; i++) Assert.IsFalse(screen.Grid.Cells[i].IsRevealed);
 
-            // Chạm 3 lần (ô nào cũng được): đúng 3 ô đầu theo thứ tự được lật.
             for (var tap = 0; tap < 3; tap++)
             {
                 screen.Grid.Cells[9].TapButton.onClick.Invoke();
@@ -710,7 +696,6 @@ namespace Poinpy.Tests.PlayMode
                 Assert.AreEqual(k < 3, started, $"Thứ tự lật sai ở vị trí {k} (ô {order[k]}).");
             }
 
-            // Lật hết: ghi frame bắt đầu lật của từng ô; Legendary phải sau tất cả.
             GachaButton(screen, "FlipAllButton").onClick.Invoke();
             var startFrame = new int[10];
             for (var i = 0; i < 10; i++) startFrame[i] = -1;
@@ -787,7 +772,6 @@ namespace Poinpy.Tests.PlayMode
             AssertNoErrors();
         }
 
-        /// <summary>Props Khu Vườn cố định, mây + lấp lánh (tắt ở Thấp), nhân vật idle chuyển động, khung buff thu gọn khi không có buff.</summary>
         [UnityTest]
         public IEnumerator Hub_Props_Ambience_Idle_AndCollapsedBuffPanel()
         {
@@ -796,7 +780,6 @@ namespace Poinpy.Tests.PlayMode
             saveSnapshot = JsonUtility.ToJson(save.Data);
             save.Data.settings.graphicsQuality = 1;
 
-            // Lần hiện ĐẦU sau khi load Hub (skin mặc định, không buff): khung phải đã thu về 1 dòng, không phải 280px.
             var firstPanel = Object.FindObjectOfType<SkinBuffPanel>();
             Assert.AreEqual(0, firstPanel.VisibleLines, "Skin mặc định không có buff.");
             Assert.Less(firstPanel.Height, 150f, $"Không có buff: khung chỉ cao 1 dòng (đang {firstPanel.Height}).");
@@ -807,7 +790,6 @@ namespace Poinpy.Tests.PlayMode
             var ambience = Object.FindObjectOfType<HubAmbience>();
             Assert.IsNotNull(ambience, "Hub thiếu HubAmbience – chạy Poinpy/Build/Rebuild All UI.");
 
-            // Idle: sprite của nhân vật phải đổi theo thời gian (animation đang chạy).
             var preview = Object.FindObjectOfType<HubSkinPreview>();
             var renderer = preview.GetComponent<SpriteRenderer>();
             var seen = new HashSet<Sprite>();
@@ -823,7 +805,6 @@ namespace Poinpy.Tests.PlayMode
             Assert.Greater(ambience.VisibleClouds, 0, "Vừa/Cao: có mây trôi.");
             Assert.IsTrue(sparkled, "Vừa/Cao: có hạt lấp lánh.");
 
-            // Mây: pixel-art (Point), nhỏ, nhạt, nằm trên vùng nhân vật.
             var cloudSprites = ambience.transform.Find("Clouds").GetComponentsInChildren<SpriteRenderer>();
             Assert.Greater(cloudSprites.Length, 0);
             foreach (var cloud in cloudSprites)
@@ -834,7 +815,6 @@ namespace Poinpy.Tests.PlayMode
                 Assert.Greater(cloud.bounds.min.y, 2.5f, "Mây không được đè vùng nhân vật / bảng tên.");
             }
 
-            // Khung buff: không có buff thì thấp hơn khung có buff.
             var panel = Object.FindObjectOfType<SkinBuffPanel>();
             var catalog = Bootstrap.SkinCatalog;
             Assert.IsTrue(save.Transact(d => { SkinInventory.Grant(d, "Classic_Cat"); SkinInventory.Grant(d, "Golden_King"); return true; }));
@@ -846,7 +826,6 @@ namespace Poinpy.Tests.PlayMode
             var full = panel.Height;
             Assert.Less(none, full * 0.6f, $"Không có buff phải thu gọn (none={none}, 3 dòng={full}).");
 
-            // Chất lượng Thấp: tắt mây + hạt phụ.
             save.Data.settings.graphicsQuality = 0;
             yield return null;
             yield return null;

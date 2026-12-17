@@ -5,13 +5,9 @@ using UnityEngine.UI;
 
 namespace Poinpy.UI
 {
-    /// <summary>
-    /// Shop: lưới 8 skin theo giá độ hiếm. Đã sở hữu → nhãn "Đã sở hữu"; thiếu xu → giá đỏ, bấm vẫn báo thiếu (Toast);
-    /// đủ xu → hộp xác nhận → mua (một giao dịch save) → Toast "Đã mua!" + nút "Trang bị ngay" (không tự trang bị).
-    /// </summary>
     public class ShopScreen : MonoBehaviour
     {
-        private const float EquipBarReserve = 150f; // chừa chỗ dưới danh sách khi thanh "Trang bị ngay" hiện
+        private const float EquipBarReserve = 150f;
 
         [SerializeField] private SkinCardView[] cards;
         [SerializeField] private RectTransform viewport;
@@ -88,13 +84,11 @@ namespace Poinpy.UI
                     card.SetPrice(price, data.coins >= price);
                 }
             }
-            // Thanh "Trang bị ngay" chỉ khi skin vừa mua còn chưa được mặc.
             var showBar = lastBought != null && data.equippedSkin != lastBought.skinId;
             equipNowBar.SetActive(showBar);
             viewport.offsetMin = new Vector2(viewport.offsetMin.x, showBar ? EquipBarReserve : 0f);
         }
 
-        /// <summary>Chạm ô skin: đã sở hữu → không làm gì; thiếu xu → Toast (không trừ); đủ → hỏi xác nhận.</summary>
         public void OnCardClicked(SkinDefinition skin)
         {
             var save = SaveSystem.Instance;
@@ -118,7 +112,7 @@ namespace Poinpy.UI
             var save = SaveSystem.Instance;
             var hub = HubController.Current;
             if (save == null || hub == null) return;
-            var result = save.TryBuySkin(shop, skin); // Ok → save đã ghi + Changed → top bar/ô cập nhật ngay
+            var result = save.TryBuySkin(shop, skin);
             if (result == ShopResult.Ok)
             {
                 lastBought = skin;

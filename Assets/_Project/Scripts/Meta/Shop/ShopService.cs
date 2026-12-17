@@ -3,7 +3,6 @@ using Poinpy.Core;
 
 namespace Poinpy.Meta
 {
-    /// <summary>Mua skin bằng coin theo giá độ hiếm. Thuần: sửa <see cref="SaveData"/>, không Commit; không tự trang bị.</summary>
     public sealed class ShopService
     {
         private readonly RarityValues prices;
@@ -17,7 +16,6 @@ namespace Poinpy.Meta
         public ShopResult TryBuy(SaveData data, SkinDefinition skin) =>
             skin == null ? ShopResult.Unknown : TryBuy(data, skin.skinId, skin.rarity);
 
-        /// <summary>Đủ tiền → trừ đúng giá + thêm vào ownedSkins. Các kết quả khác: <paramref name="data"/> KHÔNG đổi.</summary>
         public ShopResult TryBuy(SaveData data, string skinId, Rarity rarity)
         {
             if (data == null || string.IsNullOrEmpty(skinId)) return ShopResult.Unknown;

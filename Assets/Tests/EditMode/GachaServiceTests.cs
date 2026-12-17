@@ -6,11 +6,10 @@ using UnityEngine;
 
 namespace Poinpy.Tests
 {
-    /// <summary>Gacha: tỷ lệ, pity, hoàn tiền, trừ coin.</summary>
     public class GachaServiceTests
     {
         private const float RollCommon = 0f;
-        private const float RollLegend = 0.995f; // ≥ 99% → Legendary
+        private const float RollLegend = 0.995f;
 
         private GameBalance balance;
         private GachaConfig config;
@@ -41,8 +40,6 @@ namespace Poinpy.Tests
 
         private static string Snapshot(SaveData d) => JsonUtility.ToJson(d);
 
-        // ---------- Cấu hình ----------
-
         [Test]
         public void Config_FromBalance_MatchesGdd()
         {
@@ -53,8 +50,6 @@ namespace Poinpy.Tests
             Assert.AreEqual(225, config.RefundPerDuplicate(GachaKind.Ten));
             Assert.AreEqual(50, config.PityPulls);
         }
-
-        // ---------- Phân bố ----------
 
         [Test]
         public void RawRoll_100kPulls_MatchesRates_WithinHalfPercent()
@@ -78,7 +73,7 @@ namespace Poinpy.Tests
             int legendary = 0, drought = 0, maxDrought = 0;
             for (var i = 0; i < n; i++)
             {
-                data.coins = int.MaxValue; // chỉ đo phân bố, không đo kinh tế
+                data.coins = int.MaxValue;
                 Assert.IsTrue(service.TryPull(data, GachaKind.Single, out var report));
                 if (report.Pulls[0].Rarity == Rarity.Legendary) { legendary++; drought = 0; }
                 else maxDrought = System.Math.Max(maxDrought, ++drought);
@@ -104,8 +99,6 @@ namespace Poinpy.Tests
             }
             foreach (var kv in seen) Assert.AreEqual(1f / seen.Count, kv.Value / (float)commons, 0.02f, kv.Key);
         }
-
-        // ---------- Pity ----------
 
         [Test]
         public void Pity_AlwaysCommonRolls_FiftiethPullIsLegendaryByPity_ThenResets()
@@ -176,12 +169,10 @@ namespace Poinpy.Tests
             }
         }
 
-        // ---------- Hoàn tiền ----------
-
         [Test]
         public void Single_Duplicate_RefundsTwoHundredFifty()
         {
-            var service = Service(new FakeRandom(RollCommon)); // Classic_Cat (đã sở hữu)
+            var service = Service(new FakeRandom(RollCommon));
             var data = Save(500);
             Assert.IsTrue(service.TryPull(data, GachaKind.Single, out var report));
             Assert.IsFalse(report.Pulls[0].IsNew);
@@ -209,7 +200,7 @@ namespace Poinpy.Tests
         public void Ten_Duplicates_RefundTwoHundredTwentyFiveEach_AndSameSkinInPackCountsAsDuplicate()
         {
             var data = Save(4500);
-            data.ownedSkins.Clear(); // lượt 1 mới, lượt 2–10 trùng lượt 1 trong cùng gói
+            data.ownedSkins.Clear();
             var service = Service(new FakeRandom(RollCommon));
             Assert.IsTrue(service.TryPull(data, GachaKind.Ten, out var report));
             Assert.IsTrue(report.Pulls[0].IsNew);
@@ -249,13 +240,11 @@ namespace Poinpy.Tests
             }
         }
 
-        // ---------- Trừ coin ----------
-
         [Test]
         public void Ten_ChargesFourThousandFiveHundred_NotFiveThousand()
         {
             var data = Save(5000);
-            foreach (var id in ids.SelectMany(a => a)) SkinInventory.Grant(data, id); // toàn bộ trùng
+            foreach (var id in ids.SelectMany(a => a)) SkinInventory.Grant(data, id);
             var service = Service(new SeededRandom(1));
             Assert.IsTrue(service.TryPull(data, GachaKind.Ten, out var report));
             Assert.AreEqual(4500, report.Cost);
@@ -294,12 +283,10 @@ namespace Poinpy.Tests
             }
         }
 
-        // ---------- Tỷ lệ bất thường ----------
-
         [Test]
         public void Rates_NotSummingToHundred_AreNormalised_NoCrash()
         {
-            var scaled = new GachaConfig(500, 4500, 10, new[] { 140f, 40f, 18f, 2f }, 50, 0.5f); // gấp đôi
+            var scaled = new GachaConfig(500, 4500, 10, new[] { 140f, 40f, 18f, 2f }, 50, 0.5f);
             var service = Service(new SeededRandom(8), scaled);
             var counts = new int[4];
             for (var i = 0; i < 50_000; i++) counts[(int)service.RollRarity()]++;

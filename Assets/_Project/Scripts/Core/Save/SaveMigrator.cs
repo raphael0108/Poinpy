@@ -2,25 +2,18 @@ using System.Linq;
 
 namespace Poinpy.Core
 {
-    /// <summary>
-    /// Đưa <see cref="SaveData"/> đọc từ file về phiên bản hiện tại và vá dữ liệu thiếu/sai.
-    /// Thêm bước mới = thêm <c>if (data.version &lt; N)</c> theo thứ tự tăng dần.
-    /// </summary>
     public static class SaveMigrator
     {
-        /// <returns>true nếu dữ liệu bị đổi (cần ghi lại file).</returns>
         public static bool Migrate(SaveData data, string defaultSkinId = SaveData.DefaultSkinId)
         {
             var changed = false;
 
-            // v0 → v1: file chưa có version; các trường thiếu đã nhận giá trị mặc định từ JsonUtility.
             if (data.version < 1)
             {
                 data.version = 1;
                 changed = true;
             }
 
-            // v1 → v2: trước đây graphicsQuality mặc định 2 và chưa có UI chọn → mọi save cũ đưa về Vừa (mặc định mới).
             if (data.version < 2)
             {
                 data.settings ??= new SaveSettings();
@@ -29,20 +22,16 @@ namespace Poinpy.Core
                 changed = true;
             }
 
-            // v2 → v3: thêm stats / leaderboard / thành tựu – trường thiếu đã nhận giá trị rỗng từ JsonUtility, chỉ cần nâng version.
             if (data.version < 3)
             {
                 data.version = 3;
                 changed = true;
             }
 
-            // Tương lai: if (data.version < 4) { ...; data.version = 4; changed = true; }
-
             changed |= Repair(data, defaultSkinId);
             return changed;
         }
 
-        /// <summary>Bất biến: coin/huy hiệu ≥ 0, sở hữu skin mặc định, skin đang mặc phải được sở hữu, biome ≥ 1.</summary>
         private static bool Repair(SaveData data, string defaultSkinId)
         {
             var changed = false;

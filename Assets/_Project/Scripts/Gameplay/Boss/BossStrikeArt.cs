@@ -5,23 +5,17 @@ namespace Poinpy.Gameplay
 {
     public enum BossStrikeArtKind { Shockwave, Dive, Rain, Meteor, FireColumn }
 
-    /// <summary>
-    /// Hình pixel art của chiêu boss, vẽ bằng code (không thêm file ảnh). Mỗi sprite chỉ tạo MỘT lần rồi dùng lại.
-    /// Hình nằm trong object con của vật sát thương nên scale/hộp va chạm của object cha không bị đụng tới.
-    /// Cú lao và cột lửa là sprite lặp (tiled) nên pixel không bị kéo giãn.
-    /// </summary>
     public static class BossStrikeArt
     {
         public const int PixelsPerUnit = 16;
         private const int Tile = 16;
-        private const int WaveHeight = 19; // 19px ≈ 1.2u = cao dải sóng dậm
+        private const int WaveHeight = 19;
 
         private struct Palette
         {
             public Color32 Outline, Dark, Mid, Light, Core;
         }
 
-        // Sóng dậm (Vua Slime, nền trời xanh + cỏ): hồng đậm/trắng viền tím tối, không dùng xanh lá hay xanh dương.
         private static readonly Palette Slime = new Palette
         {
             Outline = new Color32(51, 5, 51, 255), Dark = new Color32(153, 13, 89, 255), Mid = new Color32(255, 51, 140, 255),
@@ -34,7 +28,6 @@ namespace Poinpy.Gameplay
             Light = new Color32(217, 166, 255, 255), Core = new Color32(255, 255, 255, 255),
         };
 
-        // Golem (nền Dung Nham đỏ cam): lõi vàng trắng + viền tím đen, tránh cam thuần.
         private static readonly Palette Golem = new Palette
         {
             Outline = new Color32(38, 5, 38, 255), Dark = new Color32(115, 20, 20, 255), Mid = new Color32(255, 153, 26, 255),
@@ -45,7 +38,6 @@ namespace Poinpy.Gameplay
 
         public static bool IsTiled(BossStrikeArtKind kind) => kind == BossStrikeArtKind.Dive || kind == BossStrikeArtKind.FireColumn;
 
-        /// <summary>Sprite dùng chung của một loại chiêu (tạo lần đầu, các lần sau lấy lại).</summary>
         public static Sprite Get(BossStrikeArtKind kind)
         {
             var sprite = cache[(int)kind];
@@ -57,10 +49,6 @@ namespace Poinpy.Gameplay
             return sprite;
         }
 
-        /// <summary>
-        /// Gắn hình vào object con "Art" của <paramref name="parent"/> (đang có localScale = <paramref name="size"/>).
-        /// Chỉ object con được xoay/lật; cha giữ nguyên. Trả về child.
-        /// </summary>
         public static Transform Attach(Transform parent, BossStrikeArtKind kind, Vector2 size, int sortingOrder, float rotationZ = 0f, bool mirrorX = false)
         {
             var sprite = Get(kind);
@@ -73,7 +61,6 @@ namespace Poinpy.Gameplay
             var sy = Mathf.Max(0.0001f, parent.localScale.y);
             if (IsTiled(kind))
             {
-                // Triệt tiêu scale của cha → mỗi ô lặp luôn đúng 1u × 1u; sr.size là kích thước thật (đơn vị thế giới).
                 sr.drawMode = SpriteDrawMode.Tiled;
                 sr.tileMode = SpriteTileMode.Continuous;
                 sr.size = size;
@@ -81,15 +68,12 @@ namespace Poinpy.Gameplay
             }
             else
             {
-                // Vừa khít hộp: scale thế giới = size / kích thước sprite.
                 var unit = sprite.bounds.size;
                 go.transform.localScale = new Vector3((mirrorX ? -1f : 1f) / unit.x, 1f / unit.y, 1f);
             }
             go.transform.localRotation = Quaternion.Euler(0f, 0f, rotationZ);
             return go.transform;
         }
-
-        // ---------- vẽ ----------
 
         private static Sprite Build(BossStrikeArtKind kind)
         {
@@ -137,7 +121,6 @@ namespace Poinpy.Gameplay
 
         private static bool Empty(Color32[] px, int w, int h, int x, int y) => x < 0 || y < 0 || x >= w || y >= h || px[y * w + x].a == 0;
 
-        /// <summary>Đầu sóng quay sang +x (răng cưa), thân đặc, đuôi mờ dần dạng rải điểm.</summary>
         private static Color32 Wave(int x, int y)
         {
             var reach = 15 - Mathf.Abs(y % 8 - 4);
@@ -146,7 +129,6 @@ namespace Poinpy.Gameplay
             return d <= 1 ? Slime.Core : d <= 3 ? Slime.Light : d <= 6 ? Slime.Mid : Slime.Dark;
         }
 
-        /// <summary>Ô lặp: vệt chữ V mũi chỉ xuống; đầu/cuối ô khớp nhau nên lặp ngang liền mạch.</summary>
         private static Color32 Dive(int x, int y)
         {
             var d = (int)Mathf.Abs(x - 7.5f);
@@ -161,7 +143,6 @@ namespace Poinpy.Gameplay
             }
         }
 
-        /// <summary>Giọt năng lượng rơi xuống: đầu tròn ở dưới, đuôi nhọn ở trên.</summary>
         private static Color32 Rain(int x, int y)
         {
             var dx = x - 7.5f;
@@ -174,7 +155,6 @@ namespace Poinpy.Gameplay
             return y < 11 ? Bat.Mid : Bat.Dark;
         }
 
-        /// <summary>Thiên thạch mũi chỉ xuống (xoay bằng object con): đầu tròn sáng, đuôi lửa thon dần phía trên.</summary>
         private static Color32 Meteor(int x, int y)
         {
             var dx = x - 7.5f;
@@ -187,7 +167,6 @@ namespace Poinpy.Gameplay
             return y < 9 ? Golem.Light : Golem.Mid;
         }
 
-        /// <summary>Ô lặp: lưỡi lửa lượn sóng theo y (chu kỳ 16 → lặp dọc liền mạch), nền giữa các lưỡi tối để nổi trên Dung Nham.</summary>
         private static Color32 Column(int x, int y)
         {
             var halfWidth = 5f + Mathf.Sin(y * Mathf.PI * 2f / Tile) * 1.5f;

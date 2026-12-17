@@ -2,7 +2,6 @@ using Poinpy.Core;
 
 namespace Poinpy.Run
 {
-    /// <summary>Độ lớn buff roguelike, chép từ <see cref="GameBalance"/> để lớp thuần không phụ thuộc asset.</summary>
     public readonly struct BuffRules
     {
         public readonly float LaunchHeightPerStack;

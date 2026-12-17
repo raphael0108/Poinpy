@@ -7,7 +7,6 @@ using UnityEngine.UI;
 
 namespace Poinpy.UI
 {
-    /// <summary>HUD ải: điểm, coin, hệ số combo (chỉ khi &gt; 1), lượt phóng còn lại, nút tạm dừng. Nghe <see cref="GameEvents"/>.</summary>
     public class HudView : MonoBehaviour
     {
         [SerializeField] private TMP_Text scoreText;
@@ -36,7 +35,6 @@ namespace Poinpy.UI
         [Tooltip("Mục khiên Legendary, con ĐẦU của buffRow (cùng kiểu icon + xN). Chỉ hiện khi còn khiên.")]
         [SerializeField] private GameObject shieldChip;
 
-        // Cảnh báo đồng hồ (số liệu ở FeelConfig): chữ số đỏ + "đập" phóng to mỗi giây; khung = nền đỏ đậm + viền đỏ nhấp nháy.
         private const float SpentChipAlpha = 0.35f;
         private const float BorderDimAlpha = 0.35f;
 
@@ -55,16 +53,13 @@ namespace Poinpy.UI
         private float coinPunchElapsed = float.MaxValue;
         private readonly CoinRollup coinRoll = new CoinRollup();
 
-        /// <summary>Số xu đang hiển thị (đếm lên dần sau khi coin bay tới) và số xu thật.</summary>
         public int ShownCoins => coinRoll.Shown;
         public int TargetCoins => coinRoll.Target;
 
         public event Action PauseClicked;
 
-        /// <summary>Icon xu (đích coin bay); null nếu scene chưa dựng lại UI.</summary>
         public Image CoinIcon => coinIcon;
 
-        /// <summary>Icon xu nảy (coin vừa bay tới).</summary>
         public void PunchCoinIcon() => coinPunchElapsed = 0f;
 
         private void Awake()
@@ -80,7 +75,6 @@ namespace Poinpy.UI
             UpdateCoinPunch();
             UpdateCoinRoll();
             if (!timerWarning) return;
-            // Theo thời gian thật (vẫn chạy khi Pause).
             var feel = FeelConfig.Current;
             var urgent = TimerWarningRules.IsUrgent(timerRemaining, feel.timerUrgentSeconds);
             var on = TimerWarningRules.BlinkOn(Time.unscaledTime, urgent ? feel.timerUrgentBlinkHz : feel.timerBlinkHz);
@@ -116,7 +110,6 @@ namespace Poinpy.UI
             if (t >= 1f) coinPunchElapsed = float.MaxValue;
         }
 
-        /// <summary>Tắt mọi hiệu ứng cảnh báo: chữ số về màu/cỡ thường, khung về Pill tối.</summary>
         private void ClearTimerWarning()
         {
             pulseElapsed = float.MaxValue;
@@ -149,7 +142,6 @@ namespace Poinpy.UI
         private void OnShields(int remaining, int max)
         {
             if (shieldChip == null) return;
-            // Hết khiên (hoặc skin không có khiên) → ẩn hẳn; layout của buffRow tự dồn lại.
             shieldChip.SetActive(max > 0 && remaining > 0);
             var count = shieldChip.transform.Find("Count");
             if (count != null) count.GetComponent<TMP_Text>().text = "x" + remaining;
@@ -201,7 +193,6 @@ namespace Poinpy.UI
             GameEvents.ShieldsChanged -= OnShields;
         }
 
-        /// <summary>Tutorial không có menu Tạm dừng: ẩn nút.</summary>
         public void SetPauseVisible(bool visible)
         {
             if (pauseButton != null) pauseButton.gameObject.SetActive(visible);
@@ -216,7 +207,6 @@ namespace Poinpy.UI
 
         private void OnCoins(int coins)
         {
-            // Có icon đích (coin bay) → số đếm lên SAU khi coin tới; không có (scene cũ/Tutorial không coin bay) → cộng ngay.
             var feel = FeelConfig.Current;
             coinRoll.Set(coins, coinIcon != null ? feel.coinRollDelaySeconds : -1f, feel.coinRollSeconds);
             coinsText.text = CoinFormat.Short(coinRoll.Shown);
@@ -252,14 +242,12 @@ namespace Poinpy.UI
                 return;
             }
 
-            // Mỗi lần số giây đổi (sự kiện này) = một nhịp đập; khẩn cấp (≤ 3s) đập mạnh/nhanh hơn.
             if (timerWarnBorder != null) timerWarnBorder.enabled = true;
             timerText.color = FeelConfig.Current.timerWarnTextColor;
             pulseUrgent = TimerWarningRules.IsUrgent(remainingSeconds, FeelConfig.Current.timerUrgentSeconds);
             pulseElapsed = 0f;
         }
 
-        /// <summary>Tutorial: nhãn ải cố định theo khoá chuỗi (vd. "Hướng dẫn") thay vì "Khu Vườn – Ải n/m". null = về nhãn ải thường.</summary>
         public void SetStageLabelKey(string key)
         {
             stageLabelKey = key;
@@ -271,7 +259,6 @@ namespace Poinpy.UI
             if (stageLabelText != null && !string.IsNullOrEmpty(stageLabelKey)) stageLabelText.text = Localization.Get(stageLabelKey);
         }
 
-        /// <summary>Đổi ngôn ngữ trong trận (Tạm dừng → Cài đặt): nhãn ải và combo là chuỗi ghép bằng code nên phải dựng lại ngay.</summary>
         private void OnLanguageChanged()
         {
             if (!string.IsNullOrEmpty(stageLabelKey)) ApplyStageLabelOverride();

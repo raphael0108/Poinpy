@@ -8,13 +8,6 @@ using UnityEngine;
 
 namespace Poinpy.Editor.Art
 {
-    /// <summary>
-    /// Menu <c>Poinpy/Art/Build Enemy Variants</c>: sinh bản sprite quái dùng trong game, GIỮ NGUYÊN bản gốc trong Assets/Art/Poinpy.
-    /// Mọi quái có viền tối 1px; Bird (Băng Tuyết) tô lại tông băng + viền xanh đậm; Flower (Khu Vườn) tô đỏ thẫm "nguy hiểm" + viền tím đen.
-    /// Đầu ra: PNG cùng tên/bố cục dải ở <see cref="VariantRoot"/> (Point, cùng PPU/pivot với gốc), clip + AnimatorOverrideController riêng
-    /// (<see cref="OverridePath"/>) – <c>GameplayPrefabBuilder</c> dùng chúng. Chạy lại luôn xử lý từ bản gốc (xác định).
-    /// Batchmode: <c>-executeMethod Poinpy.Editor.Art.EnemyVariantBuilder.BuildBatch</c>.
-    /// </summary>
     public static class EnemyVariantBuilder
     {
         public const string VariantRoot = "Assets/_Project/Art/Enemies";
@@ -50,18 +43,15 @@ namespace Poinpy.Editor.Art
 
         public static string OverridePath(string enemy) => $"{AnimationGenerator.OverridesDir}/EnemyVar_{enemy}.overrideController";
 
-        /// <summary>Đường dẫn PNG variant của dải gốc (cùng tên file).</summary>
         public static string VariantPathOf(string originalAssetPath) =>
             $"{VariantRoot}/{ArtPaths.Normalize(originalAssetPath).Substring(ArtPaths.StripsRoot.Length + "/Enemies/".Length)}";
 
         public static bool AllExist() => Specs.All(s => File.Exists(OverridePath(s.Name)));
 
-        /// <summary>Frame của dải variant (theo thứ tự frame).</summary>
         public static Sprite[] Frames(string variantAssetPath) =>
             AssetDatabase.LoadAllAssetsAtPath(variantAssetPath).OfType<Sprite>()
                 .OrderBy(s => s.rect.x).ThenBy(s => s.name, StringComparer.Ordinal).ToArray();
 
-        /// <summary>Frame Idle đầu của quái, bản variant (hình hiển thị trong prefab).</summary>
         public static Sprite IdleSprite(string enemy)
         {
             var original = OriginalStrips(enemy).First(e => e.AssetPath.Contains("_Idle_"));
@@ -70,7 +60,6 @@ namespace Poinpy.Editor.Art
             return frames[0];
         }
 
-        /// <summary>Các dải gốc của một quái theo manifest.</summary>
         public static List<StripEntry> OriginalStrips(string enemy) =>
             StripManifest.LoadAll().Where(s => s.AssetPath.Contains($"/Animation_Strips/Enemies/{enemy}/")).ToList();
 
@@ -112,7 +101,6 @@ namespace Poinpy.Editor.Art
             return $"{spec.Name}: {variants.Count} dải, {spec.Recolor}, viền +{outlinePixels}px.";
         }
 
-        /// <summary>Đọc PNG gốc → tô lại + viền từng frame → ghi PNG variant. Trả số pixel viền.</summary>
         private static int Paint(StripEntry original, Spec spec, string target)
         {
             var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
@@ -137,7 +125,6 @@ namespace Poinpy.Editor.Art
             }
         }
 
-        /// <summary>Tô lại một frame theo kiểu của spec (thuần; test dùng lại).</summary>
         public static void Recolour(Color32[] pixels, int width, RectInt frame, Recolor recolor)
         {
             if (recolor == Recolor.IceBird) EnemyArtPainter.GradientMap(pixels, width, frame, EnemyArtPainter.IceBirdStops);
@@ -159,7 +146,6 @@ namespace Poinpy.Editor.Art
             if (!StripSlicer.SliceOne(entry)) throw new InvalidOperationException($"Không cắt được {entry.AssetPath}");
         }
 
-        /// <summary>Clip variant + override controller (gốc: Enemy_Base) – ánh xạ theo tên hành động (Idle/Move/Attack/Hurt/Die).</summary>
         private static void BuildController(string enemy, List<StripEntry> variants)
         {
             var baseController = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(AnimationGenerator.Enemy.ControllerPath);
@@ -189,7 +175,6 @@ namespace Poinpy.Editor.Art
             else EditorUtility.SetDirty(aoc);
         }
 
-        /// <summary>Contact sheet trước/sau (frame Idle 0, ×3, nền xanh trời + nền sáng) để người dùng duyệt.</summary>
         public static void BuildSheet()
         {
             const int Scale = 3;

@@ -4,7 +4,6 @@ using UnityEngine;
 
 namespace Poinpy.Tests
 {
-    /// <summary>Giá trị mặc định của GameBalance phải khớp bảng giá trị thiết kế.</summary>
     public class GameBalanceTests
     {
         private GameBalance balance;
@@ -107,7 +106,6 @@ namespace Poinpy.Tests
         [Test]
         public void DuplicateRefund_IsHalfOfPricePaidPerPull()
         {
-            // Lượt lẻ hoàn 250, mỗi lượt trong gói x10 hoàn 225.
             Assert.AreEqual(250f, balance.singlePullCost * balance.duplicateRefundRatio);
             Assert.AreEqual(225f, (float)balance.tenPullCost / balance.tenPullCount * balance.duplicateRefundRatio);
         }
@@ -123,7 +121,7 @@ namespace Poinpy.Tests
 
         [TestCase(Rarity.Common, 0f, 0f, 0, 0)]
         [TestCase(Rarity.Rare, 0.05f, 0f, 0, 0)]
-        [TestCase(Rarity.Epic, 0.05f, 0.05f, 0, 0)] // Epic: +5% maxLaunchHeight
+        [TestCase(Rarity.Epic, 0.05f, 0.05f, 0, 0)]
         [TestCase(Rarity.Legendary, 0.10f, 0f, 1, 1)]
         public void SkinBuffs_MatchGdd(Rarity rarity, float coin, float heightBonus, int launches, int shields)
         {

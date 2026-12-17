@@ -10,11 +10,6 @@ using UnityEngine.UI;
 
 namespace Poinpy.Editor.Build
 {
-    /// <summary>
-    /// Menu <c>Poinpy/Debug/UI Kit Preview</c>: dựng + mở scene Debug hiển thị toàn bộ thành phần UI kit
-    /// (popup, nút 3 trạng thái, công tắc, slider, thẻ, viên thuốc, thanh, icon) để xem bằng mắt. Bấm Play để thử nhấn nút/kéo slider/gạt công tắc.
-    /// Mọi thứ dựng qua <see cref="UiFactory"/> nên phản ánh đúng những gì các màn thật dùng.
-    /// </summary>
     public static class UiKitPreviewBuilder
     {
         public const string ScenePath = "Assets/_Project/Scenes/Debug/UiKitPreview.unity";
@@ -81,8 +76,6 @@ namespace Poinpy.Editor.Build
             EditorSceneManager.SaveScene(scene, ScenePath);
         }
 
-        // ---------- Phần ----------
-
         private static float PopupSection(RectTransform content, float y)
         {
             y = Header(content, y, "POPUP + nút Large (Normal)");
@@ -127,7 +120,6 @@ namespace Poinpy.Editor.Build
 
         private static float IconButtons(RectTransform content, float y, IReadOnlyDictionary<string, string> roles)
         {
-            // Icon CÓ KHUNG của gói → PackButton (dùng thẳng, không bọc khung kit). Normal | Pressed | Disabled.
             y = Header(content, y, "NÚT ICON CÓ KHUNG (gói, dùng thẳng): Normal | Pressed | Disabled");
             foreach (var role in new[] { "UI_Icon_Play", "UI_Icon_Pause", "UI_Icon_Home", "UI_Icon_Settings", "UI_Icon_Video" })
             {
@@ -146,7 +138,6 @@ namespace Poinpy.Editor.Build
             }
             y += 40f;
 
-            // Icon TRƠN → IconButton (nút kit + icon ~60% mặt nút).
             y = Header(content, y, "NÚT ICON TRƠN (nút kit + icon 60%): Normal | Pressed | Disabled");
             var plain = new[] { "UI_Icon_Star", "UI_Icon_Coin" };
             var index = 0;
@@ -272,9 +263,6 @@ namespace Poinpy.Editor.Build
             return y + size + 20f;
         }
 
-        // ---------- Tiện ích ----------
-
-        /// <summary>Giữ nút ở sprite Pressed (để so sánh tĩnh) và hạ chữ/icon 4px như UiButtonFeedback khi nhấn.</summary>
         private static void FreezeAsPressed(Button button, UiButtonStyle style, UiButtonShape shape)
         {
             var image = button.GetComponent<Image>();
@@ -286,7 +274,6 @@ namespace Poinpy.Editor.Build
                 child.anchoredPosition += new Vector2(0f, -UiButtonFeedback.PressOffset);
         }
 
-        /// <summary>Nút gói ở trạng thái Pressed tĩnh: tint tối 15% + thu 0.95 (như lúc nhấn thật).</summary>
         private static void FreezePackAsPressed(Button button)
         {
             var image = button.GetComponent<Image>();
@@ -327,7 +314,6 @@ namespace Poinpy.Editor.Build
             return y + 76f;
         }
 
-        /// <summary>Đặt theo cạnh trên giữa: <paramref name="x"/> = tâm so với giữa nội dung, <paramref name="y"/> = khoảng cách từ đỉnh nội dung xuống cạnh trên phần tử.</summary>
         private static void PlaceTop(RectTransform rt, float x, float y, float width, float height)
         {
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 1f);

@@ -11,10 +11,6 @@ using UnityEngine.TestTools;
 
 namespace Poinpy.Tests.PlayMode
 {
-    /// <summary>
-    /// FTUE chơi thật: bot dùng <see cref="ScriptedPointerSource"/> đi từ Boot qua 11 bước của Intro Stage tới Hub;
-    /// chết ở một bước thì đặt lại đúng bước, không có bảng hồi sinh / Game Over, không đụng coin.
-    /// </summary>
     public class TutorialFlowPlayTests
     {
         private const int MaxWaitFrames = 1800;
@@ -29,8 +25,6 @@ namespace Poinpy.Tests.PlayMode
         public void SetUp()
         {
             errors.Clear();
-            // TutorialBot chờ đỉnh quỹ đạo / giữ ngắm theo từng frame: ở 30 fps (Chất lượng Thấp, targetFrameRate) hoặc khi máy tải nặng
-            // nó phóng lệch và 2 test Ftue fail ngẫu nhiên. Ghim 60 frame/s cố định (captureFramerate: mỗi frame = 1/60 s, không phụ thuộc tải máy).
             Time.captureFramerate = BotFrameRate;
             LogAssert.ignoreFailingMessages = true;
             Application.logMessageReceived += OnLog;
@@ -79,7 +73,6 @@ namespace Poinpy.Tests.PlayMode
 
         private static IEnumerator WaitUntil(System.Func<bool> condition, System.Func<string> message)
         {
-            // Fail chỉ khi vượt CẢ số frame lẫn thời gian thật (batch chạy hàng nghìn frame/giây nên số frame một mình là quá ngắn).
             var start = Time.realtimeSinceStartup;
             for (var i = 0; ; i++)
             {
@@ -107,7 +100,6 @@ namespace Poinpy.Tests.PlayMode
 
         private string SaveText() => File.ReadAllText(Path.Combine(saveDir, SaveStore.FileName)).Replace(" ", "");
 
-        /// <summary>Boot save trống → Tutorial, chờ Intro Stage dựng xong.</summary>
         private IEnumerator EnterTutorial()
         {
             yield return Reboot();
@@ -126,7 +118,6 @@ namespace Poinpy.Tests.PlayMode
             Assert.IsFalse(SaveSystem.Instance.Data.ftueCompleted);
             var coinsBefore = SaveSystem.Instance.Data.coins;
 
-            // Thẻ ghi chú tự chuyển theo thời gian nên bot có thể bận leo lúc thẻ đổi: ghi nhận bước theo sự kiện của flow, không theo vòng lặp bot.
             var started = new List<TutorialStepId> { director.Flow.Current.id };
             director.Flow.StepStarted += step => started.Add(step.id);
             var bot = new TutorialBot(director);
@@ -145,7 +136,7 @@ namespace Poinpy.Tests.PlayMode
             AssertNoErrors();
 
             yield return Reboot();
-            yield return WaitForScene(SceneId.Hub); // lần sau vào thẳng Hub
+            yield return WaitForScene(SceneId.Hub);
             AssertNoErrors();
         }
 
@@ -216,12 +207,10 @@ namespace Poinpy.Tests.PlayMode
             AssertNoErrors();
         }
 
-        // ---------- Thẻ ghi chú, bố cục, Bỏ qua, gợi ý ----------
-
         private static Rect ViewportRect(RectTransform rt)
         {
             var c = new Vector3[4];
-            rt.GetWorldCorners(c); // Canvas Overlay: world = pixel
+            rt.GetWorldCorners(c);
             return Rect.MinMaxRect(c[0].x / Screen.width, c[0].y / Screen.height, c[2].x / Screen.width, c[2].y / Screen.height);
         }
 
@@ -233,7 +222,6 @@ namespace Poinpy.Tests.PlayMode
             while (Time.unscaledTime < end) yield return null;
         }
 
-        /// <summary>Vào Tutorial, đợi Welcome đủ thời gian đọc rồi bấm Bắt đầu → bước Launch.</summary>
         private IEnumerator EnterLaunchStep(System.Action<TutorialDirector> got)
         {
             yield return EnterTutorial();
@@ -256,7 +244,7 @@ namespace Poinpy.Tests.PlayMode
         {
             TutorialDirector director = null;
             yield return EnterLaunchStep(d => director = d);
-            yield return RealSeconds(1.5f); // khung trượt tới khe
+            yield return RealSeconds(1.5f);
 
             var hud = Object.FindObjectOfType<Poinpy.UI.HudView>();
             var label = hud.transform.Find("SafeArea/StageLabel").GetComponent<TMPro.TMP_Text>();
@@ -269,7 +257,6 @@ namespace Poinpy.Tests.PlayMode
             var skip = ViewportRect((RectTransform)overlay.SkipButton.transform);
             Assert.IsTrue(panel.Contains(skip.min) && panel.Contains(skip.max), "Nút Bỏ qua nằm trong khung (không đè nhãn ải).");
 
-            // Cửa sổ test có thể là ngang; HUD/khung chỉ có nghĩa hình học trên canvas dọc (xem TutorialOverlayLayoutTests cho hằng số).
             if (Screen.height > Screen.width * 1.6f)
             {
                 foreach (var name in new[] { "TopRow", "StagePlate", "StageLabel", "ComboPlate", "LaunchBox" })
@@ -330,7 +317,6 @@ namespace Poinpy.Tests.PlayMode
             Assert.IsFalse(director.Finished);
             Assert.IsFalse(SaveSystem.Instance.Data.ftueCompleted);
 
-            // Back/Esc cùng đường: mở rồi bấm lần nữa = đóng.
             director.RequestSkip();
             Assert.IsTrue(director.SkipPromptOpen);
             director.RequestSkip();
@@ -376,7 +362,6 @@ namespace Poinpy.Tests.PlayMode
             Assert.IsTrue(overlay.Gesture.IsDrag, "Bước Launch gợi ý kéo-thả.");
             Assert.AreEqual("tut.step.launch.title", overlay.TitleKey);
 
-            // Nhảy vượt bục đích (Z2) lên Z3: bước Launch phải kết thúc, mọi gợi ý của nó biến mất, chữ đổi sang bước Lượt phóng.
             director.Flow.Notify(new TutorialSignal(TutorialSignalKind.Landed, TutorialChunkLibrary.ZoneCharges));
             Assert.AreEqual(TutorialStepId.Charges, director.Flow.Current.id);
             Assert.AreEqual("tut.step.charges.title", overlay.TitleKey);
@@ -430,7 +415,6 @@ namespace Poinpy.Tests.PlayMode
             var buffPanel = Object.FindObjectOfType<Poinpy.UI.BuffChoicePanel>(true);
             var overlay = director.Overlay;
 
-            // Bước Né bẫy xong → sang Portal: KHÔNG được hiện chọn buff khi chưa chạm Cổng.
             director.Flow.Begin((int)TutorialStepId.Hazard, TutorialSteps.StepCount - 1);
             director.Flow.Notify(new TutorialSignal(TutorialSignalKind.Landed, TutorialChunkLibrary.ZoneHazard));
             yield return RealSeconds(director.Flow.Current.minShowSeconds + 0.3f);
@@ -446,19 +430,18 @@ namespace Poinpy.Tests.PlayMode
             yield return WaitUntil(() => director.Flow.Current != null && director.Flow.Current.id == TutorialStepId.Complete,
                 "Chọn buff xong phải sang màn kết.");
 
-            // Màn kết: phủ tối, chữ "Bạn đã sẵn sàng!", không khung, không nút Bỏ qua / Vào sảnh.
             Assert.IsTrue(overlay.FinaleVisible);
             Assert.AreEqual("tut.step.complete.title", overlay.FinaleTitleKey);
             Assert.AreEqual("Bạn đã sẵn sàng!", Localization.Get("tut.step.complete.title"));
             Assert.IsFalse(overlay.PanelVisible, "Không còn thẻ \"Tuyệt vời!\" đè lên platform.");
             Assert.IsFalse(overlay.SkipVisible, "Màn kết không có nút Bỏ qua.");
             Assert.IsFalse(overlay.ConfirmVisible, "Màn kết không có nút Vào sảnh.");
-            director.RequestSkip(); // Esc/Back cũng không mở hộp Bỏ qua
+            director.RequestSkip();
             Assert.IsFalse(director.SkipPromptOpen);
             Assert.IsFalse(SaveSystem.Instance.Data.ftueCompleted, "Chưa kết thúc thì chưa ghi.");
 
             yield return RealSeconds(director.Flow.Current.minShowSeconds + 0.1f);
-            director.Confirm(); // chạm màn kết
+            director.Confirm();
             yield return WaitForScene(SceneId.Hub);
             Assert.IsTrue(SaveSystem.Instance.Data.ftueCompleted, "Kết thúc phải tự lưu ftueCompleted.");
             AssertNoErrors();
@@ -479,7 +462,6 @@ namespace Poinpy.Tests.PlayMode
             AssertNoErrors();
         }
 
-        /// <summary>Đầu bước Bẫy game gần như đứng hình ~1s thật (viền + cảnh báo trên từng bẫy), chạm bỏ qua sớm, hết giờ tự trả tốc độ.</summary>
         [UnityTest]
         public IEnumerator HazardWarnFreeze_SlowsBriefly_ShowsWarnings_TapSkips_AndExpires()
         {
@@ -509,7 +491,7 @@ namespace Poinpy.Tests.PlayMode
             }
             Assert.IsTrue(changed, "Cảnh báo nhấp (đổi frame) kể cả khi timeScale ≈ 0.");
 
-            director.DismissHazardWarn(); // chạm để bỏ qua
+            director.DismissHazardWarn();
             Assert.IsFalse(director.HazardWarnActive);
             Assert.AreEqual(1f, Time.timeScale, 0.001f, "Chạm bỏ qua: trả tốc độ ngay.");
 
@@ -525,7 +507,6 @@ namespace Poinpy.Tests.PlayMode
             AssertNoErrors();
         }
 
-        /// <summary>TUT_Fruit_Collect khi ăn quả, TUT_Stage_Clear khi chạm Cổng; bước khác không có cảnh báo bẫy.</summary>
         [UnityTest]
         public IEnumerator WorldFx_FruitAndPortal_SpawnStrips_NoWarningOutsideHazardStep()
         {

@@ -5,14 +5,11 @@ using UnityEngine;
 
 namespace Poinpy.Tests
 {
-    /// <summary>Phân loại input + Dậm xuống.</summary>
     public class DiveTests
     {
         private const float TapMax = 0.2f;
         private const float MinDrag = 0.3f;
         private const float DiveSpeed = 25f;
-
-        // ---------- Phân loại input ----------
 
         [Test]
         public void ShortTap_IsDive()
@@ -51,8 +48,6 @@ namespace Poinpy.Tests
             Assert.IsFalse(dive.IsDiving);
         }
 
-        // ---------- Dậm ----------
-
         [Test]
         public void DiveInAir_Starts_WithStraightDownVelocity()
         {
@@ -88,7 +83,7 @@ namespace Poinpy.Tests
             var dive = new DiveState();
             dive.TryStart(false, false);
 
-            dive.End(); // PlayerStomp kết thúc dậm rồi áp Stomp
+            dive.End();
             var resetCombo = LaunchRefillRules.Apply(RefillSource.Stomp, charges, 1);
 
             Assert.IsFalse(dive.IsDiving);
@@ -106,7 +101,6 @@ namespace Poinpy.Tests
             var dive = new DiveState();
             dive.TryStart(false, false);
 
-            // Đáp sau dậm đi qua cùng LandingRules: đang rơi −diveSpeed, mặt trên, đáy collider trên mặt.
             var landing = LandingRules.IsLanding(-DiveSpeed, 1f, 4f, 4f, balance.landingNormalThreshold,
                 balance.landingMaxVerticalSpeed, balance.landingSurfaceTolerance);
             Object.DestroyImmediate(balance);
@@ -122,7 +116,7 @@ namespace Poinpy.Tests
         {
             var dive = new DiveState();
             dive.TryStart(false, false);
-            dive.End(); // PlayerLauncher.Launch gọi EndDive
+            dive.End();
             Assert.IsFalse(dive.IsDiving);
         }
     }

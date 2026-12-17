@@ -6,7 +6,6 @@ using UnityEngine;
 
 namespace Poinpy.Tests
 {
-    /// <summary>Flower (đứng yên, Khu Vườn) và Bird (bay, Băng Tuyết) – luật sinh map không tạo chỗ bất khả thi.</summary>
     public class EnemyBehaviorTests
     {
         private static readonly EnemyBehavior[] Garden = { EnemyBehavior.Patrol, EnemyBehavior.Patrol, EnemyBehavior.Stationary };
@@ -29,7 +28,6 @@ namespace Poinpy.Tests
             Object.DestroyImmediate(balance);
         }
 
-        /// <summary>Sàn + một platform dài <paramref name="platformCells"/> ô (mặt y=5, thân quái ở y=6) trong lòng màn x −5..4.</summary>
         private static StageLayout TightLayout(int platformCells, int tag, out LayoutSpawn enemy)
         {
             var layout = new StageLayout { MinX = -5, MaxX = 4, TotalHeight = 12 };
@@ -80,7 +78,7 @@ namespace Poinpy.Tests
         [Test]
         public void Assign_StationaryOnTightPlatform_IsSwappedForAnotherEnemy()
         {
-            var layout = TightLayout(4, 3, out var enemy); // Tag 3 = Flower; platform 4 ô − 1 = 3 ô trống < 4
+            var layout = TightLayout(4, 3, out var enemy);
             var rules = new GenerationRules { EnemyBehaviors = Garden };
             EnemyRules.Assign(layout, rules);
             Assert.AreEqual(EnemyBehavior.Patrol, enemy.Behavior, "Chỗ chật → đổi sang quái đi tuần.");
@@ -91,7 +89,7 @@ namespace Poinpy.Tests
         [Test]
         public void Assign_StationaryOnRoomyPlatform_IsKept()
         {
-            var layout = TightLayout(6, 3, out var enemy); // 6 − 1 = 5 ô trống ≥ 4
+            var layout = TightLayout(6, 3, out var enemy);
             EnemyRules.Assign(layout, new GenerationRules { EnemyBehaviors = Garden });
             Assert.AreEqual(EnemyBehavior.Stationary, enemy.Behavior);
             Assert.AreEqual(3, enemy.Tag);

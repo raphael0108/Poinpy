@@ -2,11 +2,6 @@ using UnityEngine;
 
 namespace Poinpy.Gameplay
 {
-    /// <summary>
-    /// Chọn state của controller <c>Player_Base</c> theo trạng thái gameplay:
-    /// Idle / Aim / Launch (→Fly tự động) / Fly / Fall / Dive (clip Fall) / Land (→Idle tự động) / Die.
-    /// Chạm đất từ trên không → Land rồi để controller tự sang Idle (không Play Idle đè).
-    /// </summary>
     [RequireComponent(typeof(PlayerLauncher), typeof(PlayerGroundSensor), typeof(PlayerLife))]
     public class PlayerAnimator : MonoBehaviour
     {
@@ -119,7 +114,6 @@ namespace Poinpy.Gameplay
             }
 
             landPending = false;
-            // Để clip Launch chạy hết rồi controller tự sang Fly.
             if (current == Launch) return;
             var target = rb.velocity.y > FlyVelocityThreshold ? Fly : Fall;
             if (current != target) Play(target);
@@ -132,7 +126,6 @@ namespace Poinpy.Gameplay
             playFrame = Time.frameCount;
         }
 
-        /// <summary>Controller tự chuyển state (Launch→Fly, Land→Idle) nên đồng bộ lại sau khi Play đã có hiệu lực.</summary>
         private void SyncCurrentFromAnimator()
         {
             if (Time.frameCount <= playFrame + 1) return;

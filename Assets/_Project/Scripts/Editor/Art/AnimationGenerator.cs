@@ -9,23 +9,17 @@ using UnityEngine.UI;
 
 namespace Poinpy.Editor.Art
 {
-    /// <summary>
-    /// Sinh AnimationClip từ manifest (fps/loop) cho mọi dải có fps, rồi tạo Animator Controller gốc
-    /// cho Player / Enemy / Boss và AnimatorOverrideController cho từng skin / quái / boss.
-    /// </summary>
     public static class AnimationGenerator
     {
         public const string ControllersDir = ArtPaths.AnimationsRoot + "/Controllers";
         public const string OverridesDir = ControllersDir + "/Overrides";
 
-        /// <summary>Thư mục (tính từ gốc dải) dùng trên Canvas → clip điều khiển Image thay vì SpriteRenderer.</summary>
         private static readonly string[] UiGroups = { "HUD", "UI_Buttons", "Gacha_Shop", "Tutorial" };
 
         public class StateDef
         {
             public readonly string State;
             public readonly string Action;
-            /// <summary>State tự chuyển tới khi clip chạy hết (null = đứng yên ở frame cuối / loop).</summary>
             public readonly string Next;
 
             public StateDef(string state, string action, string next = null)
@@ -38,7 +32,6 @@ namespace Poinpy.Editor.Art
 
         public class CharacterGroup
         {
-            /// <summary>Thư mục con trong Animation_Strips (Player / Enemies / Bosses).</summary>
             public readonly string Folder;
             public readonly string ControllerName;
             public readonly string BaseCharacter;
@@ -57,7 +50,6 @@ namespace Poinpy.Editor.Art
             public string[] StateNames => States.Select(s => s.State).ToArray();
         }
 
-        // State Player: Aim = Crouch, Launch = Jump.
         public static readonly CharacterGroup Player = new CharacterGroup("Player", "Player", "Classic_Cat", new[]
         {
             new StateDef("Idle", "Idle"),
@@ -65,7 +57,7 @@ namespace Poinpy.Editor.Art
             new StateDef("Launch", "Jump", "Fly"),
             new StateDef("Fly", "Fly"),
             new StateDef("Fall", "Fall"),
-            new StateDef("Dive", "Fall"), // Dậm xuống dùng chung clip Fall
+            new StateDef("Dive", "Fall"),
             new StateDef("Land", "Land", "Idle"),
             new StateDef("Hurt", "Hurt"),
             new StateDef("Die", "Die"),
@@ -82,7 +74,6 @@ namespace Poinpy.Editor.Art
             new StateDef("Die", "Die"),
         });
 
-        // Boss: Telegraph → Attack → Idle.
         public static readonly CharacterGroup Boss = new CharacterGroup("Bosses", "Boss", "King_Slime", new[]
         {
             new StateDef("Idle", "Idle"),
@@ -107,7 +98,6 @@ namespace Poinpy.Editor.Art
             StripSlicer.SliceAll();
 
             var strips = StripManifest.LoadAll().Where(s => s.HasClip).ToList();
-            // clips[group folder][character][action] = clip
             var clips = new Dictionary<string, Dictionary<string, Dictionary<string, AnimationClip>>>(StringComparer.OrdinalIgnoreCase);
             int created = 0, failed = 0;
 
@@ -159,21 +149,18 @@ namespace Poinpy.Editor.Art
             return $"{created} clip, {failed} lỗi, {Groups.Length} controller gốc, {overrides} override.";
         }
 
-        /// <summary>"PLR_Classic_Cat_Idle_Strip_4f_144px" → "PLR_Classic_Cat_Idle".</summary>
         public static string ClipName(string fileName)
         {
             var idx = fileName.IndexOf("_Strip_", StringComparison.OrdinalIgnoreCase);
             return idx > 0 ? fileName.Substring(0, idx) : fileName;
         }
 
-        /// <summary>"PLR_Classic_Cat_ShootFX" → "ShootFX".</summary>
         public static string ActionName(string clipName)
         {
             var idx = clipName.LastIndexOf('_');
             return idx >= 0 ? clipName.Substring(idx + 1) : clipName;
         }
 
-        /// <summary>Thư mục của dải tính từ gốc dải: "Player/Classic_Cat", "Tutorial/Hand", "Gacha_Shop".</summary>
         public static string StripRelativeDir(string assetPath)
         {
             var dir = ArtPaths.Normalize(Path.GetDirectoryName(assetPath) ?? string.Empty);
@@ -195,7 +182,6 @@ namespace Poinpy.Editor.Art
 
         private static AnimationClip BuildClip(StripEntry strip) => BuildClipAt(strip, ClipPath(strip));
 
-        /// <summary>Dựng clip từ một dải đã cắt, ghi vào <paramref name="path"/> (dải variant nằm ngoài Animation_Strips).</summary>
         public static AnimationClip BuildClipAt(StripEntry strip, string path)
         {
             var sprites = AssetDatabase.LoadAllAssetsAtPath(strip.AssetPath).OfType<Sprite>()
@@ -223,7 +209,6 @@ namespace Poinpy.Editor.Art
                 ? EditorCurveBinding.PPtrCurve(string.Empty, typeof(Image), "m_Sprite")
                 : EditorCurveBinding.PPtrCurve(string.Empty, typeof(SpriteRenderer), "m_Sprite");
 
-            // Thêm 1 key cuối giữ frame cuối đủ 1/fps giây.
             var keys = new ObjectReferenceKeyframe[frames.Length + 1];
             for (var i = 0; i < frames.Length; i++)
                 keys[i] = new ObjectReferenceKeyframe { time = i / strip.Fps.Value, value = frames[i] };
@@ -288,7 +273,7 @@ namespace Poinpy.Editor.Art
             foreach (var def in group.States)
             {
                 if (!baseClips.TryGetValue(def.Action, out var original)) continue;
-                if (!seen.Add(original)) continue; // nhiều state dùng chung 1 clip (Fall/Dive) → override 1 lần
+                if (!seen.Add(original)) continue;
                 if (characterClips.TryGetValue(def.Action, out var replacement))
                     list.Add(new KeyValuePair<AnimationClip, AnimationClip>(original, replacement));
                 else

@@ -2,7 +2,6 @@ using UnityEngine;
 
 namespace Poinpy.Gameplay
 {
-    /// <summary>Lớp nền parallax: <c>pos = start + (cam − camStart) × factor</c> (far ≈ 0.8, near ≈ 0.4).</summary>
     public class ParallaxLayer : MonoBehaviour
     {
         [SerializeField] private float factor = 0.5f;

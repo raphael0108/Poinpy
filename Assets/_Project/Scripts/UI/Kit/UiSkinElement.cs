@@ -3,10 +3,6 @@ using UnityEngine.UI;
 
 namespace Poinpy.UI
 {
-    /// <summary>
-    /// Gắn vào Image (và Button) để lấy sprite từ <see cref="UiSkin"/>: mọi màn dùng kit qua đây nên thay kit không cần dựng lại scene.
-    /// Skin thiếu thì giữ sprite đang có.
-    /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(Image))]
     public class UiSkinElement : MonoBehaviour

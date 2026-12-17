@@ -10,17 +10,10 @@ using UnityEngine;
 
 namespace Poinpy.Run
 {
-    /// <summary>
-    /// Điều khiển một run trong scene Game: nhận <see cref="RunRequest"/> từ <see cref="RunLauncher"/>
-    /// (mở thẳng scene Game → Khu Vườn, seed ngẫu nhiên), dựng lần lượt <c>stagesPerRun</c> ải, chuyển ải qua Portal có fade.
-    /// Mỗi ải: sinh layout theo seed con → kiểm tra → dựng → đặt lại player/lượt/checkpoint/combo → camera bounds + KillZone.
-    /// Sau ải 1–3 hiện màn chọn buff (<see cref="BuffChoicePanel"/>), buff áp bởi <see cref="RunBuffApplier"/>. Rơi vực theo camera: <see cref="FallDeathLine"/>.
-    /// </summary>
     public class RunDirector : MonoBehaviour
     {
         private const int MaxGenerateAttempts = 5;
         private const float ProgressStep = 0.05f;
-        /// <summary>Tách chuỗi seed rút buff khỏi seed sinh ải (SubSeed(seed, 0..N)).</summary>
         private const int BuffSeedSalt = 1000;
 
         [SerializeField] private StageBuilder builder;
@@ -44,20 +37,16 @@ namespace Poinpy.Run
         private float lastRaisedHeight;
         private BuffRules buffRules;
         private RunBuffApplier buffApplier;
-        /// <summary>Buff đã chọn theo thứ tự chọn, mỗi loại hiệu ứng một phần tử (cộng dồn hiện bằng số).</summary>
         private readonly List<RoguelikeBuff> pickedBuffs = new List<RoguelikeBuff>();
 
         public RunState Run { get; private set; }
-        /// <summary>Khiên của player (skin Legendary); luôn có sau Awake, 0 khiên với skin khác.</summary>
         public PlayerShield Shield { get; private set; }
         public BiomeConfig Biome { get; private set; }
         public StageBuildResult Stage { get; private set; }
         public StageFraming Framing { get; private set; }
-        /// <summary>Đang fade/dựng ải: không Pause, không chết.</summary>
         public bool Transitioning { get; private set; }
         public int BiomeCount => catalog != null ? catalog.Count : 1;
 
-        /// <summary>Qua Portal ải cuối (<see cref="RunState.Won"/> = true). <see cref="GameFlowController"/> chốt thưởng.</summary>
         public event Action RunWon;
 
         private void Awake()
@@ -75,7 +64,6 @@ namespace Poinpy.Run
             Debug.Log($"[RunDirector] Run mới: biome {Run.BiomeIndex} ({(Biome != null ? Biome.biomeId : "?")}), seed {Run.Seed}.");
         }
 
-        /// <summary>Skin của run: chụp từ Hub; mở thẳng scene Game thì đọc save, không có save → skin mặc định.</summary>
         private SkinLoadout ResolveSkin(string requestedId)
         {
             if (balance == null) return SkinLoadout.None(requestedId);
@@ -113,12 +101,10 @@ namespace Poinpy.Run
             TimeScaleService.ClearSlowMo();
 
             var hasNext = Run.CompleteStage(session.Coins, session.Score.Total);
-            // Điểm/coin ải vừa qua đã cộng vào RunState: session chuyển sang "tổng run" ngay để không tính hai lần.
             session.BeginStage(Run.CompletedCoins, Run.CompletedScore);
             StartCoroutine(AfterPortalRoutine(hasNext));
         }
 
-        /// <summary>Chờ hiệu ứng Portal hút player (FeelDirector, thời gian thật) rồi mới chọn buff / chốt thắng run.</summary>
         private IEnumerator AfterPortalRoutine(bool hasNext)
         {
             var pull = FeelConfig.Current.portalPullSeconds;
@@ -127,10 +113,8 @@ namespace Poinpy.Run
             else RunWon?.Invoke();
         }
 
-        /// <summary>Sau ải 1–3: chọn buff (game đứng yên), xong mới fade sang ải kế.</summary>
         private IEnumerator AdvanceRoutine()
         {
-            // CompleteStage chỉ trả true khi ải vừa qua không phải ải cuối → luôn có buff ở đây.
             if (buffPanel != null) yield return ChooseBuff();
             yield return StageRoutine(first: false);
         }
@@ -154,7 +138,6 @@ namespace Poinpy.Run
             RaiseBuffs();
         }
 
-        /// <summary>Dùng 1 mạng dự phòng nếu có; HUD cập nhật icon.</summary>
         public bool TryUseExtraLife()
         {
             if (Run == null || !Run.Buffs.TryConsumeExtraLife()) return false;
@@ -191,7 +174,7 @@ namespace Poinpy.Run
             }
 
             if (fader != null) yield return fader.FadeIn(FadeSeconds);
-            life.EndPortalProtection(); // ải mới đã hiện xong: hết bảo vệ Cổng (bật từ lúc chạm Cổng, xem PlayerLife.Freeze)
+            life.EndPortalProtection();
             launcher.InputEnabled = true;
             Transitioning = false;
             GameEvents.RaiseStageRevealed();
@@ -207,11 +190,10 @@ namespace Poinpy.Run
             StageLayout layout = null;
             var playTest = false;
 #if UNITY_EDITOR
-            playTest = ChunkPlayTest.TryBuild(type, rules, Run.BiomeIndex, Run.CurrentStageSeed, out layout); // Poinpy/Chunk/Play Test
+            playTest = ChunkPlayTest.TryBuild(type, rules, Run.BiomeIndex, Run.CurrentStageSeed, out layout);
 #endif
             for (var attempt = 0; !playTest && attempt < MaxGenerateAttempts; attempt++)
             {
-                // Lần đầu dùng đúng seed ải (tái lập được); thất bại thì thử seed con khác.
                 var seed = attempt == 0 ? Run.CurrentStageSeed : SeededRandom.SubSeed(Run.CurrentStageSeed, attempt);
                 layout = StageGenerator.Generate(chunkPool.chunks, type, Run.BiomeIndex, rules, seed);
                 if (layout.Errors.Count == 0) break;
@@ -229,8 +211,8 @@ namespace Poinpy.Run
             Framing = StageFraming.For(Stage, type == StageType.Boss ? BossTopAbovePortal() : StageFraming.TopAbovePortal);
 
             life.ResetForStage(Stage.PlayerStart);
-            Shield?.ResetForStage(Run.Skin.ShieldsPerStage); // hồi khiên khi sang ải; hồi sinh trong cùng ải không đi qua đây
-            buffApplier?.Apply(Run.Buffs); // trước ResetForStage để hồi đầy theo số lượt tối đa mới
+            Shield?.ResetForStage(Run.Skin.ShieldsPerStage);
+            buffApplier?.Apply(Run.Buffs);
             launcher.ResetForStage();
             respawn.ResetForStage(Stage.PlayerStart);
             session.BeginStage(Run.CompletedCoins, Run.CompletedScore);
@@ -250,10 +232,6 @@ namespace Poinpy.Run
             return true;
         }
 
-        /// <summary>
-        /// Khoảng từ Portal tới mép trên camera ở ải Boss: HUD + thân boss (đã co theo bossWidthRatio) + khoảng trống Portal–đáy boss,
-        /// để boss treo trên Portal mà không che. Không có prefab boss → khoảng mặc định.
-        /// </summary>
         private float BossTopAbovePortal()
         {
             var prefab = Biome != null && Biome.boss != null ? Biome.boss.prefab : null;
@@ -264,7 +242,6 @@ namespace Poinpy.Run
             return BossLayout.TopAbovePortal(viewHeight, balance.bossHudReserveRatio, controller.ScaledHeight(balance), balance.bossPortalClearance);
         }
 
-        /// <summary>Ải Boss: dựng boss dưới StageRoot (bị huỷ cùng ải). Boss chưa có prefab → ải chạy như Hybrid.</summary>
         private void SpawnBoss()
         {
             var definition = Biome.boss;
@@ -306,7 +283,6 @@ namespace Poinpy.Run
             if (killZone != null)
             {
                 var p = killZone.position;
-                // KillZone chỉ còn là lưới an toàn dưới sàn xuất phát, thấp hơn đường rơi vực của camera một lề.
                 var margin = balance != null ? balance.cameraFallMargin : 0f;
                 killZone.position = new Vector3(p.x, Framing.KillZoneY - margin, p.z);
             }

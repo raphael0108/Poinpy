@@ -4,7 +4,6 @@ using UnityEngine;
 
 namespace Poinpy.Tests.PlayMode
 {
-    /// <summary>Kiểm tra popup Cài đặt vừa mở (lần đầu): vùng cuộn có chiều cao thật, mọi hàng nhìn thấy được hoặc cuộn tới được.</summary>
     internal static class SettingsLayoutAssert
     {
         private const float MinViewport = 100f;
@@ -20,7 +19,6 @@ namespace Poinpy.Tests.PlayMode
             Assert.Greater(viewport, MinViewport, $"Vùng cuộn bị co ({viewport:0}px) ở lần mở đầu ({tag}).");
             Assert.Greater(contentHeight, MinViewport, $"Nội dung đo sai ({contentHeight:0}px) ({tag}).");
 
-            // Vùng nhìn phải bằng min(nội dung, chỗ còn lại của thẻ) – không nhỏ hơn.
             Assert.GreaterOrEqual(viewport + 0.5f, Mathf.Min(contentHeight, fitter.Last.ViewportHeight), $"Vùng nhìn nhỏ hơn đã tính ({tag}).");
 
             if (fitter.Last.Scrollable)
@@ -30,7 +28,6 @@ namespace Poinpy.Tests.PlayMode
                 return;
             }
 
-            // Không cuộn: mọi hàng đang hiện phải nằm gọn trong vùng nhìn.
             var viewportRect = ((RectTransform)fitter.Scroll.viewport).rect;
             var corners = new Vector3[4];
             foreach (RectTransform row in content)

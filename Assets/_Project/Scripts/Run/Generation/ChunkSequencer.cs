@@ -6,17 +6,10 @@ using UnityEngine;
 
 namespace Poinpy.Run
 {
-    /// <summary>
-    /// Ghép chunk theo chiều dọc thành một ải. Thuần logic, seed tái lập.
-    /// Thứ tự: Start → Normal… (chèn Checkpoint mỗi ~<c>checkpointSpacing</c>, ép chunk nảy tường mỗi
-    /// ~<c>wallBounceEveryHeight</c>) → Top (Portal cao ≥ <c>HeightToPortal</c> so với điểm xuất phát).
-    /// Mọi cặp chunk liền kề thoả <c>prev.TopGap + next.BottomGap ≤ MaxPlatformGap</c> để luôn leo được bằng 1 cú phóng.
-    /// </summary>
     public static class ChunkSequencer
     {
         private const float Epsilon = 1e-4f;
         private const int MaxChunks = 400;
-        /// <summary>Không đặt Checkpoint nếu còn ít hơn tỷ lệ này của khoảng cách checkpoint tới Portal.</summary>
         private const float CheckpointSkipNearPortal = 0.25f;
 
         public class Result
@@ -24,7 +17,6 @@ namespace Poinpy.Run
             public readonly List<ChunkPlacement> Placements = new List<ChunkPlacement>();
             public readonly List<string> Errors = new List<string>();
             public int TotalHeight;
-            /// <summary>y thế giới của chân player lúc xuất phát (mặt đáp của Start).</summary>
             public int StartY;
             public bool Succeeded => Errors.Count == 0 && Placements.Count > 0;
         }
@@ -63,12 +55,12 @@ namespace Poinpy.Run
             var cursor = start.height;
             result.Placements.Add(new ChunkPlacement(start, 0));
 
-            var lastCheckpoint = 0f;     // độ cao (so với điểm xuất phát) của checkpoint gần nhất
-            var lastWallOrigin = 0f;     // đáy chunk nảy tường gần nhất (so với điểm xuất phát)
+            var lastCheckpoint = 0f;
+            var lastWallOrigin = 0f;
 
             for (var i = 0; i < MaxChunks; i++)
             {
-                var progress = cursor - prev.height + prev.HighestSurfaceTop - result.StartY; // đỉnh mặt đáp cao nhất hiện có
+                var progress = cursor - prev.height + prev.HighestSurfaceTop - result.StartY;
                 var remaining = rules.HeightToPortal - progress;
 
                 if (needsCheckpoints && progress - lastCheckpoint >= rules.CheckpointSpacing
@@ -94,7 +86,7 @@ namespace Poinpy.Run
                 }
 
                 var candidates = normals.Where(c => Connects(prev, c, rules)).ToList();
-                if (candidates.Count > 1) candidates.Remove(prev); // không lặp cùng chunk liền nhau
+                if (candidates.Count > 1) candidates.Remove(prev);
                 if (candidates.Count == 0)
                 {
                     result.Errors.Add($"Không có chunk Normal nối được sau '{prev.Id}' ở y={cursor} (gap tối đa {rules.MaxPlatformGap}).");
@@ -133,7 +125,6 @@ namespace Poinpy.Run
             return origin + portal.cell.y - startY;
         }
 
-        /// <summary>Độ khó mục tiêu 1..3 tăng dần theo độ cao đã leo.</summary>
         private static float Difficulty(float progress, GenerationRules rules) =>
             1f + 2f * Mathf.Clamp01(rules.HeightToPortal > 0f ? progress / rules.HeightToPortal : 1f);
 

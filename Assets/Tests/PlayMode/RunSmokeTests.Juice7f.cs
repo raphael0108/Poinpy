@@ -11,13 +11,8 @@ using UnityEngine.TestTools;
 
 namespace Poinpy.Tests.PlayMode
 {
-    /// <summary>URP shake không báo lỗi, chuyển cảnh wipe, chết/khiên/hồi sinh/Portal, roll-up xu, chọn buff.</summary>
     public partial class RunSmokeTests
     {
-        /// <summary>
-        /// Lỗi cũ: Console báo "Script error: OnPreCull/OnPostRender – The message may not have any parameters". Vào Play phải KHÔNG có log lỗi nào,
-        /// pipeline thật phải là URP và rung phải ra hình qua <c>beginCameraRendering</c> (không còn đường OnPreCull/OnPostRender).
-        /// </summary>
         [UnityTest]
         public IEnumerator EnterPlay_NoErrorLogs_ShakeRunsThroughUrp()
         {
@@ -29,12 +24,11 @@ namespace Poinpy.Tests.PlayMode
             var before = shake.RenderCount;
             CameraShake.Add(1f);
             yield return null;
-            Camera.main.Render(); // đường SRP công khai, không gọi hàm nội bộ
+            Camera.main.Render();
             Assert.Greater(shake.RenderCount, before, "Rung không chạy qua SRP.");
             AssertNoErrors();
         }
 
-        /// <summary>Chuyển cảnh thống nhất: Load scene đóng màn (che kín) rồi mở ra; tổng ~0.4s; xong thì không chặn chạm.</summary>
         [UnityTest]
         public IEnumerator SceneTransition_WipesClosedThenOpens_WithinBudget()
         {
@@ -58,7 +52,6 @@ namespace Poinpy.Tests.PlayMode
             AssertNoErrors();
         }
 
-        /// <summary>Chết trúng đòn: chớp trắng + vignette đỏ; rơi vực: chỉ vignette.</summary>
         [UnityTest]
         public IEnumerator Death_FlashesWhite_AndRedVignette_FallOnlyVignette()
         {
@@ -85,7 +78,6 @@ namespace Poinpy.Tests.PlayMode
             AssertNoErrors();
         }
 
-        /// <summary>Khiên vỡ phát hạt + hồi sinh có vòng sáng; Chất lượng Thấp bỏ vòng sóng.</summary>
         [UnityTest]
         public IEnumerator ShieldBreak_And_Revive_EmitParticles()
         {
@@ -123,7 +115,6 @@ namespace Poinpy.Tests.PlayMode
             AssertNoErrors();
         }
 
-        /// <summary>Portal có hạt xoáy (Vừa/Cao); chạm thì hình player bị hút + thu nhỏ, ải sau hình về nguyên.</summary>
         [UnityTest]
         public IEnumerator Portal_HasSwirl_AndPullsPlayerVisual()
         {
@@ -138,7 +129,7 @@ namespace Poinpy.Tests.PlayMode
             var feelPlayer = life.GetComponent<PlayerFeel>();
             var visual = feelPlayer.Visual;
             var restoreScale = visual.localScale;
-            life.transform.position = portal.Center; // chạm Portal
+            life.transform.position = portal.Center;
             life.GetComponent<Rigidbody2D>().position = portal.Center;
             yield return WaitUntil(() => portal.Reached, "không chạm được Portal.");
             yield return WaitUntil(() => feelPlayer.Pulling, "player không bị hút.");
@@ -148,7 +139,6 @@ namespace Poinpy.Tests.PlayMode
             AssertNoErrors();
         }
 
-        /// <summary>Số xu HUD đếm lên SAU khi coin bay tới (không cộng ngay), cuối cùng bằng số thật.</summary>
         [UnityTest]
         public IEnumerator HudCoins_RollUp_AfterCoinsFly()
         {
@@ -165,7 +155,6 @@ namespace Poinpy.Tests.PlayMode
             AssertNoErrors();
         }
 
-        /// <summary>Chọn buff: thẻ được chọn sáng + phóng, hai thẻ kia mờ; callback chỉ báo sau hiệu ứng.</summary>
         [UnityTest]
         public IEnumerator BuffChoice_HighlightsPicked_DimsOthers_ThenReports()
         {

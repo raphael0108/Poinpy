@@ -4,10 +4,6 @@ using UnityEngine;
 
 namespace Poinpy.Editor.DebugTools
 {
-    /// <summary>
-    /// Poinpy/Debug/Reset FTUE (lần Boot kế vào Tutorial dù save đã có tiến trình) và Skip FTUE (đánh dấu đã xong).
-    /// Sửa save THẬT: JSON + PlayerPrefs <c>FTUE_Completed</c> (qua <see cref="SaveStore"/>), và nạp lại save đang chạy nếu đang Play.
-    /// </summary>
     public static class FtueDebugMenu
     {
         [MenuItem("Poinpy/Debug/Reset FTUE", priority = 44)]

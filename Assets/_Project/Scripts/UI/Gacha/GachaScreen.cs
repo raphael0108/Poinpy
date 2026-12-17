@@ -8,12 +8,6 @@ using UnityEngine.UI;
 
 namespace Poinpy.UI
 {
-    /// <summary>
-    /// Màn Gacha (x1): bấm quay → save ghi NGAY (TryGachaPull) → máy Shake → Spin → thẻ úp dâng sáng theo độ hiếm → chạm lật
-    /// (Reveal 10 frame + tấm tên) → "MỚI!" / "Trùng +250 xu" → OK (hoặc "Trang bị ngay" cho skin mới). Bỏ qua nhảy thẳng tới kết quả.
-    /// Trong lúc chạy: nút quay ẩn, Back bị khoá. x10: máy → lưới 10 thẻ úp → chạm lật lần lượt (Legendary lật cuối) hoặc "Lật hết"
-    /// → mỗi ô hiện MỚI!/+hoàn, chân lưới hiện tổng kết. Số xu trên top bar và thanh pity chỉ cập nhật SAU khi lật (kể cả Bỏ qua).
-    /// </summary>
     public class GachaScreen : MonoBehaviour
     {
         public enum Phase { Idle, Machine, Glow, WaitTap, Revealing, Result }
@@ -56,8 +50,8 @@ namespace Poinpy.UI
         private bool tapped;
         private bool gridTapped;
         private bool flipAllRequested;
-        private bool committing;      // đang ghi save: SaveSystem.Changed bắn ra nhưng chưa được lộ pity mới
-        private string equipSkinId;   // skin mà nút "Trang bị ngay" sẽ mặc (null = không có skin mới)
+        private bool committing;
+        private string equipSkinId;
         private Coroutine running;
 
         public Phase Current { get; private set; } = Phase.Idle;
@@ -80,7 +74,6 @@ namespace Poinpy.UI
         private GameBalance Balance => Bootstrap.Balance != null ? Bootstrap.Balance : balance;
         private SkinCatalog Catalog => Bootstrap.SkinCatalog != null ? Bootstrap.SkinCatalog : catalog;
 
-        /// <summary>Tiêm GachaService có RNG cố định (test); mặc định dùng RNG theo thời gian.</summary>
         public void UseService(GachaService value) => service = value;
 
         private void Wire()
@@ -116,9 +109,6 @@ namespace Poinpy.UI
             Current = Phase.Idle;
         }
 
-        // ---------- Điều khiển ----------
-
-        /// <summary>Làm tươi nút quay (mờ khi thiếu xu) và thanh pity. Không đụng pity trong lúc đang chạy (tránh lộ kết quả).</summary>
         public void RefreshControls()
         {
             var b = Balance;
@@ -152,7 +142,6 @@ namespace Poinpy.UI
             TryStart(GachaKind.Single);
         }
 
-        /// <summary>Quay một lượt. Trả về false (không đổi gì) nếu đang bận, thiếu xu hoặc thiếu dữ liệu.</summary>
         public bool TryStart(GachaKind kind)
         {
             var save = SaveSystem.Instance;
@@ -169,8 +158,8 @@ namespace Poinpy.UI
                 return false;
             }
 
-            SetTopBarFrozen(true); // giữ số xu trên top bar tới lúc lật, tránh lộ kết quả qua tiền hoàn
-            committing = true;     // SaveSystem.Changed bắn trong lúc ghi: không cho thanh pity đọc giá trị mới
+            SetTopBarFrozen(true);
+            committing = true;
             GachaReport report;
             bool ok;
             try { ok = save.TryGachaPull(svc, kind, out report); }
@@ -204,8 +193,6 @@ namespace Poinpy.UI
             }
         }
 
-        // ---------- Chuỗi hoạt cảnh ----------
-
         private IEnumerator Run(GachaReport report)
         {
             var pull = report.Pulls[0];
@@ -214,10 +201,8 @@ namespace Poinpy.UI
             skipRequested = false;
             tapped = false;
 
-            // 1) Máy: Shake → Spin.
             yield return RunMachine();
 
-            // 2) Thẻ úp hiện ra, dâng sáng theo độ hiếm.
             machine.gameObject.SetActive(false);
             Current = Phase.Glow;
             card.ShowBack(style);
@@ -239,7 +224,6 @@ namespace Poinpy.UI
             card.transform.localScale = Vector3.one;
             card.SetGlow(1f, 0f);
 
-            // 3) Chờ chạm lật (Bỏ qua = lật luôn).
             if (!skipRequested)
             {
                 Current = Phase.WaitTap;
@@ -250,7 +234,6 @@ namespace Poinpy.UI
                 SetTapPrompt(false);
             }
 
-            // 4) Lật.
             Current = Phase.Revealing;
             skipGroup.SetActive(false);
             var instant = skipRequested;
@@ -260,7 +243,6 @@ namespace Poinpy.UI
             yield return card.Reveal(skin != null ? skin.revealFrames : null, skin != null ? skin.revealFps : 12f,
                 skin != null ? Localization.Get(skin.nameKey) : pull.SkinId, rarityName, instant);
 
-            // 5) Kết quả.
             SetTopBarFrozen(false);
             resultLabel.text = pull.IsNew ? Localization.Get("gacha.new") : Localization.Format("gacha.dup_refund", CoinFormat.Short(pull.Refund));
             resultLabel.color = pull.IsNew ? NewColor : DuplicateColor;
@@ -286,7 +268,6 @@ namespace Poinpy.UI
             }
         }
 
-        /// <summary>x10: máy → lưới 10 thẻ úp → lật theo thứ tự (Legendary cuối) → tổng kết.</summary>
         private IEnumerator RunTen(GachaReport report)
         {
             var pulls = report.Pulls;
@@ -335,10 +316,9 @@ namespace Poinpy.UI
                 if (!instant) yield return WaitOrSkip(interval);
             }
             while (!grid.AllRevealed) yield return null;
-            if (!instant && HasLegendary(pulls)) yield return WaitOrSkip(1.3f); // cho cú nổ Legendary diễn hết
+            if (!instant && HasLegendary(pulls)) yield return WaitOrSkip(1.3f);
             legendaryFx.Settle();
 
-            // Kết quả: tổng kết ở chân lưới, pity/xu cập nhật sau lật.
             SetTopBarFrozen(false);
             resultLabel.text = string.Empty;
             grid.SetFooter(SummaryText(report));
@@ -389,8 +369,6 @@ namespace Poinpy.UI
                 yield return null;
             }
         }
-
-        // ---------- Trạng thái hiển thị ----------
 
         private void SetBusy(Phase phase)
         {

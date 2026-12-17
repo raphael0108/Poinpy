@@ -8,7 +8,6 @@ using UnityEngine;
 
 namespace Poinpy.Tests
 {
-    /// <summary>Bảng thành tựu thật: tổng thưởng 7.700 xu, mọi mục đạt được, "collector" không bắt buộc Legendary.</summary>
     public class AchievementTableAssetTests
     {
         private static AchievementTable RealTable()

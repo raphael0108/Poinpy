@@ -3,7 +3,6 @@ using System.IO;
 
 namespace Poinpy.Editor.Audio
 {
-    /// <summary>Thông số import cho file âm thanh dưới Assets/_Project/Audio.</summary>
     public readonly struct AudioImportSettings
     {
         public readonly bool IsMusic;
@@ -20,10 +19,6 @@ namespace Poinpy.Editor.Audio
         }
     }
 
-    /// <summary>
-    /// Quy tắc import: SFX = mono, Decompress On Load, Vorbis; Music = Streaming, Vorbis q≈0.6.
-    /// Nhạc nhận diện theo thư mục <c>Audio/Music/</c> hoặc tên file <c>MUSIC_*</c>.
-    /// </summary>
     public static class AudioImportRules
     {
         public const float MusicQuality = 0.6f;

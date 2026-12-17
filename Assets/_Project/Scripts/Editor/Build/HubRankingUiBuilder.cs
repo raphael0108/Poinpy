@@ -6,11 +6,6 @@ using UnityEngine.UI;
 
 namespace Poinpy.Editor.Build
 {
-    /// <summary>
-    /// Màn "Xếp hạng &amp; Thành tựu" của Hub: khung chung (Back + tiêu đề), hàng 2 tab, danh sách cuộn cho mỗi tab.
-    /// Dòng bảng xếp hạng / thành tựu chỉ dựng MỘT MẪU (tắt sẵn) – <see cref="RankingScreen"/> nhân bản lúc chạy theo dữ liệu thật.
-    /// Kích thước tính cho canvas hẹp nhất hỗ trợ ≈ 920px (nội dung 872px).
-    /// </summary>
     internal static class HubRankingUiBuilder
     {
         public const float TabHeight = 100f;
@@ -29,7 +24,6 @@ namespace Poinpy.Editor.Build
         {
             var screen = HubCollectionUiBuilder.BuildFrameScreen(root, "RankingScreen", "rank.title", out var content, out back);
 
-            // Hàng tab ngay dưới hàng Back + tiêu đề.
             var tabsTop = HubCollectionUiBuilder.RowTop + HubCollectionUiBuilder.RowHeight + HubCollectionUiBuilder.HeaderGap;
             var tabRow = UiFactory.Rect(content, "Tabs");
             tabRow.anchorMin = new Vector2(0f, 1f);
@@ -50,12 +44,10 @@ namespace Poinpy.Editor.Build
 
             var listTop = tabsTop + TabHeight + 16f;
 
-            // ----- Tab Xếp hạng -----
             var boardPanel = UiFactory.Rect(content, "BoardPanel");
             UiFactory.Stretch(boardPanel);
             var boardList = BuildList(boardPanel, listTop, FooterHeight + 24f, out var boardContent);
             var boardTemplate = BuildBoardRow(boardContent);
-            // Gợi ý khi bảng chưa đầy (con của Content → nằm cuối danh sách).
             var hint = UiFactory.Text(boardContent, "FewRunsHint", "rank.more", 36, new Color(1f, 1f, 1f, 0.5f));
             hint.enableWordWrapping = true;
             hint.raycastTarget = false;
@@ -71,7 +63,6 @@ namespace Poinpy.Editor.Build
             UiFactory.Place(stats.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 24f), new Vector2(860f, FooterHeight));
             boardList.transform.SetAsFirstSibling();
 
-            // ----- Tab Thành tựu -----
             var achievementPanel = UiFactory.Rect(content, "AchievementPanel");
             UiFactory.Stretch(achievementPanel);
             BuildList(achievementPanel, listTop, 24f, out var achievementContent);
@@ -95,10 +86,9 @@ namespace Poinpy.Editor.Build
             return screen;
         }
 
-        /// <summary>ScrollRect dọc: Scroll → Viewport (RectMask2D) → Content (VerticalLayoutGroup, cao theo số dòng).</summary>
         private static RectTransform BuildList(Transform parent, float topInset, float bottomInset, out RectTransform content)
         {
-            var scrollImage = UiFactory.Panel(parent, "Scroll", Color.clear, false); // raycast để kéo cả ở khe giữa các dòng
+            var scrollImage = UiFactory.Panel(parent, "Scroll", Color.clear, false);
             var scrollRt = scrollImage.rectTransform;
             scrollRt.anchorMin = Vector2.zero;
             scrollRt.anchorMax = Vector2.one;
@@ -141,7 +131,6 @@ namespace Poinpy.Editor.Build
             row.raycastTarget = false;
             row.gameObject.AddComponent<LayoutElement>().preferredHeight = BoardRowHeight;
 
-            // Viền vàng = ô bo góc vàng phủ kín dòng + một Pill tối (cùng kiểu dòng) thụt vào 5px → nền dòng giữ tối, chữ không đổi tương phản.
             var highlight = UiFactory.Panel(row.transform, "Highlight", Gold, true);
             highlight.raycastTarget = false;
             UiFactory.Stretch(highlight.rectTransform);
@@ -154,7 +143,6 @@ namespace Poinpy.Editor.Build
 
             var rank = UiFactory.Text(row.transform, "Rank", null, 60, Color.white);
             rank.fontStyle = FontStyles.Bold;
-            // Cột hạng rộng 150 (tới x=170) + tự co chữ cho "#10"/"#100"; điểm/thông tin bắt đầu từ x=190 → có khe ≥ 20px.
             rank.enableAutoSizing = true;
             rank.fontSizeMax = 60;
             rank.fontSizeMin = 34;
@@ -170,7 +158,6 @@ namespace Poinpy.Editor.Build
             var outcome = UiFactory.Text(row.transform, "Outcome", null, 44, Color.white, TextAlignmentOptions.MidlineRight);
             outcome.fontStyle = FontStyles.Bold;
             UiFactory.Place(outcome.rectTransform, new Vector2(1f, 1f), new Vector2(-24f, -24f), new Vector2(190f, 56f));
-            // Nhãn "Vừa chơi": pill vàng đặc + chữ tím đậm (tương phản cao), không dựa vào nền dòng.
             var latestPill = UiFactory.Panel(row.transform, "LatestPill", Gold, true);
             latestPill.raycastTarget = false;
             UiFactory.Place(latestPill.rectTransform, new Vector2(1f, 0f), new Vector2(-24f, 14f), new Vector2(190f, 40f));

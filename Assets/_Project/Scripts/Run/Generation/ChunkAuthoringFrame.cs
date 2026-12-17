@@ -3,11 +3,6 @@ using UnityEngine;
 
 namespace Poinpy.Run
 {
-    /// <summary>
-    /// Gắn ở gốc scene <c>ChunkAuthoring.unity</c> cùng <see cref="ChunkAuthoring"/>: thông tin riêng của khung vẽ
-    /// (biome đang vẽ, bề rộng) + vẽ khung viền / lưới ô / ô lỗi trong Scene view. Menu <c>Poinpy/Chunk/</c> đọc/ghi component này.
-    /// Gốc = góc dưới-giữa chunk, ô (x, y) nằm ở [x, x+1] × [y, y+1].
-    /// </summary>
     [RequireComponent(typeof(ChunkAuthoring))]
     public class ChunkAuthoringFrame : MonoBehaviour
     {
@@ -20,7 +15,6 @@ namespace Poinpy.Run
         public int widthCells = 10;
         [Tooltip("Đường dẫn prefab chunk đang sửa (rỗng = chunk mới).")]
         public string sourcePrefab;
-        /// <summary>Các ô lỗi của lần Validate gần nhất (vẽ khung đỏ).</summary>
         [HideInInspector] public List<Vector2Int> errorCells = new List<Vector2Int>();
 
         public int MinX => -(widthCells / 2);
@@ -39,11 +33,11 @@ namespace Poinpy.Run
             for (var x = left; x <= right; x++) Gizmos.DrawLine(new Vector3(x, 0f), new Vector3(x, h));
             for (var y = 0; y <= h; y++) Gizmos.DrawLine(new Vector3(left, y), new Vector3(right, y));
 
-            Gizmos.color = new Color(0.6f, 0.6f, 0.65f, 0.25f); // cột tường (ngoài khung chơi)
+            Gizmos.color = new Color(0.6f, 0.6f, 0.65f, 0.25f);
             Gizmos.DrawCube(new Vector3(left - 0.5f, h * 0.5f), new Vector3(1f, h, 0f));
             Gizmos.DrawCube(new Vector3(right + 0.5f, h * 0.5f), new Vector3(1f, h, 0f));
 
-            Gizmos.color = Color.cyan; // khung chunk chuẩn
+            Gizmos.color = Color.cyan;
             Gizmos.DrawWireCube(new Vector3((left + right) * 0.5f, h * 0.5f), new Vector3(right - left, h, 0f));
 
             Gizmos.color = new Color(1f, 0.15f, 0.15f, 0.9f);

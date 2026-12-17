@@ -5,7 +5,6 @@ using UnityEngine.UI;
 
 namespace Poinpy.UI
 {
-    /// <summary>Một dòng thành tựu: tên, mô tả, thanh tiến độ, thưởng xu, nút Nhận / nhãn "Đã nhận".</summary>
     public class AchievementRowView : MonoBehaviour
     {
         [SerializeField] private TMP_Text nameText;

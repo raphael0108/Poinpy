@@ -104,7 +104,6 @@ namespace Poinpy.Tests
             Assert.Greater(UiSkinPainter.Tick().OpaquePixelCount(), 100);
             Assert.Greater(UiSkinPainter.Cross().OpaquePixelCount(), 100);
             Assert.Greater(UiSkinPainter.Knob(64).OpaquePixelCount(), 1000);
-            // Knob tròn: góc trống, tâm đặc.
             var knob = UiSkinPainter.Knob(64);
             Assert.Less(Pixel(knob, 0, 0).a, 0.01f);
             Assert.Greater(Pixel(knob, 32, 32).a, 0.99f);
@@ -115,7 +114,7 @@ namespace Poinpy.Tests
         {
             var popup = UiSkinPainter.Popup();
             Assert.Less(Pixel(popup, 0, 0).a, 0.01f, "góc ngoài phải trong suốt (bo góc)");
-            var edge = Pixel(popup, popup.Width / 2, popup.Height - 5); // dải kem
+            var edge = Pixel(popup, popup.Width / 2, popup.Height - 5);
             Assert.Greater(edge.r, 0.9f);
             Assert.Greater(edge.g, 0.8f);
         }

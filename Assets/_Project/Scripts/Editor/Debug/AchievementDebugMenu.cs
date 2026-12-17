@@ -5,11 +5,6 @@ using UnityEngine;
 
 namespace Poinpy.Editor.DebugTools
 {
-    /// <summary>
-    /// Poinpy/Debug/Grant achievement progress (test save): đẩy bộ đếm vừa đủ ngưỡng cho 5 thành tựu đầu (first_run, fruit_100,
-    /// stomp_50, combo_10, height_300) để thử chấm đỏ Hub + nhận thưởng nhanh. Đang Play → SaveSystem sống phát popup; không Play
-    /// → mở game sẽ thấy chấm đỏ. Dùng chung bảo vệ save thật của <see cref="MetaDebugMenu.GuardedEdit"/>.
-    /// </summary>
     public static class AchievementDebugMenu
     {
         [MenuItem("Poinpy/Debug/Grant achievement progress (test save)", priority = 65)]

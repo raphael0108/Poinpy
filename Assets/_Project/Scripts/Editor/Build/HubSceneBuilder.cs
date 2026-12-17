@@ -11,10 +11,6 @@ using UnityEngine.UI;
 
 namespace Poinpy.Editor.Build
 {
-    /// <summary>
-    /// Menu <c>Poinpy/Build/Hub Scene</c>: dựng <c>Hub.unity</c> (ghi đè): bệ + Poinpy đang mặc (đọc SkinCatalog), UI do
-    /// <see cref="HubUiBuilder"/> (top bar, Home + khung buff, bottom bar 5 ô, 3 màn con rỗng, popup, Toast).
-    /// </summary>
     public static class HubSceneBuilder
     {
         private static readonly Color SkyColor = new Color(0.45f, 0.75f, 0.95f);
@@ -59,27 +55,24 @@ namespace Poinpy.Editor.Build
             EditorSceneManager.SaveScene(scene, SceneLoader.GetScenePath(SceneId.Hub));
         }
 
-        // ---------- Props Khu Vườn cố định ----------
-
         private const string PropFolder = "Assets/Art/Poinpy/Tiles_Environment/Props/";
 
-        /// <summary>(file, vị trí X theo nửa bề rộng bệ, cao thế giới, sortingOrder, lật ngang). Cây lớn ở sau bệ, bụi + hoa đứng trên mép bệ.</summary>
         private static readonly (string file, float x, float height, int order, bool flip)[] Props =
         {
-            ("ENV_Environment_Prop_14", -1.35f, 3.6f, 2, false), // tán cây hồng (sau)
-            ("ENV_Environment_Prop_01", 1.35f, 3.2f, 2, true),   // cây xanh (sau)
-            ("ENV_Environment_Prop_10", -0.88f, 1.4f, 6, false), // bụi cây
-            ("ENV_Environment_Prop_10", 0.9f, 1.2f, 6, true),    // bụi cây
-            ("ENV_Environment_Prop_17", -0.55f, 0.95f, 11, false), // hoa hồng đôi
-            ("ENV_Environment_Prop_19", 0.58f, 0.9f, 11, false),   // hoa trắng
-            ("ENV_Environment_Prop_15", 0.2f, 0.6f, 11, false),    // hoa heo
+            ("ENV_Environment_Prop_14", -1.35f, 3.6f, 2, false),
+            ("ENV_Environment_Prop_01", 1.35f, 3.2f, 2, true),
+            ("ENV_Environment_Prop_10", -0.88f, 1.4f, 6, false),
+            ("ENV_Environment_Prop_10", 0.9f, 1.2f, 6, true),
+            ("ENV_Environment_Prop_17", -0.55f, 0.95f, 11, false),
+            ("ENV_Environment_Prop_19", 0.58f, 0.9f, 11, false),
+            ("ENV_Environment_Prop_15", 0.2f, 0.6f, 11, false),
         };
 
         private static void BuildProps(Transform previewRoot, float pedestalHalfWidth, float topY, float orthoSize)
         {
             var root = new GameObject("HubProps").transform;
             root.SetParent(previewRoot, false);
-            var maxHalf = orthoSize * 0.45f; // màn hẹp nhất 9:20 → không để prop tràn ra ngoài
+            var maxHalf = orthoSize * 0.45f;
             foreach (var entry in Props)
             {
                 var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(PropFolder + entry.file + ".png");
@@ -98,11 +91,9 @@ namespace Poinpy.Editor.Build
                 go.transform.localScale = Vector3.one * scale;
                 var halfWidth = sprite.bounds.extents.x * scale;
                 var x = Mathf.Clamp(entry.x * pedestalHalfWidth, -(maxHalf - halfWidth), maxHalf - halfWidth);
-                go.transform.position = new Vector3(x, topY, 0f); // pivot đáy giữa → đứng trên mặt bệ
+                go.transform.position = new Vector3(x, topY, 0f);
             }
         }
-
-        // ---------- Poinpy đang mặc ----------
 
         private static GameObject BuildPreview(GameBalance balance, SkinCatalog catalog)
         {
@@ -116,12 +107,10 @@ namespace Poinpy.Editor.Build
             pedestalRenderer.color = PedestalColor;
             pedestalRenderer.sortingOrder = 5;
 
-            // Mặt trên bệ = tâm + nửa chiều cao sprite đã scale. Pivot sprite là Bottom Center nhưng đáy pixel đặc
-            // cao hơn pivot một đoạn tuỳ skin (footOffset) nên HubSkinPreview hạ nhân vật xuống cho chân chạm bệ.
             var pedestalTopY = pedestal.transform.position.y
                                + pedestalRenderer.sprite.bounds.size.y * pedestal.transform.localScale.y * 0.5f;
             BuildProps(previewRoot.transform, pedestalRenderer.bounds.extents.x, pedestalTopY, balance.cameraOrthoSize);
-            var ambience = previewRoot.AddComponent<HubAmbience>(); // mây trôi + hạt lấp lánh (tắt ở Chất lượng Thấp)
+            var ambience = previewRoot.AddComponent<HubAmbience>();
             EditorSerialized.SetVector2(ambience, "sparkleCenter", new Vector2(0f, pedestalTopY + 1.2f));
 
             var root = new GameObject("Poinpy");
@@ -138,7 +127,6 @@ namespace Poinpy.Editor.Build
             EditorSerialized.Set(preview, "catalog", catalog);
             EditorSerialized.SetFloat(preview, "standY", pedestalTopY);
 
-            // Xem trước khi chưa Play: Idle của skin gốc.
             var def = catalog.Default(balance);
             if (def != null)
             {

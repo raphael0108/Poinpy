@@ -4,7 +4,6 @@ using UnityEngine;
 
 namespace Poinpy.UI
 {
-    /// <summary>Thanh tiến độ độ cao dọc: lấp đầy theo độ cao cao nhất / độ cao tới Portal, có vạch mốc checkpoint.</summary>
     public class HeightProgressBar : MonoBehaviour
     {
         [SerializeField] private RectTransform fill;

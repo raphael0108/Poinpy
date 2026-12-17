@@ -5,7 +5,6 @@ using UnityEngine;
 
 namespace Poinpy.Tests
 {
-    /// <summary>Công thức điểm.</summary>
     public class ScoreCalculatorTests
     {
         private GameBalance balance;
@@ -39,7 +38,7 @@ namespace Poinpy.Tests
         [Test]
         public void Enemy_UsesComboAtThatMoment()
         {
-            Launch(5); // ×1.5
+            Launch(5);
             Assert.AreEqual(37.5d, score.AddEnemyKill(combo.Multiplier), 0.0001);
         }
 
@@ -47,8 +46,8 @@ namespace Poinpy.Tests
         public void LaterComboIncrease_DoesNotChangePointsAlreadyAdded()
         {
             Launch(5);
-            score.AddFruit(combo.Multiplier); // 15
-            Launch(5);                         // combo 10 → ×2.0
+            score.AddFruit(combo.Multiplier);
+            Launch(5);
             Assert.AreEqual(15d, score.ActionPoints, 0.0001);
         }
 
@@ -56,7 +55,7 @@ namespace Poinpy.Tests
         public void FractionalPointsKept_DisplayFloors()
         {
             Launch(5);
-            score.AddEnemyKill(combo.Multiplier); // 25 × 1.5 = 37.5
+            score.AddEnemyKill(combo.Multiplier);
             Assert.AreEqual(37.5d, score.Total, 0.0001);
             Assert.AreEqual(37, score.DisplayScore);
         }
@@ -102,7 +101,6 @@ namespace Poinpy.Tests
         [Test]
         public void Total_MatchesGddFormula()
         {
-            // (10×1.0 quả + 25×1.5 quái) + 20 điểm độ cao = 67.5 → hiển thị 67
             score.AddFruit(1f);
             score.AddEnemyKill(1.5f);
             score.UpdateHeight(20f);

@@ -11,7 +11,6 @@ using UnityEngine.UI;
 
 namespace Poinpy.Tests.PlayMode
 {
-    /// <summary>5 chế độ quảng cáo giả ở bảng Hồi sinh: lượt quảng cáo chỉ mất khi xem đủ; chưa sẵn sàng → nút mờ, đếm ngược vẫn chạy.</summary>
     public partial class RunSmokeTests
     {
         private MockAdMode adModeBefore;
@@ -57,13 +56,13 @@ namespace Poinpy.Tests.PlayMode
             StringAssert.Contains(Localization.Get("revive.noad"), button.GetComponentInChildren<TMPro.TMP_Text>().text);
 
             var fillBefore = revive.RingFill;
-            button.onClick.Invoke(); // bị chặn ở GameFlowController
+            button.onClick.Invoke();
             var t = 0f;
             while (t < 0.4f) { t += Time.unscaledDeltaTime; yield return null; }
             Assert.AreEqual(GameFlowState.Reviving, flow.State, "Bấm khi chưa sẵn sàng không được hồi sinh / thoát bảng.");
             Assert.Less(revive.RingFill, fillBefore, "Đếm ngược (vòng) vẫn phải chạy.");
 
-            SetAdMode(MockAdMode.AlwaysSucceed); // quảng cáo tải xong giữa chừng → nút sáng lại
+            SetAdMode(MockAdMode.AlwaysSucceed);
             yield return WaitUntil(() => button.interactable && !revive.ShowsNoAd, "nút không sáng lại khi quảng cáo sẵn sàng.");
             button.onClick.Invoke();
             yield return WaitUntil(() => !life.IsDead, "hồi sinh không chạy sau khi quảng cáo sẵn sàng.");

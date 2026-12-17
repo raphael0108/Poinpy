@@ -3,10 +3,8 @@ using Poinpy.Core;
 
 namespace Poinpy.Run
 {
-    /// <summary>Rút N buff khác nhau cho màn chọn 1/3 sau ải. Thuần logic, seed tái lập.</summary>
     public static class BuffPool
     {
-        /// <returns>Tối đa <paramref name="count"/> buff khác nhau (ít hơn nếu không đủ hợp lệ).</returns>
         public static List<RoguelikeBuff> Draw(IReadOnlyList<RoguelikeBuff> all, RunBuffs owned, BuffMode mode,
             int count, SeededRandom rng)
         {

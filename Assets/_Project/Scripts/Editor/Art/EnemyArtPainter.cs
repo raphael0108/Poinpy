@@ -2,21 +2,15 @@ using UnityEngine;
 
 namespace Poinpy.Editor.Art
 {
-    /// <summary>
-    /// Vẽ lại sprite quái (thuần, test được): palette swap theo thang sáng (Bird Băng Tuyết), đổi màu "nguy hiểm" cho Flower,
-    /// và viền tối 1px quanh mọi quái. Mọi hàm làm việc trên TỪNG frame (hình chữ nhật trong texture, hàng 0 ở dưới) và sửa tại chỗ.
-    /// </summary>
     public static class EnemyArtPainter
     {
         public const byte SolidAlpha = 128;
 
-        /// <summary>Bird ở Băng Tuyết: tối → navy, giữa → xanh băng, sáng → trắng xanh (thay vàng ấm).</summary>
         public static readonly Color32[] IceBirdStops =
         {
             new Color32(24, 48, 118, 255), new Color32(98, 162, 230, 255), new Color32(246, 252, 255, 255),
         };
 
-        /// <summary>Cánh hoa Flower quái: tím đen → đỏ thẫm → đỏ tươi (khác hẳn hoa trang trí hồng/tím nhạt).</summary>
         public static readonly Color32[] DangerPetalStops =
         {
             new Color32(36, 4, 40, 255), new Color32(128, 14, 70, 255), new Color32(214, 38, 80, 255),
@@ -28,7 +22,6 @@ namespace Poinpy.Editor.Art
 
         public static float Luminance(Color32 c) => (0.299f * c.r + 0.587f * c.g + 0.114f * c.b) / 255f;
 
-        /// <summary>Màu trên thang <paramref name="stops"/> (đều nhau theo độ sáng 0..1).</summary>
         public static Color32 Ramp(Color32[] stops, float t)
         {
             t = Mathf.Clamp01(t) * (stops.Length - 1);
@@ -36,7 +29,6 @@ namespace Poinpy.Editor.Art
             return Color32.Lerp(stops[i], stops[i + 1], t - i);
         }
 
-        /// <summary>Thay màu mọi pixel nhìn thấy theo độ sáng của nó (giữ alpha).</summary>
         public static void GradientMap(Color32[] px, int textureWidth, RectInt frame, Color32[] stops)
         {
             ForEach(px, textureWidth, frame, (index, c) =>
@@ -46,27 +38,20 @@ namespace Poinpy.Editor.Art
             });
         }
 
-        /// <summary>
-        /// Flower quái: nhụy (vàng/cam bão hoà) giữ nguyên làm điểm nhấn, lá (xanh) tối đi, còn lại (cánh hồng/trắng/tím) → thang đỏ thẫm.
-        /// </summary>
         public static void DangerFlower(Color32[] px, int textureWidth, RectInt frame)
         {
             ForEach(px, textureWidth, frame, (index, c) =>
             {
                 Color.RGBToHSV(c, out var h, out var s, out var v);
                 Color32 result;
-                if (h >= 0.06f && h <= 0.2f && s > 0.35f) result = c;                       // nhụy vàng/cam
-                else if (h > 0.2f && h < 0.5f && s > 0.2f)                                  // lá xanh → tối
+                if (h >= 0.06f && h <= 0.2f && s > 0.35f) result = c;
+                else if (h > 0.2f && h < 0.5f && s > 0.2f)
                     result = (Color32)Color.HSVToRGB(h, s * 0.9f, v * 0.6f);
                 else result = Ramp(DangerPetalStops, Luminance(c));
                 px[index] = new Color32(result.r, result.g, result.b, c.a);
             });
         }
 
-        /// <summary>
-        /// Viền 1px (4 hướng) quanh các pixel đặc: pixel trong suốt/mờ (alpha &lt; <see cref="SolidAlpha"/>) kề một pixel đặc → màu viền, đặc hẳn.
-        /// Không vượt ra ngoài frame (không tràn sang frame bên cạnh). Trả số pixel viền thêm.
-        /// </summary>
         public static int Outline(Color32[] px, int textureWidth, RectInt frame, Color32 colour)
         {
             var added = 0;

@@ -9,25 +9,19 @@ using UnityEngine.UI;
 
 namespace Poinpy.Editor.Build
 {
-    /// <summary>
-    /// Màn Gacha (x1) và bảng tỷ lệ: hàng Back + tiêu đề, hàng pity + nút Tỷ lệ, sân khấu giữa (máy / thẻ + tia sáng Legendary,
-    /// nhãn kết quả) và hàng nút đáy dùng chung chỗ cho 3 nhóm (Quay | Bỏ qua | Trang bị ngay + OK). Mọi khối neo theo mép nên
-    /// không chồng nhau ở các tỉ lệ dọc.
-    /// </summary>
     internal static class HubGachaUiBuilder
     {
         public const float BottomRowHeight = 150f;
         public const float PityHeight = 90f;
-        /// <summary>NextLabel ("Lượt sau chắc chắn Huyền thoại") treo dưới thanh pity: 6px cách + 46px cao → sân khấu phải bắt đầu dưới nó.</summary>
         public const float PityNextLabelSpace = 6f + 46f;
-        public const float RateWidth = 340f;          // nhỏ hơn nút Quay (mỗi nút ~500)
+        public const float RateWidth = 340f;
         public const float RateHeight = 100f;
-        public const float MachineSize = 900f;        // 1.5× bản x1 đầu (600)
+        public const float MachineSize = 900f;
         public const float MachineRateGap = 28f;
         public const float GridFooterHeight = 100f;
         public const float GridCellPadding = 8f;
         public const float CardSize = 640f;
-        public const float StageCenterOffset = 50f;   // thẻ/máy nằm cao hơn tâm sân khấu một chút để chừa chỗ nhãn kết quả phía dưới
+        public const float StageCenterOffset = 50f;
         public const int RayCount = 12;
         public const int StarCount = 14;
 
@@ -43,10 +37,8 @@ namespace Poinpy.Editor.Build
             var screen = HubCollectionUiBuilder.BuildFrameScreen(root, "GachaScreen", "hub.gacha", out var content, out back);
             var pityTop = HubCollectionUiBuilder.RowTop + HubCollectionUiBuilder.RowHeight + HubCollectionUiBuilder.HeaderGap;
 
-            // --- Hàng pity (chiếm hết chiều ngang) ---
             var pity = BuildPityBar(content, pityTop);
 
-            // --- Hàng nút đáy: 3 nhóm cùng chỗ ---
             var coin = UiFactory.Role(roles, "UI_Icon_Coin");
             var star = UiFactory.Role(roles, "UI_Icon_Star");
             var pullGroup = BottomGroup(content, "PullGroup");
@@ -63,12 +55,11 @@ namespace Poinpy.Editor.Build
             var ok = UiFactory.Button(resultGroup, "OkButton", "common.ok", UiFactory.Blue, new Vector2(400f, BottomRowHeight));
             Flexible(ok.gameObject);
 
-            // --- Sân khấu ---
             var stage = UiFactory.Rect(content, "Stage");
             stage.anchorMin = Vector2.zero;
             stage.anchorMax = Vector2.one;
             stage.offsetMin = new Vector2(0f, 24f + BottomRowHeight + 24f);
-            stage.offsetMax = new Vector2(0f, -(pityTop + PityHeight + PityNextLabelSpace + 24f)); // lề trên = lề dưới (24) → cụm máy cân giữa
+            stage.offsetMax = new Vector2(0f, -(pityTop + PityHeight + PityNextLabelSpace + 24f));
 
             var machine = BuildMachine(stage);
             var rate = BuildRateButton(stage);
@@ -100,7 +91,6 @@ namespace Poinpy.Editor.Build
             var prompt = UiFactory.Text(stage, "TapPrompt", "gacha.tap_to_flip", 54, new Color(1f, 1f, 1f, 0.9f));
             UiFactory.Place(prompt.rectTransform, Center, new Vector2(0f, StageCenterOffset - CardSize * 0.5f - 70f), new Vector2(900f, 90f));
 
-            // Chớp trắng phủ cả màn (ngoài vùng an toàn); dưới top bar vì top bar nằm cuối cây Hub.
             var flash = UiFactory.Panel(screen.transform, "LegendaryFlash", Color.white, false);
             flash.raycastTarget = false;
             UiFactory.Stretch(flash.rectTransform);
@@ -140,7 +130,6 @@ namespace Poinpy.Editor.Build
             EditorSerialized.Set(component, "balance", balance);
             EditorSerialized.Set(component, "catalog", catalog);
             EditorSerialized.Set(component, "theme", theme);
-            // rateTable gán sau (popup dựng ở Hub root).
             card.gameObject.SetActive(false);
             grid.gameObject.SetActive(false);
             prompt.gameObject.SetActive(false);
@@ -149,8 +138,6 @@ namespace Poinpy.Editor.Build
             resultGroup.gameObject.SetActive(false);
             return screen;
         }
-
-        // ---------- Pity ----------
 
         private static PityBar BuildPityBar(RectTransform content, float top)
         {
@@ -194,8 +181,6 @@ namespace Poinpy.Editor.Build
             return bar;
         }
 
-        // ---------- Nút đáy ----------
-
         private static RectTransform BottomGroup(Transform content, string name)
         {
             var rt = UiFactory.Rect(content, name);
@@ -221,7 +206,6 @@ namespace Poinpy.Editor.Build
 
         private static UiButtonStyle PullStyle(Color color) => color == UiFactory.Orange ? UiButtonStyle.Orange : UiButtonStyle.Purple;
 
-        /// <summary>Nút quay: nhãn trên, [icon xu + giá] dưới ngay trên mặt nút. Mờ + giá đỏ khi thiếu xu (script lo).</summary>
         private static GachaPullButton BuildPullButton(Transform parent, string name, string key, Color color, Sprite coinIcon)
         {
             var button = UiFactory.ButtonBase(parent, name, PullStyle(color), new Vector2(400f, BottomRowHeight));
@@ -229,13 +213,11 @@ namespace Poinpy.Editor.Build
             Flexible(image.gameObject);
             image.gameObject.AddComponent<CanvasGroup>();
 
-            // Nội dung nằm trong MỘT con "Content" (UiButtonFeedback hạ con trực tiếp 4px khi nhấn; layout chỉ điều khiển con của Content).
-            // Hai dòng xếp bằng VerticalLayoutGroup (tên co giãn ở trên, hàng giá cao cố định ở dưới) nên không chồng nhau ở mọi tỉ lệ.
             var content = UiFactory.Rect(image.transform, "Content");
             UiFactory.Stretch(content);
             content.offsetMin = new Vector2(0f, UiFactory.ButtonLabelLift);
             var column = content.gameObject.AddComponent<VerticalLayoutGroup>();
-            column.padding = new RectOffset(12, 12, 22, 12); // lề trên 22: tên không sát mép trên nút
+            column.padding = new RectOffset(12, 12, 22, 12);
             column.spacing = 4f;
             column.childAlignment = TextAnchor.MiddleCenter;
             column.childControlWidth = column.childControlHeight = true;
@@ -250,7 +232,6 @@ namespace Poinpy.Editor.Build
             labelLayout.flexibleHeight = 1f;
             labelLayout.minHeight = 40f;
 
-            // Hàng giá: [icon xu][giá] nằm thẳng trên mặt nút (không có khung), căn giữa, dưới dòng tên.
             var row = UiFactory.Rect(content, "PriceRow");
             var rowLayoutElement = row.gameObject.AddComponent<LayoutElement>();
             rowLayoutElement.minHeight = rowLayoutElement.preferredHeight = 64f;
@@ -279,15 +260,11 @@ namespace Poinpy.Editor.Build
             return component;
         }
 
-        // ---------- Máy, tia sáng, thẻ ----------
-
         private static GachaMachineView BuildMachine(Transform stage)
         {
             var frame = UiFactory.Rect(stage, "Machine");
-            // Cụm [máy + khe + nút Tỷ lệ] căn giữa sân khấu (= giữa thanh pity và hàng nút); máy ở nửa trên của cụm.
             var group = MachineSize + MachineRateGap + RateHeight;
             UiFactory.Place(frame, Center, new Vector2(0f, group * 0.5f - MachineSize * 0.5f), new Vector2(MachineSize, MachineSize));
-            // Sprite máy neo đáy giữa trong khung (xem GachaMachineView).
             var body = UiFactory.Panel(frame, "Body", Color.white, false);
             body.raycastTarget = false;
             body.preserveAspect = true;
@@ -300,7 +277,6 @@ namespace Poinpy.Editor.Build
             return view;
         }
 
-        /// <summary>Nút "Tỷ lệ" ngay dưới máy, căn giữa, cỡ vừa.</summary>
         private static Button BuildRateButton(Transform stage)
         {
             var group = MachineSize + MachineRateGap + RateHeight;
@@ -309,8 +285,6 @@ namespace Poinpy.Editor.Build
             UiFactory.Place((RectTransform)rate.transform, Center, new Vector2(0f, -group * 0.5f + RateHeight * 0.5f), size);
             return rate;
         }
-
-        // ---------- Lưới kết quả x10 (2 cột × 5 hàng) ----------
 
         private static GachaResultGrid BuildGrid(Transform stage, IReadOnlyDictionary<string, string> roles)
         {
@@ -346,7 +320,6 @@ namespace Poinpy.Editor.Build
             return grid;
         }
 
-        /// <summary>Ô: nền bo góc, mặt thẻ vuông bên trái (tấm tên đè chữ vẽ sẵn), bên phải độ hiếm + nhãn MỚI!/[xu]+hoàn. Neo theo tỉ lệ nên co theo sân khấu.</summary>
         private static GachaGridCell BuildGridCell(RectTransform area, int index, Sprite coinIcon)
         {
             var col = index % 2;
@@ -365,7 +338,6 @@ namespace Poinpy.Editor.Build
             tap.targetGraphic = background;
             tap.transition = Selectable.Transition.None;
 
-            // Vùng thẻ (nửa trái) chứa một hình vuông vừa khít (AspectRatioFitter) → tấm tên bám đúng đáy hình.
             var faceArea = UiFactory.Rect(body, "FaceArea");
             faceArea.anchorMin = Vector2.zero;
             faceArea.anchorMax = new Vector2(0.46f, 1f);
@@ -399,7 +371,6 @@ namespace Poinpy.Editor.Build
             UiFactory.Stretch(name.rectTransform);
             name.margin = new Vector4(6f, 0f, 6f, 0f);
 
-            // Cột chữ bên phải.
             var rarity = UiFactory.Text(body, "Rarity", null, 40, Color.white);
             rarity.fontStyle = FontStyles.Bold;
             rarity.enableAutoSizing = true;
@@ -492,7 +463,6 @@ namespace Poinpy.Editor.Build
             tap.targetGraphic = face;
             tap.transition = Selectable.Transition.None;
 
-            // Tấm tên: che dải chữ vẽ sẵn ở ~25% đáy frame cuối bằng TMP.
             var plate = UiFactory.Panel(shaker, "NamePlate", new Color(0.12f, 0.08f, 0.25f, 1f), true);
             plate.raycastTarget = false;
             var prt = plate.rectTransform;
@@ -536,8 +506,6 @@ namespace Poinpy.Editor.Build
             return view;
         }
 
-        // ---------- Bảng tỷ lệ ----------
-
         public static RateTablePopup BuildRateTable(Transform parent)
         {
             var overlay = UiFactory.Panel(parent, "RateTablePopup", new Color(0f, 0f, 0f, ConfirmPopup.OverlayAlpha), false);
@@ -558,7 +526,7 @@ namespace Poinpy.Editor.Build
             {
                 var row = UiFactory.Pill(card.transform, "Row" + i);
                 row.raycastTarget = false;
-                row.rectTransform.sizeDelta = new Vector2(764f, 112f); // lề popup ≥ 45px mỗi bên
+                row.rectTransform.sizeDelta = new Vector2(764f, 112f);
                 swatches[i] = UiFactory.Panel(row.transform, "Swatch", Color.white, true);
                 swatches[i].raycastTarget = false;
                 UiFactory.Place(swatches[i].rectTransform, new Vector2(0f, 0.5f), new Vector2(18f, 0f), new Vector2(16f, 84f));

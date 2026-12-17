@@ -7,10 +7,8 @@ using UnityEngine;
 
 namespace Poinpy.Tests
 {
-    /// <summary>Bố cục khung hướng dẫn + việc lưu các trường tutorial* vào GameBalance.asset.</summary>
     public class TutorialOverlayLayoutTests
     {
-        // HUD trên cùng (xu/điểm + nhãn ải + combo) nằm trong khoảng y ≥ 0.75; HUD dưới (lượt phóng + buff) y ≤ 0.13 (xem GameUiBuilder).
         private const float HudTopStart = 0.75f;
         private const float HudBottomEnd = 0.13f;
 
@@ -60,7 +58,7 @@ namespace Poinpy.Tests
         [Test]
         public void AvoidsHighlight_AsWell()
         {
-            var glow = new Rect(0.2f, 0.18f, 0.6f, 0.08f); // bục sáng nằm trong khe dưới
+            var glow = new Rect(0.2f, 0.18f, 0.6f, 0.08f);
             Assert.AreEqual(PanelSlot.Top, TutorialPanelPlacement.Choose(PanelSlot.Bottom, null, glow));
         }
 

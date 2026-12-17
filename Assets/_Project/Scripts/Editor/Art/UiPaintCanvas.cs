@@ -3,17 +3,12 @@ using UnityEngine;
 
 namespace Poinpy.Editor.Art
 {
-    /// <summary>
-    /// Bảng vẽ pixel thuần (không phụ thuộc AssetDatabase) cho <see cref="UiSkinPainter"/>: bo góc bằng SDF, khử răng cưa 1px.
-    /// Gốc toạ độ ở góc dưới-trái (cùng quy ước Texture2D). Màu trộn theo alpha thẳng (straight alpha).
-    /// </summary>
     public sealed class UiPaintCanvas
     {
         public readonly int Width;
         public readonly int Height;
         public readonly Color[] Pixels;
 
-        /// <summary>Viền 9-slice (trái, dưới, phải, trên) – cùng thứ tự <c>TextureImporter.spriteBorder</c>.</summary>
         public Vector4 Border;
 
         public UiPaintCanvas(int width, int height, Vector4 border)
@@ -26,7 +21,6 @@ namespace Poinpy.Editor.Art
 
         public static Func<float, Color> Solid(Color color) => _ => color;
 
-        /// <summary>Màu theo chiều cao y (px, từ đáy): <paramref name="top"/> tại <paramref name="yTop"/>, <paramref name="bottom"/> tại <paramref name="yBottom"/>.</summary>
         public static Func<float, Color> Vertical(Color top, Color bottom, float yTop, float yBottom) => y =>
         {
             var t = Mathf.Approximately(yTop, yBottom) ? 0f : Mathf.Clamp01((y - yBottom) / (yTop - yBottom));
@@ -61,7 +55,6 @@ namespace Poinpy.Editor.Art
         public void FillCircle(float cx, float cy, float radius, Func<float, Color> colorAtY) =>
             FillRoundRect(cx - radius, cy - radius, cx + radius, cy + radius, radius, colorAtY);
 
-        /// <summary>Vành tròn (khử răng cưa cả mép trong lẫn mép ngoài) giữa hai bán kính.</summary>
         public void FillRing(float cx, float cy, float outerRadius, float innerRadius, Color color)
         {
             for (var y = 0; y < Height; y++)
@@ -73,7 +66,6 @@ namespace Poinpy.Editor.Art
             }
         }
 
-        /// <summary>Đoạn thẳng đầu tròn (nét vẽ icon).</summary>
         public void FillSegment(Vector2 a, Vector2 b, float halfWidth, Color color)
         {
             var ab = b - a;

@@ -10,11 +10,6 @@ using UnityEngine.Tilemaps;
 
 namespace Poinpy.Editor.Chunks
 {
-    /// <summary>
-    /// Menu <c>Poinpy/Chunks/Bake Chunks</c>: đọc mọi prefab trong <see cref="PrefabDir"/> (tilemap Ground + marker) và ghi
-    /// <see cref="ChunkDefinition"/> vào <see cref="DataDir"/> + cập nhật <see cref="ChunkPool"/>.
-    /// Chunk sai luật (<see cref="ChunkDefinition.Validate"/>) bị log đỏ và bỏ qua; asset cũ của nó được giữ nguyên.
-    /// </summary>
     public static class ChunkBaker
     {
         public const string PrefabDir = "Assets/_Project/Prefabs/Chunks";
@@ -66,7 +61,6 @@ namespace Poinpy.Editor.Chunks
             Debug.Log($"[ChunkBaker] Bake {baked.Count} chunk, {failed} lỗi (xem log đỏ).");
         }
 
-        /// <summary>Đọc prefab chunk vào <paramref name="target"/>. Trả danh sách lỗi đọc (tile lạ, thiếu component…).</summary>
         public static List<string> Read(GameObject root, ChunkDefinition target)
         {
             var errors = new List<string>();
@@ -128,7 +122,6 @@ namespace Poinpy.Editor.Chunks
             { GameplayPrefabBuilder.TilePlatformTop, TileKind.Platform },
         };
 
-        /// <summary>Ghi <paramref name="temp"/> vào asset <c>Chunk_&lt;Id&gt;.asset</c> (giữ GUID nếu đã có).</summary>
         private static ChunkDefinition Save(ChunkDefinition temp)
         {
             var path = $"{DataDir}/Chunk_{temp.Id}.asset";

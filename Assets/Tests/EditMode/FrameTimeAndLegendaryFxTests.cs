@@ -8,7 +8,6 @@ using UnityEngine.UI;
 
 namespace Poinpy.Tests
 {
-    /// <summary>Chặn trần delta thời gian thật (chuyển tab) và LegendaryFx trả Stage về đúng vị trí gốc.</summary>
     public class FrameTimeAndLegendaryFxTests
     {
         [Test]
@@ -45,7 +44,7 @@ namespace Poinpy.Tests
                 Set(fx, "title", NewChild<TextMeshProUGUI>(root, "title"));
 
                 fx.BeginBuild();
-                stage.anchoredPosition += new Vector2(9f, 5f); // giả lập đang rung dở
+                stage.anchoredPosition += new Vector2(9f, 5f);
                 fx.Stop();
                 Assert.AreEqual(new Vector2(0f, -133f), stage.anchoredPosition);
 

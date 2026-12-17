@@ -7,10 +7,6 @@ using UnityEngine.UI;
 
 namespace Poinpy.UI
 {
-    /// <summary>
-    /// Bảng tỷ lệ Gacha: 4 dòng (màu, tên độ hiếm, %, danh sách skin) + "Legendary 1% – Bảo đảm ở lượt 50" + dòng hoàn tiền.
-    /// Số lấy từ <see cref="GameBalance"/>, chuẩn hoá theo tổng như <see cref="GachaService"/>.
-    /// </summary>
     [RequireComponent(typeof(PopupAnimator))]
     public class RateTablePopup : MonoBehaviour
     {
@@ -37,7 +33,6 @@ namespace Poinpy.UI
             closeButton.onClick.AddListener(Close);
         }
 
-        /// <summary>Phần trăm mỗi độ hiếm (index = (int)Rarity) sau khi chuẩn hoá theo tổng các tỷ lệ có skin.</summary>
         public static float[] Percentages(GachaConfig config, string[][] idsByRarity)
         {
             var result = new float[4];

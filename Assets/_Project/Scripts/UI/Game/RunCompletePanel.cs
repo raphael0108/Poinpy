@@ -6,7 +6,6 @@ using UnityEngine.UI;
 
 namespace Poinpy.UI
 {
-    /// <summary>Thắng trọn run: tổng điểm, coin nhận (đã ×2), Huy hiệu, Chơi lại / Về sảnh.</summary>
     public class RunCompletePanel : MonoBehaviour
     {
         [SerializeField] private TMP_Text scoreText;
@@ -48,7 +47,6 @@ namespace Poinpy.UI
 
         private void OnDisable() => HoldPopups(false);
 
-        /// <summary>Popup thành tựu không được đè chữ "Hoàn thành!": chờ trong hàng đợi tới khi bảng đóng.</summary>
         private void HoldPopups(bool hold)
         {
             if (holdingPopups == hold) return;

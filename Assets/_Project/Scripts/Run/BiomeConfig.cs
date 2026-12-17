@@ -4,10 +4,6 @@ using UnityEngine;
 
 namespace Poinpy.Run
 {
-    /// <summary>
-    /// Một biome: tileset, nền, Portal, quái/bẫy theo biome, boss. Chỉ dữ liệu hiển thị/danh sách;
-    /// mọi số liệu cân bằng nằm trong <c>GameBalance</c>.
-    /// </summary>
     [CreateAssetMenu(menuName = "Poinpy/Biome Config", fileName = "Biome_")]
     public class BiomeConfig : ScriptableObject
     {
@@ -37,7 +33,6 @@ namespace Poinpy.Run
         public GameObject[] movingHazardPrefabs;
         public BossDefinition boss;
 
-        /// <summary>Hành vi của từng prefab quái (cùng thứ tự <see cref="enemyPrefabs"/>) cho sinh map; prefab thiếu/không phải quái → đi tuần.</summary>
         public EnemyBehavior[] EnemyBehaviors()
         {
             if (enemyPrefabs == null) return new EnemyBehavior[0];

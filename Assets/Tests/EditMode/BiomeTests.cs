@@ -5,7 +5,6 @@ using Poinpy.Run;
 
 namespace Poinpy.Tests
 {
-    /// <summary>Chọn biome run sau và mở khoá tuần tự.</summary>
     public class BiomeTests
     {
         [Test]
@@ -49,7 +48,6 @@ namespace Poinpy.Tests
         [Test]
         public void Pick_RespectsNoRepeatThreshold()
         {
-            // Ngưỡng 3: mới mở 2 biome thì được trùng.
             var seen = new HashSet<int>();
             for (var seed = 0; seed < 200; seed++) seen.Add(BiomeSelector.Pick(2, 0, 3, new SeededRandom(seed)));
             CollectionAssert.AreEquivalent(new[] { 0, 1 }, seen);
@@ -61,11 +59,11 @@ namespace Poinpy.Tests
             Assert.AreEqual(BiomeSelector.Pick(3, 0, 2, new SeededRandom(9)), BiomeSelector.Pick(3, 0, 2, new SeededRandom(9)));
         }
 
-        [TestCase(0, 1, 3, 2)] // thắng biome mới nhất → mở kế
+        [TestCase(0, 1, 3, 2)]
         [TestCase(1, 2, 3, 3)]
-        [TestCase(0, 2, 3, 2)] // thắng biome cũ → không mở thêm
-        [TestCase(2, 3, 3, 3)] // đã mở hết
-        [TestCase(1, 1, 3, 1)] // (không thể xảy ra) biome chưa mở
+        [TestCase(0, 2, 3, 2)]
+        [TestCase(2, 3, 3, 3)]
+        [TestCase(1, 1, 3, 1)]
         public void OnRunWon_UnlocksNextOnlyFromNewest(int biome, int unlocked, int total, int expected)
         {
             Assert.AreEqual(expected, BiomeProgress.OnRunWon(biome, unlocked, total));

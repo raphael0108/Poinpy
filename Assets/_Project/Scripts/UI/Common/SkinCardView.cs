@@ -7,10 +7,6 @@ using UnityEngine.UI;
 
 namespace Poinpy.UI
 {
-    /// <summary>
-    /// Ô skin dùng chung cho Tủ đồ và Shop: RarityFrame + pose + tên + độ hiếm, rồi tuỳ màn: giá (Shop), nhãn trạng thái, khoá.
-    /// Cấu trúc do builder dựng; script chỉ đổi nội dung và bật/tắt các khối.
-    /// </summary>
     public class SkinCardView : MonoBehaviour
     {
         [SerializeField] private Button button;
@@ -27,7 +23,6 @@ namespace Poinpy.UI
         [SerializeField] private Image statusBackground;
         [SerializeField] private TMP_Text statusText;
 
-        /// <summary>Độ sáng pose khi chưa sở hữu (Tủ đồ): tối nhưng vẫn nhận ra skin.</summary>
         public const float LockedBrightness = 0.35f;
 
         private static readonly Color LockedTint = new Color(LockedBrightness, LockedBrightness, LockedBrightness, 1f);
@@ -46,7 +41,6 @@ namespace Poinpy.UI
         public string StatusLabel => statusText != null ? statusText.text : string.Empty;
         public bool IsSelected => selection != null && selection.activeSelf;
 
-        /// <summary>Nội dung cố định theo skin; trạng thái (khoá/giá/nhãn) đặt riêng bằng các hàm Set…</summary>
         public void Bind(SkinDefinition skin, RarityStyle style)
         {
             Skin = skin;
@@ -62,7 +56,6 @@ namespace Poinpy.UI
             }
         }
 
-        /// <summary>Chưa sở hữu ở Tủ đồ: hình skin tối (~35% sáng) + icon khoá nhỏ ở góc trên phải ô.</summary>
         public void SetLocked(bool locked)
         {
             pose.color = locked ? LockedTint : Color.white;
@@ -70,7 +63,6 @@ namespace Poinpy.UI
             lockIcon.SetActive(locked);
         }
 
-        /// <summary>Làm mờ nhẹ (Shop: đã sở hữu), không khoá.</summary>
         public void SetOwnedDim(bool owned)
         {
             pose.color = Color.white;
