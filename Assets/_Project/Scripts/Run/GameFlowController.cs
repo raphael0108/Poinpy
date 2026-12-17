@@ -204,7 +204,7 @@ namespace Poinpy.Run
             if (!reviveCountdownRunning) return;
             if (adService != null && adService.IsShowing) return; // xem quảng cáo: tạm dừng đếm ngược
 
-            reviveElapsed += Time.unscaledDeltaTime;
+            reviveElapsed += FrameTime.UnscaledDelta;
             revivePanel.SetCountdown(ReviveRules.Remaining(ReviveCountdownSeconds, reviveElapsed), ReviveCountdownSeconds);
             if (adService != null) revivePanel.SetAdReady(adService.IsRewardedReady); // Chưa sẵn sàng → nút mờ, đếm ngược vẫn chạy
             if (ReviveRules.IsExpired(ReviveCountdownSeconds, reviveElapsed)) ShowGameOver();

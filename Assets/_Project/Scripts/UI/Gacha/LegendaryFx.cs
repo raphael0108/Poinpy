@@ -26,8 +26,24 @@ namespace Poinpy.UI
         private Coroutine running;
         private float raysTime;
         private bool raysOn;
+        private Vector2 shakeOrigin;
+        private bool shakeOriginKnown;
 
         public bool IsPlaying => raysOn;
+        // Vị trí gốc của shakeTarget (Stage không nằm ở 0,0): nhớ lần đầu, trước khi có cú rung nào.
+        private Vector2 ShakeOrigin
+        {
+            get
+            {
+                if (!shakeOriginKnown && shakeTarget != null)
+                {
+                    shakeOrigin = shakeTarget.anchoredPosition;
+                    shakeOriginKnown = true;
+                }
+                return shakeOrigin;
+            }
+        }
+
         public bool TitleVisible => title != null && title.gameObject.activeSelf;
 
         private void Update()
@@ -41,6 +57,7 @@ namespace Poinpy.UI
         /// <summary>Bật tia sáng (lúc thẻ úp đang dâng sáng).</summary>
         public void BeginBuild()
         {
+            _ = ShakeOrigin;
             Stop();
             raysOn = true;
             raysTime = 0f;
@@ -51,6 +68,7 @@ namespace Poinpy.UI
         /// <summary>Lúc thẻ lật: chớp trắng + rung + sao bay + chữ. Chạy ngầm, không chặn luồng gọi.</summary>
         public void Burst(bool instant)
         {
+            _ = ShakeOrigin;
             if (running != null) StopCoroutine(running);
             if (instant)
             {
@@ -68,7 +86,7 @@ namespace Poinpy.UI
             flash.gameObject.SetActive(false);
             title.gameObject.SetActive(false);
             foreach (var star in stars) star.gameObject.SetActive(false);
-            if (shakeTarget != null) shakeTarget.anchoredPosition = Vector2.zero;
+            if (shakeTarget != null) shakeTarget.anchoredPosition = ShakeOrigin;
         }
 
         public void Stop()
@@ -80,7 +98,7 @@ namespace Poinpy.UI
             flash.gameObject.SetActive(false);
             title.gameObject.SetActive(false);
             foreach (var star in stars) star.gameObject.SetActive(false);
-            if (shakeTarget != null) shakeTarget.anchoredPosition = Vector2.zero;
+            if (shakeTarget != null) shakeTarget.anchoredPosition = ShakeOrigin;
         }
 
         private void ShowStatic()
@@ -93,6 +111,7 @@ namespace Poinpy.UI
 
         private IEnumerator BurstRoutine()
         {
+            var origin = ShakeOrigin;
             flash.gameObject.SetActive(true);
             title.gameObject.SetActive(true);
             title.rectTransform.localScale = Vector3.zero;
@@ -119,7 +138,7 @@ namespace Poinpy.UI
                 if (shakeTarget != null)
                 {
                     var amp = Mathf.Clamp01(1f - t / 0.4f) * 18f;
-                    shakeTarget.anchoredPosition = new Vector2(Mathf.Sin(t * 70f), Mathf.Cos(t * 83f)) * amp;
+                    shakeTarget.anchoredPosition = origin + new Vector2(Mathf.Sin(t * 70f), Mathf.Cos(t * 83f)) * amp;
                 }
 
                 // Chữ phóng to có nảy.
@@ -138,7 +157,7 @@ namespace Poinpy.UI
                 yield return null;
             }
             ShowStatic();
-            if (shakeTarget != null) shakeTarget.anchoredPosition = Vector2.zero;
+            if (shakeTarget != null) shakeTarget.anchoredPosition = ShakeOrigin;
             running = null;
         }
     }

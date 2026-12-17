@@ -39,7 +39,7 @@ namespace Poinpy.Run
             if (timer == null) return;
             if (TimeScaleService.Paused || life.IsDead || (director != null && director.Transitioning)) return;
 
-            var justExpired = timer.Tick(Time.unscaledDeltaTime);
+            var justExpired = timer.Tick(FrameTime.UnscaledDelta);
             Publish();
             // Còn sống mà đồng hồ đã 0 (vừa chết hết giờ rồi hồi sinh trong lúc bất tử…): chết lại.
             if (justExpired || timer.IsExpired) life.Die(DeathCause.TimeUp);
