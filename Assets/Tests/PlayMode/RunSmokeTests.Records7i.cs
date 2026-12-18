@@ -102,7 +102,7 @@ namespace Poinpy.Tests.PlayMode
             {
                 var hud = Object.FindObjectOfType<HudView>(true);
                 var popupRect = ScreenRect(popup.Panel);
-                foreach (var name in new[] { "TopRow", "StagePlate", "StageLabel", "TimerPlate", "ComboPlate", "LaunchBox", "BuffRow" })
+                foreach (var name in new[] { "TopRow", "StagePlate", "StageLabel", "TimerPlate", "ComboPlate", "BuffRow" })
                 {
                     var rt = hud.transform.Find("SafeArea/" + name) as RectTransform;
                     if (rt == null || !rt.gameObject.activeInHierarchy) continue;

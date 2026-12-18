@@ -186,7 +186,7 @@ MonoBehaviour:
   movingHazardSpeed: 1.5
   movingHazardTravelCells: 2
   stageFadeSeconds: 0.35
-  cameraFallMargin: 1.5
+  cameraFallMargin: 0
   flyerSpeed: 1.2
   flyerWaveAmplitude: 0.5
   birdSpeed: 1.8

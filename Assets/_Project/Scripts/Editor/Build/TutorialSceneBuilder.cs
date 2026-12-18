@@ -282,9 +282,6 @@ namespace Poinpy.Editor.Build
             EditorSerialized.Set(overlay, "finaleTitle", finaleTitleText);
             EditorSerialized.Set(overlay, "finaleBody", finaleBodyText);
             EditorSerialized.Set(overlay, "finaleButton", finaleButton);
-            var charges = hud.transform.Find("SafeArea/LaunchBox");
-            if (charges != null) EditorSerialized.Set(overlay, "chargesTarget", charges);
-            else Debug.LogError("[TutorialSceneBuilder] Không tìm thấy Hud/SafeArea/LaunchBox để highlight ô lượt phóng.");
 
             confirm.gameObject.SetActive(false);
             hint.gameObject.SetActive(false);

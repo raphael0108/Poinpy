@@ -184,7 +184,7 @@ namespace Poinpy.Tests
             Assert.AreEqual(0.5f, balance.GetMovingHazardShare(StageType.Survival));
             Assert.AreEqual(0.3f, balance.GetMovingHazardShare(StageType.Hybrid), 0.0001f);
             Assert.AreEqual(0.3f, balance.GetMovingHazardShare(StageType.Boss), 0.0001f);
-            Assert.Greater(balance.cameraFallMargin, 0f, "#41: lề nhỏ dưới đáy camera");
+            Assert.AreEqual(0f, balance.cameraFallMargin, "#41: chân player thấp hơn đáy camera là chết, không có lề");
         }
 
         [TestCase("King_Slime")]

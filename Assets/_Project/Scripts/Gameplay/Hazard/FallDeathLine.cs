@@ -13,6 +13,9 @@ namespace Poinpy.Gameplay
         private const int GraceFrames = 3;
 
         private int ignoreUntilFrame;
+        private Collider2D bodyCollider;
+
+        private void Awake() => bodyCollider = life.GetComponent<Collider2D>();
 
         private void OnEnable()
         {
@@ -34,9 +37,16 @@ namespace Poinpy.Gameplay
         {
             if (Time.frameCount < ignoreUntilFrame || life.IsDead || viewCamera == null || (director != null && director.Transitioning)) return;
             var balance = GameContext.Balance;
-            var margin = balance != null ? balance.cameraFallMargin : 1.5f;
+            var margin = balance != null ? balance.cameraFallMargin : 0f;
             var bottom = viewCamera.transform.position.y - viewCamera.orthographicSize;
-            if (FallRules.IsFallen(life.transform.position.y, bottom, margin)) life.Die(DeathCause.Fall);
+            if (FallRules.IsFeetBelowFrame(FeetY(), bottom, margin)) life.Die(DeathCause.Fall);
+        }
+
+        private float FeetY()
+        {
+            // Collider của rigidbody đã tắt mô phỏng có bounds rỗng (về gốc toạ độ) nên chỉ tin bounds khi đang mô phỏng.
+            var usable = bodyCollider != null && bodyCollider.enabled && bodyCollider.attachedRigidbody != null && bodyCollider.attachedRigidbody.simulated;
+            return usable ? bodyCollider.bounds.min.y : life.transform.position.y;
         }
     }
 }

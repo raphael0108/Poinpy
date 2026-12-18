@@ -252,8 +252,8 @@ namespace Poinpy.Core
         public float stageFadeSeconds = 0.35f;
 
         [Header("Rơi vực theo camera (giá trị khởi đầu)")]
-        [Tooltip("Lề dưới đáy khung camera (units): rơi quá mép dưới + lề = rơi vực. Camera chỉ đi lên.")]
-        public float cameraFallMargin = 1.5f;
+        [Tooltip("Lề dưới đáy khung camera (units), tính từ CHÂN player: chân thấp hơn mép dưới - lề = rơi vực (dương = cho lọt thêm). Camera chỉ đi lên.")]
+        public float cameraFallMargin = 0f;
 
         [Header("Quái bay / HUD Speed Rush (giá trị khởi đầu)")]
         public float flyerSpeed = 1.2f;

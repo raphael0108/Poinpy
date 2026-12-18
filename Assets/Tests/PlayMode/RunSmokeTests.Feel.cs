@@ -47,14 +47,16 @@ namespace Poinpy.Tests.PlayMode
             yield return WaitFrames(12);
 
             var rb = life.GetComponent<Rigidbody2D>();
-            rb.simulated = false;
-            life.transform.position = new Vector3(life.transform.position.x, 30f, 0f);
+            var body = life.GetComponent<Collider2D>();
+            rb.gravityScale = 0f;
+            Teleport(rb, new Vector2(rb.position.x, 30f));
+            var feetOffset = rb.position.y - body.bounds.min.y;
             yield return WaitUntil(() => Mathf.Abs(cam.transform.position.y - 30f) < 0.3f, "camera không đi lên theo player.");
             yield return WaitFrames(60);
             var brain = cam.GetComponent("CinemachineBrain") as Behaviour;
             if (brain != null) brain.enabled = false;
             var bottom = cam.transform.position.y - cam.orthographicSize;
-            life.transform.position = new Vector3(life.transform.position.x, bottom - margin + 0.25f, 0f);
+            Teleport(rb, new Vector2(rb.position.x, bottom - margin + 0.25f + feetOffset));
             life.SetInvulnerable(120f);
 
             var boss = SpawnBoss(life, "King_Slime", null);

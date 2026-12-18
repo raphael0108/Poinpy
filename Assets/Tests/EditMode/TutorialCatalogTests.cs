@@ -150,7 +150,7 @@ namespace Poinpy.Tests
             {
                 "tut.skip", "tut.skip_confirm", "tut.exit_lesson_confirm", "tut.start", "tut.continue",
                 "tut.hub.title", "tut.hub.subtitle", "settings.show_stage_goal", "settings.on", "settings.off",
-                "tut.hub.play_all", "tut.stage_label", "tut.hint.pass_through", "tut.hint.enemy_side", "settings.replay_tutorial", "settings.music",
+                "tut.hub.play_all", "tut.stage_label", TutorialSteps.AirLaunchHintKey, TutorialSteps.ChargesDrillKey, "tut.hint.enemy_side", "settings.replay_tutorial", "settings.music",
                 "settings.sfx", "settings.language", "settings.lang_vi", "settings.lang_en"
             };
             foreach (var step in TutorialSteps.CreateDefault())
@@ -189,6 +189,22 @@ namespace Poinpy.Tests
         }
 
         [Test]
+        public void ChargesStep_OnlyStatesTheGoal_AndHudLaunchesKeyIsGone()
+        {
+            var table = LoadTable();
+            Assert.IsTrue(table.TryGet("vi", "tut.step.charges.body", out var vi));
+            Assert.AreEqual("Lên bục phía trên!", vi);
+            StringAssert.DoesNotContain("trên không", vi, "đầu bước chưa nói tới phóng trên không");
+            Assert.IsTrue(table.TryGet("vi", TutorialSteps.ChargesDrillKey, out var drill));
+            StringAssert.Contains("trên không", drill);
+            foreach (var lang in Langs)
+            {
+                Assert.IsFalse(table.TryGet(lang, "hud.launches", out _), $"hud.launches ({lang}) phải bị xoá");
+                Assert.IsFalse(table.TryGet(lang, "tut.hint.pass_through", out _), $"tut.hint.pass_through ({lang}) phải bị xoá");
+            }
+        }
+
+        [Test]
         public void ComboStep_ExplainsFiveInARow()
         {
             var table = LoadTable();
@@ -203,7 +219,7 @@ namespace Poinpy.Tests
             var chars = UiFontBuilder.VietnameseCharacters;
             var keys = new List<string>();
             foreach (var step in TutorialSteps.CreateDefault()) { keys.Add(step.titleKey); keys.Add(step.bodyKey); }
-            keys.AddRange(new[] { "tut.skip_confirm", "tut.hint.pass_through", "tut.hint.enemy_side", "settings.language",
+            keys.AddRange(new[] { "tut.skip_confirm", TutorialSteps.AirLaunchHintKey, TutorialSteps.ChargesDrillKey, "tut.hint.enemy_side", "settings.language",
                 "settings.show_stage_goal", "settings.on", "settings.off", "stage.goal.speedrush", "stage.goal.survival",
                 "stage.goal.hybrid", "stage.goal.boss" });
             foreach (var key in keys)

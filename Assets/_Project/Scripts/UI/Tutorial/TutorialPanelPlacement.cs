@@ -6,7 +6,7 @@ namespace Poinpy.UI
 
     public static class TutorialPanelPlacement
     {
-        public static readonly Rect BottomSlot = new Rect(0.04f, 0.15f, 0.92f, 0.16f);
+        public static readonly Rect BottomSlot = new Rect(0.04f, 0.05f, 0.92f, 0.16f);
         public static readonly Rect TopSlot = new Rect(0.04f, 0.57f, 0.92f, 0.16f);
         public const float ReferenceHeight = 1920f;
         public static readonly Vector2 PanelSize = new Vector2(960f, 300f);

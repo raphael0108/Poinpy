@@ -86,7 +86,7 @@ namespace Poinpy.Tests
                 var timerPlate = FindChild(hud, "TimerPlate");
                 Assert.IsNotNull(row, "Thiếu BuffRow.");
                 Assert.IsNotNull(chip, "Thiếu ShieldChip.");
-                Assert.IsNotNull(launch, "Thiếu LaunchBox.");
+                Assert.IsNull(launch, "Ô lượt phóng đã bỏ khỏi HUD – LaunchBox không được còn.");
                 Assert.AreSame(row, chip.parent, "Khiên phải nằm trong hàng buff.");
                 Assert.AreEqual(0, chip.GetSiblingIndex(), "Khiên phải đứng đầu hàng buff.");
                 Assert.AreEqual(((RectTransform)template).sizeDelta, ((RectTransform)chip).sizeDelta, "Khiên cùng kích thước icon buff.");
@@ -96,8 +96,6 @@ namespace Poinpy.Tests
                 chip.gameObject.SetActive(true);
                 LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)row);
                 var chipRect = WorldRect((RectTransform)chip);
-                var launchRect = WorldRect((RectTransform)launch);
-                Assert.IsFalse(chipRect.Overlaps(launchRect));
                 Assert.LessOrEqual(chipRect.yMax, WorldRect((RectTransform)stagePlate).yMin, "Hàng buff phải nằm dưới thanh tên ải.");
                 Assert.Greater(chipRect.yMin, canvasRt.rect.center.y, "Hàng buff phải ở nửa trên màn, không che vùng chơi phía dưới.");
                 var rowRect = WorldRect((RectTransform)row);

@@ -24,6 +24,8 @@ namespace Poinpy.Run
     public static class TutorialSteps
     {
         public const int StepCount = 11;
+        public const string AirLaunchHintKey = "tut.hint.air_launch";
+        public const string ChargesDrillKey = "tut.step.charges.drill";
 
         public static readonly TutorialLesson[] Lessons =
         {
@@ -54,7 +56,7 @@ namespace Poinpy.Run
                 Step(TutorialStepId.Charges, noDive, minShow,
                         Req(TutorialSignalKind.Launched, 1, -1, 0, 0),
                         Req(TutorialSignalKind.Landed, 1, TutorialChunkLibrary.ZoneCharges))
-                    .WithHint(TutorialHintKind.None, TutorialHighlight.HudCharges).Ordered().WithHintKey("tut.hint.pass_through"),
+                    .WithHint(TutorialHintKind.None, TutorialHighlight.None).Ordered().WithHintKey(AirLaunchHintKey),
                 Step(TutorialStepId.WallBounce, noDive, minShow,
                         Req(TutorialSignalKind.WallBounced),
                         Req(TutorialSignalKind.Landed, 1, TutorialChunkLibrary.ZoneWall))

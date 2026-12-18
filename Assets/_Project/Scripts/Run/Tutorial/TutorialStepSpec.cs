@@ -6,7 +6,7 @@ namespace Poinpy.Run
 {
     public enum TutorialHintKind { None, Tap, Drag }
 
-    public enum TutorialHighlight { None, HudCharges, HudCombo, WorldZone, ScreenArea, BuffCards, Portal }
+    public enum TutorialHighlight { None, HudCombo, WorldZone, ScreenArea, BuffCards, Portal }
 
     [Serializable]
     public class TutorialStepSpec

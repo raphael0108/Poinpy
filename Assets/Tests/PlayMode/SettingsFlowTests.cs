@@ -415,6 +415,37 @@ namespace Poinpy.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator Lesson2_FailsOnceThenLearnsAirLaunch_ByBot_ReturnsToTutorialHub()
+        {
+            yield return RebootToHub();
+            OpenSettings();
+            Find<Button>("ReplayTutorialButton").onClick.Invoke();
+            Find<Button>("Lesson_2").onClick.Invoke();
+            yield return WaitForScene(SceneId.Tutorial);
+
+            var director = Object.FindObjectOfType<TutorialDirector>();
+            Assert.AreEqual(TutorialMode.Lesson, director.Mode);
+            yield return WaitUntil(() => director.Ready, "Intro Stage chưa sẵn sàng.");
+            Assert.AreEqual(TutorialStepId.Charges, director.Flow.Current.id, "Bài 2 bắt đầu ở bước Lên cao hơn.");
+            Assert.AreEqual(0, director.AirCoach.Failures, "Vào bài: số lần thất bại bắt đầu từ 0.");
+
+            var started = new List<TutorialStepId> { director.Flow.Current.id };
+            director.Flow.StepStarted += s => started.Add(s.id);
+            var bot = new TutorialBot(director) { ChargesFailures = 1 };
+            yield return bot.Run(BotTimeoutSeconds);
+            Assert.IsNull(bot.Failure, bot.Failure);
+            Assert.AreEqual(1, director.AirCoach.Failures);
+            Assert.GreaterOrEqual(director.AirLaunchPromptCount, 1, "Sau 1 lần thất bại: lần thử sau có gợi ý.");
+            CollectionAssert.AreEqual(new[] { TutorialStepId.Charges, TutorialStepId.WallBounce, TutorialStepId.Dive }, started);
+
+            yield return WaitForScene(SceneId.Hub);
+            Assert.AreEqual(1f, Time.timeScale, 0.001f);
+            Assert.AreEqual(HubScreen.Tutorial, HubController.Current.CurrentScreen);
+            Assert.IsTrue(TutorialProgress.IsLessonDone(1));
+            AssertNoErrors();
+        }
+
+        [UnityTest]
         public IEnumerator PlayAll_Replay_ExitReturnsToTutorialHub_WithoutSaving()
         {
             yield return RebootToHub();

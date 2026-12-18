@@ -34,8 +34,6 @@ namespace Poinpy.UI
         [SerializeField] private LocalizedText finaleTitle;
         [SerializeField] private LocalizedText finaleBody;
         [SerializeField] private Button finaleButton;
-        [Tooltip("Ô lượt phóng của HUD (highlight bước Lượt phóng).")]
-        [SerializeField] private RectTransform chargesTarget;
 
         private Camera cam;
         private Transform player;
@@ -46,7 +44,6 @@ namespace Poinpy.UI
         private bool centered;
         private bool hasGlowWorld;
         private Rect glowWorld;
-        private bool useChargesGlow;
         private float hintLineUntil = float.PositiveInfinity;
 
         public event Action ConfirmClicked;
@@ -104,7 +101,6 @@ namespace Poinpy.UI
             if (centered) panelY = 0.5f;
 
             if (step.gate.hasPressArea) mask.Show(step.gate.pressArea);
-            useChargesGlow = step.highlight == TutorialHighlight.HudCharges && chargesTarget != null;
             if (step.hintKind == TutorialHintKind.Drag && step.demoDrag.sqrMagnitude > 0.0001f) ShowDragHint(step.demoDrag);
         }
 
@@ -135,6 +131,17 @@ namespace Poinpy.UI
             else if (gesture.IsTap) gesture.Hide();
         }
 
+        public void SetDragPrompt(Vector2 demoDrag, bool on)
+        {
+            if (on && demoDrag.sqrMagnitude > 0.0001f) ShowDragHint(demoDrag);
+            else if (gesture.IsDrag) gesture.Hide();
+        }
+
+        public void SetBodyKey(string key)
+        {
+            if (bodyText != null) bodyText.Key = key;
+        }
+
         public void SetGlowWorld(Rect worldRect)
         {
             glowWorld = worldRect;
@@ -160,7 +167,6 @@ namespace Poinpy.UI
             if (gesture != null) gesture.Hide();
             if (glow != null) glow.gameObject.SetActive(false);
             hasGlowWorld = false;
-            useChargesGlow = false;
             HideHintLine();
         }
 
@@ -208,10 +214,6 @@ namespace Poinpy.UI
                 var b = cam.WorldToViewportPoint(new Vector3(glowWorld.xMax, glowWorld.yMax, 0f));
                 view = Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.y, b.y), Mathf.Max(a.x, b.x), Mathf.Max(a.y, b.y));
             }
-            else if (useChargesGlow)
-            {
-                view = ViewportOf(chargesTarget);
-            }
 
             if (!view.HasValue)
             {
@@ -229,15 +231,6 @@ namespace Poinpy.UI
             c.a = Mathf.Lerp(0.18f, 0.5f, pulse);
             glow.color = c;
             return r;
-        }
-
-        private static Rect ViewportOf(RectTransform target)
-        {
-            var corners = new Vector3[4];
-            target.GetWorldCorners(corners);
-            var w = Mathf.Max(1f, Screen.width);
-            var h = Mathf.Max(1f, Screen.height);
-            return Rect.MinMaxRect(corners[0].x / w, corners[0].y / h, corners[2].x / w, corners[2].y / h);
         }
 
         private void UpdatePanel(Rect? highlight)

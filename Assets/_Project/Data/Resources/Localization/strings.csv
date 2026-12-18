@@ -2,7 +2,6 @@ key,vi,en
 # HUD
 hud.score,Điểm,Score
 hud.coins,Coin,Coins
-hud.launches,Lượt phóng,Launches
 hud.pause,Tạm dừng,Pause
 hud.combo,Combo x{0},Combo x{0}
 float.coin,+Coin,+Coin
@@ -137,9 +136,10 @@ tut.step.welcome.title,Chào mừng!,Welcome!
 tut.step.welcome.body,Leo thật cao và tới Cổng dịch chuyển.,Climb high and reach the Portal.
 tut.step.launch.title,Phóng,Launch
 tut.step.launch.body,Chạm giữ rồi KÉO ngược hướng muốn bay. Thả tay để phóng lên bục sáng.,Hold and DRAG away from where you want to go. Release to launch onto the glowing ledge.
-tut.step.charges.title,Lượt phóng,Launches
-tut.step.charges.body,Bạn có 2 lượt. Phóng tiếp trên không rồi ĐÁP xuống bục để hồi lượt.,You have 2 launches. Launch again in the air then LAND to refill.
-tut.hint.pass_through,Bay xuyên bục không hồi lượt!,Flying through a ledge does not refill!
+tut.step.charges.title,Lên cao hơn,Go higher
+tut.step.charges.body,Lên bục phía trên!,Reach the ledge above!
+tut.step.charges.drill,Nhảy lên rồi phóng thêm lần nữa trên không!,Jump up and launch once more in mid-air!
+tut.hint.air_launch,Còn lượt thì phóng tiếp ngay trên không!,Got a launch left? Launch again mid-air!
 tut.step.wall.title,Nảy tường,Wall bounce
 tut.step.wall.body,Va vào tường để nảy sang bên kia.,Hit the wall to bounce across.
 tut.step.dive.title,Dậm xuống,Dive

@@ -195,15 +195,6 @@ namespace Poinpy.Editor.Build
             var combo = UiFactory.Text(rt, "ComboText", null, 64, new Color(1f, 0.55f, 0.85f));
             UiFactory.Place(combo.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -390f), new Vector2(600f, 90f));
 
-            var launchBox = UiFactory.Pill(rt, "LaunchBox");
-            UiFactory.Place(launchBox.rectTransform, new Vector2(0f, 0f), new Vector2(30f, 30f), new Vector2(420f, 110f));
-            var launchLabel = UiFactory.Text(launchBox.transform, "LaunchLabel", "hud.launches", 36, new Color(1f, 1f, 1f, 0.85f),
-                TextAlignmentOptions.MidlineLeft);
-            UiFactory.Place(launchLabel.rectTransform, new Vector2(0f, 0.5f), new Vector2(25f, 0f), new Vector2(250f, 80f));
-            var launches = UiFactory.Text(launchBox.transform, "LaunchesText", null, 64, Color.white, TextAlignmentOptions.MidlineRight);
-            launches.text = "0/0";
-            UiFactory.Place(launches.rectTransform, new Vector2(1f, 0.5f), new Vector2(-25f, 0f), new Vector2(140f, 100f));
-
             var stageLabel = UiFactory.Text(rt, "StageLabel", null, 44, new Color(1f, 1f, 1f, 0.9f));
             UiFactory.Place(stageLabel.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -184f), new Vector2(800f, 60f));
             BuildHeightBar(rt);
@@ -235,7 +226,6 @@ namespace Poinpy.Editor.Build
             EditorSerialized.Set(hud, "coinIcon", coinIcon);
             EditorSerialized.Set(hud, "comboText", combo);
             EditorSerialized.Set(hud, "comboBackdrop", comboPlate.gameObject);
-            EditorSerialized.Set(hud, "launchesText", launches);
             EditorSerialized.Set(hud, "pauseButton", pauseButton);
             return hud;
         }

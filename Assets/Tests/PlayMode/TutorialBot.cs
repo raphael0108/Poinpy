@@ -33,6 +33,9 @@ namespace Poinpy.Tests.PlayMode
         public TutorialStepId? StopAt;
         public Platform? StopOn;
         public bool FlyPastHazard;
+        public int ChargesFailures;
+        public bool ChargesViaThin;
+        private int chargesFailed;
 
         public TutorialBot(TutorialDirector director)
         {
@@ -119,7 +122,7 @@ namespace Poinpy.Tests.PlayMode
                     yield return LaunchTo(Z2, Z2.MinX + 0.6f, Z2.MaxX - 0.6f);
                     break;
                 case TutorialStepId.Charges:
-                    yield return TwoLaunchesTo(Z3, Z3.MinX + 0.5f, Z3.MaxX - 0.5f, null);
+                    yield return Charges();
                     break;
                 case TutorialStepId.WallBounce:
                     yield return LaunchTo(Z4, Z4.MinX + 0.6f, Z4.MaxX - 0.6f, bounces: 1);
@@ -267,10 +270,39 @@ namespace Poinpy.Tests.PlayMode
             yield return Settle();
         }
 
-        private IEnumerator TwoLaunchesTo(Platform target, float x0, float x1, Func<PlannerOutcome, bool> extra)
+        private IEnumerator Charges()
         {
             yield return Settle();
             if (!Ready) yield break;
+            var cap = Z4.S - TutorialDirector.AirApexMargin;
+            if (chargesFailed < ChargesFailures && OnPlatform(Z2))
+            {
+                chargesFailed++;
+                yield return LaunchTo(Z2, Z2.MinX + 0.6f, Z2.MaxX - 0.6f);
+                yield break;
+            }
+            if (!ChargesViaThin)
+            {
+                yield return TwoLaunchesTo(Z3, Z3.MinX + 0.5f, Z3.MaxX - 0.5f, null, cap);
+                yield break;
+            }
+            if (OnPlatform(Z2)) yield return LaunchTo(Thin, Thin.MinX + 0.5f, Thin.MaxX - 0.5f);
+            else if (OnPlatform(Thin)) yield return LaunchTo(Z3, Z3.MinX + 0.5f, Z3.MaxX - 0.5f);
+            else if (OnPlatform(Z3)) yield return TwoLaunchesTo(Z3, Z3.MinX + 0.5f, Z3.MaxX - 0.5f, null, cap, DrillHopMagnitudes);
+            else yield return TwoLaunchesTo(Z3, Z3.MinX + 0.5f, Z3.MaxX - 0.5f, null, cap);
+        }
+
+        private static readonly float[] DefaultHopMagnitudes = { 3f, 2.4f };
+        private static readonly float[] DrillHopMagnitudes = { 1.8f, 1.4f, 1f };
+
+        private IEnumerator TwoLaunchesTo(Platform target, float x0, float x1, Func<PlannerOutcome, bool> extra,
+            float maxApexFeet = float.PositiveInfinity, float[] hopMagnitudes = null)
+        {
+            yield return Settle();
+            if (!Ready) yield break;
+            hopMagnitudes = hopMagnitudes ?? DefaultHopMagnitudes;
+            bool Fits(PlannerOutcome o) => o.Landed && o.LandX >= x0 && o.LandX <= x1 && !o.HitAvoid && (extra == null || extra(o))
+                                           && o.Apex.y - physics.BodyCenter <= maxApexFeet;
 
             yield return Launch(() =>
             {
@@ -280,14 +312,15 @@ namespace Poinpy.Tests.PlayMode
                 Vector2? best = null;
                 var bestScore = float.NegativeInfinity;
                 for (var angle = 60f; angle <= 120f; angle += 3f)
-                foreach (var mag in new[] { 3f, 2.4f })
+                foreach (var mag in hopMagnitudes)
                 {
                     var dir = new Vector2(Mathf.Cos(angle * Mathf.Deg2Rad), Mathf.Sin(angle * Mathf.Deg2Rad));
                     var first = TutorialLaunchPlanner.Simulate(world, feet, dir * mag);
                     if (first.Apex.y < feet.y + physics.BodyCenter + 1.5f) continue;
                     var apexFeet = new Vector2(first.Apex.x, first.Apex.y - physics.BodyCenter);
+                    if (apexFeet.y > maxApexFeet) continue;
                     if (!TutorialLaunchPlanner.TryPlan(world, apexFeet,
-                            o => o.Landed && o.Surface == surface && o.LandX >= x0 && o.LandX <= x1 && !o.HitAvoid && (extra == null || extra(o)),
+                            o => o.Surface == surface && Fits(o),
                             o => TutorialLaunchPlanner.Margin(o.LandX, x0, x1), out _, out var second))
                         continue;
                     var score = TutorialLaunchPlanner.Margin(second.LandX, x0, x1) - Mathf.Abs(angle - 90f) * 0.01f;
@@ -310,8 +343,7 @@ namespace Poinpy.Tests.PlayMode
             {
                 var world = LiveWorld();
                 var surface = SurfaceIndex(world, target);
-                if (!TutorialLaunchPlanner.TryPlan(world, Feet,
-                        o => o.Landed && o.Surface == surface && o.LandX >= x0 && o.LandX <= x1 && !o.HitAvoid && (extra == null || extra(o)),
+                if (!TutorialLaunchPlanner.TryPlan(world, Feet, o => o.Surface == surface && Fits(o),
                         o => TutorialLaunchPlanner.Margin(o.LandX, x0, x1), out var drag, out _))
                     return null;
                 return drag;

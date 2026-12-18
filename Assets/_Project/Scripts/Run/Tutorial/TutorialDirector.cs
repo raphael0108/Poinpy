@@ -52,9 +52,11 @@ namespace Poinpy.Run
         private bool hazardWarnOn;
         private bool diveDoneInStep;
         private bool pendingEnemyHint;
+        private bool pendingAirHint;
+        private bool airPromptOn;
+        private Vector2 airDemoDrag;
+        private Vector2 drillDemoDrag;
         private int furthestZone;
-        private float thinSurfaceY;
-        private float lastFeetY;
         private int lessonIndex = -1;
         private int lessonFirst;
         private int lessonLast;
@@ -73,6 +75,9 @@ namespace Poinpy.Run
         public bool BuffOpen => buffOpen;
         public bool SkipPromptOpen => overlay != null && overlay.IsSkipPromptOpen;
         public bool DivePromptActive => divePromptOn;
+        public bool AirLaunchPromptActive => airPromptOn;
+        public int AirLaunchPromptCount { get; private set; }
+        public AirLaunchCoach AirCoach { get; } = new AirLaunchCoach(TutorialChunkLibrary.ZoneSurface(TutorialChunkLibrary.ZoneCharges));
         public bool HazardWarnActive => hazardWarnOn;
         public int RespawnCount { get; private set; }
         public bool Finished { get; private set; }
@@ -192,9 +197,6 @@ namespace Poinpy.Run
                 yield break;
             }
             FillDemoDrags();
-            var thinReference = TutorialZone.Find(TutorialChunkLibrary.ZoneStart);
-            var floorY = thinReference != null ? thinReference.transform.position.y : Stage.PlayerStart.y;
-            thinSurfaceY = floorY + TutorialChunkLibrary.Thin.S;
 
             var first = steps[lessonFirst];
             furthestZone = first.respawnZoneId >= 0 ? first.respawnZoneId : TutorialChunkLibrary.ZoneStart;
@@ -209,7 +211,6 @@ namespace Poinpy.Run
 
             if (overlay != null)
                 overlay.Bind(Camera.main, life.transform, balance != null ? balance.tutorialPanelSwitchSeconds : 1f);
-            lastFeetY = Feet.y;
             Flow.Begin(lessonFirst, lessonLast);
             if (fader != null) yield return fader.FadeIn(balance != null ? balance.stageFadeSeconds : 0.35f);
             Ready = true;
@@ -277,7 +278,27 @@ namespace Poinpy.Run
                 step.demoDrag = TutorialLaunchPlanner.DemoDrag(world, new Vector2(from.x, from.y), surface,
                     Mathf.Max(r.xMin, world.Surfaces[surface].X0) + 0.3f, Mathf.Min(r.xMax, world.Surfaces[surface].X1) - 0.3f);
             }
+            FillAirDemoDrags(world);
         }
+
+        private void FillAirDemoDrags(PlannerWorld world)
+        {
+            if (body != null) world.Physics.BodyCenter = body.bounds.center.y - body.bounds.min.y;
+            var z3 = TutorialChunkLibrary.Z3;
+            var surface = TutorialAirLaunchPlanner.SurfaceIndex(world, z3);
+            var cap = TutorialChunkLibrary.Z4.S - AirApexMargin;
+            if (TutorialAirLaunchPlanner.TryPlan(world, TutorialAirLaunchPlanner.ZoneFeet(Layout, TutorialChunkLibrary.ZoneLaunch),
+                    surface, z3.MinX + 0.5f, z3.MaxX - 0.5f, cap, out var climb, DemoHopSpread, DemoGoodMargin))
+                airDemoDrag = climb.AirDrag;
+            if (TutorialAirLaunchPlanner.TryPlan(world, TutorialAirLaunchPlanner.ZoneFeet(Layout, TutorialChunkLibrary.ZoneCharges),
+                    surface, z3.MinX + 0.5f, z3.MaxX - 0.5f, cap, out var drill, DemoHopSpread, DemoGoodMargin))
+                drillDemoDrag = drill.AirDrag;
+        }
+
+        public const float DemoHopSpread = 6f;
+        public const float DemoGoodMargin = 1f;
+
+        public const float AirApexMargin = 0.5f;
 
         private static int SurfaceIndexAt(PlannerWorld world, float x, float s)
         {
@@ -294,11 +315,11 @@ namespace Poinpy.Run
             if (!Ready || finishing) return;
             if (Input.GetKeyDown(KeyCode.Escape)) RequestSkip();
             RefreshPause();
+            UpdateAirLaunchPrompt();
             if (SkipPromptOpen) return;
 
             if (!respawning) Flow.Tick(Time.unscaledDeltaTime);
             UpdateDivePrompt();
-            UpdatePassThroughHint();
             UpdateHazardWarn();
         }
 
@@ -346,23 +367,47 @@ namespace Poinpy.Run
             else if (!launcher.IsAiming) TimeScaleService.ClearSlowMo();
         }
 
-        private void UpdatePassThroughHint()
+        private bool InChargesStep => Flow.Current != null && Flow.Current.id == TutorialStepId.Charges;
+
+        private void UpdateAirLaunchPrompt()
         {
-            var feet = Feet;
-            var step = Flow.Current;
-            if (overlay != null && step != null && step.id == TutorialStepId.Charges && !string.IsNullOrEmpty(step.hintKey)
-                && lastFeetY < thinSurfaceY && feet.y >= thinSurfaceY)
-            {
-                var thin = TutorialChunkLibrary.Thin;
-                if (feet.x >= thin.MinX && feet.x <= thin.MaxX) overlay.ShowHintLine(step.hintKey, 2.5f);
-            }
-            lastFeetY = feet.y;
+            var hint = InChargesStep ? AirCoach.Hint : AirLaunchHint.None;
+            var maxRise = balance != null ? balance.tutorialDiveHintMaxRiseSpeed : 3f;
+            var want = hint != AirLaunchHint.None && !finishing && !respawning && !life.IsDead && !sensor.IsGrounded
+                       && launcher.CanLaunch && !launcher.IsAiming && !buffOpen && !SkipPromptOpen && !TimeScaleService.Paused
+                       && (hint == AirLaunchHint.FromLaunch || rb.velocity.y <= maxRise);
+            SetAirPrompt(want);
         }
+
+        private void SetAirPrompt(bool on)
+        {
+            if (on == airPromptOn) return;
+            airPromptOn = on;
+            if (on) AirLaunchPromptCount++;
+            if (overlay != null) overlay.SetDragPrompt(AirCoach.OnGoalDrill ? drillDemoDrag : airDemoDrag, on);
+            if (on) TimeScaleService.SetSlowMo(balance != null ? balance.tutorialDiveSlowMoScale : 0.45f);
+            else if (!launcher.IsAiming) TimeScaleService.ClearSlowMo();
+        }
+
+        private void ShowChargesGuidance(bool justFailed)
+        {
+            if (overlay == null || !InChargesStep) return;
+            var step = Flow.Current;
+            overlay.SetBodyKey(AirCoach.OnGoalDrill ? TutorialSteps.ChargesDrillKey : step.bodyKey);
+            if (AirCoach.OnGoalDrill) overlay.HideHintLine();
+            else if (AirCoach.KeepHintLine) overlay.ShowHintLine(step.hintKey, float.PositiveInfinity);
+            else if (justFailed) overlay.ShowHintLine(step.hintKey, AirHintSeconds);
+        }
+
+        private const float AirHintSeconds = 3f;
 
         private void OnStepStarted(TutorialStepSpec step)
         {
             launcher.Gate = step.gate;
             diveDoneInStep = false;
+            SetAirPrompt(false);
+            pendingAirHint = false;
+            if (step.id == TutorialStepId.Charges) AirCoach.Begin();
             EndHazardWarn();
             if (step.id == TutorialStepId.Hazard) BeginHazardWarn();
             if (overlay != null)
@@ -380,6 +425,7 @@ namespace Poinpy.Run
 
         private void OnStepCompleted(TutorialStepSpec step)
         {
+            SetAirPrompt(false);
             if (overlay != null) overlay.ClearVisuals();
             EndHazardWarn();
             diveDoneInStep = true;
@@ -454,14 +500,27 @@ namespace Poinpy.Run
             Flow.Notify(new TutorialSignal(TutorialSignalKind.BuffPicked));
         }
 
-        private void OnLaunched(bool fromGround) =>
+        private void OnLaunched(bool fromGround)
+        {
+            if (InChargesStep)
+            {
+                AirCoach.OnLaunched(fromGround);
+                if (!fromGround) SetAirPrompt(false);
+            }
             Flow.Notify(new TutorialSignal(TutorialSignalKind.Launched, -1, fromGround ? 1 : 0));
+        }
 
         private Vector2 Feet => body != null ? new Vector2(body.bounds.center.x, body.bounds.min.y) : (Vector2)life.transform.position;
 
         private void OnLanded()
         {
             var feet = Feet;
+            var height = Mathf.RoundToInt(feet.y - SurfaceBaseY);
+            if (InChargesStep)
+            {
+                var outcome = AirCoach.OnLanded(height);
+                if (outcome == AirLaunchOutcome.Failed || outcome == AirLaunchOutcome.FailedOnGoal) ShowChargesGuidance(outcome == AirLaunchOutcome.Failed);
+            }
             var raised = false;
             foreach (var zone in TutorialZone.All)
             {
@@ -472,7 +531,6 @@ namespace Poinpy.Run
             }
             if (!raised) Flow.Notify(new TutorialSignal(TutorialSignalKind.Landed));
 
-            var height = Mathf.RoundToInt(feet.y - SurfaceBaseY);
             for (var id = TutorialChunkLibrary.ZoneLaunch; id <= TutorialChunkLibrary.ZoneHazard; id++)
                 if (TutorialChunkLibrary.ZoneSurface(id) <= height && id > furthestZone && TutorialZone.Find(id) != null) furthestZone = id;
             Flow.Notify(new TutorialSignal(TutorialSignalKind.HeightReached, -1, height));
@@ -522,6 +580,12 @@ namespace Poinpy.Run
             var step = Flow.Current;
             pendingEnemyHint = cause == DeathCause.Enemy && step != null && step.id == TutorialStepId.Stomp
                                && !string.IsNullOrEmpty(step.hintKey);
+            SetAirPrompt(false);
+            if (InChargesStep)
+            {
+                AirCoach.OnDied();
+                pendingAirHint = true;
+            }
             if (!Flow.IsRunning)
             {
                 StartCoroutine(RespawnRoutine(null));
@@ -551,6 +615,7 @@ namespace Poinpy.Run
             respawning = true;
             launcher.InputEnabled = false;
             EndHazardWarn();
+            SetAirPrompt(false);
             if (divePromptOn)
             {
                 divePromptOn = false;
@@ -564,7 +629,6 @@ namespace Poinpy.Run
             life.RespawnAt(point, balance != null ? balance.tutorialRespawnInvulnerableSeconds : 1f);
             respawn.ResetForStage(point);
             RespawnCount++;
-            lastFeetY = Feet.y;
 
             if (fader != null) yield return fader.FadeIn(fade);
             respawning = false;
@@ -573,6 +637,8 @@ namespace Poinpy.Run
             if (pendingEnemyHint && overlay != null && current != null && !string.IsNullOrEmpty(current.hintKey))
                 overlay.ShowHintLine(current.hintKey, EnemyHintSeconds);
             pendingEnemyHint = false;
+            if (pendingAirHint) ShowChargesGuidance(true);
+            pendingAirHint = false;
         }
 
         private const float EnemyHintSeconds = 3.5f;
@@ -588,6 +654,7 @@ namespace Poinpy.Run
             if (finishing) return;
             finishing = true;
             launcher.InputEnabled = false;
+            airPromptOn = false;
             if (overlay != null && !finaleShown) overlay.HideAll();
             TimeScaleService.SetPaused(false);
             TimeScaleService.ClearSlowMo();

@@ -127,6 +127,62 @@ namespace Poinpy.Tests
         }
 
         [Test]
+        public void Charges_FloorToZ3_OneLaunchIsNotEnough()
+        {
+            Assert.IsFalse(SingleLaunch(ZoneFeet(ZoneStart), Z3, Z3.MinX + 0.3f, Z3.MaxX - 0.3f), "rơi về sàn rồi cũng không lên Z3 bằng 1 cú");
+        }
+
+        [Test]
+        public void Charges_ThinToZ3_OneGroundLaunchWorks_SoTheDrillOnZ3IsNeeded()
+        {
+            var feet = new Vector2(Thin.CenterX, Thin.S);
+            Assert.IsTrue(SingleLaunch(feet, Z3, Z3.MinX + 0.5f, Z3.MaxX - 0.5f), "đường Z2→Thin→Z3 không cần phóng trên không");
+        }
+
+        private float Z4Cap => Z4.S - TutorialDirector.AirApexMargin;
+
+        [Test]
+        public void Charges_Z2ToZ3_AirLaunchPlan_StaysBelowZ4()
+        {
+            var surface = SurfaceOf(Z3);
+            Assert.IsTrue(TutorialAirLaunchPlanner.TryPlan(world, ZoneFeet(ZoneLaunch), surface, Z3.MinX + 0.5f, Z3.MaxX - 0.5f, Z4Cap, out var plan));
+            Assert.AreEqual(surface, plan.Landing.Surface);
+            Assert.Less(plan.HopApexFeet.y, Z3.S, "cú đầu chưa tới Z3");
+            Assert.LessOrEqual(plan.Landing.Apex.y - world.Physics.BodyCenter, Z4Cap);
+        }
+
+        [Test]
+        public void Charges_DrillOnZ3_HopThenAirLaunch_LandsBackOnZ3_NeverOnZ4()
+        {
+            var surface = SurfaceOf(Z3);
+            var z4 = SurfaceOf(Z4);
+            var feet = ZoneFeet(ZoneCharges);
+            Assert.IsTrue(TutorialAirLaunchPlanner.TryPlan(world, feet, surface, Z3.MinX + 0.5f, Z3.MaxX - 0.5f, Z4Cap, out var plan),
+                "trên Z3: nhảy lên rồi phóng trên không phải đáp lại Z3 được");
+            Assert.AreEqual(surface, plan.Landing.Surface);
+            Assert.Less(plan.HopApexFeet.y, Z4.S, "cú nhảy tại chỗ không chạm tới Z4");
+            Assert.Less(plan.Landing.Apex.y - world.Physics.BodyCenter, Z4.S, "cú phóng trên không không vượt Z4");
+
+            var hopAlone = TutorialLaunchPlanner.Simulate(world, feet, plan.Hop);
+            Assert.IsTrue(hopAlone.Landed);
+            Assert.AreNotEqual(z4, hopAlone.Surface, "nhảy mà quên phóng trên không cũng không lên Z4");
+        }
+
+        [Test]
+        public void Charges_GestureDemos_FoundQuickly_ForClimbAndDrill()
+        {
+            var surface = SurfaceOf(Z3);
+            foreach (var zone in new[] { ZoneLaunch, ZoneCharges })
+            {
+                var watch = System.Diagnostics.Stopwatch.StartNew();
+                Assert.IsTrue(TutorialAirLaunchPlanner.TryPlan(world, ZoneFeet(zone), surface, Z3.MinX + 0.5f, Z3.MaxX - 0.5f, Z4Cap, out var plan,
+                    TutorialDirector.DemoHopSpread, TutorialDirector.DemoGoodMargin), $"zone {zone}: không có cử chỉ mẫu");
+                Assert.Greater(plan.AirDrag.sqrMagnitude, 0.01f);
+                Debug.Log($"[AirDemo] zone {zone}: hop={plan.Hop} air={plan.AirDrag} {watch.ElapsedMilliseconds} ms");
+            }
+        }
+
+        [Test]
         public void Wall_Z3ToZ4_CanBounceOnce()
         {
             var surface = SurfaceOf(Z4);

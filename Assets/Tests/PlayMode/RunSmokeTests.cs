@@ -134,6 +134,14 @@ namespace Poinpy.Tests.PlayMode
             for (var i = 0; i < frames; i++) yield return null;
         }
 
+        private static void Teleport(Rigidbody2D rb, Vector2 position)
+        {
+            rb.position = position;
+            rb.velocity = Vector2.zero;
+            rb.transform.position = position;
+            Physics2D.SyncTransforms();
+        }
+
         private IEnumerator EnterGameReady()
         {
             yield return EnterGameFromHub();
@@ -195,7 +203,7 @@ namespace Poinpy.Tests.PlayMode
             {
                 var hud = Object.FindObjectOfType<Poinpy.UI.HudView>();
                 var bannerRect = ScreenRect((RectTransform)banner.transform);
-                foreach (var name in new[] { "TopRow", "StagePlate", "StageLabel", "ComboPlate", "LaunchBox" })
+                foreach (var name in new[] { "TopRow", "StagePlate", "StageLabel", "ComboPlate" })
                 {
                     var rt = hud.transform.Find("SafeArea/" + name) as RectTransform;
                     if (rt == null || !rt.gameObject.activeInHierarchy) continue;
@@ -741,7 +749,7 @@ namespace Poinpy.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator FallLine_UsesCameraBottomPlusMargin_AndCameraOnlyRises()
+        public IEnumerator FallLine_UsesFeetVsCameraBottomPlusMargin_AndCameraOnlyRises()
         {
             yield return EnterGameReady();
             var director = Director;
@@ -751,8 +759,10 @@ namespace Poinpy.Tests.PlayMode
             yield return WaitFrames(12);
 
             var rb = life.GetComponent<Rigidbody2D>();
-            rb.simulated = false;
-            life.transform.position = new Vector3(life.transform.position.x, 30f, 0f);
+            var body = life.GetComponent<Collider2D>();
+            rb.gravityScale = 0f;
+            Teleport(rb, new Vector2(rb.position.x, 30f));
+            var feetOffset = rb.position.y - body.bounds.min.y;
             yield return WaitUntil(() => Mathf.Abs(cam.transform.position.y - 30f) < 0.3f, "camera không đi lên theo player.");
             var lastY = float.NaN;
             var still = 0;
@@ -765,14 +775,119 @@ namespace Poinpy.Tests.PlayMode
             }, "camera không dừng lại sau khi lên theo player.");
             var bottom = cam.transform.position.y - cam.orthographicSize;
 
-            life.transform.position = new Vector3(life.transform.position.x, bottom - margin + 0.5f, 0f);
+            Teleport(rb, new Vector2(rb.position.x, bottom - margin + 0.5f + feetOffset));
             for (var i = 0; i < 10; i++) yield return null;
-            Assert.IsFalse(life.IsDead, "Chết khi mới thấp hơn mép camera nhưng còn trong lề.");
+            Assert.IsFalse(life.IsDead, "Chết khi chân còn cao hơn mép camera - lề.");
             Assert.Greater(cam.transform.position.y, 29.5f, "Camera đi xuống theo player.");
 
-            life.transform.position = new Vector3(life.transform.position.x, bottom - margin - 0.5f, 0f);
-            yield return WaitUntil(() => life.IsDead, "Quá lề dưới camera mà không chết.");
+            Teleport(rb, new Vector2(rb.position.x, bottom - margin - 0.5f + feetOffset));
+            yield return WaitUntil(() => life.IsDead, "Chân quá mép dưới camera - lề mà không chết.");
             Assert.AreEqual(DeathCause.Fall, life.LastCause);
+            AssertNoErrors();
+        }
+
+        [UnityTest]
+        public IEnumerator FallLine_NoFalseDeath_AtEveryStageStart_AfterCheckpointRespawn_IncludingBoss()
+        {
+            yield return EnterGameReady();
+            var director = Director;
+            var life = Object.FindObjectOfType<PlayerLife>();
+            var cam = Camera.main;
+            var body = life.GetComponent<Collider2D>();
+            var report = new List<string>();
+
+            for (var i = 0; ; i++)
+            {
+                life.SetInvulnerable(120f);
+                yield return WaitFrames(30);
+                var type = director.Run.CurrentStageType;
+                Assert.IsFalse(life.IsDead, $"ải {i} ({type}): chết ngay đầu ải ({life.LastCause})." + DeathProbe.Report());
+                var clearance = body.bounds.min.y - (cam.transform.position.y - cam.orthographicSize);
+                report.Add($"ải {i} {type} đầu ải: chân cách mép dưới {clearance:0.00}");
+                Assert.GreaterOrEqual(clearance, 0f, $"ải {i} ({type}): chân đã dưới mép camera đầu ải.");
+
+                var checkpoints = director.Stage.Checkpoints;
+                if (checkpoints.Count > 0)
+                {
+                    Vector3 point = checkpoints[checkpoints.Count - 1];
+                    life.RespawnAt(point, 2f);
+                    yield return WaitFrames(30);
+                    Assert.IsFalse(life.IsDead, $"ải {i} ({type}): chết oan sau hồi sinh ở checkpoint ({life.LastCause})." + DeathProbe.Report());
+                    clearance = body.bounds.min.y - (cam.transform.position.y - cam.orthographicSize);
+                    report.Add($"ải {i} {type} sau hồi sinh: chân cách mép dưới {clearance:0.00}");
+                    Assert.GreaterOrEqual(clearance, 0f, $"ải {i} ({type}): chân dưới mép camera sau hồi sinh.");
+                }
+
+                if (i + 1 >= director.Run.StageCount) break;
+                GameEvents.RaisePortalReached();
+                yield return PickBuff();
+                var expected = i + 1;
+                yield return WaitUntil(() => !director.Transitioning && director.Run.StageIndex == expected, $"chưa sang ải {expected}.");
+            }
+            Assert.AreEqual(StageType.Boss, director.Run.CurrentStageType, "ải cuối phải là Boss.");
+            Debug.Log("[FallLine] " + string.Join(" | ", report));
+            AssertNoErrors();
+        }
+
+        [UnityTest]
+        public IEnumerator FallLine_PlayerStandingOnGroundBelowFrameEdge_BodyStillVisible_Dies()
+        {
+            yield return EnterGameReady();
+            var life = Object.FindObjectOfType<PlayerLife>();
+            var cam = Camera.main;
+            var rb = life.GetComponent<Rigidbody2D>();
+            var body = life.GetComponent<Collider2D>();
+            var sensor = life.GetComponent<PlayerGroundSensor>();
+            life.SetInvulnerable(120f);
+            yield return WaitFrames(12);
+
+            var layer = 0;
+            while (((1 << layer) & sensor.GroundMask.value) == 0) layer++;
+            const float x = 60f;
+            var gravity = rb.gravityScale;
+            rb.gravityScale = 0f;
+            Teleport(rb, new Vector2(x, 30f));
+            var feetOffset = rb.position.y - body.bounds.min.y;
+            var height = body.bounds.size.y;
+            yield return WaitUntil(() => Mathf.Abs(cam.transform.position.y - 30f) < 0.3f, "camera không đi lên theo player.");
+            var lastY = float.NaN;
+            var still = 0;
+            yield return WaitUntil(() =>
+            {
+                var y = cam.transform.position.y;
+                still = Mathf.Abs(y - lastY) < 0.001f ? still + 1 : 0;
+                lastY = y;
+                return still >= 5;
+            }, "camera không dừng lại sau khi lên theo player.");
+            var bottom = cam.transform.position.y - cam.orthographicSize;
+            var margin = Bootstrap.Balance.cameraFallMargin;
+            rb.gravityScale = gravity;
+
+            var ground = new GameObject("TestLedge") { layer = layer };
+            var box = ground.AddComponent<BoxCollider2D>();
+            box.size = new Vector2(10f, 1f);
+
+            // Đối chứng: đất cao hơn mép màn 0.5 -> chân hiện trên màn, đứng yên không chết.
+            var visibleTop = bottom + 0.5f;
+            ground.transform.position = new Vector3(x, visibleTop - 0.5f, 0f);
+            Physics2D.SyncTransforms();
+            Teleport(rb, new Vector2(x, visibleTop + feetOffset + 0.02f));
+            yield return WaitFrames(20);
+            Assert.IsFalse(life.IsDead, "Đứng trên đất còn hiện trên màn mà chết.");
+            Assert.AreEqual(visibleTop, body.bounds.min.y, 0.1f, "Player không đứng trên đất đối chứng.");
+
+            // Đất nằm dưới mép màn 0.3: chân khuất, nhưng thân cao hơn 0.3 nên đầu mèo vẫn hiện -> vẫn phải chết.
+            var hiddenTop = bottom - margin - 0.3f;
+            Assert.Greater(height, 0.3f, "Thân player quá thấp để còn lộ trên màn.");
+            ground.transform.position = new Vector3(x, hiddenTop - 0.5f, 0f);
+            Physics2D.SyncTransforms();
+            Teleport(rb, new Vector2(x, hiddenTop + feetOffset + 0.02f));
+            Assert.Greater(hiddenTop + height, bottom, "Dựng test sai: thân phải còn lộ trên màn.");
+            yield return WaitUntil(() => life.IsDead, "Đứng trên đất dưới mép màn (thân còn hiện) mà không chết.");
+            Assert.AreEqual(DeathCause.Fall, life.LastCause);
+            Assert.Greater(cam.transform.position.y, 29.5f, "Camera đi xuống theo player.");
+
+            Object.Destroy(ground);
             AssertNoErrors();
         }
 

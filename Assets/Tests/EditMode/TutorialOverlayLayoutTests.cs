@@ -10,14 +10,14 @@ namespace Poinpy.Tests
     public class TutorialOverlayLayoutTests
     {
         private const float HudTopStart = 0.75f;
-        private const float HudBottomEnd = 0.13f;
+        private const float ScreenBottomMargin = 0.03f;
 
         [Test]
         public void Slots_AreOutsideHud_AndInsideScreen()
         {
             foreach (var slot in new[] { TutorialPanelPlacement.BottomSlot, TutorialPanelPlacement.TopSlot })
             {
-                Assert.GreaterOrEqual(slot.yMin, HudBottomEnd, "khung không được che HUD dưới (lượt phóng)");
+                Assert.GreaterOrEqual(slot.yMin, ScreenBottomMargin, "khung chừa mép dưới màn (thanh cử chỉ hệ thống); HUD dưới đã trống");
                 Assert.LessOrEqual(slot.yMax, HudTopStart, "khung không được che xu/điểm/nhãn ải/combo");
                 Assert.GreaterOrEqual(slot.xMin, 0f);
                 Assert.LessOrEqual(slot.xMax, 1f);
@@ -58,7 +58,7 @@ namespace Poinpy.Tests
         [Test]
         public void AvoidsHighlight_AsWell()
         {
-            var glow = new Rect(0.2f, 0.18f, 0.6f, 0.08f);
+            var glow = new Rect(0.2f, 0.08f, 0.6f, 0.08f);
             Assert.AreEqual(PanelSlot.Top, TutorialPanelPlacement.Choose(PanelSlot.Bottom, null, glow));
         }
 
@@ -73,7 +73,7 @@ namespace Poinpy.Tests
         [Test]
         public void BothSlotsBlocked_StaysPut()
         {
-            var both = new Rect(0f, 0.15f, 1f, 0.58f);
+            var both = new Rect(0f, 0.05f, 1f, 0.68f);
             Assert.AreEqual(PanelSlot.Bottom, TutorialPanelPlacement.Choose(PanelSlot.Bottom, both, null));
             Assert.AreEqual(PanelSlot.Top, TutorialPanelPlacement.Choose(PanelSlot.Top, both, null));
         }

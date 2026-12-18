@@ -16,7 +16,6 @@ namespace Poinpy.UI
         [SerializeField] private TMP_Text comboText;
         [Tooltip("Nền đục sau chữ combo; bật/tắt cùng chữ.")]
         [SerializeField] private GameObject comboBackdrop;
-        [SerializeField] private TMP_Text launchesText;
         [SerializeField] private TMP_Text stageLabelText;
         [Tooltip("Đồng hồ Speed Rush mm:ss; ẩn ở ải khác.")]
         [SerializeField] private TMP_Text timerText;
@@ -131,7 +130,6 @@ namespace Poinpy.UI
             GameEvents.ScoreChanged += OnScore;
             GameEvents.StageCoinsChanged += OnCoins;
             GameEvents.ComboChanged += OnCombo;
-            GameEvents.LaunchChargesChanged += OnCharges;
             GameEvents.StageStarted += OnStageStarted;
             Localization.LanguageChanged += OnLanguageChanged;
             GameEvents.StageTimerChanged += OnTimer;
@@ -185,7 +183,6 @@ namespace Poinpy.UI
             GameEvents.ScoreChanged -= OnScore;
             GameEvents.StageCoinsChanged -= OnCoins;
             GameEvents.ComboChanged -= OnCombo;
-            GameEvents.LaunchChargesChanged -= OnCharges;
             GameEvents.StageStarted -= OnStageStarted;
             Localization.LanguageChanged -= OnLanguageChanged;
             GameEvents.StageTimerChanged -= OnTimer;
@@ -219,8 +216,6 @@ namespace Poinpy.UI
         }
 
         private void OnCombo(int count, float multiplier) => SetCombo(multiplier);
-
-        private void OnCharges(int remaining, int max) => launchesText.text = $"{remaining}/{max}";
 
         private void OnTimer(float remainingSeconds, bool warning)
         {
