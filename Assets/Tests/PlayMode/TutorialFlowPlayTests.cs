@@ -306,10 +306,100 @@ namespace Poinpy.Tests.PlayMode
             }
             else
             {
-                var slot = Poinpy.UI.TutorialPanelPlacement.SlotRect(overlay.Slot);
+                var slot = Poinpy.UI.TutorialPanelPlacement.SlotRect(overlay.Slot, overlay.PanelHeightFraction);
                 Assert.AreEqual(slot.center.y, panel.center.y, 0.03f, "Khung nằm ở khe đã chọn.");
             }
             Assert.IsTrue(overlay.SkipVisible);
+            var skipRt = (RectTransform)overlay.SkipButton.transform;
+            Assert.GreaterOrEqual(skipRt.rect.height, 48f, "Nút Bỏ qua cao tối thiểu 48 px ở màn 1080x1920.");
+            var skipLabel = overlay.SkipButton.GetComponentInChildren<TMPro.TMP_Text>();
+            var bodyLabel = overlay.BodyRect.GetComponent<TMPro.TMP_Text>();
+            Assert.AreEqual(bodyLabel.fontSize, skipLabel.fontSize, 0.5f, "Chữ nút Bỏ qua to bằng chữ nội dung.");
+            Assert.LessOrEqual(Local(overlay.Panel, overlay.TitleRect).xMax, Local(overlay.Panel, skipRt).xMin + 0.5f, "Tiêu đề không đè nút Bỏ qua.");
+            AssertNoErrors();
+        }
+
+        private static Rect Local(RectTransform space, RectTransform rt)
+        {
+            var c = new Vector3[4];
+            rt.GetWorldCorners(c);
+            var a = space.InverseTransformPoint(c[0]);
+            var b = space.InverseTransformPoint(c[2]);
+            return Rect.MinMaxRect(a.x, a.y, b.x, b.y);
+        }
+
+        private static IEnumerator ShowAndSettle(TutorialDirector director, TutorialStepSpec step, string bodyKey)
+        {
+            var overlay = director.Overlay;
+            overlay.ShowStep(step, step.IsConfirmOnly ? "tut.start" : null);
+            if (bodyKey != null) overlay.SetBodyKey(bodyKey);
+            yield return null;
+            yield return null;
+        }
+
+        private static void AssertPanelHugsContent(Poinpy.UI.TutorialOverlay overlay, string what)
+        {
+            var panel = overlay.Panel;
+            var p = Local(panel, panel);
+            var title = Local(panel, overlay.TitleRect);
+            var body = Local(panel, overlay.BodyRect);
+            var bodyText = overlay.BodyRect.GetComponent<TMPro.TMP_Text>();
+            var hintActive = overlay.HintLineRect.gameObject.activeSelf;
+            var bottom = hintActive ? Local(panel, overlay.HintLineRect).yMin : body.yMin;
+            var inset = Poinpy.UI.TutorialPanelPlacement.PanelInset;
+
+            Assert.AreEqual(inset, body.xMin - p.xMin, 1.5f, $"{what}: lề trái");
+            Assert.AreEqual(inset, p.xMax - body.xMax, 1.5f, $"{what}: lề phải");
+            Assert.AreEqual(inset, p.yMax - title.yMax, 1.5f, $"{what}: lề trên");
+            Assert.AreEqual(inset, bottom - p.yMin, 1.5f, $"{what}: lề dưới (không còn khoảng trống thừa)");
+            Assert.AreEqual(bodyText.preferredHeight, body.height, 1.5f, $"{what}: ô chữ vừa khít số dòng");
+            Assert.IsFalse(bodyText.isTextOverflowing, $"{what}: chữ tràn");
+            Assert.LessOrEqual(overlay.PanelHeightFraction, Poinpy.UI.TutorialPanelPlacement.MaxHeightFraction + 1e-4f, $"{what}: khung cao quá khe cho phép");
+            Assert.LessOrEqual(title.xMax, Local(panel, (RectTransform)overlay.SkipButton.transform).xMin + 0.5f, $"{what}: tiêu đề đè nút Bỏ qua");
+        }
+
+        [UnityTest]
+        public IEnumerator Overlay_PanelHugsContent_EveryStep_BothLanguages_AndLongestEnglishWrapsInside()
+        {
+            yield return EnterTutorial();
+            var director = Object.FindObjectOfType<TutorialDirector>();
+            var overlay = director.Overlay;
+            Assert.AreEqual(TutorialStepId.Welcome, director.Flow.Current.id);
+            yield return RealSeconds(0.8f);
+            yield return Capture("tut_welcome.png");
+
+            var cat = director.Life.GetComponent<Collider2D>();
+            var charges = director.Steps[(int)TutorialStepId.Charges];
+            var checks = new List<(TutorialStepSpec step, string body)>();
+            foreach (var step in director.Steps)
+                if (!step.isFinale) checks.Add((step, null));
+            checks.Add((charges, TutorialSteps.ChargesApologyKey));
+            checks.Add((charges, TutorialSteps.AirLaunchHintKey));
+
+            var longest = 0;
+            string longestWhat = null;
+            foreach (var lang in new[] { "vi", "en" })
+            {
+                Localization.SetLanguage(lang);
+                foreach (var (step, body) in checks)
+                {
+                    var what = $"{lang}/{step.id}/{body ?? step.bodyKey}";
+                    yield return ShowAndSettle(director, step, body);
+                    AssertPanelHugsContent(overlay, what);
+                    var text = Localization.Get(body ?? step.bodyKey);
+                    if (text.Length > longest) { longest = text.Length; longestWhat = what; }
+                    if (step.IsConfirmOnly) continue;
+
+                    yield return RealSeconds(1.6f);
+                    var b = cat.bounds;
+                    var a = Camera.main.WorldToViewportPoint(b.min);
+                    var c = Camera.main.WorldToViewportPoint(b.max);
+                    var catRect = Rect.MinMaxRect(a.x, a.y, c.x, c.y);
+                    Assert.IsFalse(Overlaps(ViewportRect(overlay.Panel), catRect), $"{what}: khung che mèo");
+                }
+            }
+            Localization.SetLanguage("vi");
+            Debug.Log($"[Khung] câu dài nhất: {longestWhat} ({longest} ký tự)");
             AssertNoErrors();
         }
 
@@ -656,7 +746,7 @@ namespace Poinpy.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator Charges_FirstTry_NoHint_FailOnce_ThenHintNearApex_AirLaunchClearsIt()
+        public IEnumerator Charges_PanelHidesOnFirstLaunch_ApologizesAfterFirstFailure_ThenHintNearApex()
         {
             TutorialDirector director = null;
             yield return EnterChargesOnZ2(d => director = d);
@@ -668,19 +758,42 @@ namespace Poinpy.Tests.PlayMode
 
             Assert.AreEqual("tut.step.charges.body", overlay.BodyKey);
             Assert.AreEqual("Lên bục phía trên!", Localization.Get("tut.step.charges.body"));
+            Assert.IsTrue(overlay.PanelVisible, "Vào bước: hiện khung.");
             Assert.IsNull(overlay.HintLineKey);
             Assert.AreEqual(0, coach.Failures);
+            yield return RealSeconds(1.0f);
+            yield return Capture("tut_charges_panel.png");
 
             Assert.IsTrue(director.Launcher.TryLaunch(new Vector2(0f, balance.maxDragDistance)));
+            yield return null;
+            Assert.IsFalse(overlay.PanelVisible, "Phóng cú đầu: khung tự ẩn.");
+            Assert.AreEqual(TutorialStepId.Charges, director.Flow.Current.id, "Ẩn khung không hoàn thành bước.");
             yield return WaitUntil(() => !sensor.IsGrounded && rb.velocity.y <= 0f, "Không bay lên tới đỉnh.");
             Assert.IsFalse(director.AirLaunchPromptActive, "Lần thử đầu: để người chơi tự thử, không gợi ý.");
             Assert.AreEqual(1f, Time.timeScale, 0.001f);
+            Assert.IsFalse(overlay.PanelVisible, "Đang bay: khung vẫn ẩn.");
+            yield return Capture("tut_charges_hidden_in_flight.png");
+
             yield return WaitUntil(() => sensor.IsGrounded && coach.Failures == 1, "Đáp thấp hơn Z3 mà chưa phóng trên không phải là thất bại.");
-            Assert.AreEqual(TutorialSteps.AirLaunchHintKey, overlay.HintLineKey, "Sau lần thất bại đầu: hiện câu gợi ý ngắn.");
-            Assert.AreEqual("tut.step.charges.body", overlay.BodyKey, "Không phải bài tập trên Z3.");
+            yield return null;
+            Assert.IsTrue(overlay.PanelVisible, "Thất bại đầu: hiện lại khung.");
+            Assert.AreEqual(TutorialSteps.ChargesApologyKey, overlay.BodyKey, "Thất bại đầu: câu xin lỗi.");
+            Assert.AreEqual("Ôi, xin lỗi! Tôi quên nói: bạn phóng được 2 lần liên tục, lần thứ hai ngay trên không!", Localization.Get(TutorialSteps.ChargesApologyKey));
+            Assert.IsNull(overlay.HintLineKey);
+            yield return RealSeconds(0.6f);
+            yield return Capture("tut_charges_oops_vi.png");
+
+            Localization.SetLanguage("en");
+            yield return RealSeconds(0.5f);
+            Assert.AreEqual("Oops, sorry! I forgot to tell you: you can launch twice in a row, the second one in mid-air!", Localization.Get(TutorialSteps.ChargesApologyKey));
+            Assert.IsTrue(overlay.PanelVisible);
+            yield return Capture("tut_charges_oops_en.png");
+            Localization.SetLanguage("vi");
 
             yield return RealSeconds(0.3f);
             Assert.IsTrue(director.Launcher.TryLaunch(new Vector2(0f, balance.maxDragDistance)));
+            yield return null;
+            Assert.IsFalse(overlay.PanelVisible, "Phóng tiếp: câu xin lỗi tự ẩn.");
             yield return WaitUntil(() => !sensor.IsGrounded, "Không rời đất.");
             yield return null;
             Assert.IsFalse(director.AirLaunchPromptActive, "1 lần thất bại: chờ gần đỉnh mới gợi ý.");
@@ -688,7 +801,7 @@ namespace Poinpy.Tests.PlayMode
             Assert.LessOrEqual(rb.velocity.y, balance.tutorialDiveHintMaxRiseSpeed + 0.01f);
             Assert.IsTrue(overlay.Gesture.IsDrag, "Gợi ý là cử chỉ kéo (Drag).");
             Assert.AreEqual(balance.tutorialDiveSlowMoScale, Time.timeScale, 0.01f, "Làm chậm thời gian.");
-            yield return Capture("charges_air_hint.png");
+            yield return Capture("tut_charges_apex_hint.png");
 
             Assert.IsTrue(director.Launcher.TryLaunch(new Vector2(-1.2f, 2.4f)), "Còn lượt để phóng trên không.");
             yield return null;
@@ -704,17 +817,46 @@ namespace Poinpy.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator Charges_ThreeFailures_HintFromTheGroundLaunch_AndHintLineStays()
+        public IEnumerator Charges_DeathOnFirstAttempt_AlsoApologizes_AfterRespawn()
+        {
+            TutorialDirector director = null;
+            yield return EnterChargesOnZ2(d => director = d);
+            var overlay = director.Overlay;
+            var respawns = director.RespawnCount;
+            Assert.IsTrue(director.Launcher.TryLaunch(new Vector2(0f, GameContext.Balance.maxDragDistance)));
+            yield return null;
+            Assert.IsFalse(overlay.PanelVisible);
+            director.Life.Die(DeathCause.Fall);
+            yield return WaitUntil(() => director.RespawnCount > respawns && !director.Respawning, "Không hồi sinh.");
+            yield return null;
+            Assert.AreEqual(1, director.AirCoach.Failures);
+            Assert.IsTrue(overlay.PanelVisible, "Hồi sinh sau thất bại đầu: hiện lại khung.");
+            Assert.AreEqual(TutorialSteps.ChargesApologyKey, overlay.BodyKey);
+
+            yield return RealSeconds(0.4f);
+            Assert.IsTrue(director.Launcher.TryLaunch(new Vector2(0f, 1f)));
+            yield return null;
+            Assert.IsFalse(overlay.PanelVisible, "Phóng tiếp: khung xin lỗi tự ẩn.");
+
+            director.Flow.Skip();
+            yield return WaitForScene(SceneId.Hub);
+            AssertNoErrors();
+        }
+
+        [UnityTest]
+        public IEnumerator Charges_ThreeFailures_HintFromTheGroundLaunch_AndReminderShownAfterLanding()
         {
             TutorialDirector director = null;
             yield return EnterChargesOnZ2(d => director = d);
             for (var i = 1; i <= 3; i++) yield return FailByHopping(director, i);
-            yield return RealSeconds(3.5f);
-            Assert.AreEqual(TutorialSteps.AirLaunchHintKey, director.Overlay.HintLineKey, "3 lần thất bại: câu gợi ý ở lại.");
+            yield return null;
+            Assert.IsTrue(director.Overlay.PanelVisible);
+            Assert.AreEqual(TutorialSteps.AirLaunchHintKey, director.Overlay.BodyKey, "Từ lần thứ 2: nhắc ngắn thay cho câu xin lỗi.");
 
             Assert.IsTrue(director.Launcher.TryLaunch(new Vector2(0f, GameContext.Balance.maxDragDistance)));
             yield return null;
             yield return null;
+            Assert.IsFalse(director.Overlay.PanelVisible);
             var rb = director.Life.GetComponent<Rigidbody2D>();
             Assert.Greater(rb.velocity.y, GameContext.Balance.tutorialDiveHintMaxRiseSpeed, "Vẫn đang lao lên nhanh.");
             Assert.IsTrue(director.AirLaunchPromptActive, "Từ 3 lần: gợi ý ngay từ cú phóng đầu.");
@@ -755,7 +897,9 @@ namespace Poinpy.Tests.PlayMode
             yield return WaitUntil(() => director.RespawnCount > respawns && !director.Respawning, "Không hồi sinh.");
             Assert.AreEqual(TutorialStepId.Charges, director.Flow.Current.id);
             Assert.AreEqual(failures + 1, director.AirCoach.Failures, "Chết là một lần thất bại, số đếm giữ qua hồi sinh.");
-            Assert.AreEqual(TutorialSteps.AirLaunchHintKey, director.Overlay.HintLineKey);
+            yield return null;
+            Assert.IsTrue(director.Overlay.PanelVisible);
+            Assert.AreEqual(TutorialSteps.AirLaunchHintKey, director.Overlay.BodyKey);
 
             yield return RealSeconds(0.3f);
             yield return LaunchAndWaitForAirPrompt(director);
@@ -768,38 +912,6 @@ namespace Poinpy.Tests.PlayMode
 
             director.Flow.Begin((int)TutorialStepId.Charges, TutorialSteps.StepCount - 1);
             Assert.AreEqual(0, director.AirCoach.Failures, "Vào lại bước: đặt lại số lần thất bại.");
-
-            director.Flow.Skip();
-            yield return WaitForScene(SceneId.Hub);
-            AssertNoErrors();
-        }
-
-        [UnityTest]
-        public IEnumerator Charges_ViaThinToZ3_ShowsDrillQuietly_ThenHopAndAirLaunchOnZ3Completes()
-        {
-            TutorialDirector director = null;
-            yield return EnterChargesOnZ2(d => director = d);
-            var overlay = director.Overlay;
-            var bot = new TutorialBot(director) { ChargesViaThin = true, StopAt = TutorialStepId.Charges, StopOn = TutorialChunkLibrary.Z3 };
-            yield return bot.Run(BotTimeoutSeconds);
-            Assert.IsNull(bot.Failure, bot.Failure);
-
-            Assert.AreEqual(TutorialStepId.Charges, director.Flow.Current.id, "Lên Z3 mà chưa phóng trên không: chưa qua bước.");
-            Assert.IsTrue(director.AirCoach.OnGoalDrill);
-            Assert.AreEqual(2, director.AirCoach.Failures, "Z2→Thin và Thin→Z3 đều tính (âm thầm).");
-            Assert.AreEqual(TutorialSteps.ChargesDrillKey, overlay.BodyKey, "Khung hướng dẫn thành bài tập tại chỗ.");
-            Assert.IsNull(overlay.HintLineKey, "Không báo thất bại khi đã đứng trên Z3.");
-            Assert.AreEqual("Nhảy lên rồi phóng thêm lần nữa trên không!", Localization.Get(TutorialSteps.ChargesDrillKey));
-            yield return Capture("charges_drill_on_z3.png");
-
-            bot.StopAt = TutorialStepId.WallBounce;
-            bot.StopOn = TutorialChunkLibrary.Z3;
-            yield return bot.Run(BotTimeoutSeconds);
-            Assert.IsNull(bot.Failure, bot.Failure);
-            Assert.AreEqual(TutorialStepId.WallBounce, director.Flow.Current.id, "Bài tập trên Z3 xong là qua bước.");
-            Assert.GreaterOrEqual(director.AirLaunchPromptCount, 1, "Bài tập trên Z3 có gợi ý gần đỉnh.");
-            Assert.IsFalse(director.AirLaunchPromptActive);
-            Assert.AreEqual(1f, Time.timeScale, 0.001f);
 
             director.Flow.Skip();
             yield return WaitForScene(SceneId.Hub);

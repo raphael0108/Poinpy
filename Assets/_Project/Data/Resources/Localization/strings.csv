@@ -138,7 +138,8 @@ tut.step.launch.title,Phóng,Launch
 tut.step.launch.body,Chạm giữ rồi KÉO ngược hướng muốn bay. Thả tay để phóng lên bục sáng.,Hold and DRAG away from where you want to go. Release to launch onto the glowing ledge.
 tut.step.charges.title,Lên cao hơn,Go higher
 tut.step.charges.body,Lên bục phía trên!,Reach the ledge above!
-tut.step.charges.drill,Nhảy lên rồi phóng thêm lần nữa trên không!,Jump up and launch once more in mid-air!
+tut.step.charges.oops_title,"Ôi!","Oops!"
+tut.step.charges.oops,"Ôi, xin lỗi! Tôi quên nói: bạn phóng được 2 lần liên tục, lần thứ hai ngay trên không!","Oops, sorry! I forgot to tell you: you can launch twice in a row, the second one in mid-air!"
 tut.hint.air_launch,Còn lượt thì phóng tiếp ngay trên không!,Got a launch left? Launch again mid-air!
 tut.step.wall.title,Nảy tường,Wall bounce
 tut.step.wall.body,Va vào tường để nảy sang bên kia.,Hit the wall to bounce across.

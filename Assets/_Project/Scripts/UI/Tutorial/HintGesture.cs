@@ -21,7 +21,12 @@ namespace Poinpy.UI
         private Vector2 from;
         private Vector2 to;
         private float clock;
+        private Vector3 fingerBaseScale = Vector3.one;
+        private Vector3 arrowBaseScale = Vector3.one;
+        private bool scalesCaptured;
 
+        public Vector2 From => from;
+        public float Scale { get; private set; } = 1f;
         public bool IsShown { get; private set; }
         public bool IsTap => IsShown && !dragging;
         public bool IsDrag => IsShown && dragging;
@@ -32,6 +37,17 @@ namespace Poinpy.UI
         {
             if (fingerBook == null) fingerBook = Book(finger);
             if (arrowBook == null) arrowBook = Book(arrow);
+            if (scalesCaptured) return;
+            scalesCaptured = true;
+            fingerBaseScale = finger.rectTransform.localScale;
+            arrowBaseScale = arrow.rectTransform.localScale;
+        }
+
+        private void ApplyScale(float scale)
+        {
+            Scale = scale;
+            finger.rectTransform.localScale = fingerBaseScale * scale;
+            arrow.rectTransform.localScale = arrowBaseScale * scale;
         }
 
         private static UiSpriteFlipbook Book(Image image)
@@ -43,20 +59,27 @@ namespace Poinpy.UI
         public void ShowTap(Vector2 viewport)
         {
             Begin(false);
+            ApplyScale(1f);
             from = to = viewport;
             arrow.gameObject.SetActive(false);
             fingerBook.Play(tapFrames, tapFps);
             Place(finger.rectTransform, viewport);
         }
 
-        public void ShowDrag(Vector2 fromViewport, Vector2 toViewport)
+        public void ShowDrag(Vector2 fromViewport, Vector2 toViewport, float scale = 1f)
         {
             Begin(true);
-            from = fromViewport;
-            to = toViewport;
+            ApplyScale(scale);
             fingerBook.Play(tapFrames, tapFps);
             arrowBook.Play(dragFrames, dragFps);
             arrow.gameObject.SetActive(true);
+            Retarget(fromViewport, toViewport);
+        }
+
+        public void Retarget(Vector2 fromViewport, Vector2 toViewport)
+        {
+            from = fromViewport;
+            to = toViewport;
             Place(arrow.rectTransform, (from + to) * 0.5f);
             var delta = new Vector2((to.x - from.x) * Screen.width, (to.y - from.y) * Screen.height);
             arrow.rectTransform.localEulerAngles = new Vector3(0f, 0f, Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg);

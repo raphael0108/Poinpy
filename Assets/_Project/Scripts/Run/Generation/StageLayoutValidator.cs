@@ -58,11 +58,18 @@ namespace Poinpy.Run
                 if (!layout.IsGround(new Vector2Int(cell.X, cell.Y + 1))) tops.Add(cell.Y + 1);
             }
 
+            var startY = layout.StartY;
             int? previous = null;
             foreach (var top in tops)
             {
-                if (previous.HasValue && top - previous.Value > rules.MaxPlatformGap + Epsilon)
-                    errors.Add($"{Where(layout)} khoảng trống {top - previous.Value} (từ mặt y={previous} tới y={top}) > maxPlatformGap {rules.MaxPlatformGap}.");
+                if (previous.HasValue)
+                {
+                    var max = float.IsNaN(startY)
+                        ? rules.MaxPlatformGap
+                        : rules.MaxGapFor(Mathf.RoundToInt(previous.Value - startY), Mathf.RoundToInt(top - startY));
+                    if (top - previous.Value > max + Epsilon)
+                        errors.Add($"{Where(layout)} khoảng trống {top - previous.Value} (từ mặt y={previous} tới y={top}) > {max} (maxPlatformGap {rules.MaxPlatformGap}).");
+                }
                 previous = top;
             }
         }

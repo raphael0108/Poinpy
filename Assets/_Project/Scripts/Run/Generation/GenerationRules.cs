@@ -21,6 +21,16 @@ namespace Poinpy.Run
 
         public EnemyBehavior[] EnemyBehaviors;
 
+        public float MaxAirLaunchGap;
+        public System.Collections.Generic.List<(int From, int To)> AirLaunchGaps = new System.Collections.Generic.List<(int From, int To)>();
+
+        public float MaxGapFor(int fromSurface, int toSurface)
+        {
+            foreach (var gap in AirLaunchGaps)
+                if (gap.From == fromSurface && gap.To == toSurface) return MaxAirLaunchGap;
+            return MaxPlatformGap;
+        }
+
         public int MinX => -(ChunkWidthCells / 2);
 
         public int MaxX => MinX + ChunkWidthCells - 1;

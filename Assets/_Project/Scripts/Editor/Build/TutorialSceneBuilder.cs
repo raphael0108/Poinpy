@@ -139,7 +139,12 @@ namespace Poinpy.Editor.Build
         private const string EffectStrips = ArtPaths.TutorialStripsRoot + "/Effects";
         private const string StageStrips = ArtPaths.TutorialStripsRoot + "/Stage";
         private static readonly Color DimColor = new Color(0.03f, 0.02f, 0.1f, 0.55f);
-        private static readonly Vector2 PanelSize = TutorialPanelPlacement.PanelSize;
+        private const int TitleFontSize = 50;
+        private const int BodyFontSize = 40;
+        private const int HintFontSize = 34;
+        private const float PanelSpacing = 8f;
+        private const float SkipWidth = 220f;
+        private const float SkipHeight = 64f;
         private static readonly Vector2 Center = new Vector2(0.5f, 0.5f);
 
         private static TutorialOverlay BuildOverlay(Transform parent, HudView hud)
@@ -189,54 +194,64 @@ namespace Poinpy.Editor.Build
             panelRect.anchorMax = new Vector2(TutorialPanelPlacement.PanelXMax, 0.2f);
             panelRect.pivot = new Vector2(0.5f, 0.5f);
             panelRect.anchoredPosition = Vector2.zero;
-            panelRect.sizeDelta = new Vector2(0f, PanelSize.y);
+            panelRect.sizeDelta = new Vector2(0f, 200f);
             var noteButton = panelImage.gameObject.AddComponent<Button>();
             noteButton.targetGraphic = panelImage;
             noteButton.transition = Selectable.Transition.None;
             var panel = panelImage.rectTransform;
 
-            var title = UiFactory.Text(panel, "Title", null, 54, new Color(1f, 0.85f, 0.3f), TextAlignmentOptions.TopLeft);
-            var titleRect = title.rectTransform;
-            titleRect.anchorMin = new Vector2(0f, 1f);
-            titleRect.anchorMax = new Vector2(1f, 1f);
-            titleRect.pivot = new Vector2(0f, 1f);
-            titleRect.offsetMin = new Vector2(34f, -(16f + 70f));
-            titleRect.offsetMax = new Vector2(-(18f + 200f + 16f), -16f);
+            var column = panel.gameObject.AddComponent<VerticalLayoutGroup>();
+            var inset = Mathf.RoundToInt(TutorialPanelPlacement.PanelInset);
+            column.padding = new RectOffset(inset, inset, inset, inset);
+            column.spacing = PanelSpacing;
+            column.childAlignment = TextAnchor.UpperLeft;
+            column.childControlWidth = column.childControlHeight = true;
+            column.childForceExpandWidth = true;
+            column.childForceExpandHeight = false;
+            var fitter = panel.gameObject.AddComponent<ContentSizeFitter>();
+            fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            var header = UiFactory.Rect(panel, "Header");
+            var row = header.gameObject.AddComponent<HorizontalLayoutGroup>();
+            row.spacing = PanelSpacing;
+            row.childAlignment = TextAnchor.MiddleLeft;
+            row.childControlWidth = row.childControlHeight = true;
+            row.childForceExpandWidth = false;
+            row.childForceExpandHeight = false;
+
+            var title = UiFactory.Text(header, "Title", null, TitleFontSize, new Color(1f, 0.85f, 0.3f), TextAlignmentOptions.MidlineLeft);
+            title.enableWordWrapping = true;
+            title.enableAutoSizing = false;
+            var titleLayout = title.gameObject.AddComponent<LayoutElement>();
+            titleLayout.flexibleWidth = 1f;
+            titleLayout.minWidth = 0f;
+            titleLayout.minHeight = SkipHeight;
             var titleText = title.gameObject.AddComponent<LocalizedText>();
-            title.enableAutoSizing = true;
-            title.fontSizeMax = 54;
-            title.fontSizeMin = 34;
 
-            var body = UiFactory.Text(panel, "Body", null, 40, Color.white, TextAlignmentOptions.Top);
-            var bodyRect = body.rectTransform;
-            bodyRect.anchorMin = new Vector2(0f, 1f);
-            bodyRect.anchorMax = new Vector2(1f, 1f);
-            bodyRect.pivot = new Vector2(0.5f, 1f);
-            bodyRect.offsetMin = new Vector2(UiFactory.PopupInset, -(92f + 124f));
-            bodyRect.offsetMax = new Vector2(-UiFactory.PopupInset, -92f);
-            var bodyText = body.gameObject.AddComponent<LocalizedText>();
+            var skip = UiFactory.Button(header, "SkipButton", "tut.skip", UiFactory.Purple, new Vector2(SkipWidth, SkipHeight));
+            var skipLayout = skip.gameObject.AddComponent<LayoutElement>();
+            skipLayout.preferredWidth = SkipWidth;
+            skipLayout.minWidth = SkipWidth;
+            skipLayout.preferredHeight = SkipHeight;
+            skipLayout.minHeight = SkipHeight;
+            var skipLabel = skip.GetComponentInChildren<TMP_Text>();
+            skipLabel.fontSizeMax = BodyFontSize;
+            skipLabel.fontSize = BodyFontSize;
+            skipLabel.fontSizeMin = BodyFontSize - 12;
+
+            var body = UiFactory.Text(panel, "Body", null, BodyFontSize, Color.white, TextAlignmentOptions.TopLeft);
             body.enableWordWrapping = true;
-            body.enableAutoSizing = true;
-            body.fontSizeMax = 40;
-            body.fontSizeMin = 26;
+            body.enableAutoSizing = false;
+            var bodyText = body.gameObject.AddComponent<LocalizedText>();
 
-            var hint = UiFactory.Text(panel, "HintLine", null, 36, new Color(1f, 0.6f, 0.5f));
-            var hintRect = hint.rectTransform;
-            hintRect.anchorMin = new Vector2(0f, 0f);
-            hintRect.anchorMax = new Vector2(1f, 0f);
-            hintRect.pivot = new Vector2(0.5f, 0f);
-            hintRect.offsetMin = new Vector2(UiFactory.PopupInset, 12f);
-            hintRect.offsetMax = new Vector2(-UiFactory.PopupInset, 12f + 52f);
+            var hint = UiFactory.Text(panel, "HintLine", null, HintFontSize, new Color(1f, 0.6f, 0.5f), TextAlignmentOptions.TopLeft);
+            hint.enableWordWrapping = true;
+            hint.enableAutoSizing = false;
             var hintText = hint.gameObject.AddComponent<LocalizedText>();
-            hint.enableAutoSizing = true;
-            hint.fontSizeMax = 36;
-            hint.fontSizeMin = 24;
-
-            var skip = UiFactory.Button(panel, "SkipButton", "tut.skip", UiFactory.Purple, new Vector2(200f, 66f));
-            UiFactory.Place((RectTransform)skip.transform, new Vector2(1f, 1f), new Vector2(-18f, -16f), new Vector2(200f, 66f));
-            ((RectTransform)skip.transform).pivot = new Vector2(1f, 1f);
 
             var confirm = UiFactory.Button(panel, "ConfirmButton", null, UiFactory.Orange, new Vector2(560f, 130f));
+            confirm.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
             UiFactory.Place((RectTransform)confirm.transform, new Vector2(0.5f, 0f), new Vector2(0f, -24f), new Vector2(560f, 130f));
             ((RectTransform)confirm.transform).pivot = new Vector2(0.5f, 1f);
             var confirmLabel = confirm.GetComponentInChildren<TMP_Text>().gameObject;

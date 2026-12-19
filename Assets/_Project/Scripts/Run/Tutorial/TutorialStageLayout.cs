@@ -18,6 +18,11 @@ namespace Poinpy.Run
             rules.EnemyRate = 0f;
             rules.HazardRate = 0f;
             rules.MovingHazardShare = 0f;
+            if (balance != null)
+            {
+                rules.MaxAirLaunchGap = 2f * balance.maxLaunchHeight;
+                foreach (var gap in TutorialChunkLibrary.AirLaunchGaps) rules.AirLaunchGaps.Add((gap.From.S, gap.To.S));
+            }
             return rules;
         }
 

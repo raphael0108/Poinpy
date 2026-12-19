@@ -13,6 +13,7 @@ namespace Poinpy.UI
         private const float PanelFollowRate = 12f;
         private const float GlowPaddingViewport = 0.01f;
         private const float GlowPulseHz = 1.2f;
+        public const float AirHintScale = 1.5f;
         private static readonly Vector2 GestureAnchor = new Vector2(0.5f, 0.4f);
 
         [SerializeField] private RectTransform panel;
@@ -45,6 +46,9 @@ namespace Poinpy.UI
         private bool hasGlowWorld;
         private Rect glowWorld;
         private float hintLineUntil = float.PositiveInfinity;
+        private bool panelHidden;
+        private bool followDrag;
+        private Vector2 followDemo;
 
         public event Action ConfirmClicked;
         public event Action SkipClicked;
@@ -65,6 +69,35 @@ namespace Poinpy.UI
         public bool FinaleVisible => finale != null && finale.activeSelf;
         public string FinaleTitleKey => finaleTitle != null ? finaleTitle.Key : null;
         public bool IsSkipPromptOpen => skipPopup != null && skipPopup.IsOpen;
+        public bool PanelHiddenByCoach => panelHidden;
+        public RectTransform Panel => panel;
+        public RectTransform TitleRect => titleText != null ? (RectTransform)titleText.transform : null;
+        public RectTransform BodyRect => bodyText != null ? (RectTransform)bodyText.transform : null;
+        public RectTransform HintLineRect => hintLine != null ? (RectTransform)hintLine.transform : null;
+
+        public float PanelHeightFraction
+        {
+            get
+            {
+                if (panel == null) return TutorialPanelPlacement.MaxHeightFraction;
+                var canvas = panel.GetComponentInParent<Canvas>();
+                var root = canvas != null ? (RectTransform)canvas.rootCanvas.transform : null;
+                var total = root != null && root.rect.height > 1f ? root.rect.height : TutorialPanelPlacement.ReferenceHeight;
+                return panel.rect.height / total;
+            }
+        }
+
+        public void SetPanelHidden(bool hidden)
+        {
+            panelHidden = hidden;
+            if (panel != null) panel.gameObject.SetActive(!hidden);
+            if (!hidden) RebuildPanelLayout();
+        }
+
+        public void RebuildPanelLayout()
+        {
+            if (panel != null && panel.gameObject.activeInHierarchy) LayoutRebuilder.ForceRebuildLayoutImmediate(panel);
+        }
 
         private void Awake()
         {
@@ -86,6 +119,7 @@ namespace Poinpy.UI
         {
             ClearVisuals();
             if (finale != null) finale.SetActive(false);
+            panelHidden = false;
             panel.gameObject.SetActive(true);
             titleText.Key = step.titleKey;
             bodyText.Key = step.bodyKey;
@@ -100,6 +134,7 @@ namespace Poinpy.UI
             centered = hasConfirm;
             if (centered) panelY = 0.5f;
 
+            RebuildPanelLayout();
             if (step.gate.hasPressArea) mask.Show(step.gate.pressArea);
             if (step.hintKind == TutorialHintKind.Drag && step.demoDrag.sqrMagnitude > 0.0001f) ShowDragHint(step.demoDrag);
         }
@@ -107,6 +142,7 @@ namespace Poinpy.UI
         public void ShowFinale(TutorialStepSpec step)
         {
             ClearVisuals();
+            panelHidden = false;
             if (panel != null) panel.gameObject.SetActive(false);
             if (skipPopup != null) skipPopup.Close();
             finaleTitle.Key = step.titleKey;
@@ -117,12 +153,33 @@ namespace Poinpy.UI
         private void ShowDragHint(Vector2 demoDrag)
         {
             if (cam == null) return;
+            followDrag = false;
+            gesture.ShowDrag(GestureAnchor, DragTarget(GestureAnchor, demoDrag));
+        }
+
+        private Vector2 DragTarget(Vector2 from, Vector2 demoDrag)
+        {
             var height = 2f * cam.orthographicSize;
             var width = height * cam.aspect;
-            var from = GestureAnchor;
             var to = from - new Vector2(demoDrag.x / width, demoDrag.y / height);
-            to = new Vector2(Mathf.Clamp(to.x, 0.08f, 0.92f), Mathf.Clamp(to.y, 0.08f, 0.92f));
-            gesture.ShowDrag(from, to);
+            return new Vector2(Mathf.Clamp(to.x, 0.08f, 0.92f), Mathf.Clamp(to.y, 0.08f, 0.92f));
+        }
+
+        private bool TryPlayerViewport(out Vector2 viewport)
+        {
+            viewport = GestureAnchor;
+            if (cam == null || player == null) return false;
+            var p = cam.WorldToViewportPoint(player.position);
+            viewport = new Vector2(p.x, p.y);
+            return true;
+        }
+
+        private void ShowFollowDrag(Vector2 demoDrag)
+        {
+            followDemo = demoDrag;
+            TryPlayerViewport(out var from);
+            followDrag = true;
+            gesture.ShowDrag(from, DragTarget(from, demoDrag), AirHintScale);
         }
 
         public void SetTapPrompt(bool on)
@@ -133,13 +190,19 @@ namespace Poinpy.UI
 
         public void SetDragPrompt(Vector2 demoDrag, bool on)
         {
-            if (on && demoDrag.sqrMagnitude > 0.0001f) ShowDragHint(demoDrag);
-            else if (gesture.IsDrag) gesture.Hide();
+            if (on && demoDrag.sqrMagnitude > 0.0001f && cam != null) ShowFollowDrag(demoDrag);
+            else if (gesture.IsDrag) { followDrag = false; gesture.Hide(); }
+        }
+
+        public void SetTitleKey(string key)
+        {
+            if (titleText != null) titleText.Key = key;
         }
 
         public void SetBodyKey(string key)
         {
             if (bodyText != null) bodyText.Key = key;
+            RebuildPanelLayout();
         }
 
         public void SetGlowWorld(Rect worldRect)
@@ -163,6 +226,7 @@ namespace Poinpy.UI
 
         public void ClearVisuals()
         {
+            followDrag = false;
             if (mask != null) mask.Hide();
             if (gesture != null) gesture.Hide();
             if (glow != null) glow.gameObject.SetActive(false);
@@ -173,6 +237,7 @@ namespace Poinpy.UI
         public void HideForBuffChoice()
         {
             ClearVisuals();
+            panelHidden = false;
             if (panel != null) panel.gameObject.SetActive(false);
             if (skipPopup != null) skipPopup.Close();
         }
@@ -180,6 +245,7 @@ namespace Poinpy.UI
         public void HideAll()
         {
             ClearVisuals();
+            panelHidden = false;
             if (panel != null) panel.gameObject.SetActive(false);
             if (finale != null) finale.SetActive(false);
             if (skipPopup != null) skipPopup.Close();
@@ -198,6 +264,8 @@ namespace Poinpy.UI
         private void LateUpdate()
         {
             if (hintLine != null && hintLine.gameObject.activeSelf && Time.unscaledTime >= hintLineUntil) HideHintLine();
+            if (followDrag && gesture.IsDrag && TryPlayerViewport(out var from))
+                gesture.Retarget(from, DragTarget(from, followDemo));
             if (!PanelVisible) return;
 
             var glowView = UpdateGlow();
@@ -239,7 +307,7 @@ namespace Poinpy.UI
             {
                 var p = cam.WorldToViewportPoint(player.position);
                 var playerRect = TutorialPanelPlacement.Around(new Vector2(p.x, p.y), new Vector2(PlayerHalfWidth, PlayerHalfHeight));
-                var wanted = TutorialPanelPlacement.Choose(slot, playerRect, highlight);
+                var wanted = TutorialPanelPlacement.Choose(slot, playerRect, highlight, PanelHeightFraction);
                 if (wanted != slot && Time.unscaledTime - slotChangedAt >= switchSeconds)
                 {
                     slot = wanted;
@@ -247,7 +315,7 @@ namespace Poinpy.UI
                 }
             }
 
-            var targetY = centered ? 0.5f : TutorialPanelPlacement.SlotRect(slot).center.y;
+            var targetY = centered ? 0.5f : TutorialPanelPlacement.SlotRect(slot, PanelHeightFraction).center.y;
             panelY = Mathf.Lerp(panelY, targetY, 1f - Mathf.Exp(-PanelFollowRate * Time.unscaledDeltaTime));
             panel.anchorMin = new Vector2(TutorialPanelPlacement.PanelXMin, panelY);
             panel.anchorMax = new Vector2(TutorialPanelPlacement.PanelXMax, panelY);

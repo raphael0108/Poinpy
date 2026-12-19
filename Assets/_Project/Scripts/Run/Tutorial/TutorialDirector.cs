@@ -55,7 +55,6 @@ namespace Poinpy.Run
         private bool pendingAirHint;
         private bool airPromptOn;
         private Vector2 airDemoDrag;
-        private Vector2 drillDemoDrag;
         private int furthestZone;
         private int lessonIndex = -1;
         private int lessonFirst;
@@ -290,9 +289,6 @@ namespace Poinpy.Run
             if (TutorialAirLaunchPlanner.TryPlan(world, TutorialAirLaunchPlanner.ZoneFeet(Layout, TutorialChunkLibrary.ZoneLaunch),
                     surface, z3.MinX + 0.5f, z3.MaxX - 0.5f, cap, out var climb, DemoHopSpread, DemoGoodMargin))
                 airDemoDrag = climb.AirDrag;
-            if (TutorialAirLaunchPlanner.TryPlan(world, TutorialAirLaunchPlanner.ZoneFeet(Layout, TutorialChunkLibrary.ZoneCharges),
-                    surface, z3.MinX + 0.5f, z3.MaxX - 0.5f, cap, out var drill, DemoHopSpread, DemoGoodMargin))
-                drillDemoDrag = drill.AirDrag;
         }
 
         public const float DemoHopSpread = 6f;
@@ -384,22 +380,31 @@ namespace Poinpy.Run
             if (on == airPromptOn) return;
             airPromptOn = on;
             if (on) AirLaunchPromptCount++;
-            if (overlay != null) overlay.SetDragPrompt(AirCoach.OnGoalDrill ? drillDemoDrag : airDemoDrag, on);
+            if (overlay != null) overlay.SetDragPrompt(airDemoDrag, on);
             if (on) TimeScaleService.SetSlowMo(balance != null ? balance.tutorialDiveSlowMoScale : 0.45f);
             else if (!launcher.IsAiming) TimeScaleService.ClearSlowMo();
         }
 
-        private void ShowChargesGuidance(bool justFailed)
+        public string ChargesBodyKey(TutorialStepSpec step)
         {
-            if (overlay == null || !InChargesStep) return;
-            var step = Flow.Current;
-            overlay.SetBodyKey(AirCoach.OnGoalDrill ? TutorialSteps.ChargesDrillKey : step.bodyKey);
-            if (AirCoach.OnGoalDrill) overlay.HideHintLine();
-            else if (AirCoach.KeepHintLine) overlay.ShowHintLine(step.hintKey, float.PositiveInfinity);
-            else if (justFailed) overlay.ShowHintLine(step.hintKey, AirHintSeconds);
+            switch (AirCoach.Guidance)
+            {
+                case AirLaunchGuidance.Apology: return TutorialSteps.ChargesApologyKey;
+                case AirLaunchGuidance.Reminder: return step.hintKey;
+                default: return step.bodyKey;
+            }
         }
 
-        private const float AirHintSeconds = 3f;
+        public string ChargesTitleKey(TutorialStepSpec step) =>
+            AirCoach.Guidance == AirLaunchGuidance.Apology ? TutorialSteps.ChargesApologyTitleKey : step.titleKey;
+
+        private void ShowChargesGuidance()
+        {
+            if (overlay == null || !InChargesStep) return;
+            overlay.SetTitleKey(ChargesTitleKey(Flow.Current));
+            overlay.SetBodyKey(ChargesBodyKey(Flow.Current));
+            overlay.SetPanelHidden(false);
+        }
 
         private void OnStepStarted(TutorialStepSpec step)
         {
@@ -506,6 +511,7 @@ namespace Poinpy.Run
             {
                 AirCoach.OnLaunched(fromGround);
                 if (!fromGround) SetAirPrompt(false);
+                if (overlay != null) overlay.SetPanelHidden(true);
             }
             Flow.Notify(new TutorialSignal(TutorialSignalKind.Launched, -1, fromGround ? 1 : 0));
         }
@@ -519,7 +525,7 @@ namespace Poinpy.Run
             if (InChargesStep)
             {
                 var outcome = AirCoach.OnLanded(height);
-                if (outcome == AirLaunchOutcome.Failed || outcome == AirLaunchOutcome.FailedOnGoal) ShowChargesGuidance(outcome == AirLaunchOutcome.Failed);
+                if (outcome != AirLaunchOutcome.Succeeded && overlay != null && overlay.PanelHiddenByCoach) ShowChargesGuidance();
             }
             var raised = false;
             foreach (var zone in TutorialZone.All)
@@ -637,7 +643,7 @@ namespace Poinpy.Run
             if (pendingEnemyHint && overlay != null && current != null && !string.IsNullOrEmpty(current.hintKey))
                 overlay.ShowHintLine(current.hintKey, EnemyHintSeconds);
             pendingEnemyHint = false;
-            if (pendingAirHint) ShowChargesGuidance(true);
+            if (pendingAirHint) ShowChargesGuidance();
             pendingAirHint = false;
         }
 

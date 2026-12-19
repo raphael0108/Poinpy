@@ -74,11 +74,35 @@ namespace Poinpy.Tests
         }
 
         [Test]
-        public void SurfaceGaps_AreClimbableInOneLaunch()
+        public void SurfaceGaps_AreClimbableInOneLaunch_ExceptTheDeclaredAirLaunchGap()
         {
-            var tops = world.Surfaces.Select(s => s.S).Distinct().OrderBy(s => s).ToList();
+            var tops = world.Surfaces.Select(x => x.S).Distinct().OrderBy(x => x).ToList();
+            var declared = AirLaunchGaps.Select(g => (g.From.S, g.To.S)).ToList();
+            var exempt = 0;
             for (var i = 1; i < tops.Count; i++)
-                Assert.LessOrEqual(tops[i] - tops[i - 1], balance.maxPlatformGap + 1e-3f, $"khoảng trống {tops[i - 1]} → {tops[i]}");
+            {
+                var gap = tops[i] - tops[i - 1];
+                if (declared.Contains(((int)tops[i - 1], (int)tops[i])))
+                {
+                    exempt++;
+                    Assert.LessOrEqual(gap, 2f * balance.maxLaunchHeight + 1e-3f, $"cặp phóng trên không {tops[i - 1]} → {tops[i]} phải trong tầm 2 cú");
+                    Assert.Greater(gap, balance.maxPlatformGap, "cặp được miễn phải thật sự vượt maxPlatformGap");
+                }
+                else Assert.LessOrEqual(gap, balance.maxPlatformGap + 1e-3f, $"khoảng trống {tops[i - 1]} → {tops[i]}");
+            }
+            Assert.AreEqual(declared.Count, exempt, "mọi cặp khai báo đều có mặt trong màn");
+            Assert.AreEqual(5f, balance.maxPlatformGap, "luật màn ngẫu nhiên không bị đổi");
+        }
+
+        [Test]
+        public void Validator_WithoutTheExemption_RejectsTheAirLaunchGap_SoRandomStagesAreUnaffected()
+        {
+            var strict = TutorialStageLayout.ValidationRules(balance, layout);
+            strict.AirLaunchGaps.Clear();
+            var errors = StageLayoutValidator.Validate(layout, strict);
+            Assert.IsTrue(errors.Any(e => e.Contains("khoảng trống")), "không miễn thì khoảng Z2→Z3 phải bị báo lỗi");
+            Assert.AreEqual(balance.maxPlatformGap, GenerationRules.FromBalance(balance, StageType.SpeedRush).MaxPlatformGap);
+            Assert.IsEmpty(GenerationRules.FromBalance(balance, StageType.SpeedRush).AirLaunchGaps, "màn ngẫu nhiên không có cặp miễn");
         }
 
         [Test]
@@ -119,24 +143,64 @@ namespace Poinpy.Tests
             Assert.IsTrue(SingleLaunch(ZoneFeet(ZoneStart), Z2, Z2.MinX + 0.5f, Z2.MaxX - 0.5f));
         }
 
-        [Test]
-        public void Charges_Z2ToZ3_NeedsTwoLaunchesAndOneIsNotEnough()
+        private float OneLaunchApexAbove(Vector2 feet)
         {
-            Assert.IsFalse(SingleLaunch(ZoneFeet(ZoneLaunch), Z3, Z3.MinX + 0.3f, Z3.MaxX - 0.3f), "Z2→Z3 phải cần 2 lượt");
-            Assert.IsTrue(TwoLaunches(ZoneFeet(ZoneLaunch), Z3, Z3.MinX + 0.3f, Z3.MaxX - 0.3f, null));
+            var o = TutorialLaunchPlanner.Simulate(world, feet, new Vector2(0f, world.Physics.MaxDrag));
+            return o.Apex.y - world.Physics.BodyCenter - feet.y;
+        }
+
+        private float TwoLaunchApexAbove(Vector2 feet)
+        {
+            var first = TutorialLaunchPlanner.Simulate(world, feet, new Vector2(0f, world.Physics.MaxDrag));
+            var apexFeet = new Vector2(first.Apex.x, first.Apex.y - world.Physics.BodyCenter);
+            var second = TutorialLaunchPlanner.Simulate(world, apexFeet, new Vector2(0f, world.Physics.MaxDrag));
+            return second.Apex.y - world.Physics.BodyCenter - feet.y;
         }
 
         [Test]
-        public void Charges_FloorToZ3_OneLaunchIsNotEnough()
+        public void Charges_Z2ToZ3_MeasuredHeights_OneLaunchFallsClearlyShort_TwoHaveRoomToSpare()
+        {
+            var feet = ZoneFeet(ZoneLaunch);
+            var gap = Z3.S - Z2.S;
+            var one = OneLaunchApexAbove(feet);
+            var two = TwoLaunchApexAbove(feet);
+            Debug.Log($"[Số đo Z2→Z3] khoảng cách={gap}; 1 cú tối đa={one:0.00}; 2 cú tối đa={two:0.00}; 1 cú thiếu={gap - one:0.00}; 2 cú dư={two - gap:0.00}");
+            Assert.AreEqual(9, gap);
+            Assert.AreEqual(balance.maxLaunchHeight, one, 0.1f);
+            Assert.GreaterOrEqual(gap - one, 1.5f, "1 cú phải thiếu rõ rệt, không để người chơi tưởng kéo chưa đủ mạnh");
+            Assert.GreaterOrEqual(two - gap, 3f, "2 cú phải dư ít nhất 3 ô");
+        }
+
+        [Test]
+        public void Charges_NoSurfaceBetweenZ2AndZ3()
+        {
+            Assert.IsEmpty(world.Surfaces.Where(x => x.S > Z2.S + 0.01f && x.S < Z3.S - 0.01f).ToList(), "không còn bục nào để leo lên Z3 bằng các cú phóng từ đất");
+        }
+
+        [Test]
+        public void Charges_OneLaunchFromAnywhereOnZ2_NeverReachesZ3OrHigher_EvenWithWallBounces()
+        {
+            for (var x = Z2.MinX + 0.3f; x <= Z2.MaxX - 0.3f + 1e-3f; x += 0.7f)
+            {
+                var feet = new Vector2(x, Z2.S);
+                var reached = TutorialLaunchPlanner.TryPlan(world, feet,
+                    o => o.Landed && o.Surface >= 0 && world.Surfaces[o.Surface].S >= Z3.S - 0.01f,
+                    o => 0f, out var drag, out var best);
+                Assert.IsFalse(reached, $"x={x}: 1 cú đáp lên bục {(reached ? world.Surfaces[best.Surface].S : 0)} (drag {drag}, nảy {best.Bounces})");
+            }
+        }
+
+        [Test]
+        public void Charges_OneLaunchFromTheFloor_NeverReachesZ3()
         {
             Assert.IsFalse(SingleLaunch(ZoneFeet(ZoneStart), Z3, Z3.MinX + 0.3f, Z3.MaxX - 0.3f), "rơi về sàn rồi cũng không lên Z3 bằng 1 cú");
         }
 
         [Test]
-        public void Charges_ThinToZ3_OneGroundLaunchWorks_SoTheDrillOnZ3IsNeeded()
+        public void Charges_Z2ToZ3_TwoLaunchesReachZ3_FromAnywhereOnZ2()
         {
-            var feet = new Vector2(Thin.CenterX, Thin.S);
-            Assert.IsTrue(SingleLaunch(feet, Z3, Z3.MinX + 0.5f, Z3.MaxX - 0.5f), "đường Z2→Thin→Z3 không cần phóng trên không");
+            for (var x = Z2.MinX + 0.5f; x <= Z2.MaxX - 0.5f + 1e-3f; x += 1f)
+                Assert.IsTrue(TwoLaunches(new Vector2(x, Z2.S), Z3, Z3.MinX + 0.3f, Z3.MaxX - 0.3f, null), $"x={x}");
         }
 
         private float Z4Cap => Z4.S - TutorialDirector.AirApexMargin;
@@ -152,34 +216,17 @@ namespace Poinpy.Tests
         }
 
         [Test]
-        public void Charges_DrillOnZ3_HopThenAirLaunch_LandsBackOnZ3_NeverOnZ4()
+        public void Charges_GestureDemo_FoundQuickly_AndNeverCarriesTheCatPastZ4()
         {
             var surface = SurfaceOf(Z3);
             var z4 = SurfaceOf(Z4);
-            var feet = ZoneFeet(ZoneCharges);
-            Assert.IsTrue(TutorialAirLaunchPlanner.TryPlan(world, feet, surface, Z3.MinX + 0.5f, Z3.MaxX - 0.5f, Z4Cap, out var plan),
-                "trên Z3: nhảy lên rồi phóng trên không phải đáp lại Z3 được");
-            Assert.AreEqual(surface, plan.Landing.Surface);
-            Assert.Less(plan.HopApexFeet.y, Z4.S, "cú nhảy tại chỗ không chạm tới Z4");
-            Assert.Less(plan.Landing.Apex.y - world.Physics.BodyCenter, Z4.S, "cú phóng trên không không vượt Z4");
-
-            var hopAlone = TutorialLaunchPlanner.Simulate(world, feet, plan.Hop);
-            Assert.IsTrue(hopAlone.Landed);
-            Assert.AreNotEqual(z4, hopAlone.Surface, "nhảy mà quên phóng trên không cũng không lên Z4");
-        }
-
-        [Test]
-        public void Charges_GestureDemos_FoundQuickly_ForClimbAndDrill()
-        {
-            var surface = SurfaceOf(Z3);
-            foreach (var zone in new[] { ZoneLaunch, ZoneCharges })
-            {
-                var watch = System.Diagnostics.Stopwatch.StartNew();
-                Assert.IsTrue(TutorialAirLaunchPlanner.TryPlan(world, ZoneFeet(zone), surface, Z3.MinX + 0.5f, Z3.MaxX - 0.5f, Z4Cap, out var plan,
-                    TutorialDirector.DemoHopSpread, TutorialDirector.DemoGoodMargin), $"zone {zone}: không có cử chỉ mẫu");
-                Assert.Greater(plan.AirDrag.sqrMagnitude, 0.01f);
-                Debug.Log($"[AirDemo] zone {zone}: hop={plan.Hop} air={plan.AirDrag} {watch.ElapsedMilliseconds} ms");
-            }
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            Assert.IsTrue(TutorialAirLaunchPlanner.TryPlan(world, ZoneFeet(ZoneLaunch), surface, Z3.MinX + 0.5f, Z3.MaxX - 0.5f, Z4Cap, out var plan,
+                TutorialDirector.DemoHopSpread, TutorialDirector.DemoGoodMargin), "không có cử chỉ mẫu");
+            Assert.Greater(plan.AirDrag.sqrMagnitude, 0.01f);
+            Assert.AreNotEqual(z4, plan.Landing.Surface);
+            Assert.LessOrEqual(plan.Landing.Apex.y - world.Physics.BodyCenter, Z4Cap, "cử chỉ mẫu không đưa mèo vượt lên Z4");
+            Debug.Log($"[AirDemo] hop={plan.Hop} air={plan.AirDrag} apex={plan.Landing.Apex.y - world.Physics.BodyCenter:0.00} {watch.ElapsedMilliseconds} ms");
         }
 
         [Test]

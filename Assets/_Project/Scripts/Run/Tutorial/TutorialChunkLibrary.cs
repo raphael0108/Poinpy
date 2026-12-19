@@ -34,8 +34,7 @@ namespace Poinpy.Run
 
         public static readonly Platform Floor = new Platform("Floor", 0, L, R);
         public static readonly Platform Z2 = new Platform("Z2", 4, 0, 4);
-        public static readonly Platform Thin = new Platform("T", 8, -1, 2);
-        public static readonly Platform Z3 = new Platform("Z3", 11, L, -1);
+        public static readonly Platform Z3 = new Platform("Z3", 13, L, -1);
         public static readonly Platform Z4 = new Platform("Z4", 16, L, -1);
         public static readonly Platform Z5 = new Platform("Z5", 21, 2, 4);
         public static readonly Platform Z6 = new Platform("Z6", 26, L, -1);
@@ -43,6 +42,8 @@ namespace Poinpy.Run
         public static readonly Platform Z8 = new Platform("Z8", 36, L, -1);
         public static readonly Platform Z9 = new Platform("Z9", 41, L, R);
         public static readonly Platform Top = new Platform("Top", 46, L, R);
+
+        public static readonly (Platform From, Platform To)[] AirLaunchGaps = { (Z2, Z3) };
 
         public static int ZoneSurface(int zoneId)
         {
@@ -60,7 +61,7 @@ namespace Poinpy.Run
             }
         }
 
-        public static readonly Platform[] Platforms = { Floor, Z2, Thin, Z3, Z4, Z5, Z6, Z7, Z8, Z9, Top };
+        public static readonly Platform[] Platforms = { Floor, Z2, Z3, Z4, Z5, Z6, Z7, Z8, Z9, Top };
 
         public static readonly Vector2Int[] FruitCells = { new Vector2Int(0, 27), new Vector2Int(-1, 27), new Vector2Int(-2, 27) };
         public static readonly Vector2Int[] CoinCells = { new Vector2Int(-3, 27), new Vector2Int(1, 26) };
@@ -76,7 +77,7 @@ namespace Poinpy.Run
 
             list.Add(new Builder("Tut_Start", ChunkRole.Start, 0, 12)
                 .Floor()
-                .Plat(Z2).Plat(Thin)
+                .Plat(Z2)
                 .Marker(MarkerKind.PlayerStart, -3, 0)
                 .Zone(ZoneStart, -3, 0, 2, 2)
                 .Zone(ZoneLaunch, 2, Z2.S, 2, 2).Def);

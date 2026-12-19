@@ -34,7 +34,6 @@ namespace Poinpy.Tests.PlayMode
         public Platform? StopOn;
         public bool FlyPastHazard;
         public int ChargesFailures;
-        public bool ChargesViaThin;
         private int chargesFailed;
 
         public TutorialBot(TutorialDirector director)
@@ -246,7 +245,7 @@ namespace Poinpy.Tests.PlayMode
                 if (current.Value.S >= target.S) yield break;
                 Platform? next = null;
                 foreach (var p in Platforms)
-                    if (p.S > current.Value.S && p.S != Thin.S) { next = p; break; }
+                    if (p.S > current.Value.S) { next = p; break; }
                 if (!next.HasValue) yield break;
                 yield return LaunchTo(next.Value, next.Value.MinX + 0.5f, next.Value.MaxX - 0.5f, collect: true);
             }
@@ -281,19 +280,10 @@ namespace Poinpy.Tests.PlayMode
                 yield return LaunchTo(Z2, Z2.MinX + 0.6f, Z2.MaxX - 0.6f);
                 yield break;
             }
-            if (!ChargesViaThin)
-            {
-                yield return TwoLaunchesTo(Z3, Z3.MinX + 0.5f, Z3.MaxX - 0.5f, null, cap);
-                yield break;
-            }
-            if (OnPlatform(Z2)) yield return LaunchTo(Thin, Thin.MinX + 0.5f, Thin.MaxX - 0.5f);
-            else if (OnPlatform(Thin)) yield return LaunchTo(Z3, Z3.MinX + 0.5f, Z3.MaxX - 0.5f);
-            else if (OnPlatform(Z3)) yield return TwoLaunchesTo(Z3, Z3.MinX + 0.5f, Z3.MaxX - 0.5f, null, cap, DrillHopMagnitudes);
-            else yield return TwoLaunchesTo(Z3, Z3.MinX + 0.5f, Z3.MaxX - 0.5f, null, cap);
+            yield return TwoLaunchesTo(Z3, Z3.MinX + 0.5f, Z3.MaxX - 0.5f, null, cap);
         }
 
         private static readonly float[] DefaultHopMagnitudes = { 3f, 2.4f };
-        private static readonly float[] DrillHopMagnitudes = { 1.8f, 1.4f, 1f };
 
         private IEnumerator TwoLaunchesTo(Platform target, float x0, float x1, Func<PlannerOutcome, bool> extra,
             float maxApexFeet = float.PositiveInfinity, float[] hopMagnitudes = null)

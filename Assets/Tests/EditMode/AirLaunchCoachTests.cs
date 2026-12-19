@@ -27,6 +27,7 @@ namespace Poinpy.Tests
             Assert.AreEqual(AirLaunchHint.None, coach.Hint, "đứng yên: không gợi ý");
             coach.OnLaunched(true);
             Assert.AreEqual(AirLaunchHint.None, coach.Hint, "lần thử đầu: để người chơi tự thử");
+            Assert.AreEqual(AirLaunchGuidance.Intro, coach.Guidance);
         }
 
         [Test]
@@ -38,15 +39,16 @@ namespace Poinpy.Tests
             Assert.AreEqual(AirLaunchHint.None, coach.Hint);
             Assert.AreEqual(AirLaunchOutcome.Succeeded, coach.OnLanded(Z3.S));
             Assert.AreEqual(0, coach.Failures);
-            Assert.IsFalse(coach.KeepHintLine);
+            Assert.AreEqual(AirLaunchGuidance.Intro, coach.Guidance);
         }
 
         [Test]
-        public void OneFailure_HintNearApexOnNextAttempt_UntilAirLaunch()
+        public void OneFailure_Apologizes_ThenHintNearApexOnNextAttempt_UntilAirLaunch()
         {
             var coach = Coach();
-            Assert.AreEqual(AirLaunchOutcome.Failed, FailLow(coach));
+            Assert.AreEqual(AirLaunchOutcome.Failed, FailLow(coach, Z2.S));
             Assert.AreEqual(1, coach.Failures);
+            Assert.AreEqual(AirLaunchGuidance.Apology, coach.Guidance, "thất bại đầu: câu xin lỗi");
             Assert.AreEqual(AirLaunchHint.None, coach.Hint, "đã đáp: chưa có lần thử mới");
 
             coach.OnLaunched(true);
@@ -58,16 +60,24 @@ namespace Poinpy.Tests
         }
 
         [Test]
-        public void ThreeFailures_HintFromTheGroundLaunch_AndHintLineStays()
+        public void SecondFailure_SwitchesToTheShortReminder()
         {
             var coach = Coach();
-            FailLow(coach);
-            FailLow(coach, Thin.S);
+            FailLow(coach, Z2.S);
+            FailLow(coach, Z2.S);
+            Assert.AreEqual(AirLaunchGuidance.Reminder, coach.Guidance, "câu xin lỗi chỉ nói một lần");
+        }
+
+        [Test]
+        public void ThreeFailures_HintFromTheGroundLaunch()
+        {
+            var coach = Coach();
+            FailLow(coach, Floor.S);
+            FailLow(coach, Z2.S);
             coach.OnLaunched(true);
             Assert.AreEqual(AirLaunchHint.NearApex, coach.Hint, "2 lần: vẫn chờ gần đỉnh");
             coach.OnLanded(Z2.S);
             Assert.AreEqual(3, coach.Failures);
-            Assert.IsTrue(coach.KeepHintLine);
 
             coach.OnLaunched(true);
             Assert.AreEqual(AirLaunchHint.FromLaunch, coach.Hint);
@@ -79,8 +89,9 @@ namespace Poinpy.Tests
             var coach = Coach();
             coach.OnLaunched(true);
             coach.OnLaunched(false);
-            Assert.AreEqual(AirLaunchOutcome.None, coach.OnLanded(Thin.S));
+            Assert.AreEqual(AirLaunchOutcome.None, coach.OnLanded(Z2.S));
             Assert.AreEqual(0, coach.Failures);
+            Assert.AreEqual(AirLaunchGuidance.Intro, coach.Guidance);
         }
 
         [Test]
@@ -96,7 +107,7 @@ namespace Poinpy.Tests
         public void DiedAndRespawned_CountsAsFailure_AndKeepsTheCount()
         {
             var coach = Coach();
-            FailLow(coach);
+            FailLow(coach, Z2.S);
             coach.OnLaunched(true);
             coach.OnDied();
             Assert.AreEqual(2, coach.Failures, "chết là một lần thất bại, số đếm giữ qua hồi sinh");
@@ -107,57 +118,27 @@ namespace Poinpy.Tests
         }
 
         [Test]
-        public void ReachingZ3WithoutAirLaunch_CountsSilently_AndStartsTheDrill()
+        public void FirstFailureByDeath_AlsoApologizes()
         {
             var coach = Coach();
-            Assert.AreEqual(AirLaunchOutcome.Failed, FailLow(coach, Thin.S), "Z2 → bục mỏng");
-            Assert.AreEqual(AirLaunchOutcome.FailedOnGoal, FailLow(coach, Z3.S), "bục mỏng → Z3 bằng cú phóng từ đất");
-            Assert.AreEqual(2, coach.Failures);
-            Assert.IsTrue(coach.OnGoalDrill);
-
             coach.OnLaunched(true);
-            Assert.AreEqual(AirLaunchHint.NearApex, coach.Hint, "bài tập tại chỗ vẫn có gợi ý gần đỉnh");
-            coach.OnLaunched(false);
-            Assert.AreEqual(AirLaunchOutcome.Succeeded, coach.OnLanded(Z3.S));
-        }
-
-        [Test]
-        public void Drill_HintLineNeverStays_EvenAfterThreeFailures()
-        {
-            var coach = Coach();
-            FailLow(coach);
-            FailLow(coach);
-            FailLow(coach, Z3.S);
-            Assert.AreEqual(3, coach.Failures);
-            Assert.IsTrue(coach.OnGoalDrill);
-            Assert.IsFalse(coach.KeepHintLine, "trên Z3 không báo thất bại");
-            FailLow(coach, Thin.S);
-            Assert.IsFalse(coach.OnGoalDrill, "rơi khỏi Z3: hết bài tập tại chỗ");
-            Assert.IsTrue(coach.KeepHintLine);
-        }
-
-        [Test]
-        public void DiedDuringDrill_EndsTheDrill()
-        {
-            var coach = Coach();
-            FailLow(coach, Z3.S);
             coach.OnDied();
-            Assert.IsFalse(coach.OnGoalDrill);
-            Assert.AreEqual(2, coach.Failures);
+            Assert.AreEqual(1, coach.Failures);
+            Assert.AreEqual(AirLaunchGuidance.Apology, coach.Guidance);
         }
 
         [Test]
         public void Begin_ResetsEverything_ForLessonOrReplay()
         {
             var coach = Coach();
-            FailLow(coach);
-            FailLow(coach, Z3.S);
+            FailLow(coach, Z2.S);
+            FailLow(coach, Z2.S);
             coach.OnLaunched(true);
             coach.Begin();
             Assert.AreEqual(0, coach.Failures);
             Assert.IsFalse(coach.AttemptActive);
-            Assert.IsFalse(coach.OnGoalDrill);
             Assert.AreEqual(AirLaunchHint.None, coach.Hint);
+            Assert.AreEqual(AirLaunchGuidance.Intro, coach.Guidance);
         }
 
         [Test]

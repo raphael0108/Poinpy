@@ -25,7 +25,8 @@ namespace Poinpy.Run
     {
         public const int StepCount = 11;
         public const string AirLaunchHintKey = "tut.hint.air_launch";
-        public const string ChargesDrillKey = "tut.step.charges.drill";
+        public const string ChargesApologyTitleKey = "tut.step.charges.oops_title";
+        public const string ChargesApologyKey = "tut.step.charges.oops";
 
         public static readonly TutorialLesson[] Lessons =
         {

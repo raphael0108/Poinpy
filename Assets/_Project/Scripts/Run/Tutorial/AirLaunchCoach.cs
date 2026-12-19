@@ -2,7 +2,9 @@ namespace Poinpy.Run
 {
     public enum AirLaunchHint { None, NearApex, FromLaunch }
 
-    public enum AirLaunchOutcome { None, Failed, FailedOnGoal, Succeeded }
+    public enum AirLaunchOutcome { None, Failed, Succeeded }
+
+    public enum AirLaunchGuidance { Intro, Apology, Reminder }
 
     public sealed class AirLaunchCoach
     {
@@ -18,7 +20,6 @@ namespace Poinpy.Run
         public int Failures { get; private set; }
         public bool AttemptActive { get; private set; }
         public bool AirLaunched { get; private set; }
-        public bool OnGoalDrill { get; private set; }
 
         public AirLaunchHint Hint
         {
@@ -29,14 +30,13 @@ namespace Poinpy.Run
             }
         }
 
-        public bool KeepHintLine => Failures >= EagerAfterFailures && !OnGoalDrill;
+        public AirLaunchGuidance Guidance => Failures == 0 ? AirLaunchGuidance.Intro : Failures == 1 ? AirLaunchGuidance.Apology : AirLaunchGuidance.Reminder;
 
         public void Begin()
         {
             Failures = 0;
             AttemptActive = false;
             AirLaunched = false;
-            OnGoalDrill = false;
         }
 
         public void OnLaunched(bool fromGround)
@@ -54,10 +54,9 @@ namespace Poinpy.Run
                 AirLaunched = false;
                 return height >= goalHeight ? AirLaunchOutcome.Succeeded : AirLaunchOutcome.None;
             }
-            if (height > goalHeight) return AirLaunchOutcome.None;
+            if (height >= goalHeight) return AirLaunchOutcome.None;
             Failures++;
-            OnGoalDrill = height == goalHeight;
-            return OnGoalDrill ? AirLaunchOutcome.FailedOnGoal : AirLaunchOutcome.Failed;
+            return AirLaunchOutcome.Failed;
         }
 
         public void OnDied()
@@ -65,7 +64,6 @@ namespace Poinpy.Run
             Failures++;
             AttemptActive = false;
             AirLaunched = false;
-            OnGoalDrill = false;
         }
     }
 }

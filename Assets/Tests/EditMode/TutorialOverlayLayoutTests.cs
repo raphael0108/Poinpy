@@ -28,9 +28,35 @@ namespace Poinpy.Tests
         [Test]
         public void PanelFitsInsideEachSlot_OnThePortraitReferenceCanvas()
         {
-            var fraction = TutorialPanelPlacement.PanelSize.y / TutorialPanelPlacement.ReferenceHeight;
-            Assert.LessOrEqual(fraction, TutorialPanelPlacement.BottomSlot.height);
-            Assert.LessOrEqual(fraction, TutorialPanelPlacement.TopSlot.height);
+            var fraction = TutorialPanelPlacement.MaxPanelHeight / TutorialPanelPlacement.ReferenceHeight;
+            Assert.LessOrEqual(fraction, TutorialPanelPlacement.BottomSlot.height + 1e-5f);
+            Assert.LessOrEqual(fraction, TutorialPanelPlacement.TopSlot.height + 1e-5f);
+        }
+
+        [Test]
+        public void ShorterPanel_HugsTheScreenEdgeOfItsSlot_AndTallerOnesAreClamped()
+        {
+            var small = 200f / TutorialPanelPlacement.ReferenceHeight;
+            var bottom = TutorialPanelPlacement.SlotRect(PanelSlot.Bottom, small);
+            var top = TutorialPanelPlacement.SlotRect(PanelSlot.Top, small);
+            Assert.AreEqual(TutorialPanelPlacement.BottomEdge, bottom.yMin, 1e-5f);
+            Assert.AreEqual(small, bottom.height, 1e-5f);
+            Assert.AreEqual(TutorialPanelPlacement.TopEdge, top.yMax, 1e-5f);
+            Assert.AreEqual(small, top.height, 1e-5f);
+            Assert.LessOrEqual(top.yMax, HudTopStart, "khe trên không che HUD");
+
+            var huge = TutorialPanelPlacement.SlotRect(PanelSlot.Bottom, 0.9f);
+            Assert.AreEqual(TutorialPanelPlacement.MaxHeightFraction, huge.height, 1e-5f, "khung cao quá bị kẹp, không tràn sang khe kia");
+        }
+
+        [Test]
+        public void ShorterPanel_LeavesRoomForTheCat_ThatAFullSlotWouldCover()
+        {
+            var small = 200f / TutorialPanelPlacement.ReferenceHeight;
+            var cat = new Rect(0.4f, TutorialPanelPlacement.BottomEdge + small + 0.005f, 0.2f, 0.06f);
+            Assert.Greater(TutorialPanelPlacement.Cost(PanelSlot.Bottom, cat, null), 0f, "khe đầy đủ chạm mèo");
+            Assert.AreEqual(0f, TutorialPanelPlacement.Cost(PanelSlot.Bottom, cat, null, small), "khung thấp thì không chạm");
+            Assert.AreEqual(PanelSlot.Bottom, TutorialPanelPlacement.Choose(PanelSlot.Bottom, cat, null, small));
         }
 
         [Test]
@@ -73,7 +99,7 @@ namespace Poinpy.Tests
         [Test]
         public void BothSlotsBlocked_StaysPut()
         {
-            var both = new Rect(0f, 0.05f, 1f, 0.68f);
+            var both = new Rect(0f, TutorialPanelPlacement.BottomEdge, 1f, TutorialPanelPlacement.TopEdge - TutorialPanelPlacement.BottomEdge);
             Assert.AreEqual(PanelSlot.Bottom, TutorialPanelPlacement.Choose(PanelSlot.Bottom, both, null));
             Assert.AreEqual(PanelSlot.Top, TutorialPanelPlacement.Choose(PanelSlot.Top, both, null));
         }
