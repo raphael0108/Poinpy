@@ -68,6 +68,13 @@ namespace Poinpy.Editor.Build
 
         public static void BuildAllBatch() => BuildAll();
 
+        public static void BuildStagesBatch()
+        {
+            AnimationGenerator.EnsureFolder(StagesDir);
+            BuildStages();
+            AssetDatabase.SaveAssets();
+        }
+
         public static void BuildAll()
         {
             if (!GameplayPrefabBuilder.AllExist()) GameplayPrefabBuilder.BuildAll();
@@ -92,21 +99,20 @@ namespace Poinpy.Editor.Build
 
         private static void BuildStages()
         {
-            Stage(StageType.SpeedRush, "stage.speedrush", hasTimer: true, hasBoss: false);
-            Stage(StageType.Survival, "stage.survival", false, false);
-            Stage(StageType.Hybrid, "stage.hybrid", false, false);
-            Stage(StageType.Boss, "stage.boss", false, true);
+            Stage(StageType.SpeedRush, "stage.speedrush", hasBoss: false);
+            Stage(StageType.Survival, "stage.survival", false);
+            Stage(StageType.Hybrid, "stage.hybrid", hasBoss: false);
+            Stage(StageType.Boss, "stage.boss", true);
         }
 
-        private static void Stage(StageType type, string nameKey, bool hasTimer, bool hasBoss)
+        private static void Stage(StageType type, string nameKey, bool hasBoss)
         {
             var asset = LoadOrCreate<StageConfig>($"{StagesDir}/Stage_{type}.asset", out var created);
+            EditorUtility.SetDirty(asset);
             if (!created) return;
             asset.type = type;
             asset.nameKey = nameKey;
-            asset.hasTimer = hasTimer;
             asset.hasBoss = hasBoss;
-            EditorUtility.SetDirty(asset);
         }
 
         private static Dictionary<string, BossDefinition> BuildBosses(GameBalance balance)

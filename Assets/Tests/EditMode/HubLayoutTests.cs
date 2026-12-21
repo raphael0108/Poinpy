@@ -69,7 +69,7 @@ namespace Poinpy.Tests
         [TestCase(1080, 1920)]
         [TestCase(1080, 2340)]
         [TestCase(1080, 2400)]
-        public void GameHud_ShieldChip_IsFirstItemOfBuffRow_UnderStageLabel_NotOverGameplay(int screenWidth, int screenHeight)
+        public void GameHud_ShieldChip_IsFirstItemOfBuffRow_InBottomLeftCorner_AboveEnergyBar(int screenWidth, int screenHeight)
         {
             var scene = EditorSceneManager.OpenScene(SceneLoader.GetScenePath(SceneId.Game), OpenSceneMode.Additive);
             try
@@ -96,8 +96,12 @@ namespace Poinpy.Tests
                 chip.gameObject.SetActive(true);
                 LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)row);
                 var chipRect = WorldRect((RectTransform)chip);
-                Assert.LessOrEqual(chipRect.yMax, WorldRect((RectTransform)stagePlate).yMin, "Hàng buff phải nằm dưới thanh tên ải.");
-                Assert.Greater(chipRect.yMin, canvasRt.rect.center.y, "Hàng buff phải ở nửa trên màn, không che vùng chơi phía dưới.");
+                var energyRect = WorldRect((RectTransform)FindChild(hud, "EnergyBar"));
+                var canvasRect = WorldRect(canvasRt);
+                Assert.GreaterOrEqual(chipRect.yMin, energyRect.yMax, "Hàng buff phải nằm ngay trên thanh năng lượng.");
+                Assert.Less(chipRect.yMax, canvasRect.yMin + canvasRect.height * 0.25f, "Hàng buff phải ở góc dưới màn.");
+                Assert.Less(chipRect.xMax, canvasRect.center.x, "Hàng buff phải ở nửa trái màn.");
+                Assert.IsFalse(chipRect.Overlaps(WorldRect((RectTransform)stagePlate)), "Hàng buff không được chạm thanh tên ải.");
                 var rowRect = WorldRect((RectTransform)row);
                 Assert.IsFalse(rowRect.Overlaps(WorldRect((RectTransform)timerPlate)), "Hàng buff không được chạm đồng hồ.");
                 Assert.LessOrEqual(chipRect.xMax, canvasRt.rect.xMax - 100f, "Khiên không được chạm mép/thanh độ cao bên phải.");

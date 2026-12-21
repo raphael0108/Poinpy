@@ -30,9 +30,11 @@ namespace Poinpy.Tests
                 Assert.AreEqual(i, (int)steps[i].id);
                 Assert.IsNotEmpty(steps[i].requirements, $"bước {i} không có luật hoàn thành");
             }
-            Assert.IsTrue(steps[(int)TutorialStepId.Welcome].IsConfirmOnly);
+            var welcome = steps[(int)TutorialStepId.Welcome];
+            Assert.IsTrue(welcome.isNote, "Chào mừng là dải chữ tự qua, không còn khung giữa màn có nút Bắt đầu.");
+            Assert.AreEqual(-1, welcome.noteGoalZoneId);
             Assert.IsFalse(steps[(int)TutorialStepId.Complete].IsConfirmOnly, "Màn kết không còn nút Vào sảnh.");
-            for (var i = 1; i < steps.Count; i++)
+            for (var i = 0; i < steps.Count; i++)
                 Assert.IsFalse(steps[i].IsConfirmOnly, $"bước {i} chỉ cần bấm nút");
         }
 
@@ -70,7 +72,8 @@ namespace Poinpy.Tests
             var launch = steps[(int)TutorialStepId.Launch];
             Assert.IsTrue(launch.gate.AllowsAimView);
             Assert.IsTrue(launch.gate.AllowsLaunch, "một lần kéo-thả phải phóng được ngay");
-            Assert.IsTrue(launch.gate.hasPressArea);
+            Assert.IsFalse(launch.gate.hasPressArea, "vùng sáng chỉ để nhìn: nhấn ngoài vùng vẫn ngắm/phóng được");
+            Assert.IsTrue(launch.hasSpotlight, "vẫn có lỗ sáng gợi ý ở nửa dưới");
             Assert.AreEqual(1, launch.requirements.Length, "chỉ một yêu cầu: đáp lên bục sáng");
             Assert.AreEqual(TutorialSignalKind.Landed, launch.requirements[0].kind);
             Assert.AreEqual(TutorialChunkLibrary.ZoneLaunch, launch.GoalZoneId);
@@ -127,7 +130,24 @@ namespace Poinpy.Tests
             Assert.IsFalse(steps[(int)TutorialStepId.Launch].gate.AllowsDive);
             Assert.IsFalse(steps[(int)TutorialStepId.Charges].gate.AllowsDive);
             Assert.IsTrue(steps[(int)TutorialStepId.Dive].gate.AllowsDive);
-            Assert.IsFalse(steps[(int)TutorialStepId.Welcome].gate.allowAim);
+            var welcome = steps[(int)TutorialStepId.Welcome].gate;
+            Assert.IsTrue(welcome.AllowsAimView && welcome.AllowsLaunch, "Chào mừng không được khoá ngắm/phóng");
+            Assert.IsFalse(welcome.AllowsDive);
+        }
+
+        [Test]
+        public void EveryPlayableStep_AllowsAimAndLaunch_Anywhere_GateNeverSwallowsADrag()
+        {
+            var steps = TutorialSteps.CreateDefault();
+            var screen = new Vector2(1080f, 1920f);
+            foreach (var step in steps)
+            {
+                if (step.isFinale) continue;
+                Assert.IsTrue(step.gate.AllowsAimView && step.gate.AllowsLaunch, $"{step.id}: ngắm/phóng bị khoá");
+                Assert.IsFalse(step.gate.hasPressArea, $"{step.id}: gate có vùng nhấn – nhấn ngoài vùng sẽ bị nuốt");
+                foreach (var y in new[] { 0.05f, 0.3f, 0.6f, 0.95f })
+                    Assert.IsTrue(step.gate.AllowsPress(new Vector2(screen.x * 0.5f, screen.y * y), screen), $"{step.id}: nhấn ở y={y} bị nuốt");
+            }
         }
 
         [Test]
@@ -150,7 +170,7 @@ namespace Poinpy.Tests
             {
                 "tut.skip", "tut.skip_confirm", "tut.exit_lesson_confirm", "tut.start", "tut.continue",
                 "tut.hub.title", "tut.hub.subtitle", "settings.show_stage_goal", "settings.on", "settings.off",
-                "tut.hub.play_all", "tut.stage_label", TutorialSteps.AirLaunchHintKey, TutorialSteps.ChargesApologyKey, TutorialSteps.ChargesApologyTitleKey, "tut.hint.enemy_side", "settings.replay_tutorial", "settings.music",
+                "tut.hub.play_all", "tut.stage_label", TutorialSteps.EnemyHintKey, TutorialDirector.AirFreezeKey, "settings.replay_tutorial", "settings.music",
                 "settings.sfx", "settings.language", "settings.lang_vi", "settings.lang_en"
             };
             foreach (var step in TutorialSteps.CreateDefault())
@@ -183,26 +203,30 @@ namespace Poinpy.Tests
             foreach (var step in TutorialSteps.CreateDefault())
                 foreach (var lang in Langs)
                 {
-                    table.TryGet(lang, step.bodyKey, out var body);
-                    Assert.LessOrEqual(body.Length, 150, $"{step.bodyKey} ({lang}) quá dài cho 1–2 dòng");
+                    Assert.AreEqual(TutorialSteps.ShortKey(step.id), step.bodyKey, "Khung chỉ hiện câu ngắn.");
+                    Assert.IsTrue(table.TryGet(lang, step.bodyKey, out var body), $"thiếu {step.bodyKey} ({lang})");
+                    Assert.LessOrEqual(body.Length, 32, $"{step.bodyKey} ({lang}) quá dài cho 1 dòng");
                 }
         }
 
         [Test]
-        public void ChargesStep_OnlyStatesTheGoal_AndHudLaunchesKeyIsGone()
+        public void ChargesStep_OnlyStatesTheGoal_FreezeLineIsShort_NoApology_AndHudLaunchesKeyIsGone()
         {
             var table = LoadTable();
-            Assert.IsTrue(table.TryGet("vi", "tut.step.charges.body", out var vi));
-            Assert.AreEqual("Lên bục phía trên!", vi);
+            Assert.IsTrue(table.TryGet("vi", TutorialSteps.ShortKey(TutorialStepId.Charges), out var vi));
+            Assert.AreEqual("Phóng lên bục cao", vi);
             StringAssert.DoesNotContain("trên không", vi, "đầu bước chưa nói tới phóng trên không");
-            Assert.IsTrue(table.TryGet("vi", TutorialSteps.ChargesApologyKey, out var apology));
-            StringAssert.Contains("xin lỗi", apology);
-            StringAssert.Contains("trên không", apology);
-            Assert.IsTrue(table.TryGet("en", TutorialSteps.ChargesApologyKey, out var apologyEn));
-            StringAssert.Contains("sorry", apologyEn);
-            StringAssert.Contains("mid-air", apologyEn);
+            Assert.IsTrue(table.TryGet("vi", TutorialDirector.AirFreezeKey, out var freeze));
+            Assert.AreEqual("Kéo thêm lần nữa!", freeze);
+            Assert.IsTrue(table.TryGet("en", TutorialDirector.AirFreezeKey, out var freezeEn));
+            Assert.AreEqual("Drag once more!", freezeEn);
+
+            var charges = TutorialSteps.CreateDefault()[(int)TutorialStepId.Charges];
+            Assert.AreEqual(TutorialHintKind.Drag, charges.hintKind, "Bước 2 có bàn tay chỉ cú phóng đầu.");
             foreach (var lang in Langs)
             {
+                foreach (var removed in new[] { "tut.step.charges.oops", "tut.step.charges.oops_title", "tut.hint.air_launch", "tut.hint.enemy_side" })
+                    Assert.IsFalse(table.TryGet(lang, removed, out _), $"{removed} ({lang}) đã bỏ (B10), phải xoá");
                 Assert.IsFalse(table.TryGet(lang, "tut.step.charges.drill", out _), $"tut.step.charges.drill ({lang}) không còn dùng, phải xoá");
                 Assert.IsFalse(table.TryGet(lang, "hud.launches", out _), $"hud.launches ({lang}) phải bị xoá");
                 Assert.IsFalse(table.TryGet(lang, "tut.hint.pass_through", out _), $"tut.hint.pass_through ({lang}) phải bị xoá");
@@ -213,8 +237,19 @@ namespace Poinpy.Tests
         public void ComboStep_ExplainsFiveInARow()
         {
             var table = LoadTable();
-            Assert.IsTrue(table.TryGet("vi", "tut.step.combo.body", out var vi));
-            StringAssert.Contains("Liên tục 5 lần không chạm đất", vi);
+            Assert.IsTrue(table.TryGet("vi", TutorialSteps.ShortKey(TutorialStepId.Combo), out var vi));
+            StringAssert.Contains("5 lần liền", vi);
+            StringAssert.Contains("x1.5", vi);
+            Assert.IsTrue(table.TryGet("en", TutorialSteps.ShortKey(TutorialStepId.Combo), out var en));
+            StringAssert.Contains("5 launches in a row", en);
+        }
+
+        [Test]
+        public void RemovedTutorialConstants_AreGone()
+        {
+            foreach (var name in new[] { "AirLaunchHintKey", "ChargesApologyKey", "ChargesApologyTitleKey" })
+                Assert.IsNull(typeof(TutorialSteps).GetField(name), $"TutorialSteps.{name} đã bỏ (B10)");
+            Assert.IsNull(typeof(TutorialSteps).Assembly.GetType("Poinpy.Run.AirLaunchCoach"), "AirLaunchCoach đã bỏ (B10), AirLaunchFreeze thay thế");
         }
 
         [Test]
@@ -224,9 +259,9 @@ namespace Poinpy.Tests
             var chars = UiFontBuilder.VietnameseCharacters;
             var keys = new List<string>();
             foreach (var step in TutorialSteps.CreateDefault()) { keys.Add(step.titleKey); keys.Add(step.bodyKey); }
-            keys.AddRange(new[] { "tut.skip_confirm", TutorialSteps.AirLaunchHintKey, TutorialSteps.ChargesApologyKey, TutorialSteps.ChargesApologyTitleKey, "tut.hint.enemy_side", "settings.language",
+            keys.AddRange(new[] { "tut.skip_confirm", TutorialSteps.EnemyHintKey, TutorialDirector.AirFreezeKey, "settings.language",
                 "settings.show_stage_goal", "settings.on", "settings.off", "stage.goal.speedrush", "stage.goal.survival",
-                "stage.goal.hybrid", "stage.goal.boss" });
+                "stage.goal.hybrid", "stage.goal.boss", "stage.goal.timed" });
             foreach (var key in keys)
                 foreach (var lang in Langs)
                 {
@@ -234,6 +269,24 @@ namespace Poinpy.Tests
                     foreach (var c in text)
                         Assert.IsTrue(chars.IndexOf(c) >= 0, $"'{c}' trong {key} ({lang}) không có trong font");
                 }
+        }
+    
+        [Test]
+        public void WallBounceStep_DemoMustBounce_AndLandingOnGoalFirst_HasAShortLine_BothLanguages()
+        {
+            var table = LoadTable();
+            var wall = TutorialSteps.CreateDefault()[(int)TutorialStepId.WallBounce];
+            Assert.AreEqual(1, wall.demoMinBounces, "bàn tay demo bước Nảy tường phải là cú nảy tường");
+            Assert.AreEqual(TutorialSteps.WallBounceFirstKey, wall.goalEarlyKey);
+            Assert.IsTrue(wall.ordered);
+            foreach (var lang in Langs)
+            {
+                Assert.IsTrue(table.TryGet(lang, wall.goalEarlyKey, out var line), $"thiếu {wall.goalEarlyKey} ({lang})");
+                Assert.IsNotEmpty(line);
+                Assert.LessOrEqual(line.Length, 32, $"{wall.goalEarlyKey} ({lang}) quá dài cho 1 dòng");
+            }
+            var balance = UnityEditor.AssetDatabase.LoadAssetAtPath<GameBalance>(GameBalance.AssetPath);
+            Assert.Greater(balance.tutorialGoalEarlyHintSeconds, 1f, "thời gian dòng nhắc nằm trong GameBalance.asset");
         }
     }
 }

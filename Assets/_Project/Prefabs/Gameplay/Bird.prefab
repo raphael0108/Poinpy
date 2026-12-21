@@ -113,6 +113,7 @@ MonoBehaviour:
   animator: {fileID: 3322079464176770936}
   spriteRenderer: {fileID: 2128273881420182001}
   spriteFacesRight: 1
+  kindId: Bird
   groundMask:
     serializedVersion: 2
     m_Bits: 192

@@ -44,6 +44,7 @@ namespace Poinpy.Tests.PlayMode
             Application.logMessageReceived -= OnLog;
             LogAssert.ignoreFailingMessages = false;
             TutorialDirector.AspectOverride = null;
+            RestoreScreen();
             Time.captureFramerate = 0;
             Time.timeScale = 1f;
             HubLaunchIntent.Clear();
@@ -125,11 +126,15 @@ namespace Poinpy.Tests.PlayMode
             Assert.GreaterOrEqual(clearance, 0f, "chân dưới mép camera đầu Tutorial.");
 
             Assert.Greater(TutorialZone.All.Count, 0, "Tutorial không có TutorialZone nào để thử điểm hồi sinh.");
+            var director = Object.FindObjectOfType<TutorialDirector>();
+            Assert.AreEqual(0, director.Safety.BlockedCount, "Đầu Tutorial: bị đặt lại oan." + director.Safety.LastCause);
             foreach (var zone in TutorialZone.All)
             {
+                var blocked = director.Safety.BlockedCount;
                 life.RespawnAt(zone.RespawnPoint, 1f);
                 yield return WaitForFrames(30);
                 Assert.IsFalse(life.IsDead, $"zone '{zone.name}': chết oan sau hồi sinh ({life.LastCause}).");
+                Assert.AreEqual(blocked, director.Safety.BlockedCount, $"zone '{zone.name}': bị đặt lại oan sau hồi sinh ({director.Safety.LastCause}).");
                 clearance = body.bounds.min.y - (cam.transform.position.y - cam.orthographicSize);
                 report.Add($"{zone.name}: {clearance:0.00}");
                 Assert.GreaterOrEqual(clearance, 0f, $"zone '{zone.name}': chân dưới mép camera sau hồi sinh.");
@@ -155,11 +160,16 @@ namespace Poinpy.Tests.PlayMode
             var started = new List<TutorialStepId> { director.Flow.Current.id };
             director.Flow.StepStarted += step => started.Add(step.id);
             var bot = new TutorialBot(director);
+            var probe = new TutorialResetProbe(director);
             yield return bot.Run(BotTimeoutSeconds);
+            probe.Poll();
+            probe.Stop();
+            Debug.Log("[Ftue_FullRun_ByBot]" + probe.Report());
 
-            Assert.IsNull(bot.Failure, bot.Failure);
-            Assert.AreEqual(0, director.AirCoach.Failures, "bot phóng trên không ngay lần đầu");
-            Assert.AreEqual(0, director.AirLaunchPromptCount, "làm đúng ngay lần đầu: không hiện gợi ý");
+            Assert.IsNull(bot.Failure, bot.Failure + probe.Report());
+            Assert.GreaterOrEqual(director.AirFreeze.FreezeCount, 1, "Bước 2: game đứng hình chờ kéo lần nữa.");
+            Assert.AreEqual(director.AirFreeze.FreezeCount, bot.FreezeFollowed, "Mỗi lần đứng hình, bot kéo theo bàn tay.");
+            Assert.AreEqual(0, director.Safety.ResetCount, "Đi đúng hướng dẫn thì không bị đặt lại lần nào." + probe.Report());
             Assert.AreEqual(TutorialSteps.StepCount, started.Count, $"Số bước đã bắt đầu: {string.Join(",", started)}");
             for (var i = 0; i < TutorialSteps.StepCount; i++)
                 Assert.AreEqual((TutorialStepId)i, started[i], $"Thứ tự bước sai ở vị trí {i}: {string.Join(",", started)}");
@@ -173,6 +183,70 @@ namespace Poinpy.Tests.PlayMode
 
             yield return Reboot();
             yield return WaitForScene(SceneId.Hub);
+            AssertNoErrors();
+        }
+
+        [UnityTest]
+        public IEnumerator OneWayLedge_ApexJustUnderTheSurface_IsNotALanding_ClearingItIs()
+        {
+            yield return EnterTutorial();
+            var director = Object.FindObjectOfType<TutorialDirector>();
+            director.enabled = false;
+            var life = director.Life;
+            var rb = life.GetComponent<Rigidbody2D>();
+            var body = life.GetComponent<Collider2D>();
+            var sensor = life.GetComponent<PlayerGroundSensor>();
+            var baseY = TutorialZone.Find(TutorialChunkLibrary.ZoneStart).transform.position.y;
+            var surface = baseY + TutorialChunkLibrary.Z9.S;
+            var tolerance = GameContext.Balance.landingSurfaceTolerance;
+            var g = Mathf.Abs(Physics2D.gravity.y * rb.gravityScale);
+            const float startFeet = 38.5f;
+            const float vx = 1.98f;
+
+            var falseLandings = new List<string>();
+            var report = new List<string>();
+            var fellThrough = 0;
+            var stoodOnZ9 = 0;
+            var landedFeet = float.NaN;
+            System.Action onLanded = () => landedFeet = body.bounds.min.y;
+            sensor.Landed += onLanded;
+            try
+            {
+                for (var offset = -0.40f; offset <= 0.401f; offset += 0.02f)
+                {
+                    var feetToPivot = life.transform.position.y - body.bounds.min.y;
+                    var pos = new Vector2(-2.6f, baseY + startFeet + feetToPivot);
+                    rb.velocity = Vector2.zero;
+                    rb.position = pos;
+                    life.transform.position = pos;
+                    Physics2D.SyncTransforms();
+                    rb.velocity = new Vector2(vx, Mathf.Sqrt(2f * g * (TutorialChunkLibrary.Z9.S + offset - startFeet)));
+                    yield return new WaitForFixedUpdate();
+                    landedFeet = float.NaN;
+                    var apex = float.NegativeInfinity;
+                    var outcome = "?";
+                    for (var frame = 0; frame < 240; frame++)
+                    {
+                        yield return new WaitForFixedUpdate();
+                        var feet = body.bounds.min.y;
+                        apex = Mathf.Max(apex, feet);
+                        if (!float.IsNaN(landedFeet) && landedFeet < surface - tolerance)
+                            falseLandings.Add($"offset {offset:+0.00;-0.00}: báo đáp khi chân ở {landedFeet - surface:+0.000;-0.000} so với mặt Z9 (đỉnh {apex - surface:+0.000;-0.000}).");
+                        landedFeet = float.NaN;
+                        if (rb.velocity.y < 0f && feet < surface - 0.5f) { outcome = "rơi xuyên"; fellThrough++; break; }
+                        if (sensor.IsGrounded && feet >= surface - tolerance && Mathf.Abs(rb.velocity.y) < 0.05f) { outcome = "đứng trên Z9"; stoodOnZ9++; break; }
+                    }
+                    report.Add($"{offset:+0.00;-0.00}: đỉnh {apex - surface:+0.000;-0.000} → {outcome}");
+                }
+            }
+            finally
+            {
+                sensor.Landed -= onLanded;
+            }
+            Debug.Log("[OneWayLedge] " + string.Join(" | ", report));
+            Assert.IsEmpty(falseLandings, "Cảm biến báo đáp khi mèo chưa lên tới mặt bục một chiều:\n" + string.Join("\n", falseLandings));
+            Assert.Greater(fellThrough, 0, "Quét phải có cú nhảy hụt mép (rơi xuyên) thì mới thử được lỗi.\n" + string.Join("\n", report));
+            Assert.Greater(stoodOnZ9, 0, "Nhảy vượt mặt Z9 phải đáp và đứng được trên Z9.\n" + string.Join("\n", report));
             AssertNoErrors();
         }
 
@@ -225,8 +299,11 @@ namespace Poinpy.Tests.PlayMode
 
             var life = director.Life;
             var respawnsBefore = director.RespawnCount;
-            life.Die(DeathCause.Fall);
-            Assert.IsTrue(life.IsDead);
+            var diedEvents = 0;
+            System.Action<DeathCause> onDied = _ => diedEvents++;
+            GameEvents.PlayerDied += onDied;
+            Assert.IsFalse(life.Die(DeathCause.Fall), "Tutorial: rơi không được tính là chết.");
+            Assert.IsFalse(life.IsDead);
             yield return WaitUntil(() => director.RespawnCount > respawnsBefore && !director.Respawning,
                 () => $"Không đặt lại player sau khi chết. respawning={director.Respawning} count={director.RespawnCount} dead={life.IsDead} " +
                       $"timeScale={Time.timeScale} flowRunning={director.Flow.IsRunning} step={director.Flow.Index}");
@@ -240,6 +317,84 @@ namespace Poinpy.Tests.PlayMode
             Assert.IsNull(Object.FindObjectOfType<Poinpy.UI.RevivePanel>(true), "Scene Tutorial không được có bảng hồi sinh.");
             Assert.IsNull(Object.FindObjectOfType<Poinpy.UI.GameOverPanel>(true), "Scene Tutorial không được có Game Over.");
             Assert.AreEqual(coinsBefore, SaveSystem.Instance.Data.coins);
+            GameEvents.PlayerDied -= onDied;
+            Assert.AreEqual(0, diedEvents, "Tutorial không phát PlayerDied (không hiệu ứng/âm thanh chết).");
+            AssertNoErrors();
+        }
+
+        [UnityTest]
+        public IEnumerator Tutorial_HazardAndEnemyAndFall_NeverKill_NoClock_NoReviveOrGameOver()
+        {
+            yield return EnterTutorial();
+            var director = Object.FindObjectOfType<TutorialDirector>();
+            Assert.IsNull(Object.FindObjectOfType<SpeedRushClock>(true), "Tutorial không có đồng hồ.");
+            Assert.IsNull(Object.FindObjectOfType<GameFlowController>(true), "Tutorial không có luồng thua/hồi sinh.");
+            Assert.IsNull(Object.FindObjectOfType<Poinpy.UI.RevivePanel>(true));
+            Assert.IsNull(Object.FindObjectOfType<Poinpy.UI.GameOverPanel>(true));
+            Assert.IsFalse(StageTimerRules.HasTimer(StageType.SpeedRush, GameContext.Balance), "Loại ải tutorial phát ra không được có đồng hồ.");
+
+            var timerShown = false;
+            System.Action<float, bool> onTimer = (remaining, _) => timerShown |= remaining >= 0f;
+            var diedEvents = 0;
+            System.Action<DeathCause> onDied = _ => diedEvents++;
+            GameEvents.StageTimerChanged += onTimer;
+            GameEvents.PlayerDied += onDied;
+            try
+            {
+                var bot = new TutorialBot(director) { StopAt = TutorialStepId.Hazard };
+                yield return bot.Run(BotTimeoutSeconds);
+                Assert.IsNull(bot.Failure, bot.Failure);
+                var life = director.Life;
+                foreach (var cause in new[] { DeathCause.Hazard, DeathCause.Enemy, DeathCause.Fall })
+                {
+                    yield return WaitUntil(() => !director.Respawning && !life.IsInvulnerable, "Chưa hết đặt lại / bất tử.");
+                    var before = director.RespawnCount;
+                    Assert.IsFalse(life.Die(cause), $"{cause}: Tutorial không bao giờ chết.");
+                    Assert.IsFalse(life.IsDead);
+                    yield return WaitUntil(() => director.RespawnCount > before && !director.Respawning, $"{cause}: không đặt lại.");
+                    Assert.AreEqual(TutorialStepId.Hazard, director.Flow.Current.id, $"{cause}: đặt lại không được đổi bước.");
+                    var zone = TutorialZone.Find(director.Flow.Current.respawnZoneId);
+                    Assert.Less(Vector2.Distance(life.transform.position, zone.RespawnPoint), 0.6f, $"{cause}: phải về đầu bước.");
+                }
+            }
+            finally
+            {
+                GameEvents.StageTimerChanged -= onTimer;
+                GameEvents.PlayerDied -= onDied;
+            }
+            Assert.AreEqual(0, diedEvents, "Không phát PlayerDied.");
+            Assert.IsFalse(timerShown, "Tutorial không được hiện đồng hồ.");
+            Assert.AreEqual(1f, Time.timeScale, "Đặt lại xong phải trả timeScale.");
+            AssertNoErrors();
+        }
+
+        [UnityTest]
+        public IEnumerator Tutorial_FallToLowerLedge_ResetsToStepStart()
+        {
+            yield return EnterTutorial();
+            var director = Object.FindObjectOfType<TutorialDirector>();
+            var bot = new TutorialBot(director) { StopAt = TutorialStepId.Dive, StopOn = TutorialChunkLibrary.Z4 };
+            yield return bot.Run(BotTimeoutSeconds);
+            Assert.IsNull(bot.Failure, bot.Failure);
+            Assert.AreEqual(TutorialStepId.Dive, director.Flow.Current.id);
+
+            var life = director.Life;
+            var rb = life.GetComponent<Rigidbody2D>();
+            var lower = TutorialZone.Find(TutorialChunkLibrary.ZoneCharges);
+            var before = director.RespawnCount;
+            var drop = lower.RespawnPoint + Vector3.up * 0.6f;
+            rb.velocity = Vector2.zero;
+            rb.position = drop;
+            life.transform.position = drop;
+            Physics2D.SyncTransforms();
+
+            yield return WaitUntil(() => director.RespawnCount > before && !director.Respawning,
+                "Rơi xuống bục thấp hơn đầu bước (Z3 < Z4) mà không đặt lại.");
+            Assert.IsFalse(life.IsDead);
+            Assert.AreEqual(TutorialStepId.Dive, director.Flow.Current.id);
+            var start = TutorialZone.Find(director.Flow.Current.respawnZoneId);
+            Assert.Less(Vector2.Distance(life.transform.position, start.RespawnPoint), 0.6f, "Phải về đầu bước Dậm xuống (Z4).");
+            Assert.AreEqual(DeathCause.Fall, director.Safety.LastCause);
             AssertNoErrors();
         }
 
@@ -306,8 +461,8 @@ namespace Poinpy.Tests.PlayMode
             }
             else
             {
-                var slot = Poinpy.UI.TutorialPanelPlacement.SlotRect(overlay.Slot, overlay.PanelHeightFraction);
-                Assert.AreEqual(slot.center.y, panel.center.y, 0.03f, "Khung nằm ở khe đã chọn.");
+                var strip = Poinpy.UI.TutorialPanelPlacement.StripRect(overlay.PanelHeightFraction);
+                Assert.AreEqual(strip.center.y, panel.center.y, 0.03f, "Dải chữ nằm ở vị trí trên cố định.");
             }
             Assert.IsTrue(overlay.SkipVisible);
             var skipRt = (RectTransform)overlay.SkipButton.transform;
@@ -315,7 +470,9 @@ namespace Poinpy.Tests.PlayMode
             var skipLabel = overlay.SkipButton.GetComponentInChildren<TMPro.TMP_Text>();
             var bodyLabel = overlay.BodyRect.GetComponent<TMPro.TMP_Text>();
             Assert.AreEqual(bodyLabel.fontSize, skipLabel.fontSize, 0.5f, "Chữ nút Bỏ qua to bằng chữ nội dung.");
-            Assert.LessOrEqual(Local(overlay.Panel, overlay.TitleRect).xMax, Local(overlay.Panel, skipRt).xMin + 0.5f, "Tiêu đề không đè nút Bỏ qua.");
+            Assert.IsFalse(overlay.TitleRect.gameObject.activeSelf, "Khung một dòng: không còn tiêu đề.");
+            Assert.LessOrEqual(overlay.Panel.rect.height, Poinpy.UI.TutorialPanelPlacement.MaxPanelHeight + 0.5f,
+                "Khung hướng dẫn chỉ là dải mỏng (≤ 130 px của canvas 1920 = ≤ 7% màn dọc).");
             AssertNoErrors();
         }
 
@@ -341,25 +498,26 @@ namespace Poinpy.Tests.PlayMode
         {
             var panel = overlay.Panel;
             var p = Local(panel, panel);
-            var title = Local(panel, overlay.TitleRect);
-            var body = Local(panel, overlay.BodyRect);
-            var bodyText = overlay.BodyRect.GetComponent<TMPro.TMP_Text>();
-            var hintActive = overlay.HintLineRect.gameObject.activeSelf;
-            var bottom = hintActive ? Local(panel, overlay.HintLineRect).yMin : body.yMin;
+            var lineRt = overlay.HintLineKey != null ? overlay.HintLineRect : overlay.BodyRect;
+            var line = Local(panel, lineRt);
+            var lineText = lineRt.GetComponent<TMPro.TMP_Text>();
+            var skip = Local(panel, (RectTransform)overlay.SkipButton.transform);
             var inset = Poinpy.UI.TutorialPanelPlacement.PanelInset;
 
-            Assert.AreEqual(inset, body.xMin - p.xMin, 1.5f, $"{what}: lề trái");
-            Assert.AreEqual(inset, p.xMax - body.xMax, 1.5f, $"{what}: lề phải");
-            Assert.AreEqual(inset, p.yMax - title.yMax, 1.5f, $"{what}: lề trên");
-            Assert.AreEqual(inset, bottom - p.yMin, 1.5f, $"{what}: lề dưới (không còn khoảng trống thừa)");
-            Assert.AreEqual(bodyText.preferredHeight, body.height, 1.5f, $"{what}: ô chữ vừa khít số dòng");
-            Assert.IsFalse(bodyText.isTextOverflowing, $"{what}: chữ tràn");
-            Assert.LessOrEqual(overlay.PanelHeightFraction, Poinpy.UI.TutorialPanelPlacement.MaxHeightFraction + 1e-4f, $"{what}: khung cao quá khe cho phép");
-            Assert.LessOrEqual(title.xMax, Local(panel, (RectTransform)overlay.SkipButton.transform).xMin + 0.5f, $"{what}: tiêu đề đè nút Bỏ qua");
+            Assert.IsFalse(overlay.TitleRect.gameObject.activeSelf, $"{what}: khung một dòng không có tiêu đề");
+            Assert.AreEqual(2f * inset, line.xMin - p.xMin, 1.5f, $"{what}: lề trái");
+            Assert.AreEqual(inset, p.xMax - skip.xMax, 1.5f, $"{what}: lề phải");
+            Assert.AreEqual(inset, p.yMax - skip.yMax, 1.5f, $"{what}: lề trên");
+            Assert.AreEqual(inset, skip.yMin - p.yMin, 1.5f, $"{what}: lề dưới (không còn khoảng trống thừa)");
+            Assert.LessOrEqual(line.xMax, skip.xMin + 0.5f, $"{what}: chữ đè nút Bỏ qua");
+            lineText.ForceMeshUpdate();
+            Assert.AreEqual(1, lineText.textInfo.lineCount, $"{what}: phải đúng 1 dòng");
+            Assert.IsFalse(lineText.isTextOverflowing, $"{what}: chữ bị cắt");
+            Assert.LessOrEqual(panel.rect.height, Poinpy.UI.TutorialPanelPlacement.MaxPanelHeight + 0.5f, $"{what}: khung cao quá khe cho phép");
         }
 
         [UnityTest]
-        public IEnumerator Overlay_PanelHugsContent_EveryStep_BothLanguages_AndLongestEnglishWrapsInside()
+        public IEnumerator Overlay_StripIsOneLine_EveryStep_BothLanguages_AndNeverCoversTheCat()
         {
             yield return EnterTutorial();
             var director = Object.FindObjectOfType<TutorialDirector>();
@@ -373,8 +531,7 @@ namespace Poinpy.Tests.PlayMode
             var checks = new List<(TutorialStepSpec step, string body)>();
             foreach (var step in director.Steps)
                 if (!step.isFinale) checks.Add((step, null));
-            checks.Add((charges, TutorialSteps.ChargesApologyKey));
-            checks.Add((charges, TutorialSteps.AirLaunchHintKey));
+            checks.Add((charges, TutorialDirector.AirFreezeKey));
 
             var longest = 0;
             string longestWhat = null;
@@ -395,7 +552,9 @@ namespace Poinpy.Tests.PlayMode
                     var a = Camera.main.WorldToViewportPoint(b.min);
                     var c = Camera.main.WorldToViewportPoint(b.max);
                     var catRect = Rect.MinMaxRect(a.x, a.y, c.x, c.y);
-                    Assert.IsFalse(Overlaps(ViewportRect(overlay.Panel), catRect), $"{what}: khung che mèo");
+                    var panelView = ViewportRect(overlay.Panel);
+                    Assert.GreaterOrEqual(panelView.yMin, 0.5f, $"{what}: dải chữ phải ở nửa trên");
+                    Assert.IsTrue(!Overlaps(panelView, catRect) || overlay.PanelFaded, $"{what}: dải chữ che mèo mà không mờ đi");
                 }
             }
             Localization.SetLanguage("vi");
@@ -451,7 +610,7 @@ namespace Poinpy.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator PressOutsideSpotlight_DoesNotStartAiming_InsideDoes()
+        public IEnumerator PressOutsideSpotlight_StillAims_SpotlightIsOnlyAHint()
         {
             TutorialDirector director = null;
             yield return EnterLaunchStep(d => director = d);
@@ -459,22 +618,195 @@ namespace Poinpy.Tests.PlayMode
             var source = new ScriptedPointerSource();
             launcher.PointerSource = source;
             Assert.IsTrue(director.Overlay.Mask.IsShown, "Bước Launch có lớp tối + lỗ sáng ở nửa dưới.");
+            AssertNoUiBlocksTheGame("Launch (lớp tối)");
 
-            var outside = new Vector2(Screen.width * 0.5f, Screen.height * 0.85f);
-            source.Press(outside);
-            source.MoveTo(outside + Vector2.down * (Screen.height * 0.08f));
-            yield return RealSeconds(0.6f);
-            Assert.IsFalse(launcher.IsAiming, "Nhấn ngoài vùng sáng không được bắt đầu ngắm.");
+            foreach (var y in new[] { 0.85f, 0.35f })
+            {
+                var start = new Vector2(Screen.width * 0.5f, Screen.height * y);
+                source.Press(start);
+                source.MoveTo(start + Vector2.down * (Screen.height * 0.08f));
+                yield return RealSeconds(0.6f);
+                Assert.IsTrue(launcher.IsAiming, $"Nhấn ở y={y} (trong hay ngoài vùng sáng) đều phải ngắm được.");
+                source.Cancel();
+                yield return null;
+            }
+            AssertNoErrors();
+        }
+
+        private static IEnumerator QuickDragRelease(ScriptedPointerSource source, float y)
+        {
+            source.Press(DragStart(y));
+            source.MoveTo(DragEnd(y));
+            yield return null;
             source.Release();
             yield return null;
-
-            var inside = new Vector2(Screen.width * 0.5f, Screen.height * 0.35f);
-            source.Press(inside);
-            source.MoveTo(inside + Vector2.down * (Screen.height * 0.08f));
-            yield return RealSeconds(0.6f);
-            Assert.IsTrue(launcher.IsAiming, "Nhấn trong vùng sáng phải ngắm được.");
-            source.Cancel();
             yield return null;
+        }
+
+        private static Vector2 DragStart(float y) => new Vector2(Screen.width * 0.5f, Screen.height * y);
+
+        private static Vector2 DragEnd(float y)
+        {
+            var ppu = Screen.height / (2f * Camera.main.orthographicSize);
+            return DragStart(y) + Vector2.down * (1.5f * GameContext.Balance.minDragDistance * ppu);
+        }
+
+        private static void AssertNoUiBlocksTheGame(string what)
+        {
+            var es = UnityEngine.EventSystems.EventSystem.current;
+            Assert.IsNotNull(es, "Thiếu EventSystem.");
+            var hits = new List<UnityEngine.EventSystems.RaycastResult>();
+            var blockers = new HashSet<string>();
+            for (var x = 0.05f; x < 1f; x += 0.1f)
+            for (var y = 0.03f; y < 1f; y += 0.05f)
+            {
+                hits.Clear();
+                var data = new UnityEngine.EventSystems.PointerEventData(es) { position = new Vector2(x * Screen.width, y * Screen.height) };
+                es.RaycastAll(data, hits);
+                foreach (var hit in hits)
+                    if (hit.gameObject.GetComponentInParent<UnityEngine.UI.Selectable>() == null) blockers.Add(hit.gameObject.name);
+            }
+            Assert.IsEmpty(blockers, $"{what}: UI không phải nút đang chặn chạm: {string.Join(", ", blockers)}");
+        }
+
+        [UnityTest]
+        public IEnumerator FirstFrameOfTutorial_DragRelease_LaunchesTheCat_NoWaitForTextOrHand()
+        {
+            yield return Reboot();
+            TutorialDirector director = null;
+            yield return WaitUntil(() => (director = Object.FindObjectOfType<TutorialDirector>()) != null && director.Flow.IsRunning,
+                "Tutorial chưa bắt đầu bước đầu.");
+            var source = new ScriptedPointerSource();
+            director.Launcher.PointerSource = source;
+            var launches = 0;
+            System.Action<bool> count = _ => launches++;
+            GameEvents.PlayerLaunched += count;
+            try
+            {
+                Assert.IsTrue(director.Ready, "Bước đầu đã bắt đầu thì phải nhận thao tác ngay.");
+                Assert.IsTrue(director.Launcher.InputEnabled, "Không khoá input chờ màn mở.");
+                Assert.AreEqual(TutorialStepId.Welcome, director.Flow.Current.id);
+                Assert.IsFalse(director.Overlay.Gesture.IsShown, "Bàn tay chưa hiện – vẫn phải phóng được.");
+                AssertNoUiBlocksTheGame("khung hình đầu");
+                yield return QuickDragRelease(source, 0.6f);
+                Assert.AreEqual(1, launches, "Kéo-thả ngay khung hình đầu của tutorial phải phóng mèo.");
+                Assert.AreEqual(TutorialStepId.Welcome, director.Flow.Current.id, "Phóng trong lúc thẻ Chào mừng: vẫn phóng bình thường.");
+            }
+            finally
+            {
+                GameEvents.PlayerLaunched -= count;
+            }
+            director.Flow.Skip();
+            yield return WaitForScene(SceneId.Hub);
+            AssertNoErrors();
+        }
+
+        [UnityTest]
+        public IEnumerator StepTransition_DragInProgressOrStartedOnTheSameFrame_StillLaunches()
+        {
+            TutorialDirector director = null;
+            yield return EnterLaunchStep(d => director = d);
+            var launcher = director.Launcher;
+            var source = new ScriptedPointerSource();
+            launcher.PointerSource = source;
+            var launches = 0;
+            System.Action<bool> count = _ => launches++;
+            GameEvents.PlayerLaunched += count;
+            try
+            {
+                yield return RealSeconds(1.2f);
+                source.Press(DragStart(0.45f));
+                source.MoveTo(DragEnd(0.45f));
+                yield return WaitUntil(() => launcher.IsAiming, "Không ngắm được ở bước Launch.");
+
+                director.Flow.Notify(new TutorialSignal(TutorialSignalKind.Landed, TutorialChunkLibrary.ZoneCharges));
+                Assert.AreEqual(TutorialStepId.Charges, director.Flow.Current.id);
+                Assert.IsTrue(launcher.IsAiming, "Chuyển bước không được huỷ cú kéo đang dở.");
+                yield return null;
+                Assert.IsTrue(launcher.IsAiming);
+                source.Release();
+                yield return null;
+                yield return null;
+                Assert.AreEqual(1, launches, "Thả tay sau khi chuyển bước phải phóng.");
+
+                var sensor = director.Life.GetComponent<PlayerGroundSensor>();
+                yield return WaitUntil(() => sensor.IsGrounded && launcher.CanLaunch && !director.Respawning, "Mèo chưa đáp lại.");
+
+                var pressedOnStepStart = false;
+                System.Action<TutorialStepSpec> onStart = _ =>
+                {
+                    if (pressedOnStepStart) return;
+                    pressedOnStepStart = true;
+                    source.Press(DragStart(0.45f));
+                    source.MoveTo(DragEnd(0.45f));
+                };
+                director.Flow.StepStarted += onStart;
+                director.Flow.Begin((int)TutorialStepId.Fruit, TutorialSteps.StepCount - 1);
+                director.Flow.StepStarted -= onStart;
+                Assert.IsTrue(pressedOnStepStart);
+                Assert.AreEqual(TutorialStepId.Fruit, director.Flow.Current.id);
+                yield return null;
+                source.Release();
+                yield return null;
+                yield return null;
+                Assert.AreEqual(2, launches, "Kéo-thả ngay khung hình chuyển sang thẻ ghi chú phải phóng.");
+                Assert.AreEqual(TutorialStepId.Fruit, director.Flow.Current.id, "Phóng trong lúc thẻ: thẻ vẫn chạy bình thường.");
+                AssertNoUiBlocksTheGame("thẻ Trái cây");
+            }
+            finally
+            {
+                GameEvents.PlayerLaunched -= count;
+            }
+            director.Flow.Skip();
+            yield return WaitForScene(SceneId.Hub);
+            AssertNoErrors();
+        }
+
+        [UnityTest]
+        public IEnumerator Strip_AndSkip_AlwaysInUpperHalf_ForEveryCatPosition_FadeWhenCatIsUnderIt()
+        {
+            TutorialDirector director = null;
+            yield return EnterLaunchStep(d => director = d);
+            var overlay = director.Overlay;
+            var cam = Camera.main;
+            var brain = cam.GetComponent("CinemachineBrain") as Behaviour;
+            if (brain != null) brain.enabled = false;
+            var rb = director.Life.GetComponent<Rigidbody2D>();
+            var cat = director.Life.transform;
+            var stripY = Poinpy.UI.TutorialPanelPlacement.Strip.center.y;
+            var settle = GameContext.Balance.tutorialPanelSwitchSeconds + 0.3f;
+            var sawFaded = false;
+            rb.simulated = false;
+            foreach (var vy in new[] { 0.08f, 0.25f, 0.45f, 0.6f, stripY, 0.85f, 0.3f })
+            foreach (var vx in new[] { 0.2f, 0.5f, 0.8f })
+            {
+                var world = cam.ViewportToWorldPoint(new Vector3(vx, vy, -cam.transform.position.z));
+                cat.position = new Vector3(world.x, world.y, cat.position.z);
+                yield return RealSeconds(vy < 0.5f ? settle : 0.3f);
+                var view = cam.WorldToViewportPoint(cat.position);
+                var panel = ViewportRect(overlay.Panel);
+                var skip = ViewportRect((RectTransform)overlay.SkipButton.transform);
+                var what = $"mèo ở ({view.x:0.00},{view.y:0.00})";
+                Assert.IsTrue(overlay.PanelVisible && overlay.SkipVisible, what);
+                Assert.GreaterOrEqual(panel.yMin, 0.5f, $"{what}: dải chữ xuống nửa dưới ({panel})");
+                Assert.GreaterOrEqual(skip.yMin, 0.5f, $"{what}: nút Bỏ qua xuống nửa dưới ({skip})");
+                if (Mathf.Abs(view.y - panel.center.y) < 0.02f && view.x > panel.xMin && view.x < panel.xMax)
+                {
+                    Assert.IsTrue(overlay.PanelFaded, $"{what}: mèo nằm dưới dải chữ thì dải phải mờ");
+                    Assert.Less(overlay.PanelAlpha, 0.6f, $"{what}: dải chưa mờ");
+                    sawFaded = true;
+                }
+                if (view.y < 0.5f)
+                {
+                    Assert.IsFalse(overlay.PanelFaded, $"{what}: mèo ở dưới thì dải chữ rõ");
+                    Assert.Greater(overlay.PanelAlpha, 0.9f, $"{what}: dải chữ phải rõ lại");
+                }
+            }
+            Assert.IsTrue(sawFaded, "Phải kiểm được trường hợp mèo sát mép trên.");
+            rb.simulated = true;
+            if (brain != null) brain.enabled = true;
+            director.Flow.Skip();
+            yield return WaitForScene(SceneId.Hub);
             AssertNoErrors();
         }
 
@@ -491,10 +823,44 @@ namespace Poinpy.Tests.PlayMode
             director.Flow.Notify(new TutorialSignal(TutorialSignalKind.Landed, TutorialChunkLibrary.ZoneCharges));
             Assert.AreEqual(TutorialStepId.Charges, director.Flow.Current.id);
             Assert.AreEqual("tut.step.charges.title", overlay.TitleKey);
-            Assert.AreEqual("tut.step.charges.body", overlay.BodyKey);
+            Assert.AreEqual(TutorialSteps.ShortKey(TutorialStepId.Charges), overlay.BodyKey);
             Assert.IsFalse(overlay.Mask.IsShown, "Lớp tối của bước cũ không được sót lại.");
-            Assert.IsFalse(overlay.Gesture.IsShown, "Gợi ý kéo của bước cũ không được sót lại.");
+            Assert.IsTrue(overlay.Gesture.IsDrag, "Bước 2 có bàn tay riêng chỉ cú phóng đầu.");
             Assert.IsNull(overlay.HintLineKey);
+
+            director.Flow.Begin((int)TutorialStepId.Fruit, TutorialSteps.StepCount - 1);
+            Assert.IsFalse(overlay.Gesture.IsShown, "Bước không có gợi ý: bàn tay của bước trước không được sót lại.");
+            Assert.IsFalse(overlay.Mask.IsShown);
+            Assert.IsNull(overlay.HintLineKey);
+
+            director.Flow.Skip();
+            yield return WaitForScene(SceneId.Hub);
+            AssertNoErrors();
+        }
+
+        [UnityTest]
+        public IEnumerator Energy_BarHiddenUntilFruitStep_NoEmptyHint_StepsStartAboveFloor()
+        {
+            yield return EnterTutorial();
+            var director = Object.FindObjectOfType<TutorialDirector>();
+            var hud = Object.FindObjectOfType<Poinpy.UI.HudView>();
+            Assert.IsNotNull(hud.EnergyBar, "Tutorial chưa có thanh năng lượng – dựng lại Tutorial Scene.");
+            var bar = hud.EnergyBar;
+            Assert.IsFalse(bar.IsVisible, "Thanh năng lượng chỉ hiện từ bước Trái cây.");
+            Assert.IsFalse(bar.ShowEmptyHint, "Tutorial không hiện dòng \"Hết năng lượng\".");
+
+            director.Flow.Begin((int)TutorialStepId.Fruit, TutorialSteps.StepCount - 1);
+            Assert.IsTrue(bar.IsVisible, "Bước Trái cây: hiện thanh năng lượng.");
+            Assert.AreEqual(TutorialSteps.ShortKey(TutorialStepId.Fruit), director.Overlay.BodyKey);
+
+            director.Launcher.Energy.Spend(director.Launcher.Energy.Current);
+            yield return null;
+            Assert.IsFalse(bar.IsHintShowing);
+
+            director.Flow.Begin((int)TutorialStepId.Combo, TutorialSteps.StepCount - 1);
+            Assert.GreaterOrEqual(director.Launcher.Energy.Current, EnergyRules.RespawnFloor(GameContext.Balance),
+                "Mỗi bước bắt đầu với đủ năng lượng để cú phóng luôn đủ sức.");
+            Assert.IsTrue(bar.IsVisible);
 
             director.Flow.Skip();
             yield return WaitForScene(SceneId.Hub);
@@ -530,6 +896,65 @@ namespace Poinpy.Tests.PlayMode
 
             director.Flow.Skip();
             yield return WaitForScene(SceneId.Hub);
+            AssertNoErrors();
+        }
+
+        [UnityTest]
+        public IEnumerator PortalShop_TwoCoins_AllCardsCostTwo_BuySpendsBoth()
+        {
+            yield return EnterTutorial();
+            var director = Object.FindObjectOfType<TutorialDirector>();
+            var buffPanel = Object.FindObjectOfType<Poinpy.UI.BuffChoicePanel>(true);
+            var price = Bootstrap.Balance.tutorialBuffPrice;
+            Assert.AreEqual(2, price, "Q9: buff tutorial giá 2 coin.");
+            director.Flow.Begin((int)TutorialStepId.Portal, TutorialSteps.StepCount - 1);
+            for (var i = 0; i < price; i++) GameEvents.RaiseCoinCollected(Vector3.zero);
+            Assert.AreEqual(price, director.Session.RunCoins);
+
+            GameEvents.RaisePortalReached();
+            yield return WaitUntil(() => buffPanel.gameObject.activeSelf, "Chạm Cổng phải mở cửa hàng.");
+            Assert.AreEqual(price, buffPanel.Coins);
+            Assert.IsTrue(buffPanel.SkipInteractable, "Tutorial cũng có nút Bỏ qua bấm được.");
+            for (var i = 0; i < buffPanel.Shown.Count; i++)
+            {
+                Assert.AreEqual(price, buffPanel.Prices[i].Amount);
+                Assert.IsFalse(buffPanel.Prices[i].Free, "Đủ coin thì không có thẻ miễn phí.");
+                Assert.IsTrue(buffPanel.CanPick(i));
+                StringAssert.Contains(price.ToString(), buffPanel.PriceText(i), "Thẻ phải ghi rõ giá.");
+            }
+            buffPanel.Pick(1);
+            yield return WaitUntil(() => director.Flow.Current != null && director.Flow.Current.id == TutorialStepId.Complete,
+                "Mua buff xong phải sang màn kết.");
+            Assert.AreEqual(0, director.Session.RunCoins, "Mua buff giá 2 phải trừ hết 2 coin.");
+            AssertNoErrors();
+        }
+
+        [UnityTest]
+        public IEnumerator PortalShop_NotEnoughCoins_FirstCardFree_OthersLocked_StillPasses()
+        {
+            yield return EnterTutorial();
+            var director = Object.FindObjectOfType<TutorialDirector>();
+            var buffPanel = Object.FindObjectOfType<Poinpy.UI.BuffChoicePanel>(true);
+            director.Flow.Begin((int)TutorialStepId.Portal, TutorialSteps.StepCount - 1);
+            GameEvents.RaiseCoinCollected(Vector3.zero);
+            Assert.AreEqual(1, director.Session.RunCoins);
+
+            GameEvents.RaisePortalReached();
+            yield return WaitUntil(() => buffPanel.gameObject.activeSelf, "Chạm Cổng phải mở cửa hàng.");
+            Assert.IsTrue(buffPanel.Prices[0].Free, "Thiếu coin: thẻ đầu miễn phí để luôn qua được.");
+            StringAssert.Contains(Localization.Get("buff.shop.free"), buffPanel.PriceText(0));
+            Assert.IsTrue(buffPanel.CanPick(0));
+            for (var i = 1; i < buffPanel.Shown.Count; i++)
+            {
+                Assert.IsFalse(buffPanel.CanPick(i), "Thẻ còn lại thiếu coin phải khoá.");
+                Assert.AreEqual(FeelConfig.Current.buffLockedAlpha, buffPanel.CardAlpha(i), 0.01f, "Thẻ thiếu coin phải mờ.");
+            }
+            buffPanel.Pick(1);
+            Assert.AreEqual(-1, buffPanel.PickedIndex, "Thẻ thiếu coin không mua được.");
+            buffPanel.Pick(0);
+            yield return WaitUntil(() => director.Flow.Current != null && director.Flow.Current.id == TutorialStepId.Complete,
+                "Lấy thẻ miễn phí xong phải sang màn kết.");
+            Assert.AreEqual(1, director.Session.RunCoins, "Thẻ miễn phí không trừ coin.");
             AssertNoErrors();
         }
 
@@ -727,89 +1152,96 @@ namespace Poinpy.Tests.PlayMode
             got(director);
         }
 
-        private static IEnumerator FailByHopping(TutorialDirector director, int expectedFailures)
-        {
-            var sensor = director.Life.GetComponent<PlayerGroundSensor>();
-            yield return WaitUntil(() => sensor.IsGrounded && director.Launcher.CanLaunch, "Chưa đứng vững để nhảy.");
-            Assert.IsTrue(director.Launcher.TryLaunch(new Vector2(0f, 1f)));
-            yield return WaitUntil(() => director.AirCoach.Failures == expectedFailures && sensor.IsGrounded,
-                () => $"Nhảy tại chỗ rồi đáp lại Z2 phải tính {expectedFailures} lần thất bại (đang {director.AirCoach.Failures}).");
-            yield return RealSeconds(0.2f);
-        }
-
-        private static IEnumerator LaunchAndWaitForAirPrompt(TutorialDirector director)
+        private static IEnumerator LaunchAndWaitForFreeze(TutorialDirector director)
         {
             var sensor = director.Life.GetComponent<PlayerGroundSensor>();
             yield return WaitUntil(() => sensor.IsGrounded && director.Launcher.CanLaunch, "Chưa đứng vững để phóng.");
             Assert.IsTrue(director.Launcher.TryLaunch(new Vector2(0f, GameContext.Balance.maxDragDistance)));
-            yield return WaitUntil(() => director.AirLaunchPromptActive, "Gợi ý phóng trên không không hiện.");
+            yield return WaitUntil(() => director.AirFreezeActive, "Gần đỉnh cú phóng đầu: game phải đứng hình chờ kéo.");
+        }
+
+        private static IEnumerator DragLikeAPlayer(TutorialDirector director, ScriptedPointerSource source, Vector2 drag, System.Action<bool> aimedWhileFrozen)
+        {
+            var ppu = Screen.height / (2f * Camera.main.orthographicSize);
+            var start = new Vector2(Screen.width * 0.5f, Screen.height * 0.4f);
+            source.Press(start);
+            source.MoveTo(start + Vector2.down * (0.8f * ppu));
+            yield return RealSeconds(0.3f);
+            aimedWhileFrozen(director.Launcher.IsAiming && director.AirFreezeActive && Time.timeScale == 0f);
+            source.MoveTo(start - drag * ppu);
+            yield return null;
+            yield return null;
+            source.Release();
+            yield return null;
         }
 
         [UnityTest]
-        public IEnumerator Charges_PanelHidesOnFirstLaunch_ApologizesAfterFirstFailure_ThenHintNearApex()
+        public IEnumerator Charges_FreezesNearApex_TimeScaleZero_ShowsHandAndOneLine_DragResumes()
         {
             TutorialDirector director = null;
             yield return EnterChargesOnZ2(d => director = d);
             var balance = GameContext.Balance;
             var overlay = director.Overlay;
-            var coach = director.AirCoach;
             var sensor = director.Life.GetComponent<PlayerGroundSensor>();
             var rb = director.Life.GetComponent<Rigidbody2D>();
+            var source = new ScriptedPointerSource();
+            director.Launcher.PointerSource = source;
 
-            Assert.AreEqual("tut.step.charges.body", overlay.BodyKey);
-            Assert.AreEqual("Lên bục phía trên!", Localization.Get("tut.step.charges.body"));
-            Assert.IsTrue(overlay.PanelVisible, "Vào bước: hiện khung.");
+            Assert.AreEqual(TutorialSteps.ShortKey(TutorialStepId.Charges), overlay.BodyKey);
+            Assert.AreEqual("Phóng lên bục cao", Localization.Get(overlay.BodyKey));
+            Assert.IsTrue(overlay.PanelVisible, "Vào bước: hiện dải chữ.");
+            Assert.Greater(director.Steps[(int)TutorialStepId.Charges].demoDrag.sqrMagnitude, 0.01f, "Bước 2 có bàn tay chỉ cú phóng đầu.");
+            Assert.IsTrue(overlay.Gesture.IsDrag, "Bàn tay chỉ cú phóng đầu.");
             Assert.IsNull(overlay.HintLineKey);
-            Assert.AreEqual(0, coach.Failures);
             yield return RealSeconds(1.0f);
-            yield return Capture("tut_charges_panel.png");
+            yield return Capture("tut_charges_start.png");
 
             Assert.IsTrue(director.Launcher.TryLaunch(new Vector2(0f, balance.maxDragDistance)));
             yield return null;
-            Assert.IsFalse(overlay.PanelVisible, "Phóng cú đầu: khung tự ẩn.");
-            Assert.AreEqual(TutorialStepId.Charges, director.Flow.Current.id, "Ẩn khung không hoàn thành bước.");
-            yield return WaitUntil(() => !sensor.IsGrounded && rb.velocity.y <= 0f, "Không bay lên tới đỉnh.");
-            Assert.IsFalse(director.AirLaunchPromptActive, "Lần thử đầu: để người chơi tự thử, không gợi ý.");
+            Assert.IsFalse(overlay.PanelVisible, "Phóng cú đầu: dải chữ tự ẩn.");
+            Assert.IsFalse(overlay.Gesture.IsShown, "Phóng cú đầu: tắt bàn tay.");
+            Assert.IsFalse(director.AirFreezeActive, "Vừa rời bục: chưa đứng hình.");
             Assert.AreEqual(1f, Time.timeScale, 0.001f);
-            Assert.IsFalse(overlay.PanelVisible, "Đang bay: khung vẫn ẩn.");
-            yield return Capture("tut_charges_hidden_in_flight.png");
 
-            yield return WaitUntil(() => sensor.IsGrounded && coach.Failures == 1, "Đáp thấp hơn Z3 mà chưa phóng trên không phải là thất bại.");
-            yield return null;
-            Assert.IsTrue(overlay.PanelVisible, "Thất bại đầu: hiện lại khung.");
-            Assert.AreEqual(TutorialSteps.ChargesApologyKey, overlay.BodyKey, "Thất bại đầu: câu xin lỗi.");
-            Assert.AreEqual("Ôi, xin lỗi! Tôi quên nói: bạn phóng được 2 lần liên tục, lần thứ hai ngay trên không!", Localization.Get(TutorialSteps.ChargesApologyKey));
-            Assert.IsNull(overlay.HintLineKey);
-            yield return RealSeconds(0.6f);
-            yield return Capture("tut_charges_oops_vi.png");
-
+            yield return WaitUntil(() => director.AirFreezeActive, "Gần đỉnh: game phải đứng hình chờ kéo.");
+            Assert.IsFalse(sensor.IsGrounded);
+            Assert.LessOrEqual(rb.velocity.y, balance.tutorialAirFreezeRiseSpeed + 0.01f, "Chỉ đứng hình khi gần đỉnh.");
+            Assert.AreEqual(0f, Time.timeScale, 0.0001f, "DỪNG HẲN game (timeScale 0), không chỉ làm chậm.");
+            Assert.IsTrue(TimeScaleService.Held);
+            Assert.IsFalse(TimeScaleService.Paused, "Đứng hình không phải Tạm dừng – vẫn kéo được.");
+            Assert.IsTrue(overlay.PanelVisible, "Hiện 1 dòng.");
+            Assert.AreEqual(TutorialDirector.AirFreezeKey, overlay.HintLineKey);
+            Assert.AreEqual("Kéo thêm lần nữa!", Localization.Get(TutorialDirector.AirFreezeKey));
+            Assert.LessOrEqual(overlay.Panel.rect.height, Poinpy.UI.TutorialPanelPlacement.MaxPanelHeight + 0.5f, "Chỉ 1 dải chữ mỏng.");
+            Assert.IsTrue(overlay.Gesture.IsDrag, "Hiện bàn tay kéo.");
+            Assert.AreEqual(1, director.AirFreeze.FreezeCount);
+            yield return Capture("tut_charges_freeze_vi.png");
             Localization.SetLanguage("en");
-            yield return RealSeconds(0.5f);
-            Assert.AreEqual("Oops, sorry! I forgot to tell you: you can launch twice in a row, the second one in mid-air!", Localization.Get(TutorialSteps.ChargesApologyKey));
-            Assert.IsTrue(overlay.PanelVisible);
-            yield return Capture("tut_charges_oops_en.png");
+            yield return null;
+            Assert.AreEqual("Drag once more!", Localization.Get(TutorialDirector.AirFreezeKey));
+            yield return Capture("tut_charges_freeze_en.png");
             Localization.SetLanguage("vi");
 
-            yield return RealSeconds(0.3f);
-            Assert.IsTrue(director.Launcher.TryLaunch(new Vector2(0f, balance.maxDragDistance)));
-            yield return null;
-            Assert.IsFalse(overlay.PanelVisible, "Phóng tiếp: câu xin lỗi tự ẩn.");
-            yield return WaitUntil(() => !sensor.IsGrounded, "Không rời đất.");
-            yield return null;
-            Assert.IsFalse(director.AirLaunchPromptActive, "1 lần thất bại: chờ gần đỉnh mới gợi ý.");
-            yield return WaitUntil(() => director.AirLaunchPromptActive, "Gần đỉnh: phải hiện gợi ý.");
-            Assert.LessOrEqual(rb.velocity.y, balance.tutorialDiveHintMaxRiseSpeed + 0.01f);
-            Assert.IsTrue(overlay.Gesture.IsDrag, "Gợi ý là cử chỉ kéo (Drag).");
-            Assert.AreEqual(balance.tutorialDiveSlowMoScale, Time.timeScale, 0.01f, "Làm chậm thời gian.");
-            yield return Capture("tut_charges_apex_hint.png");
+            var frozenAt = director.Life.transform.position;
+            yield return RealSeconds(1.2f);
+            Assert.IsTrue(director.AirFreezeActive, "Không tự hết giờ: chờ tới khi người chơi kéo.");
+            Assert.Less(Vector3.Distance(frozenAt, director.Life.transform.position), 0.001f, "Mèo đứng yên giữa không trung.");
 
-            Assert.IsTrue(director.Launcher.TryLaunch(new Vector2(-1.2f, 2.4f)), "Còn lượt để phóng trên không.");
+            var aimed = false;
+            yield return DragLikeAPlayer(director, source, director.AirFreezeDrag, a => aimed = a);
+            Assert.IsTrue(aimed, "Phải ngắm được trong lúc đứng hình.");
             yield return null;
-            yield return null;
-            Assert.IsFalse(director.AirLaunchPromptActive, "Phóng trên không xong: tắt gợi ý.");
-            Assert.IsFalse(overlay.Gesture.IsShown);
-            Assert.AreEqual(1f, Time.timeScale, 0.001f, "Tắt làm chậm.");
-            Assert.AreEqual(1, coach.Failures);
+            Assert.IsFalse(director.AirFreezeActive, "Kéo xong: chạy tiếp.");
+            Assert.IsFalse(TimeScaleService.Held);
+            Assert.AreEqual(1f, Time.timeScale, 0.001f);
+            Assert.IsNull(overlay.HintLineKey, "Tắt dòng chữ.");
+            Assert.IsFalse(overlay.Gesture.IsShown, "Tắt bàn tay.");
+
+            yield return WaitUntil(() => director.Flow.Current != null && director.Flow.Current.id != TutorialStepId.Charges,
+                "Kéo theo bàn tay phải lên được bục Z3.");
+            Assert.AreEqual(TutorialStepId.WallBounce, director.Flow.Current.id);
+            Assert.AreEqual(1, director.AirFreeze.FreezeCount);
+            Assert.AreEqual(0, director.Safety.ResetCount, "Không bị đặt lại lần nào.");
 
             director.Flow.Skip();
             yield return WaitForScene(SceneId.Hub);
@@ -817,7 +1249,46 @@ namespace Poinpy.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator Charges_DeathOnFirstAttempt_AlsoApologizes_AfterRespawn()
+        public IEnumerator Charges_WeakFirstLaunch_NoFreeze_LandsBackOnZ2_HandShownAgain_NoApology()
+        {
+            TutorialDirector director = null;
+            yield return EnterChargesOnZ2(d => director = d);
+            var overlay = director.Overlay;
+            var sensor = director.Life.GetComponent<PlayerGroundSensor>();
+
+            Assert.IsTrue(director.Launcher.TryLaunch(new Vector2(0f, 0.4f)), "Cú phóng yếu: từ đỉnh không còn tới được Z3.");
+            var minScale = 1f;
+            yield return WaitUntil(() =>
+            {
+                minScale = Mathf.Min(minScale, Time.timeScale);
+                return !sensor.IsGrounded;
+            }, "Không rời bục.");
+            yield return WaitUntil(() =>
+            {
+                minScale = Mathf.Min(minScale, Time.timeScale);
+                return sensor.IsGrounded;
+            }, "Không đáp lại.");
+            yield return null;
+
+            Assert.AreEqual(0, director.AirFreeze.FreezeCount, "Từ đỉnh không tới được Z3 thì không đứng hình (tránh kẹt).");
+            Assert.AreEqual(1f, minScale, 0.001f, "Không làm chậm/đứng hình.");
+            Assert.AreEqual(TutorialStepId.Charges, director.Flow.Current.id);
+            Assert.IsTrue(overlay.PanelVisible, "Đáp lại Z2: hiện lại dải chữ.");
+            Assert.AreEqual(TutorialSteps.ShortKey(TutorialStepId.Charges), overlay.BodyKey, "Không có câu xin lỗi.");
+            Assert.AreNotEqual("tut.step.charges.oops", overlay.BodyKey);
+            Assert.IsTrue(overlay.Gesture.IsDrag, "Bàn tay demo hiện lại, không thêm chữ.");
+            Assert.AreEqual(0, director.Safety.ResetCount, "Đáp lại Z2 không phải là rơi.");
+
+            yield return LaunchAndWaitForFreeze(director);
+            Assert.AreEqual(1, director.AirFreeze.FreezeCount, "Thử lại cú mạnh: lần này đứng hình.");
+
+            director.Flow.Skip();
+            yield return WaitForScene(SceneId.Hub);
+            AssertNoErrors();
+        }
+
+        [UnityTest]
+        public IEnumerator Charges_FallToFloor_ResetsToZ2_ShowsStepAgain_NoApology()
         {
             TutorialDirector director = null;
             yield return EnterChargesOnZ2(d => director = d);
@@ -826,17 +1297,16 @@ namespace Poinpy.Tests.PlayMode
             Assert.IsTrue(director.Launcher.TryLaunch(new Vector2(0f, GameContext.Balance.maxDragDistance)));
             yield return null;
             Assert.IsFalse(overlay.PanelVisible);
-            director.Life.Die(DeathCause.Fall);
-            yield return WaitUntil(() => director.RespawnCount > respawns && !director.Respawning, "Không hồi sinh.");
+            Assert.IsFalse(director.Life.Die(DeathCause.Fall), "Tutorial không chết.");
+            yield return WaitUntil(() => director.RespawnCount > respawns && !director.Respawning, "Không đặt lại.");
             yield return null;
-            Assert.AreEqual(1, director.AirCoach.Failures);
-            Assert.IsTrue(overlay.PanelVisible, "Hồi sinh sau thất bại đầu: hiện lại khung.");
-            Assert.AreEqual(TutorialSteps.ChargesApologyKey, overlay.BodyKey);
-
-            yield return RealSeconds(0.4f);
-            Assert.IsTrue(director.Launcher.TryLaunch(new Vector2(0f, 1f)));
-            yield return null;
-            Assert.IsFalse(overlay.PanelVisible, "Phóng tiếp: khung xin lỗi tự ẩn.");
+            Assert.AreEqual(TutorialStepId.Charges, director.Flow.Current.id);
+            Assert.Less(Vector2.Distance(director.Life.transform.position, TutorialZone.Find(TutorialChunkLibrary.ZoneLaunch).RespawnPoint), 0.6f,
+                "Đặt lại về đầu bước (Z2).");
+            Assert.IsTrue(overlay.PanelVisible, "Đặt lại: hiện lại dải chữ của bước.");
+            Assert.AreEqual(TutorialSteps.ShortKey(TutorialStepId.Charges), overlay.BodyKey, "Không có câu xin lỗi.");
+            Assert.AreEqual(AirFreezeState.Idle, director.AirFreeze.State);
+            Assert.AreEqual(1f, Time.timeScale, 0.001f);
 
             director.Flow.Skip();
             yield return WaitForScene(SceneId.Hub);
@@ -844,74 +1314,491 @@ namespace Poinpy.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator Charges_ThreeFailures_HintFromTheGroundLaunch_AndReminderShownAfterLanding()
-        {
-            TutorialDirector director = null;
-            yield return EnterChargesOnZ2(d => director = d);
-            for (var i = 1; i <= 3; i++) yield return FailByHopping(director, i);
-            yield return null;
-            Assert.IsTrue(director.Overlay.PanelVisible);
-            Assert.AreEqual(TutorialSteps.AirLaunchHintKey, director.Overlay.BodyKey, "Từ lần thứ 2: nhắc ngắn thay cho câu xin lỗi.");
-
-            Assert.IsTrue(director.Launcher.TryLaunch(new Vector2(0f, GameContext.Balance.maxDragDistance)));
-            yield return null;
-            yield return null;
-            Assert.IsFalse(director.Overlay.PanelVisible);
-            var rb = director.Life.GetComponent<Rigidbody2D>();
-            Assert.Greater(rb.velocity.y, GameContext.Balance.tutorialDiveHintMaxRiseSpeed, "Vẫn đang lao lên nhanh.");
-            Assert.IsTrue(director.AirLaunchPromptActive, "Từ 3 lần: gợi ý ngay từ cú phóng đầu.");
-            Assert.IsTrue(director.Overlay.Gesture.IsDrag);
-
-            director.Flow.Skip();
-            yield return WaitForScene(SceneId.Hub);
-            AssertNoErrors();
-        }
-
-        [UnityTest]
-        public IEnumerator Charges_SlowMoNeverSticks_SkipPrompt_Death_AndLeavingTheStep()
+        public IEnumerator Charges_FreezeNeverSticks_SkipPrompt_Reset_AndLeavingTheStep()
         {
             TutorialDirector director = null;
             yield return EnterChargesOnZ2(d => director = d);
             var life = director.Life;
-            yield return FailByHopping(director, 1);
 
-            yield return LaunchAndWaitForAirPrompt(director);
+            yield return LaunchAndWaitForFreeze(director);
             director.RequestSkip();
             yield return null;
             Assert.IsTrue(director.SkipPromptOpen);
-            Assert.IsFalse(director.AirLaunchPromptActive, "Mở bảng bỏ qua: tắt gợi ý.");
-            Assert.AreEqual(1f, TimeScaleService.SlowMo, 0.001f, "Mở bảng bỏ qua: tắt làm chậm.");
-            Assert.IsFalse(director.Overlay.Gesture.IsShown);
+            Assert.AreEqual(0f, Time.timeScale, 0.0001f);
             director.RequestSkip();
             yield return null;
             Assert.IsFalse(director.SkipPromptOpen);
+            Assert.IsTrue(director.AirFreezeActive, "Đóng bảng Bỏ qua: vẫn đứng hình chờ kéo.");
+            Assert.AreEqual(0f, Time.timeScale, 0.0001f);
 
-            yield return WaitUntil(() => life.GetComponent<PlayerGroundSensor>().IsGrounded, "Chưa đáp.");
-            yield return RealSeconds(0.3f);
-            yield return LaunchAndWaitForAirPrompt(director);
-            var failures = director.AirCoach.Failures;
             var respawns = director.RespawnCount;
-            life.Die(DeathCause.Fall);
-            Assert.IsFalse(director.AirLaunchPromptActive, "Chết: tắt gợi ý.");
-            Assert.AreEqual(1f, TimeScaleService.SlowMo, 0.001f, "Chết: tắt làm chậm.");
-            yield return WaitUntil(() => director.RespawnCount > respawns && !director.Respawning, "Không hồi sinh.");
+            Assert.IsFalse(life.Die(DeathCause.Fall));
+            Assert.IsFalse(director.AirFreezeActive, "Đặt lại: thả đứng hình.");
+            Assert.IsFalse(TimeScaleService.Held);
+            yield return WaitUntil(() => director.RespawnCount > respawns && !director.Respawning, "Không đặt lại.");
+            Assert.AreEqual(1f, Time.timeScale, 0.001f, "Đặt lại xong: thời gian chạy bình thường.");
             Assert.AreEqual(TutorialStepId.Charges, director.Flow.Current.id);
-            Assert.AreEqual(failures + 1, director.AirCoach.Failures, "Chết là một lần thất bại, số đếm giữ qua hồi sinh.");
-            yield return null;
-            Assert.IsTrue(director.Overlay.PanelVisible);
-            Assert.AreEqual(TutorialSteps.AirLaunchHintKey, director.Overlay.BodyKey);
 
             yield return RealSeconds(0.3f);
-            yield return LaunchAndWaitForAirPrompt(director);
+            yield return LaunchAndWaitForFreeze(director);
             director.Flow.Begin((int)TutorialStepId.WallBounce, TutorialSteps.StepCount - 1);
-            Assert.IsFalse(director.AirLaunchPromptActive, "Rời bước: tắt gợi ý.");
+            Assert.IsFalse(director.AirFreezeActive, "Rời bước: thả đứng hình.");
             yield return null;
-            Assert.AreEqual(1f, Time.timeScale, 0.001f, "Sang WallBounce: thời gian không bị kẹt chậm.");
-            Assert.AreEqual(1f, TimeScaleService.SlowMo, 0.001f);
-            Assert.IsFalse(director.AirLaunchPromptActive, "Đang bay ở bước WallBounce: không bật lại gợi ý phóng trên không.");
+            Assert.AreEqual(1f, Time.timeScale, 0.001f, "Sang WallBounce: thời gian không bị kẹt.");
+            Assert.IsFalse(TimeScaleService.Held);
+            yield return RealSeconds(0.8f);
+            Assert.IsFalse(director.AirFreezeActive, "Đang bay ở bước WallBounce: không đứng hình.");
+            Assert.AreEqual(1f, Time.timeScale, 0.001f);
 
             director.Flow.Begin((int)TutorialStepId.Charges, TutorialSteps.StepCount - 1);
-            Assert.AreEqual(0, director.AirCoach.Failures, "Vào lại bước: đặt lại số lần thất bại.");
+            Assert.AreEqual(AirFreezeState.Idle, director.AirFreeze.State, "Vào lại bước: bắt đầu lại.");
+
+            director.Flow.Skip();
+            yield return WaitForScene(SceneId.Hub);
+            Assert.AreEqual(1f, Time.timeScale, 0.001f);
+            Assert.IsFalse(TimeScaleService.Held, "Rời tutorial: không còn giữ.");
+            AssertNoErrors();
+        }
+    
+
+        private static IEnumerator EnterWallBounceOnZ3(float x, System.Action<TutorialDirector> got)
+        {
+            yield return Reboot();
+            yield return WaitForScene(SceneId.Tutorial);
+            TutorialDirector director = null;
+            yield return WaitUntil(() => (director = Object.FindObjectOfType<TutorialDirector>()) != null && director.Ready, "Intro Stage chưa sẵn sàng.");
+            yield return PlaceOnWallStep(director, x, TutorialChunkLibrary.ZoneCharges);
+            got(director);
+        }
+
+        private static IEnumerator PlaceOnWallStep(TutorialDirector director, float x, int zoneId)
+        {
+            director.Flow.Begin((int)TutorialStepId.WallBounce, TutorialSteps.StepCount - 1);
+            var zone = TutorialZone.Find(zoneId);
+            director.Life.RespawnAt(new Vector3(x, zone.RespawnPoint.y, 0f), 0f);
+            yield return WaitStanding(director);
+            Assert.AreEqual(TutorialStepId.WallBounce, director.Flow.Current.id);
+        }
+
+        private static IEnumerator WaitStanding(TutorialDirector director)
+        {
+            var sensor = director.Life.GetComponent<PlayerGroundSensor>();
+            var rb = director.Life.GetComponent<Rigidbody2D>();
+            yield return WaitUntil(() => sensor.IsGrounded && rb.velocity.sqrMagnitude < 0.02f && !director.Respawning, "Mèo chưa đứng yên.");
+            yield return RealSeconds(0.3f);
+        }
+
+        private static Vector2 CatViewport(TutorialDirector director)
+        {
+            var body = director.Life.GetComponent<Collider2D>();
+            var p = Camera.main.WorldToViewportPoint(body.bounds.center);
+            return new Vector2(p.x, p.y);
+        }
+
+        private static void AssertHandOnCat(TutorialDirector director, string what, float tolerance = 0.03f)
+        {
+            var gesture = director.Overlay.Gesture;
+            Assert.IsTrue(gesture.IsShown, $"{what}: không có bàn tay.");
+            var cat = CatViewport(director);
+            Assert.Less(Vector2.Distance(gesture.From, cat), tolerance,
+                $"{what}: bàn tay bắt đầu ở {gesture.From}, mèo ở {cat} – phải bắt đầu ngay trên mèo.");
+        }
+
+        private static float FeetY(TutorialDirector director) =>
+            director.Life.GetComponent<Collider2D>().bounds.min.y - TutorialZone.Find(TutorialChunkLibrary.ZoneStart).transform.position.y;
+
+        [UnityTest]
+        public IEnumerator WallBounce_FollowingTheDemoHand_PassesOnTheFirstTry_FromAnywhereOnZ3()
+        {
+            TutorialDirector director = null;
+            var xs = new[] { -4.1f, -3.2f, -2.3f, -1.4f, -0.6f };
+            yield return EnterWallBounceOnZ3(xs[0], d => director = d);
+            var launches = 0;
+            var bounces = 0;
+            System.Action<bool> onLaunch = _ => launches++;
+            System.Action onBounce = () => bounces++;
+            GameEvents.PlayerLaunched += onLaunch;
+            GameEvents.WallBounced += onBounce;
+            try
+            {
+                foreach (var x in xs)
+                {
+                    if (x != xs[0]) yield return PlaceOnWallStep(director, x, TutorialChunkLibrary.ZoneCharges);
+                    var bot = new TutorialBot(director);
+                    Assert.IsTrue(director.Overlay.Gesture.IsDrag, $"x={x}: bước Nảy tường có bàn tay demo.");
+                    AssertHandOnCat(director, $"x={x}");
+                    var resets = director.RespawnCount;
+                    launches = bounces = 0;
+                    yield return bot.FollowDemoHand();
+                    yield return WaitUntil(() => director.Flow.Current == null || director.Flow.Current.id != TutorialStepId.WallBounce,
+                        () => $"x={x}: làm đúng bàn tay demo mà chưa qua bước (nảy {bounces}, chân y={FeetY(director):0.00}).");
+                    Assert.AreEqual(TutorialStepId.Dive, director.Flow.Current.id, $"x={x}");
+                    Assert.AreEqual(1, launches, $"x={x}: qua ngay cú kéo đầu tiên.");
+                    Assert.GreaterOrEqual(bounces, 1, $"x={x}: cú demo phải nảy tường.");
+                    Assert.AreEqual(resets, director.RespawnCount, $"x={x}: không bị đặt lại.");
+                }
+            }
+            finally
+            {
+                GameEvents.PlayerLaunched -= onLaunch;
+                GameEvents.WallBounced -= onBounce;
+            }
+            director.Flow.Skip();
+            yield return WaitForScene(SceneId.Hub);
+            AssertNoErrors();
+        }
+
+        [UnityTest]
+        public IEnumerator WallBounce_FullBotRun_FollowsTheHand_PassesWallBounceInOneAttempt()
+        {
+            yield return EnterTutorial();
+            var director = Object.FindObjectOfType<TutorialDirector>();
+            var bot = new TutorialBot(director) { StopAt = TutorialStepId.Dive, StopOn = TutorialChunkLibrary.Z4 };
+            yield return bot.Run(BotTimeoutSeconds);
+            Assert.IsNull(bot.Failure, bot.Failure);
+            Assert.AreEqual(1, bot.AttemptsAt(TutorialStepId.WallBounce), "kéo đúng bàn tay demo thì qua Nảy tường ngay lần đầu.");
+            director.Flow.Skip();
+            yield return WaitForScene(SceneId.Hub);
+            AssertNoErrors();
+        }
+
+        [UnityTest]
+        public IEnumerator WallBounce_FlushAgainstTheWall_HandStepsAwayFirst_ThenBounces_NoReset()
+        {
+            TutorialDirector director = null;
+            yield return EnterWallBounceOnZ3(-4.56f, d => director = d);
+            var bot = new TutorialBot(director);
+            var resets = director.RespawnCount;
+            var trace = new System.Text.StringBuilder();
+            System.Action onLand = () => trace.Append($" land({director.Life.GetComponent<Collider2D>().bounds.center.x:0.00},{FeetY(director):0.00})");
+            System.Action onB = () => trace.Append(" bounce");
+            GameEvents.PlayerLanded += onLand;
+            GameEvents.WallBounced += onB;
+            for (var i = 0; i < 2 && director.Flow.Current.id == TutorialStepId.WallBounce; i++)
+            {
+                trace.Append($" [demo {director.Flow.Current.demoDrag} from {director.Life.GetComponent<Collider2D>().bounds.center.x:0.00}]");
+                AssertHandOnCat(director, $"lần {i + 1}");
+                yield return bot.FollowDemoHand();
+                yield return WaitUntil(() => director.Flow.Current.id != TutorialStepId.WallBounce || director.Life.GetComponent<PlayerGroundSensor>().IsGrounded
+                                             && director.Life.GetComponent<Rigidbody2D>().velocity.sqrMagnitude < 0.02f, "Mèo chưa đáp.");
+                if (director.Flow.Current.id == TutorialStepId.WallBounce) yield return WaitStanding(director);
+            }
+            GameEvents.PlayerLanded -= onLand;
+            GameEvents.WallBounced -= onB;
+            Assert.AreEqual(TutorialStepId.Dive, director.Flow.Current.id, "đứng sát tường: tối đa 2 cú theo bàn tay (bước ra + nảy)." + trace);
+            Assert.AreEqual(resets, director.RespawnCount, "không đặt lại." + trace);
+            director.Flow.Skip();
+            yield return WaitForScene(SceneId.Hub);
+            AssertNoErrors();
+        }
+
+        [UnityTest]
+        public IEnumerator WallBounce_LandOnGoalWithoutBouncing_StaysThere_ShowsOneLine_RetryFromTheGoalWorks()
+        {
+            TutorialDirector director = null;
+            yield return EnterWallBounceOnZ3(-2.3f, d => director = d);
+            var bot = new TutorialBot(director);
+            var resets = director.RespawnCount;
+            var bounces = 0;
+            System.Action onBounce = () => bounces++;
+            GameEvents.WallBounced += onBounce;
+            try
+            {
+                yield return bot.LaunchWithoutBounce(TutorialChunkLibrary.Z4);
+                yield return WaitStanding(director);
+                Assert.AreEqual(0, bounces, "cú thử này không được chạm tường");
+                Assert.AreEqual(TutorialChunkLibrary.Z4.S, FeetY(director), 0.3f, "mèo đứng trên bục đích Z4");
+                Assert.AreEqual(resets, director.RespawnCount, "đáp lên bục đích khi chưa nảy tường: KHÔNG đặt lại.");
+                Assert.AreEqual(TutorialStepId.WallBounce, director.Flow.Current.id);
+                Assert.AreEqual(TutorialSteps.WallBounceFirstKey, director.Overlay.HintLineKey, "hiện 1 dòng nhắc chạm tường trước.");
+                Assert.IsTrue(director.Overlay.PanelVisible);
+                Assert.IsTrue(director.Overlay.Gesture.IsDrag, "bàn tay demo tính lại từ bục đích.");
+                AssertHandOnCat(director, "trên Z4");
+
+                yield return RealSeconds(2f);
+                Assert.AreEqual(resets, director.RespawnCount, "đứng trên bục đích một lúc cũng không bị đặt lại.");
+                Assert.AreEqual(TutorialChunkLibrary.Z4.S, FeetY(director), 0.3f);
+
+                yield return bot.FollowDemoHand();
+                yield return WaitUntil(() => director.Flow.Current.id != TutorialStepId.WallBounce,
+                    () => $"thử lại từ bục đích theo bàn tay mà không qua (nảy {bounces}).");
+                Assert.AreEqual(TutorialStepId.Dive, director.Flow.Current.id);
+                Assert.AreEqual(resets, director.RespawnCount);
+                Assert.IsNull(director.Overlay.HintLineKey, "qua bước thì dòng nhắc tắt.");
+            }
+            finally
+            {
+                GameEvents.WallBounced -= onBounce;
+            }
+            director.Flow.Skip();
+            yield return WaitForScene(SceneId.Hub);
+            AssertNoErrors();
+        }
+
+        [UnityTest]
+        public IEnumerator WallBounce_FallBelowTheStartLedge_StillResets()
+        {
+            TutorialDirector director = null;
+            yield return EnterWallBounceOnZ3(-2.3f, d => director = d);
+            var before = director.RespawnCount;
+            var z2 = TutorialZone.Find(TutorialChunkLibrary.ZoneLaunch);
+            var rb = director.Life.GetComponent<Rigidbody2D>();
+            var drop = z2.RespawnPoint + Vector3.up * 0.6f;
+            rb.velocity = Vector2.zero;
+            rb.position = drop;
+            director.Life.transform.position = drop;
+            Physics2D.SyncTransforms();
+            yield return WaitUntil(() => director.RespawnCount > before && !director.Respawning, "rơi xuống Z2 (thấp hơn Z3) mà không đặt lại.");
+            Assert.AreEqual(TutorialStepId.WallBounce, director.Flow.Current.id);
+            var start = TutorialZone.Find(TutorialChunkLibrary.ZoneCharges);
+            Assert.Less(Vector2.Distance(director.Life.transform.position, start.RespawnPoint), 0.6f, "về đầu bước (Z3).");
+            director.Flow.Skip();
+            yield return WaitForScene(SceneId.Hub);
+            AssertNoErrors();
+        }
+
+        [UnityTest]
+        public IEnumerator AfterAReset_DragOnTheVeryFirstFrame_Launches()
+        {
+            TutorialDirector director = null;
+            yield return EnterWallBounceOnZ3(-2.3f, d => director = d);
+            var source = new ScriptedPointerSource();
+            director.Launcher.PointerSource = source;
+            var life = director.Life;
+            var respawned = false;
+            System.Action onRespawn = () => respawned = true;
+            var launches = 0;
+            System.Action<bool> onLaunch = _ => launches++;
+            life.Respawned += onRespawn;
+            GameEvents.PlayerLaunched += onLaunch;
+            try
+            {
+                var before = director.RespawnCount;
+                var rb = life.GetComponent<Rigidbody2D>();
+                var drop = TutorialZone.Find(TutorialChunkLibrary.ZoneLaunch).RespawnPoint + Vector3.up * 0.6f;
+                rb.velocity = Vector2.zero;
+                rb.position = drop;
+                life.transform.position = drop;
+                Physics2D.SyncTransforms();
+                yield return WaitUntil(() => respawned, "không đặt lại.");
+                Assert.AreEqual(before + 1, director.RespawnCount);
+                yield return null;
+                Assert.IsTrue(director.Launcher.InputEnabled, "khung hình đầu sau khi đặt lại: nhận thao tác ngay (không chờ rèm mở xong).");
+                Assert.IsFalse(director.Respawning);
+                yield return QuickDragRelease(source, 0.45f);
+                Assert.AreEqual(1, launches, "cú kéo đầu tiên ngay sau khi đặt lại phải phóng mèo.");
+            }
+            finally
+            {
+                life.Respawned -= onRespawn;
+                GameEvents.PlayerLaunched -= onLaunch;
+            }
+            director.Flow.Skip();
+            yield return WaitForScene(SceneId.Hub);
+            AssertNoErrors();
+        }
+
+        [UnityTest]
+        public IEnumerator DemoHand_StartsOnTheCat_InEveryStepWithAHand()
+        {
+            TutorialDirector director = null;
+            yield return EnterLaunchStep(d => director = d);
+            yield return RealSeconds(0.3f);
+            Assert.IsTrue(director.Overlay.Gesture.IsDrag);
+            AssertHandOnCat(director, "Launch");
+
+            director.Flow.Begin((int)TutorialStepId.Charges, TutorialSteps.StepCount - 1);
+            director.Life.RespawnAt(TutorialZone.Find(TutorialChunkLibrary.ZoneLaunch).RespawnPoint + Vector3.right * 1.5f, 0f);
+            yield return WaitStanding(director);
+            Assert.IsTrue(director.Overlay.Gesture.IsDrag);
+            AssertHandOnCat(director, "Charges");
+
+            yield return PlaceOnWallStep(director, -1.4f, TutorialChunkLibrary.ZoneCharges);
+            Assert.IsTrue(director.Overlay.Gesture.IsDrag);
+            AssertHandOnCat(director, "WallBounce");
+
+            director.Flow.Begin((int)TutorialStepId.Dive, TutorialSteps.StepCount - 1);
+            director.Life.RespawnAt(TutorialZone.Find(TutorialChunkLibrary.ZoneWall).RespawnPoint, 0f);
+            yield return WaitStanding(director);
+            Assert.IsTrue(director.Launcher.TryLaunch(new Vector2(0f, GameContext.Balance.maxDragDistance)));
+            yield return WaitUntil(() => director.DivePromptActive, "không hiện gợi ý chạm để dậm.");
+            yield return null;
+            Assert.IsTrue(director.Overlay.Gesture.IsTap);
+            AssertHandOnCat(director, "Dive (đang bay)", 0.06f);
+
+            director.Flow.Skip();
+            yield return WaitForScene(SceneId.Hub);
+            AssertNoErrors();
+        }
+
+
+        public static readonly Vector2Int[] HandResolutions =
+        {
+            new Vector2Int(450, 800), new Vector2Int(1080, 1920), new Vector2Int(720, 1280), new Vector2Int(1920, 1080),
+        };
+
+        private static uint savedWidth;
+        private static uint savedHeight;
+
+        private static void RestoreScreen()
+        {
+#if UNITY_EDITOR
+            if (savedWidth == 0) return;
+            UnityEditor.PlayModeWindow.SetCustomRenderingResolution(savedWidth, savedHeight, "restore");
+#endif
+        }
+
+        private static IEnumerator SetScreen(int width, int height)
+        {
+#if UNITY_EDITOR
+            if (savedWidth == 0) UnityEditor.PlayModeWindow.GetRenderingResolution(out savedWidth, out savedHeight);
+            UnityEditor.PlayModeWindow.SetCustomRenderingResolution((uint)width, (uint)height, $"{width}x{height}");
+#endif
+            var end = Time.realtimeSinceStartup + 5f;
+            while ((Screen.width != width || Screen.height != height) && Time.realtimeSinceStartup < end) yield return null;
+            Assert.AreEqual(width, Screen.width, "Không đặt được độ phân giải test (rộng).");
+            Assert.AreEqual(height, Screen.height, "Không đặt được độ phân giải test (cao).");
+            yield return WaitForFrames(3);
+        }
+
+        private static float DistanceToSegment(Vector2 p, Vector2 a, Vector2 b)
+        {
+            var ab = b - a;
+            var t = ab.sqrMagnitude < 0.0001f ? 0f : Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude);
+            return Vector2.Distance(p, a + ab * t);
+        }
+
+        private static IEnumerator DragAlongTheHand(TutorialDirector director, ITestFinger source, string what, System.Func<Vector2> expectedDrag)
+        {
+            var gesture = director.Overlay.Gesture;
+            yield return WaitUntil(() => gesture.IsDrag, $"{what}: không có bàn tay kéo.");
+            yield return RealSeconds(0.1f);
+            var start = gesture.ScreenFrom;
+            var end = gesture.ScreenTo;
+            var size = new Vector2(Screen.width, Screen.height);
+            var tag = $"{what} @{Screen.width}x{Screen.height}";
+
+            Assert.IsTrue(start.x >= 0f && start.y >= 0f && start.x <= size.x && start.y <= size.y, $"{tag}: điểm đầu {start} ngoài màn hình.");
+            Assert.IsTrue(end.x >= 0f && end.y >= 0f && end.x <= size.x && end.y <= size.y, $"{tag}: điểm cuối {end} ngoài màn hình.");
+            Assert.AreEqual((end - start).magnitude, gesture.TrailLengthPixels, 1.5f, $"{tag}: đường kẻ bàn tay phải dài đúng đoạn đầu→cuối.");
+            Assert.Less(DistanceToSegment(gesture.FingerScreen, start, end), 1.5f, $"{tag}: vòng ngón tay phải nằm trên đoạn đầu→cuối.");
+            var ppu = Screen.height / (2f * Camera.main.orthographicSize);
+            var drag = (start - end) / ppu;
+            var want = expectedDrag();
+            Assert.AreEqual(want.magnitude, drag.magnitude, 0.02f * want.magnitude + 0.01f,
+                $"{tag}: độ dài kéo theo bàn tay {drag.magnitude:0.000} ≠ cú kéo cần {want.magnitude:0.000} (đơn vị thế giới).");
+            Assert.Greater(Vector2.Dot(drag.normalized, want.normalized), 0.9995f, $"{tag}: hướng kéo theo bàn tay {drag} lệch cú kéo cần {want}.");
+            Assert.Less(Vector2.Distance(start / size, CatViewport(director)), 0.04f, $"{tag}: điểm đầu bàn tay không nằm trên mèo.");
+
+            source.Press(start);
+            source.MoveTo(Vector2.Lerp(start, end, 0.5f));
+            yield return RealSeconds(0.3f);
+            source.MoveTo(end);
+            yield return null;
+            yield return null;
+            source.Release();
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator DemoHand_FollowedOnScreenPixels_PassesLaunchChargesFreezeAndWallBounce_FirstTry(
+            [ValueSource(nameof(HandResolutions))] Vector2Int res)
+        {
+            yield return SetScreen(res.x, res.y);
+            TutorialDirector.AspectOverride = null;
+            yield return EnterTutorial();
+            var director = Object.FindObjectOfType<TutorialDirector>();
+            var source = new ScriptedPointerSource();
+            director.Launcher.PointerSource = source;
+            yield return FollowHandThroughFirstSteps(director, source, $"{res.x}x{res.y}");
+            director.Flow.Skip();
+            yield return WaitForScene(SceneId.Hub);
+            AssertNoErrors();
+        }
+
+        private static IEnumerator FollowHandThroughFirstSteps(TutorialDirector director, ITestFinger source, string tag)
+        {
+            var launches = 0;
+            System.Action<bool> onLaunch = _ => launches++;
+            GameEvents.PlayerLaunched += onLaunch;
+            try
+            {
+                yield return RealSeconds(1.2f);
+                director.Confirm();
+                yield return WaitUntil(() => director.Flow.Current != null && director.Flow.Current.id == TutorialStepId.Launch, $"{tag}: không sang được bước Launch.");
+                yield return WaitStanding(director);
+
+                yield return DragAlongTheHand(director, source, "Launch", () => director.Flow.Current.demoDrag);
+                yield return WaitUntil(() => director.Flow.Current != null && director.Flow.Current.id == TutorialStepId.Charges,
+                    $"{tag}: kéo theo bàn tay mà không qua bước Phóng ngay lần đầu.");
+                Assert.AreEqual(1, launches, $"{tag}: bước Phóng phải qua ngay cú đầu.");
+
+                yield return WaitStanding(director);
+                yield return DragAlongTheHand(director, source, "Charges-1", () => director.Flow.Current.demoDrag);
+                yield return WaitUntil(() => director.AirFreezeActive, $"{tag}: cú đầu theo bàn tay không lên tới đỉnh để đứng hình.");
+                yield return DragAlongTheHand(director, source, "Charges-freeze", () => director.AirFreezeDrag);
+                yield return WaitUntil(() => director.Flow.Current != null && director.Flow.Current.id == TutorialStepId.WallBounce,
+                    $"{tag}: kéo theo bàn tay lúc đứng hình mà không tới Z3 ngay lần đầu.");
+                Assert.AreEqual(3, launches, $"{tag}: bước Charges phải đúng 2 cú kéo.");
+                Assert.AreEqual(1, director.AirFreeze.FreezeCount, $"{tag}: chỉ đứng hình 1 lần.");
+
+                yield return WaitStanding(director);
+                yield return DragAlongTheHand(director, source, "WallBounce", () => director.Flow.Current.demoDrag);
+                yield return WaitUntil(() => director.Flow.Current != null && director.Flow.Current.id == TutorialStepId.Dive,
+                    $"{tag}: kéo theo bàn tay mà không nảy tường lên Z4 ngay lần đầu.");
+                Assert.AreEqual(4, launches, $"{tag}: bước Nảy tường phải qua ngay cú đầu.");
+                Assert.AreEqual(0, director.RespawnCount, $"{tag}: bị hồi sinh/đặt lại.");
+                Assert.AreEqual(0, director.Safety.ResetCount, $"{tag}: bị đặt lại.");
+            }
+            finally
+            {
+                GameEvents.PlayerLaunched -= onLaunch;
+            }
+        }
+
+        public static readonly int[] DevicePixelRatios = { 1, 2, 3 };
+        private static readonly Vector2 DprCss = new Vector2(360f, 640f);
+
+        [UnityTest]
+        public IEnumerator DemoHand_FollowedInCssPixels_ThroughWebGLPointer_PassesFirstTry_AtEveryDpr(
+            [ValueSource(nameof(DevicePixelRatios))] int dpr)
+        {
+            yield return SetScreen((int)DprCss.x * dpr, (int)DprCss.y * dpr);
+            TutorialDirector.AspectOverride = null;
+            yield return EnterTutorial();
+            var director = Object.FindObjectOfType<TutorialDirector>();
+            var feed = new QueuedWebPointerFeed();
+            director.Launcher.PointerSource = new WebGLPointerSource(feed);
+            yield return FollowHandThroughFirstSteps(director, new CssFinger(feed, DprCss), $"DPR {dpr} ({Screen.width}x{Screen.height})");
+            director.Flow.Skip();
+            yield return WaitForScene(SceneId.Hub);
+            AssertNoErrors();
+        }
+
+        [UnityTest]
+        public IEnumerator DivePrompt_TapRing_IsBigVisibleAndOnTheCat_AtEveryResolution([ValueSource(nameof(HandResolutions))] Vector2Int res)
+        {
+            yield return SetScreen(res.x, res.y);
+            TutorialDirector.AspectOverride = null;
+            yield return EnterTutorial();
+            var director = Object.FindObjectOfType<TutorialDirector>();
+            director.Flow.Begin((int)TutorialStepId.Dive, TutorialSteps.StepCount - 1);
+            director.Life.RespawnAt(TutorialZone.Find(TutorialChunkLibrary.ZoneWall).RespawnPoint, 0f);
+            yield return WaitStanding(director);
+            Assert.IsTrue(director.Launcher.TryLaunch(new Vector2(0f, GameContext.Balance.maxDragDistance)));
+            yield return WaitUntil(() => director.DivePromptActive, "không hiện gợi ý chạm để dậm.");
+            yield return RealSeconds(0.2f);
+
+            var gesture = director.Overlay.Gesture;
+            var tag = $"{res.x}x{res.y}";
+            var size = new Vector2(Screen.width, Screen.height);
+            Assert.IsTrue(gesture.IsTap, $"{tag}: gợi ý dậm phải là vòng chạm.");
+            Assert.IsTrue(gesture.FingerVisible, $"{tag}: vòng chạm không hiển thị.");
+            var at = gesture.FingerScreen;
+            Assert.IsTrue(at.x > 0f && at.y > 0f && at.x < size.x && at.y < size.y, $"{tag}: vòng chạm {at} ngoài màn hình.");
+            Assert.Less(Vector2.Distance(at / size, CatViewport(director)), 0.04f, $"{tag}: vòng chạm không nằm trên mèo.");
+            Assert.GreaterOrEqual(gesture.FingerDiameterPixels, 0.2f * Mathf.Min(size.x, size.y), $"{tag}: vòng chạm quá nhỏ ({gesture.FingerDiameterPixels:0}px).");
+            Assert.IsTrue(gesture.OutlineVisible, $"{tag}: thiếu viền tối cho vòng chạm.");
 
             director.Flow.Skip();
             yield return WaitForScene(SceneId.Hub);

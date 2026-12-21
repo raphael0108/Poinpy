@@ -10,98 +10,72 @@ namespace Poinpy.Tests
     public class TutorialOverlayLayoutTests
     {
         private const float HudTopStart = 0.75f;
-        private const float ScreenBottomMargin = 0.03f;
+
+        private static readonly float[] Heights = { 0f, 0.3f * TutorialPanelPlacement.MaxHeightFraction, TutorialPanelPlacement.MaxHeightFraction, 0.9f };
 
         [Test]
-        public void Slots_AreOutsideHud_AndInsideScreen()
+        public void Strip_IsJustBelowHud_InTheUpperHalf_InsideScreen()
         {
-            foreach (var slot in new[] { TutorialPanelPlacement.BottomSlot, TutorialPanelPlacement.TopSlot })
+            foreach (var h in Heights)
             {
-                Assert.GreaterOrEqual(slot.yMin, ScreenBottomMargin, "khung chừa mép dưới màn (thanh cử chỉ hệ thống); HUD dưới đã trống");
-                Assert.LessOrEqual(slot.yMax, HudTopStart, "khung không được che xu/điểm/nhãn ải/combo");
-                Assert.GreaterOrEqual(slot.xMin, 0f);
-                Assert.LessOrEqual(slot.xMax, 1f);
+                var strip = TutorialPanelPlacement.StripRect(h);
+                Assert.LessOrEqual(strip.yMax, HudTopStart, "dải chữ không được che xu/điểm/nhãn ải/combo");
+                Assert.GreaterOrEqual(strip.yMax, HudTopStart - 0.02f, "dải chữ nằm ngay dưới hàng HUD");
+                Assert.GreaterOrEqual(strip.yMin, 0.5f, $"dải chữ phải ở nửa trên (h={h})");
+                Assert.GreaterOrEqual(strip.xMin, 0f);
+                Assert.LessOrEqual(strip.xMax, 1f);
             }
-            Assert.AreEqual(0f, TutorialPanelPlacement.OverlapArea(TutorialPanelPlacement.TopSlot, TutorialPanelPlacement.BottomSlot));
+            Assert.AreEqual(TutorialPanelPlacement.Strip, TutorialPanelPlacement.StripRect());
         }
 
         [Test]
-        public void PanelFitsInsideEachSlot_OnThePortraitReferenceCanvas()
+        public void Strip_IsAtMostSevenPercentOfTheScreen_SoItDoesNotCoverThePlayArea()
         {
-            var fraction = TutorialPanelPlacement.MaxPanelHeight / TutorialPanelPlacement.ReferenceHeight;
-            Assert.LessOrEqual(fraction, TutorialPanelPlacement.BottomSlot.height + 1e-5f);
-            Assert.LessOrEqual(fraction, TutorialPanelPlacement.TopSlot.height + 1e-5f);
+            Assert.LessOrEqual(TutorialPanelPlacement.MaxHeightFraction, 0.07f, "Mentor: khung hướng dẫn chỉ là 1 dải chữ mỏng.");
+            Assert.LessOrEqual(TutorialPanelPlacement.MaxPanelHeight, 130f);
         }
 
         [Test]
-        public void ShorterPanel_HugsTheScreenEdgeOfItsSlot_AndTallerOnesAreClamped()
+        public void ShorterPanel_HugsTheTopEdge_AndTallerOnesAreClamped()
         {
-            var small = 200f / TutorialPanelPlacement.ReferenceHeight;
-            var bottom = TutorialPanelPlacement.SlotRect(PanelSlot.Bottom, small);
-            var top = TutorialPanelPlacement.SlotRect(PanelSlot.Top, small);
-            Assert.AreEqual(TutorialPanelPlacement.BottomEdge, bottom.yMin, 1e-5f);
-            Assert.AreEqual(small, bottom.height, 1e-5f);
+            var small = 0.6f * TutorialPanelPlacement.MaxHeightFraction;
+            var top = TutorialPanelPlacement.StripRect(small);
             Assert.AreEqual(TutorialPanelPlacement.TopEdge, top.yMax, 1e-5f);
             Assert.AreEqual(small, top.height, 1e-5f);
-            Assert.LessOrEqual(top.yMax, HudTopStart, "khe trên không che HUD");
-
-            var huge = TutorialPanelPlacement.SlotRect(PanelSlot.Bottom, 0.9f);
-            Assert.AreEqual(TutorialPanelPlacement.MaxHeightFraction, huge.height, 1e-5f, "khung cao quá bị kẹp, không tràn sang khe kia");
+            var huge = TutorialPanelPlacement.StripRect(0.9f);
+            Assert.AreEqual(TutorialPanelPlacement.MaxHeightFraction, huge.height, 1e-5f, "khung cao quá bị kẹp, không tràn xuống");
         }
 
         [Test]
-        public void ShorterPanel_LeavesRoomForTheCat_ThatAFullSlotWouldCover()
+        public void ForEveryCatPosition_StripStaysOnTop_AndOnlyFadesWhenCovering()
         {
-            var small = 200f / TutorialPanelPlacement.ReferenceHeight;
-            var cat = new Rect(0.4f, TutorialPanelPlacement.BottomEdge + small + 0.005f, 0.2f, 0.06f);
-            Assert.Greater(TutorialPanelPlacement.Cost(PanelSlot.Bottom, cat, null), 0f, "khe đầy đủ chạm mèo");
-            Assert.AreEqual(0f, TutorialPanelPlacement.Cost(PanelSlot.Bottom, cat, null, small), "khung thấp thì không chạm");
-            Assert.AreEqual(PanelSlot.Bottom, TutorialPanelPlacement.Choose(PanelSlot.Bottom, cat, null, small));
+            var half = new Vector2(0.12f, 0.07f);
+            for (var x = 0f; x <= 1.0001f; x += 0.05f)
+            for (var y = -0.2f; y <= 1.2001f; y += 0.02f)
+            {
+                var cat = TutorialPanelPlacement.Around(new Vector2(x, y), half);
+                foreach (var h in Heights)
+                {
+                    var strip = TutorialPanelPlacement.StripRect(h);
+                    Assert.GreaterOrEqual(strip.yMin, 0.5f, $"mèo ở ({x:0.00},{y:0.00}): dải chữ xuống nửa dưới");
+                    var covers = TutorialPanelPlacement.OverlapArea(strip, cat) > TutorialPanelPlacement.FadeMargin * TutorialPanelPlacement.FadeMargin;
+                    Assert.AreEqual(covers, TutorialPanelPlacement.CoversPlayer(cat, h));
+                    Assert.AreEqual(covers ? TutorialPanelPlacement.FadedAlpha : 1f, TutorialPanelPlacement.TargetAlpha(cat, h), 1e-5f,
+                        $"mèo ở ({x:0.00},{y:0.00}) h={h}");
+                }
+            }
         }
 
         [Test]
-        public void DefaultsToBottomHalf_WhenNothingToAvoid()
+        public void CatAtTheTop_FadesTheStrip_CatBelow_KeepsItSolid()
         {
-            Assert.AreEqual(PanelSlot.Bottom, TutorialPanelPlacement.Choose(PanelSlot.Bottom, null, null));
-            Assert.Less(TutorialPanelPlacement.BottomSlot.center.y, 0.5f, "khe dưới nằm ở nửa dưới màn");
-        }
-
-        [Test]
-        public void MovesAwayFromPlayer_WhenPlayerIsInTheCurrentSlot()
-        {
-            var player = TutorialPanelPlacement.Around(TutorialPanelPlacement.BottomSlot.center, new Vector2(0.12f, 0.07f));
-            Assert.AreEqual(PanelSlot.Top, TutorialPanelPlacement.Choose(PanelSlot.Bottom, player, null));
-            Assert.AreEqual(PanelSlot.Top, TutorialPanelPlacement.Choose(PanelSlot.Top, player, null), "đang ở khe trống thì ở yên");
-        }
-
-        [Test]
-        public void ComesBack_WhenPlayerEntersTheTopSlot()
-        {
-            var player = TutorialPanelPlacement.Around(TutorialPanelPlacement.TopSlot.center, new Vector2(0.12f, 0.07f));
-            Assert.AreEqual(PanelSlot.Bottom, TutorialPanelPlacement.Choose(PanelSlot.Top, player, null));
-        }
-
-        [Test]
-        public void AvoidsHighlight_AsWell()
-        {
-            var glow = new Rect(0.2f, 0.08f, 0.6f, 0.08f);
-            Assert.AreEqual(PanelSlot.Top, TutorialPanelPlacement.Choose(PanelSlot.Bottom, null, glow));
-        }
-
-        [Test]
-        public void Hysteresis_SmallOverlapDoesNotSwitch()
-        {
-            var graze = new Rect(0.5f, TutorialPanelPlacement.BottomSlot.yMax - 0.005f, 0.05f, 0.05f);
-            Assert.Less(TutorialPanelPlacement.OverlapArea(TutorialPanelPlacement.BottomSlot, graze) * 3f, TutorialPanelPlacement.SwitchMargin);
-            Assert.AreEqual(PanelSlot.Bottom, TutorialPanelPlacement.Choose(PanelSlot.Bottom, graze, null));
-        }
-
-        [Test]
-        public void BothSlotsBlocked_StaysPut()
-        {
-            var both = new Rect(0f, TutorialPanelPlacement.BottomEdge, 1f, TutorialPanelPlacement.TopEdge - TutorialPanelPlacement.BottomEdge);
-            Assert.AreEqual(PanelSlot.Bottom, TutorialPanelPlacement.Choose(PanelSlot.Bottom, both, null));
-            Assert.AreEqual(PanelSlot.Top, TutorialPanelPlacement.Choose(PanelSlot.Top, both, null));
+            var half = new Vector2(0.12f, 0.07f);
+            var onStrip = TutorialPanelPlacement.Around(TutorialPanelPlacement.Strip.center, half);
+            Assert.AreEqual(TutorialPanelPlacement.FadedAlpha, TutorialPanelPlacement.TargetAlpha(onStrip), 1e-5f);
+            Assert.Less(TutorialPanelPlacement.FadedAlpha, 0.5f, "mờ rõ để thấy mèo");
+            Assert.Greater(TutorialPanelPlacement.FadedAlpha, 0f, "chỉ mờ chứ không biến mất");
+            Assert.AreEqual(1f, TutorialPanelPlacement.TargetAlpha(TutorialPanelPlacement.Around(new Vector2(0.5f, 0.2f), half)), 1e-5f);
+            Assert.AreEqual(1f, TutorialPanelPlacement.TargetAlpha(null), 1e-5f);
         }
 
         [Test]

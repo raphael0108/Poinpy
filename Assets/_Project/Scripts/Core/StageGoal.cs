@@ -2,8 +2,11 @@ namespace Poinpy.Core
 {
     public static class StageGoal
     {
-        public static string KeyFor(StageType type)
+        public const string TimedKey = "stage.goal.timed";
+
+        public static string KeyFor(StageType type, bool hasTimer = false)
         {
+            if (hasTimer) return TimedKey;
             switch (type)
             {
                 case StageType.SpeedRush: return "stage.goal.speedrush";

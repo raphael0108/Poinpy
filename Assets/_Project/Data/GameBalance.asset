@@ -32,6 +32,16 @@ MonoBehaviour:
   stompBounceVelocity: 6
   groundLaunchConsumesCharge: 1
   minDragDistance: 0.3
+  energyMax: 100
+  energyCostPerLaunch: 8
+  energyPerFruit: 21
+  energyPerCheckpoint: 25
+  energyRefillOnStageStart: 1
+  energyLowHeightFactor: 0.5
+  energyRespawnMinRatio: 0.5
+  energyLowWarnRatio: 0.2
+  energyExpectedClimbPerLaunch: 3.5
+  energyExpectedFruitPickupRatio: 0.5
   tapMaxDuration: 0.2
   diveSpeed: 20
   playerGravityScale: 2
@@ -61,9 +71,9 @@ MonoBehaviour:
     hazardRate: 0
   - type: 1
     heightToPortal: 250
-    fruitRate: 10
-    enemyRate: 50
-    hazardRate: 40
+    fruitRate: 20
+    enemyRate: 45
+    hazardRate: 35
   - type: 2
     heightToPortal: 300
     fruitRate: 50
@@ -75,8 +85,9 @@ MonoBehaviour:
     enemyRate: 30
     hazardRate: 30
   spawnIntervalY: 5
-  speedRushTimeLimit: 90
-  speedRushReviveBonusSeconds: 15
+  timedStages: 02000000
+  stageTimeLimitSeconds: 180
+  timerReviveBonusSeconds: 15
   checkpointSpacing: 50
   bossWidthRatio: 0.42
   bossHudReserveRatio: 0.14
@@ -170,6 +181,8 @@ MonoBehaviour:
   roguelikeExtraLifeCount: 1
   buffChoicesPerStage: 3
   roguelikeBuffsStack: 1
+  buffPrices: 040000000300000006000000050000000200000004000000
+  buffPriceIncreasePerOwned: 1
   chunkWidthCells: 10
   maxPlatformGap: 5
   wallBounceEveryHeight: 60
@@ -192,7 +205,7 @@ MonoBehaviour:
   birdSpeed: 1.8
   birdWaveAmplitude: 0.35
   stationaryExtraLandingCells: 1
-  speedRushWarningSeconds: 10
+  timerWarningSeconds: 10
   bosses:
   - bossId: King_Slime
     telegraphSeconds: 1.4
@@ -230,11 +243,15 @@ MonoBehaviour:
   tutorialPromptTimeScale: 0.05
   tutorialDiveSlowMoScale: 0.45
   tutorialDiveHintMaxRiseSpeed: 3
-  tutorialRespawnFadeSeconds: 0.3
   tutorialRespawnInvulnerableSeconds: 1
+  tutorialResetFadeSeconds: 0.15
+  tutorialAirFreezeRiseSpeed: 1
+  tutorialAirFreezeMinFeetAboveStart: 1
   tutorialHazardWarnSeconds: 1
   tutorialPanelSwitchSeconds: 1
   tutorialReadySeconds: 2
+  tutorialGoalEarlyHintSeconds: 3
+  tutorialBuffPrice: 2
   stageGoalHoldSeconds: 2.5
   stageGoalFadeSeconds: 0.6
   teamRescueBonusPerSave: 0.1

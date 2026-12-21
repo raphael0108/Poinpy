@@ -437,6 +437,38 @@ namespace Poinpy.Tests
         }
 
         [Test]
+        public void Note_PlayerLaunchesDuringNote_LandingOnNextGoal_PassesNote_AndCountsForNextStep()
+        {
+            var flow = new TutorialFlow(new List<TutorialStepSpec>
+            {
+                Note(TutorialStepId.Welcome),
+                Spec(TutorialStepId.Launch, false, 1f, TutorialRequirement.Of(TutorialSignalKind.Landed, 1, 2)),
+                Goal(TutorialStepId.Charges, 3),
+            });
+            flow.Begin();
+            flow.Notify(S(TutorialSignalKind.Launched, -1, 1));
+            Assert.AreEqual(0, flow.Index, "phóng trong lúc thẻ: thẻ vẫn còn, cú phóng không bị chặn");
+            flow.Notify(S(TutorialSignalKind.Landed, 2));
+            Assert.AreEqual(1, flow.Index, "đáp đích của bước kế thì thẻ tự qua");
+            Assert.AreEqual(1, flow.Progress(0), "cú đáp được tính cho bước Phóng, không bị nuốt");
+            flow.Tick(1f);
+            Assert.AreEqual(2, flow.Index);
+        }
+
+        [Test]
+        public void DefaultSteps_LaunchDuringWelcome_LandOnZ2_ReachesCharges()
+        {
+            var flow = new TutorialFlow(TutorialSteps.CreateDefault());
+            flow.Begin();
+            Assert.AreEqual(TutorialStepId.Welcome, flow.Current.id);
+            flow.Notify(S(TutorialSignalKind.Launched, -1, 1));
+            flow.Notify(S(TutorialSignalKind.Landed, TutorialChunkLibrary.ZoneLaunch));
+            Assert.AreEqual(TutorialStepId.Launch, flow.Current.id);
+            flow.Tick(5f);
+            Assert.AreEqual(TutorialStepId.Charges, flow.Current.id);
+        }
+
+        [Test]
         public void Note_DiedDoesNotBreakTheNote_ButRaisesReset()
         {
             var resets = 0;
@@ -448,6 +480,51 @@ namespace Poinpy.Tests
             Assert.AreEqual(0, flow.Index);
             flow.Tick(3f);
             Assert.AreEqual(1, flow.Index);
+        }
+    
+        [Test]
+        public void WallBounce_LandOnGoalBeforeBouncing_RaisesGoalReachedEarly_NoReset_StepStays_ThenBounceFromGoalCompletes()
+        {
+            var flow = new TutorialFlow(TutorialSteps.CreateDefault());
+            var early = new List<TutorialStepId>();
+            var resets = 0;
+            flow.GoalReachedEarly += s => early.Add(s.id);
+            flow.StepReset += _ => resets++;
+            flow.Begin((int)TutorialStepId.WallBounce, TutorialSteps.StepCount - 1);
+
+            flow.Notify(S(TutorialSignalKind.Landed, TutorialChunkLibrary.ZoneWall));
+            flow.Notify(S(TutorialSignalKind.HeightReached, -1, TutorialChunkLibrary.Z4.S));
+            flow.Tick(10f);
+            CollectionAssert.AreEqual(new[] { TutorialStepId.WallBounce }, early, "đáp lên bục đích khi chưa nảy tường: báo 1 lần để nhắc");
+            Assert.AreEqual(0, resets, "không đặt lại");
+            Assert.AreEqual(TutorialStepId.WallBounce, flow.Current.id, "vẫn ở bước Nảy tường");
+
+            flow.Notify(S(TutorialSignalKind.Landed, TutorialChunkLibrary.ZoneCharges));
+            Assert.AreEqual(1, early.Count, "đáp bục khác (không phải đích) không nhắc");
+
+            flow.Notify(S(TutorialSignalKind.WallBounced));
+            flow.Notify(S(TutorialSignalKind.Landed, TutorialChunkLibrary.ZoneWall));
+            flow.Tick(10f);
+            Assert.AreEqual(TutorialStepId.Dive, flow.Current.id, "nảy tường rồi đáp lại bục đích (thử lại ngay trên bục đích) thì qua bước");
+            Assert.AreEqual(1, early.Count);
+        }
+
+        [Test]
+        public void GoalReachedEarly_NotRaised_WhenTheOrderIsRight_OrForUnorderedSteps()
+        {
+            var flow = new TutorialFlow(TutorialSteps.CreateDefault());
+            var early = 0;
+            flow.GoalReachedEarly += _ => early++;
+            flow.Begin((int)TutorialStepId.WallBounce, TutorialSteps.StepCount - 1);
+            flow.Notify(S(TutorialSignalKind.WallBounced));
+            flow.Notify(S(TutorialSignalKind.Landed, TutorialChunkLibrary.ZoneWall));
+            Assert.AreEqual(0, early);
+
+            var plain = new TutorialFlow(Two());
+            plain.GoalReachedEarly += _ => early++;
+            plain.Begin();
+            plain.Notify(S(TutorialSignalKind.Landed, 7));
+            Assert.AreEqual(0, early);
         }
     }
 }

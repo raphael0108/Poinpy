@@ -345,7 +345,8 @@ namespace Poinpy.Tests
             var data = JsonUtility.FromJson<SaveData>("{\"version\":2,\"coins\":42,\"settings\":{\"language\":\"vi\",\"graphicsQuality\":1}}");
             Assert.IsTrue(SaveMigrator.Migrate(data));
             Assert.AreEqual(SaveData.CurrentVersion, data.version);
-            Assert.AreEqual(3, SaveData.CurrentVersion);
+            Assert.AreEqual(4, SaveData.CurrentVersion, "B9.3: save v4 thêm seenEnemyKinds.");
+            Assert.IsEmpty(data.seenEnemyKinds);
             Assert.AreEqual(42, data.coins, "Dữ liệu cũ giữ nguyên.");
             Assert.IsNotNull(data.stats);
             Assert.IsTrue(data.stats.IsEmpty);

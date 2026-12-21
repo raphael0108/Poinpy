@@ -113,6 +113,7 @@ MonoBehaviour:
   animator: {fileID: 728601474103509556}
   spriteRenderer: {fileID: 1496565259990145543}
   spriteFacesRight: 1
+  kindId: Snail
   groundMask:
     serializedVersion: 2
     m_Bits: 192

@@ -5,9 +5,12 @@ namespace Poinpy.Core
         public static float Resolve(bool paused, bool hitStopActive, float hitStopScale, float slowMo) =>
             Resolve(paused, hitStopActive, hitStopScale, false, 1f, slowMo);
 
-        public static float Resolve(bool paused, bool hitStopActive, float hitStopScale, bool promptActive, float promptScale, float slowMo)
+        public static float Resolve(bool paused, bool hitStopActive, float hitStopScale, bool promptActive, float promptScale, float slowMo) =>
+            Resolve(paused, false, hitStopActive, hitStopScale, promptActive, promptScale, slowMo);
+
+        public static float Resolve(bool paused, bool held, bool hitStopActive, float hitStopScale, bool promptActive, float promptScale, float slowMo)
         {
-            if (paused) return 0f;
+            if (paused || held) return 0f;
             if (hitStopActive) return hitStopScale < 0f ? 0f : hitStopScale;
             if (promptActive) return promptScale < 0f ? 0f : promptScale;
             return slowMo;

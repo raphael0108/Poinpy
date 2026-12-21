@@ -114,6 +114,16 @@ namespace Poinpy.Core
             Commit();
         }
 
+        public bool MarkEnemySeen(string kindId)
+        {
+            if (string.IsNullOrEmpty(kindId)) return false;
+            Data.seenEnemyKinds ??= new System.Collections.Generic.List<string>();
+            if (Data.seenEnemyKinds.Contains(kindId)) return false;
+            Data.seenEnemyKinds.Add(kindId);
+            Commit();
+            return true;
+        }
+
         public void SetVolumes(float music, float sfx)
         {
             Data.settings ??= new SaveSettings();

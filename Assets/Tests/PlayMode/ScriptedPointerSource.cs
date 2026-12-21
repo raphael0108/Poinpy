@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Poinpy.Tests.PlayMode
 {
-    public class ScriptedPointerSource : IPointerSource
+    public class ScriptedPointerSource : IPointerSource, ITestFinger
     {
         public const int FingerId = 7;
 

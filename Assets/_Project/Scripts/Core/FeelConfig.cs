@@ -8,7 +8,7 @@ namespace Poinpy.Core
         public const string ResourceName = "FeelConfig";
         public const string AssetPath = "Assets/_Project/Data/Resources/FeelConfig.asset";
 
-        [Header("Đồng hồ Speed Rush – cảnh báo (≤ speedRushWarningSeconds)")]
+        [Header("Đồng hồ ải – cảnh báo (≤ timerWarningSeconds)")]
         [Tooltip("Màu chữ số khi cảnh báo.")]
         public Color timerWarnTextColor = new Color(1f, 0.18f, 0.18f, 1f);
         [Tooltip("Màu nền đỏ đậm của khung khi nhấp nháy (lớp phủ trên Pill).")]
@@ -152,6 +152,8 @@ namespace Poinpy.Core
         [Tooltip("Thẻ được chọn phóng tới hệ số này; 2 thẻ còn lại mờ về buffDimAlpha.")]
         public float buffPickScale = 1.08f;
         [Range(0f, 1f)] public float buffDimAlpha = 0.3f;
+        [Tooltip("Cửa hàng ở Cổng: thẻ không đủ coin mờ về alpha này và không bấm được.")]
+        [Range(0f, 1f)] public float buffLockedAlpha = 0.45f;
 
         [Header("Sảnh (Hub)")]
         public int hubCloudCount = 4;
@@ -188,6 +190,40 @@ namespace Poinpy.Core
         public float tutorialWarnScale = 1.3f;
         [Tooltip("Thời gian hiện hiệu ứng ăn quả / chạm Cổng của Tutorial (giây).")]
         public float tutorialFxSeconds = 0.75f;
+
+        [Header("Thanh năng lượng HUD")]
+        public Color energyFillColor = new Color(0.36f, 0.88f, 0.42f, 1f);
+        [Tooltip("Màu thanh khi năng lượng thấp (≤ GameBalance.energyLowWarnRatio); nhấp nháy với màu thường.")]
+        public Color energyLowColor = new Color(0.95f, 0.22f, 0.2f, 1f);
+        public float energyLowBlinkHz = 3f;
+        [Tooltip("Dòng \"Hết năng lượng\" (lần đầu cạn trong run) hiện bấy nhiêu giây.")]
+        public float energyEmptyHintSeconds = 2.5f;
+
+        [Header("Góc HUD dưới trái (thanh năng lượng + hàng buff) mờ khi mèo nằm sau")]
+        [Range(0f, 1f)] public float hudCornerFadedAlpha = 0.3f;
+        [Tooltip("Mèo rời đi bấy nhiêu giây thì góc HUD mới rõ lại (tránh nhấp nháy khi mèo đứng sát mép).")]
+        public float hudCornerUnfadeDelay = 0.4f;
+        [Tooltip("Tốc độ chuyển độ mờ (càng lớn càng nhanh).")]
+        public float hudCornerFadeRate = 12f;
+
+        [Header("Cảnh báo quái: dấu \"!\" khi vào khung, mũi tên mép cho quái bay, dòng lần đầu gặp")]
+        [Tooltip("Dấu \"!\" hiện bấy nhiêu giây (bật ra rồi mờ đi). Mỗi con chỉ một lần.")]
+        public float enemyAlertSeconds = 0.8f;
+        [Tooltip("Lúc bật ra dấu \"!\" phóng tới hệ số này rồi thu về 1.")]
+        public float enemyAlertPopScale = 1.4f;
+        [Tooltip("Cỡ dấu \"!\" (unit thế giới).")]
+        public float enemyAlertSize = 0.7f;
+        [Tooltip("Quái phải vào trong khung ít nhất bấy nhiêu (tỉ lệ viewport) mới tính là \"vào khung\".")]
+        [Range(0f, 0.3f)] public float enemyAlertViewportMargin = 0.05f;
+        [Tooltip("Quái bay ngoài khung cách mép ≤ bấy nhiêu unit thì hiện mũi tên ở mép màn.")]
+        public float enemyArrowLookAhead = 6f;
+        [Tooltip("Tối đa số mũi tên cùng lúc (ưu tiên con gần nhất).")]
+        public int enemyArrowMax = 3;
+        public float enemyArrowBlinkHz = 3f;
+        [Tooltip("Vùng đặt mũi tên (viewport): kẹp trong khung này để không lọt dưới hàng HUD trên cùng hay mép màn.")]
+        public Rect enemyArrowSafeViewport = new Rect(0.08f, 0.1f, 0.84f, 0.68f);
+        [Tooltip("Dòng \"lần đầu gặp quái\" hiện bấy nhiêu giây (thời gian thật).")]
+        public float enemyFirstLineSeconds = 2.5f;
 
         private static FeelConfig current;
 

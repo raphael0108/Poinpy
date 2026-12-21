@@ -143,7 +143,7 @@ namespace Poinpy.Tests
         }
 
         [Test]
-        public void Stages_OnePerType_WithTimerAndBossFlags()
+        public void Stages_OnePerType_WithBossFlag_TimerOnlyFromBalance()
         {
             var stages = LoadAll<StageConfig>("Assets/_Project/Data/Stages");
             CollectionAssert.AreEquivalent(
@@ -151,9 +151,11 @@ namespace Poinpy.Tests
                 stages.Select(s => s.type));
             foreach (var stage in stages)
             {
-                Assert.AreEqual(stage.type == StageType.SpeedRush, stage.hasTimer, stage.type.ToString());
+                Assert.AreEqual(stage.type == StageType.Hybrid, StageTimerRules.HasTimer(stage.type, Balance), stage.type.ToString());
                 Assert.AreEqual(stage.type == StageType.Boss, stage.hasBoss, stage.type.ToString());
+                StringAssert.DoesNotContain("hasTimer", System.IO.File.ReadAllText(AssetDatabase.GetAssetPath(stage)), $"{stage.type}: asset còn trường hasTimer cũ");
             }
+            Assert.IsNull(typeof(StageConfig).GetField("hasTimer"), "StageConfig.hasTimer đã bỏ (B10), đồng hồ chỉ theo GameBalance.timedStages.");
         }
 
         [Test]

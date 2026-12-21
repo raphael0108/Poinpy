@@ -30,11 +30,14 @@ namespace Poinpy.Gameplay
         private Vector2 currentScreen;
 
         public LaunchCharges Charges { get; private set; }
+        public LaunchEnergy Energy { get; private set; }
         public bool IsAiming => aiming;
         private bool IsPressing => pointerId != NoPointer;
         public float ForceMultiplier { get; set; } = 1f;
         public bool InputEnabled { get; set; } = true;
-        public IPointerSource PointerSource { get; set; } = new LegacyPointerSource();
+        public IPointerSource PointerSource { get; set; } = WebGLPointerSource.UseInThisBuild
+            ? new WebGLPointerSource(new BrowserPointerFeed())
+            : (IPointerSource)new LegacyPointerSource();
 
         private InputGate gate = InputGate.All;
         public InputGate Gate
@@ -43,7 +46,7 @@ namespace Poinpy.Gameplay
             set
             {
                 gate = value;
-                CancelAim();
+                if (!gate.AllowsAimView) CancelAim();
             }
         }
         private readonly List<PointerSample> samples = new List<PointerSample>();
@@ -53,6 +56,7 @@ namespace Poinpy.Gameplay
         public event Action<bool> Launched;
         public Vector2 LastLaunchVelocity { get; private set; }
         public event Action AimStarted;
+        public event Action Tapped;
 
         private void Awake()
         {
@@ -65,6 +69,8 @@ namespace Poinpy.Gameplay
             balance = GameContext.Balance;
             Charges = new LaunchCharges(balance != null ? balance.maxLaunches : 2);
             Charges.Changed += OnChargesChanged;
+            Energy = new LaunchEnergy(balance != null ? balance.energyMax : 100);
+            Energy.Changed += OnEnergyChanged;
             if (balance != null)
             {
                 rb.gravityScale = balance.playerGravityScale;
@@ -80,6 +86,13 @@ namespace Poinpy.Gameplay
         {
             cam = Camera.main;
             OnChargesChanged();
+            OnEnergyChanged();
+        }
+
+        private void OnEnable()
+        {
+            GameEvents.FruitCollected += OnFruitCollected;
+            GameEvents.CheckpointActivated += OnCheckpoint;
         }
 
         private void OnDied(DeathCause _) => CancelAim();
@@ -94,7 +107,27 @@ namespace Poinpy.Gameplay
             }
         }
 
-        private void OnDisable() => CancelAim();
+        private void OnDisable()
+        {
+            CancelAim();
+            GameEvents.FruitCollected -= OnFruitCollected;
+            GameEvents.CheckpointActivated -= OnCheckpoint;
+        }
+
+        private void OnFruitCollected(FruitType _, Vector3 __)
+        {
+            if (balance != null) Energy.Add(balance.energyPerFruit);
+        }
+
+        private void OnCheckpoint(Vector3 _)
+        {
+            if (balance != null) Energy.Add(balance.energyPerCheckpoint);
+        }
+
+        private void OnEnergyChanged() => GameEvents.RaiseEnergyChanged(Energy.Current, Energy.Max,
+            Energy.CanAfford(balance != null ? balance.energyCostPerLaunch : 0));
+
+        public float EnergyHeightFactor => EnergyRules.HeightFactor(Energy.Current, balance);
 
         private bool GroundConsumes => balance == null || balance.groundLaunchConsumesCharge;
 
@@ -118,6 +151,7 @@ namespace Poinpy.Gameplay
             CancelAim();
             ground.ResetState();
             Charges.RefillAll();
+            if (balance == null || balance.energyRefillOnStageStart) Energy.Fill();
         }
 
         private void OnRespawned()
@@ -125,6 +159,7 @@ namespace Poinpy.Gameplay
             CancelAim();
             ground.ResetState();
             Charges.RefillAll();
+            Energy.FillAtLeast(EnergyRules.RespawnFloor(balance));
         }
 
         private void FixedUpdate()
@@ -187,7 +222,7 @@ namespace Poinpy.Gameplay
 
         private void TryBeginPress(int id, Vector2 screenPos)
         {
-            if (IsPointerOverUi(id)) return;
+            if (IsPointerOverUi(id, screenPos)) return;
             if (!Gate.AllowsPress(screenPos, new Vector2(Screen.width, Screen.height))) return;
             pointerId = id;
             aiming = false;
@@ -203,17 +238,24 @@ namespace Poinpy.Gameplay
             GameEvents.RaiseAimStarted();
         }
 
-        private static bool IsPointerOverUi(int id)
+        private readonly List<RaycastResult> uiHits = new List<RaycastResult>();
+
+        private bool IsPointerOverUi(int id, Vector2 screenPos)
         {
             var es = EventSystem.current;
             if (es == null) return false;
+            if (PointerSource is WebGLPointerSource)
+            {
+                uiHits.Clear();
+                es.RaycastAll(new PointerEventData(es) { position = screenPos }, uiHits);
+                return uiHits.Count > 0;
+            }
             return id == MouseId ? es.IsPointerOverGameObject() : es.IsPointerOverGameObject(id);
         }
 
         private Vector2 DragVector()
         {
-            var pixelsPerUnit = Screen.height / (2f * cam.orthographicSize);
-            var drag = (startScreen - currentScreen) / pixelsPerUnit;
+            var drag = AimGeometry.DragFromFingerDelta(startScreen, currentScreen, cam);
             return Vector2.ClampMagnitude(drag, balance.maxDragDistance);
         }
 
@@ -221,9 +263,11 @@ namespace Poinpy.Gameplay
         {
             if (drag.sqrMagnitude < 0.000001f) return Vector2.zero;
             var gravity = Mathf.Abs(Physics2D.gravity.y) * rb.gravityScale;
+            var maxHeight = EnergyRules.MaxHeight(
+                Poinpy.Run.RunBuffs.EffectiveMaxLaunchHeight(balance.maxLaunchHeight, MaxLaunchHeightBonus, SkinLaunchHeightBonus),
+                EnergyHeightFactor, balance.minLaunchHeight);
             var speed = LaunchMath.SpeedForDrag(drag.magnitude, balance.minDragDistance, balance.maxDragDistance,
-                balance.minLaunchHeight, Poinpy.Run.RunBuffs.EffectiveMaxLaunchHeight(balance.maxLaunchHeight, MaxLaunchHeightBonus, SkinLaunchHeightBonus),
-                gravity, ForceMultiplier);
+                balance.minLaunchHeight, maxHeight, gravity, ForceMultiplier);
             return drag.normalized * speed;
         }
 
@@ -253,7 +297,9 @@ namespace Poinpy.Gameplay
                     if (CanLaunch && Gate.AllowsLaunch) Launch(drag);
                     break;
                 case GestureKind.Tap:
-                    if (!wasAiming) RequestDive();
+                    if (wasAiming) break;
+                    RequestDive();
+                    Tapped?.Invoke();
                     break;
             }
         }
@@ -279,7 +325,10 @@ namespace Poinpy.Gameplay
 
             if (dive != null) dive.EndDive();
             rb.velocity = LaunchVelocity(drag);
+            Energy.Spend(balance.energyCostPerLaunch);
             LastLaunchVelocity = rb.velocity;
+            if (Debug.isDebugBuild && !Application.isEditor)
+                Debug.Log($"[PlayerLauncher] phóng drag={drag} ({drag.magnitude:0.000}) v={rb.velocity} từ ({startScreen.x:0},{startScreen.y:0}) tới ({currentScreen.x:0},{currentScreen.y:0})");
             ground.SuppressAfterLaunch();
 
             Launched?.Invoke(fromGround);

@@ -219,3 +219,4 @@ MonoBehaviour:
   animator: {fileID: 4577609938870583662}
   spriteRenderer: {fileID: 2691977656236556747}
   spriteFacesRight: 1
+  kindId: Flower

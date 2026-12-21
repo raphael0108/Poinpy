@@ -28,6 +28,12 @@ namespace Poinpy.Core
                 changed = true;
             }
 
+            if (data.version < 4)
+            {
+                data.version = 4;
+                changed = true;
+            }
+
             changed |= Repair(data, defaultSkinId);
             return changed;
         }
@@ -64,6 +70,9 @@ namespace Poinpy.Core
             changed |= data.stats.Repair();
             if (data.achievementsUnlocked == null) { data.achievementsUnlocked = new System.Collections.Generic.List<string>(); changed = true; }
             if (data.achievementsClaimed == null) { data.achievementsClaimed = new System.Collections.Generic.List<string>(); changed = true; }
+            if (data.seenEnemyKinds == null) { data.seenEnemyKinds = new System.Collections.Generic.List<string>(); changed = true; }
+            var seen = data.seenEnemyKinds.Where(s => !string.IsNullOrEmpty(s)).Distinct().ToList();
+            if (seen.Count != data.seenEnemyKinds.Count) { data.seenEnemyKinds = seen; changed = true; }
             changed |= Poinpy.Meta.LocalLeaderboard.Repair(data);
             if (data.lastRunTicks < 0) { data.lastRunTicks = 0; changed = true; }
             return changed;

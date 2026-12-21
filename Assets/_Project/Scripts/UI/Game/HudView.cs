@@ -17,7 +17,7 @@ namespace Poinpy.UI
         [Tooltip("Nền đục sau chữ combo; bật/tắt cùng chữ.")]
         [SerializeField] private GameObject comboBackdrop;
         [SerializeField] private TMP_Text stageLabelText;
-        [Tooltip("Đồng hồ Speed Rush mm:ss; ẩn ở ải khác.")]
+        [Tooltip("Đồng hồ ải mm:ss (chỉ ải có trong GameBalance.timedStages); ẩn ở ải khác.")]
         [SerializeField] private TMP_Text timerText;
         [Tooltip("Khung Pill của đồng hồ (cha của timerText).")]
         [SerializeField] private Image timerPlate;
@@ -33,6 +33,8 @@ namespace Poinpy.UI
         [SerializeField] private GameObject buffChipTemplate;
         [Tooltip("Mục khiên Legendary, con ĐẦU của buffRow (cùng kiểu icon + xN). Chỉ hiện khi còn khiên.")]
         [SerializeField] private GameObject shieldChip;
+        [Tooltip("Thanh năng lượng (góc dưới trái, hàng buff ngay trên).")]
+        [SerializeField] private EnergyBarView energyBar;
 
         private const float SpentChipAlpha = 0.35f;
         private const float BorderDimAlpha = 0.35f;
@@ -58,15 +60,29 @@ namespace Poinpy.UI
         public event Action PauseClicked;
 
         public Image CoinIcon => coinIcon;
+        public EnergyBarView EnergyBar => energyBar;
+        public HudCornerFade CornerFade => GetComponentInChildren<HudCornerFade>(true);
+
+        public void SetEnergyVisible(bool visible)
+        {
+            if (energyBar != null) energyBar.SetVisible(visible);
+        }
 
         public void PunchCoinIcon() => coinPunchElapsed = 0f;
 
         private void Awake()
         {
             if (pauseButton != null) pauseButton.onClick.AddListener(() => PauseClicked?.Invoke());
+            DisableDisplayRaycasts();
             if (timerText != null) timerNormalColor = timerText.color;
             SetCombo(1f);
             SetTimerVisible(false);
+        }
+
+        private void DisableDisplayRaycasts()
+        {
+            foreach (var graphic in GetComponentsInChildren<Graphic>(true))
+                if (graphic.GetComponentInParent<Selectable>(true) == null) graphic.raycastTarget = false;
         }
 
         private void Update()

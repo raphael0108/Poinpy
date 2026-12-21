@@ -84,7 +84,7 @@ namespace Poinpy.Gameplay
             var count = rb.GetContacts(filter, contacts);
             var feetY = bodyCollider.bounds.min.y;
             for (var i = 0; i < count; i++)
-                if (contacts[i].point.y <= feetY + surfaceTolerance) return true;
+                if (contacts[i].enabled && contacts[i].point.y <= feetY + surfaceTolerance) return true;
             return false;
         }
 
@@ -96,6 +96,7 @@ namespace Poinpy.Gameplay
             for (var i = 0; i < count; i++)
             {
                 var c = contacts[i];
+                if (!c.enabled) continue;
                 if (LandingRules.IsLanding(vy, c.normal.y, feetY, c.point.y, normalThreshold, maxVerticalSpeed, surfaceTolerance))
                     return true;
             }

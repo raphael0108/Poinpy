@@ -304,5 +304,80 @@ namespace Poinpy.Tests
             }
             return false;
         }
+    
+        private void UseCatBody()
+        {
+            world.Physics.HalfWidth = 0.52f;
+            world.Physics.BodyCenter = 0.59f;
+        }
+
+        private float FlushLeft => world.Physics.WallMin + world.Physics.HalfWidth;
+
+        private (float x0, float x1) Z4Target()
+        {
+            var z = layout.Spawns.First(s => s.Kind == SpawnKind.TutorialZone && s.Tag == ZoneWall);
+            return (Mathf.Max(z.Position.x - z.Travel.x - 0.5f, Z4.MinX) + 0.3f, Mathf.Min(z.Position.x + z.Travel.x + 0.5f, Z4.MaxX) - 0.3f);
+        }
+
+        [Test]
+        public void Wall_DemoFromAnywhereOnZ3_BouncesThenLandsOnZ4_AndNearbyDragsAlsoWork()
+        {
+            UseCatBody();
+            var surface = SurfaceOf(Z4);
+            var (x0, x1) = Z4Target();
+            for (var x = FlushLeft + 0.2f; x <= Z3.MaxX - 0.5f + 1e-3f; x += 0.4f)
+            {
+                var feet = new Vector2(x, Z3.S);
+                Assert.IsTrue(TutorialLaunchPlanner.TryPlanRobust(world, feet, o => TutorialLaunchPlanner.DemoLands(o, surface, x0, x1, 1),
+                    o => TutorialLaunchPlanner.Margin(o.LandX, x0, x1) - 0.05f * o.LandTime, out var drag, out var best, out var robust),
+                    $"x={x}: không có cú nảy tường");
+                Assert.GreaterOrEqual(best.Bounces, 1, $"x={x}");
+                Assert.GreaterOrEqual(robust, 0.95f, $"x={x}: cú demo {drag} phải chịu được lệch tay quanh nó");
+                Assert.AreEqual(drag, TutorialLaunchPlanner.DemoDrag(world, feet, surface, x0, x1, 1), "DemoDrag chọn đúng cú bền nhất");
+            }
+        }
+
+        [Test]
+        public void Wall_DemoFromTheGoalZ4_AlsoBouncesBackOntoZ4()
+        {
+            UseCatBody();
+            var surface = SurfaceOf(Z4);
+            var (x0, x1) = Z4Target();
+            for (var x = FlushLeft + 0.2f; x <= Z4.MaxX - 0.5f + 1e-3f; x += 0.5f)
+            {
+                var drag = TutorialLaunchPlanner.DemoDrag(world, new Vector2(x, Z4.S), surface, x0, x1, 1);
+                Assert.Greater(drag.sqrMagnitude, 0.01f, $"x={x}: đứng trên bục đích mà chưa nảy thì vẫn có cú demo thử lại");
+                var o = TutorialLaunchPlanner.Simulate(world, new Vector2(x, Z4.S), drag);
+                Assert.IsTrue(TutorialLaunchPlanner.DemoLands(o, surface, x0, x1, 1), $"x={x}");
+            }
+        }
+
+        [Test]
+        public void Planner_FlushAgainstAWall_LaunchingIntoIt_IsNotABounce_DemoStepsAwayFirst()
+        {
+            UseCatBody();
+            var feet = new Vector2(FlushLeft, Z3.S);
+            var into = TutorialLaunchPlanner.Simulate(world, feet, new Vector2(-1f, 2.5f));
+            Assert.AreEqual(0, into.Bounces, "sát tường mà phóng vào tường: vật lý thật không có va chạm mới, không nảy");
+
+            var surface = SurfaceOf(Z4);
+            var (x0, x1) = Z4Target();
+            var away = TutorialLaunchPlanner.StepAwayFromWall(world, feet);
+            Assert.Greater(away.sqrMagnitude, 0.01f, "phải có cú nhảy nhẹ ra xa tường");
+            var hop = TutorialLaunchPlanner.Simulate(world, feet, away);
+            Assert.IsTrue(hop.Landed && hop.Surface == SurfaceOf(Z3), "nhảy nhẹ đáp lại chính Z3");
+            Assert.GreaterOrEqual(hop.LandX, FlushLeft + TutorialLaunchPlanner.StepAwayDistance - 1e-3f);
+            var next = TutorialLaunchPlanner.DemoDrag(world, new Vector2(hop.LandX, Z3.S), surface, x0, x1, 1);
+            Assert.Greater(next.sqrMagnitude, 0.01f, "đáp xong có ngay cú nảy tường");
+        }
+
+        [Test]
+        public void Wall_GoalZ4_IsWide_AndItsZoneCoversAllOfIt()
+        {
+            Assert.GreaterOrEqual(Z4.MaxX - Z4.MinX, 7f, "bục đích Nảy tường rộng 7 ô (dễ đáp sau khi nảy)");
+            var (x0, x1) = Z4Target();
+            Assert.AreEqual(Z4.MinX + 0.3f, x0, 1e-3f);
+            Assert.AreEqual(Z4.MaxX - 0.3f, x1, 1e-3f);
+        }
     }
 }

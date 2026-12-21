@@ -54,7 +54,7 @@ namespace Poinpy.Tests
         }
 
         [TestCase(StageType.SpeedRush, 150f, 100f, 0f, 0f)]
-        [TestCase(StageType.Survival, 250f, 10f, 50f, 40f)]
+        [TestCase(StageType.Survival, 250f, 20f, 45f, 35f)]
         [TestCase(StageType.Hybrid, 300f, 50f, 25f, 25f)]
         [TestCase(StageType.Boss, 150f, 40f, 30f, 30f)]
         public void Stages_MatchGdd(StageType type, float height, float fruit, float enemy, float hazard)
@@ -72,8 +72,10 @@ namespace Poinpy.Tests
         {
             Assert.AreEqual(4, balance.stagesPerRun);
             Assert.AreEqual(balance.stagesPerRun, balance.stages.Length);
-            Assert.AreEqual(90f, balance.speedRushTimeLimit);
-            Assert.AreEqual(15f, balance.speedRushReviveBonusSeconds);
+            CollectionAssert.AreEqual(new[] { StageType.Hybrid }, balance.timedStages, "Đồng hồ chỉ ở ải 3 (Hybrid).");
+            Assert.AreEqual(180f, balance.stageTimeLimitSeconds);
+            Assert.AreEqual(15f, balance.timerReviveBonusSeconds);
+            Assert.AreEqual(10f, balance.timerWarningSeconds);
             Assert.AreEqual(50f, balance.checkpointSpacing);
             Assert.AreEqual(5f, balance.spawnIntervalY);
             Assert.AreEqual(5f, balance.reviveCountdownSeconds);

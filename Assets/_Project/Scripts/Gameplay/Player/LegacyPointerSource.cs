@@ -8,7 +8,9 @@ namespace Poinpy.Gameplay
         public const int MouseId = -1;
         private bool mouseDown;
 
-        public bool DivePressed =>
+        public bool DivePressed => DiveKeyPressed;
+
+        public static bool DiveKeyPressed =>
             Input.GetKeyDown(KeyCode.S) || Input.GetKeyDown(KeyCode.DownArrow) || Input.GetMouseButtonDown(1);
 
         public int GetSamples(List<PointerSample> buffer)

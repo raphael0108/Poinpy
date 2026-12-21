@@ -7,47 +7,85 @@ namespace Poinpy.UI
     {
         public const float DragSeconds = 1.2f;
         public const float DragPauseSeconds = 0.5f;
+        public const float TapScale = 2.2f;
+        public const float TapPulse = 0.12f;
+        public const float TapPulseHz = 1.6f;
+        public const float TrailThicknessCanvas = 14f;
+
+        private static readonly Color TrailColor = new Color(1f, 0.85f, 0.3f, 0.85f);
+        private static readonly Color EndColor = new Color(1f, 0.85f, 0.3f, 0.55f);
+        private static readonly Color OutlineColor = new Color(0.1f, 0.05f, 0.25f, 0.85f);
+        private const float OutlineGrow = 1.22f;
 
         [SerializeField] private Image finger;
         [SerializeField] private Image arrow;
         [SerializeField] private Sprite[] tapFrames;
-        [SerializeField] private Sprite[] dragFrames;
         [SerializeField] private float tapFps = 8f;
-        [SerializeField] private float dragFps = 10f;
 
         private UiSpriteFlipbook fingerBook;
-        private UiSpriteFlipbook arrowBook;
+        private Image outline;
+        private Image endMarker;
         private bool dragging;
         private Vector2 from;
         private Vector2 to;
         private float clock;
         private Vector3 fingerBaseScale = Vector3.one;
-        private Vector3 arrowBaseScale = Vector3.one;
         private bool scalesCaptured;
 
         public Vector2 From => from;
+        public Vector2 To => to;
         public float Scale { get; private set; } = 1f;
         public bool IsShown { get; private set; }
         public bool IsTap => IsShown && !dragging;
         public bool IsDrag => IsShown && dragging;
+
+        public Vector2 ScreenFrom => ViewportToScreen(from);
+        public Vector2 ScreenTo => ViewportToScreen(to);
+        public Vector2 FingerScreen => RectToScreen(finger.rectTransform);
+        public float TrailLengthPixels => arrow.rectTransform.sizeDelta.x * CanvasScale();
+        public float FingerDiameterPixels => finger.rectTransform.rect.width * finger.rectTransform.lossyScale.x * Scale;
+        public bool FingerVisible => IsShown && finger.enabled && finger.gameObject.activeInHierarchy && finger.color.a > 0.1f;
+        public bool OutlineVisible => outline != null && outline.gameObject.activeSelf && outline.sprite != null;
+        public bool EndMarkerVisible => endMarker != null && endMarker.gameObject.activeSelf;
+        public Vector2 EndMarkerScreen => endMarker != null ? RectToScreen(endMarker.rectTransform) : Vector2.zero;
 
         private void Awake() => EnsureBooks();
 
         private void EnsureBooks()
         {
             if (fingerBook == null) fingerBook = Book(finger);
-            if (arrowBook == null) arrowBook = Book(arrow);
             if (scalesCaptured) return;
             scalesCaptured = true;
             fingerBaseScale = finger.rectTransform.localScale;
-            arrowBaseScale = arrow.rectTransform.localScale;
+            var staleBook = arrow.GetComponent<UiSpriteFlipbook>();
+            if (staleBook != null) Destroy(staleBook);
+            arrow.sprite = null;
+            arrow.preserveAspect = false;
+            arrow.color = TrailColor;
+            outline = MakeLayer("TapOutline", OutlineColor, finger.rectTransform.sizeDelta, finger.transform.GetSiblingIndex());
+            endMarker = MakeLayer("DragEnd", EndColor, finger.rectTransform.sizeDelta, -1);
+            arrow.transform.SetAsFirstSibling();
+            finger.transform.SetAsLastSibling();
+        }
+
+        private Image MakeLayer(string layerName, Color color, Vector2 size, int siblingIndex)
+        {
+            var go = new GameObject(layerName, typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(transform, false);
+            if (siblingIndex >= 0) go.transform.SetSiblingIndex(siblingIndex);
+            var image = go.GetComponent<Image>();
+            image.raycastTarget = false;
+            image.preserveAspect = true;
+            image.color = color;
+            image.rectTransform.sizeDelta = size;
+            go.SetActive(false);
+            return image;
         }
 
         private void ApplyScale(float scale)
         {
             Scale = scale;
             finger.rectTransform.localScale = fingerBaseScale * scale;
-            arrow.rectTransform.localScale = arrowBaseScale * scale;
         }
 
         private static UiSpriteFlipbook Book(Image image)
@@ -59,11 +97,16 @@ namespace Poinpy.UI
         public void ShowTap(Vector2 viewport)
         {
             Begin(false);
-            ApplyScale(1f);
+            ApplyScale(TapScale);
             from = to = viewport;
             arrow.gameObject.SetActive(false);
+            endMarker.gameObject.SetActive(false);
             fingerBook.Play(tapFrames, tapFps);
+            outline.sprite = tapFrames != null && tapFrames.Length > 0 ? tapFrames[0] : null;
+            outline.gameObject.SetActive(true);
             Place(finger.rectTransform, viewport);
+            Place(outline.rectTransform, viewport);
+            TickTap();
         }
 
         public void ShowDrag(Vector2 fromViewport, Vector2 toViewport, float scale = 1f)
@@ -71,18 +114,35 @@ namespace Poinpy.UI
             Begin(true);
             ApplyScale(scale);
             fingerBook.Play(tapFrames, tapFps);
-            arrowBook.Play(dragFrames, dragFps);
+            outline.gameObject.SetActive(false);
             arrow.gameObject.SetActive(true);
+            endMarker.sprite = tapFrames != null && tapFrames.Length > 0 ? tapFrames[0] : null;
+            endMarker.rectTransform.localScale = fingerBaseScale * scale;
+            endMarker.gameObject.SetActive(true);
             Retarget(fromViewport, toViewport);
+        }
+
+        public void MoveTap(Vector2 viewport)
+        {
+            if (dragging) return;
+            from = to = viewport;
+            Place(finger.rectTransform, viewport);
+            Place(outline.rectTransform, viewport);
         }
 
         public void Retarget(Vector2 fromViewport, Vector2 toViewport)
         {
             from = fromViewport;
             to = toViewport;
-            Place(arrow.rectTransform, (from + to) * 0.5f);
-            var delta = new Vector2((to.x - from.x) * Screen.width, (to.y - from.y) * Screen.height);
-            arrow.rectTransform.localEulerAngles = new Vector3(0f, 0f, Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg);
+            var a = ViewportToScreen(from);
+            var b = ViewportToScreen(to);
+            var delta = b - a;
+            var arrowRt = arrow.rectTransform;
+            Place(arrowRt, (from + to) * 0.5f);
+            arrowRt.localScale = Vector3.one;
+            arrowRt.sizeDelta = new Vector2(delta.magnitude / CanvasScale(), TrailThicknessCanvas);
+            arrowRt.localEulerAngles = new Vector3(0f, 0f, Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg);
+            Place(endMarker.rectTransform, to);
             Tick();
         }
 
@@ -110,10 +170,31 @@ namespace Poinpy.UI
 
         private void Tick()
         {
-            if (!dragging) return;
+            if (!dragging)
+            {
+                TickTap();
+                return;
+            }
             var t = Mathf.Clamp01((clock % (DragSeconds + DragPauseSeconds)) / DragSeconds);
             Place(finger.rectTransform, Vector2.Lerp(from, to, Mathf.SmoothStep(0f, 1f, t)));
         }
+
+        private void TickTap()
+        {
+            var pulse = 1f + TapPulse * Mathf.Sin(clock * TapPulseHz * Mathf.PI * 2f);
+            finger.rectTransform.localScale = fingerBaseScale * (Scale * pulse);
+            outline.rectTransform.localScale = fingerBaseScale * (Scale * pulse * OutlineGrow);
+        }
+
+        private float CanvasScale()
+        {
+            var canvas = finger.canvas != null ? finger.canvas.rootCanvas : null;
+            return canvas != null && canvas.scaleFactor > 0.0001f ? canvas.scaleFactor : 1f;
+        }
+
+        private static Vector2 ViewportToScreen(Vector2 viewport) => new Vector2(viewport.x * Screen.width, viewport.y * Screen.height);
+
+        private static Vector2 RectToScreen(RectTransform rt) => RectTransformUtility.WorldToScreenPoint(null, rt.position);
 
         private static void Place(RectTransform rt, Vector2 viewport)
         {

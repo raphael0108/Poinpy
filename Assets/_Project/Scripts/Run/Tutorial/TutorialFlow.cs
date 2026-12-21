@@ -19,6 +19,7 @@ namespace Poinpy.Run
         public event Action<TutorialStepSpec> StepStarted;
         public event Action<TutorialStepSpec> StepCompleted;
         public event Action<TutorialStepSpec> StepReset;
+        public event Action<TutorialStepSpec> GoalReachedEarly;
         public event Action<bool> Finished;
 
         public int Index { get; private set; } = -1;
@@ -79,18 +80,21 @@ namespace Poinpy.Run
             if (signal.Kind == TutorialSignalKind.Landed && signal.ZoneId >= 0)
             {
                 highestZone = Math.Max(highestZone, signal.ZoneId);
-                while (IsRunning && steps[Index].GoalZoneId >= 0 && signal.ZoneId > steps[Index].GoalZoneId) Advance();
+                while (IsRunning && (PassedGoal(steps[Index], signal.ZoneId) || NoteOvertaken(signal.ZoneId))) Advance();
                 if (!IsRunning) return;
                 step = steps[Index];
             }
 
             var reqs = step.requirements;
+            var early = false;
             for (var i = 0; i < reqs.Length; i++)
             {
                 if (counts[i] >= reqs[i].count) continue;
                 if (reqs[i].Matches(signal)) counts[i]++;
+                else if (step.ordered) early = signal.Kind == TutorialSignalKind.Landed && MatchesLater(reqs, i, signal);
                 if (step.ordered) break;
             }
+            if (early) GoalReachedEarly?.Invoke(step);
             TryComplete();
         }
 
@@ -100,6 +104,23 @@ namespace Poinpy.Run
             Skipped = true;
             IsFinished = true;
             Finished?.Invoke(true);
+        }
+
+        private static bool MatchesLater(TutorialRequirement[] reqs, int index, TutorialSignal signal)
+        {
+            for (var j = index + 1; j < reqs.Length; j++)
+                if (reqs[j].zoneId >= 0 && reqs[j].Matches(signal)) return true;
+            return false;
+        }
+
+        private static bool PassedGoal(TutorialStepSpec step, int zoneId) => step.GoalZoneId >= 0 && zoneId > step.GoalZoneId;
+
+        private bool NoteOvertaken(int zoneId)
+        {
+            var step = steps[Index];
+            if (!step.isNote || step.isFinale || Index >= last) return false;
+            var next = steps[Index + 1].GoalZoneId;
+            return next >= 0 && zoneId >= next;
         }
 
         private static bool IsBelowPortal(TutorialStepSpec step)

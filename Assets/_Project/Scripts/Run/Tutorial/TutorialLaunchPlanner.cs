@@ -90,6 +90,7 @@ namespace Poinpy.Run
     {
         private const float Dt = 0.01f;
         private const float MaxTime = 4f;
+        private const float WallContact = 0.05f;
 
         public static PlannerOutcome Simulate(PlannerWorld world, Vector2 feet, Vector2 drag)
         {
@@ -101,6 +102,8 @@ namespace Poinpy.Run
             var lo = ph.WallMin + ph.HalfWidth;
             var hi = ph.WallMax - ph.HalfWidth;
             var apexSet = false;
+            var touchLo = pos.x <= lo + WallContact;
+            var touchHi = pos.x >= hi - WallContact;
 
             for (var t = 0f; t < MaxTime; t += Dt)
             {
@@ -112,10 +115,17 @@ namespace Poinpy.Run
 
                 if (pos.x < lo && v.x < 0f || pos.x > hi && v.x > 0f)
                 {
+                    var stuck = pos.x < lo ? touchLo : touchHi;
                     pos.x = Mathf.Clamp(pos.x, lo, hi);
-                    v.x = -v.x * ph.BounceFactor;
-                    o.Bounces++;
+                    if (stuck) v.x = 0f;
+                    else
+                    {
+                        v.x = -v.x * ph.BounceFactor;
+                        o.Bounces++;
+                    }
                 }
+                if (pos.x > lo + WallContact) touchLo = false;
+                if (pos.x < hi - WallContact) touchHi = false;
 
                 if (!apexSet && prevVy > 0f && v.y <= 0f)
                 {
@@ -249,13 +259,100 @@ namespace Poinpy.Run
             return found;
         }
 
-        public static Vector2 DemoDrag(PlannerWorld world, Vector2 feet, int surface, float x0, float x1)
+        public static Vector2 DemoDrag(PlannerWorld world, Vector2 feet, int surface, float x0, float x1, int minBounces = 0)
         {
-            var found = TryPlan(world, feet,
-                o => o.Landed && o.Surface == surface && o.LandX >= x0 && o.LandX <= x1 && !o.HitAvoid,
-                o => Margin(o.LandX, x0, x1) - 0.05f * o.LandTime,
-                out var drag, out _);
+            var found = TryPlanRobust(world, feet, o => DemoLands(o, surface, x0, x1, minBounces),
+                o => Margin(o.LandX, x0, x1) - 0.05f * o.LandTime, out var drag, out _, out _);
             return found ? drag : Vector2.zero;
+        }
+
+        public const float StepAwayDistance = 1.5f;
+
+        public static Vector2 StepAwayFromWall(PlannerWorld world, Vector2 feet)
+        {
+            var surface = -1;
+            for (var i = 0; i < world.Surfaces.Count; i++)
+            {
+                var s = world.Surfaces[i];
+                if (Mathf.Abs(s.S - feet.y) < 0.3f && feet.x >= s.X0 - 0.5f && feet.x <= s.X1 + 0.5f) surface = i;
+            }
+            if (surface < 0) return Vector2.zero;
+            var ph = world.Physics;
+            var lo = ph.WallMin + ph.HalfWidth + StepAwayDistance;
+            var hi = ph.WallMax - ph.HalfWidth - StepAwayDistance;
+            var x0 = world.Surfaces[surface].X0 + 0.3f;
+            var x1 = world.Surfaces[surface].X1 - 0.3f;
+            var lowX = Mathf.Max(x0, lo);
+            var highX = Mathf.Min(x1, hi);
+            var aim = feet.x < (ph.WallMin + ph.WallMax) * 0.5f ? lowX + 0.5f : highX - 0.5f;
+            var found = TryPlanRobust(world, feet,
+                o => DemoLands(o, surface, lowX, highX, 0),
+                o => -Mathf.Abs(o.LandX - aim) * 2f - Mathf.Abs(o.LandX - feet.x) / Mathf.Max(0.1f, o.LandTime), out var drag, out _, out _);
+            return found ? drag : Vector2.zero;
+        }
+
+        public static bool DemoLands(PlannerOutcome o, int surface, float x0, float x1, int minBounces) =>
+            o.Landed && o.Surface == surface && o.LandX >= x0 && o.LandX <= x1 && !o.HitAvoid && o.Bounces >= minBounces;
+
+        public const int RobustAngleSteps = 4;
+        public const int RobustMagSteps = 2;
+
+        public static bool TryPlanRobust(PlannerWorld world, Vector2 feet, Func<PlannerOutcome, bool> accept,
+            Func<PlannerOutcome, float> score, out Vector2 bestDrag, out PlannerOutcome best, out float robustness)
+        {
+            bestDrag = Vector2.zero;
+            best = default;
+            robustness = 0f;
+            var min = world.Physics.MinDrag + 0.05f;
+            var max = world.Physics.MaxDrag;
+            const int angles = 175;
+            var mags = Mathf.FloorToInt((max - min + 1e-4f) / 0.1f) + 1;
+            var ok = new bool[angles, mags];
+            var outcomes = new PlannerOutcome[angles, mags];
+            var any = false;
+            for (var a = 0; a < angles; a++)
+            {
+                var dir = Dir(a);
+                for (var m = 0; m < mags; m++)
+                {
+                    var o = Simulate(world, feet, dir * (max - 0.1f * m));
+                    outcomes[a, m] = o;
+                    ok[a, m] = accept(o);
+                    any |= ok[a, m];
+                }
+            }
+            if (!any) return false;
+
+            var total = (2 * RobustAngleSteps + 1) * (2 * RobustMagSteps + 1);
+            var bestHits = -1;
+            var bestScore = float.NegativeInfinity;
+            for (var a = 0; a < angles; a++)
+            for (var m = 0; m < mags; m++)
+            {
+                if (!ok[a, m]) continue;
+                var hits = 0;
+                for (var da = -RobustAngleSteps; da <= RobustAngleSteps; da++)
+                for (var dm = -RobustMagSteps; dm <= RobustMagSteps; dm++)
+                {
+                    var na = a + da;
+                    var nm = m + dm;
+                    if (na >= 0 && na < angles && nm >= 0 && nm < mags && ok[na, nm]) hits++;
+                }
+                var s = score(outcomes[a, m]);
+                if (hits < bestHits || hits == bestHits && s <= bestScore) continue;
+                bestHits = hits;
+                bestScore = s;
+                bestDrag = Dir(a) * (max - 0.1f * m);
+                best = outcomes[a, m];
+            }
+            robustness = (float)bestHits / total;
+            return true;
+        }
+
+        private static Vector2 Dir(int angleIndex)
+        {
+            var angle = (3f + angleIndex) * Mathf.Deg2Rad;
+            return new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
         }
     }
 }

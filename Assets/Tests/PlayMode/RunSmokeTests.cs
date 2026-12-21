@@ -155,13 +155,70 @@ namespace Poinpy.Tests.PlayMode
             var director = Director;
             yield return WaitUntil(() => director.Stage != null && !director.Transitioning, "ải đầu chưa sẵn sàng.");
         }
+        public const int TimedStageIndex = 2;
+
+        private IEnumerator AdvanceToStage(int index)
+        {
+            var director = Director;
+            while (director.Run.StageIndex < index)
+            {
+                var next = director.Run.StageIndex + 1;
+                GameEvents.RaisePortalReached();
+                yield return PickBuff();
+                yield return WaitUntil(() => !director.Transitioning && director.Run.StageIndex == next, $"chưa sang ải {next + 1}.");
+                yield return null;
+            }
+        }
+
+        private IEnumerator EnterTimedStageReady()
+        {
+            yield return EnterGameReady();
+            yield return AdvanceToStage(TimedStageIndex);
+            Assert.IsTrue(StageTimerRules.HasTimer(Director.Run.CurrentStageType, GameContext.Balance), "Ải 3 phải nằm trong timedStages.");
+        }
+
+        [UnityTest]
+        public IEnumerator Clock_OnlyOnStageThree_StageOneAndTwoHaveNone_HudHidesTimer()
+        {
+            yield return EnterGameReady();
+            var clock = Object.FindObjectOfType<SpeedRushClock>();
+            var hud = Object.FindObjectOfType<Poinpy.UI.HudView>();
+            var plate = hud.transform.Find("SafeArea/TimerPlate").gameObject;
+            Assert.IsFalse(clock.Active, "Ải 1 không còn đồng hồ.");
+            Assert.IsFalse(plate.activeInHierarchy, "Ải 1: HUD phải ẩn đồng hồ.");
+
+            yield return AdvanceToStage(1);
+            Assert.IsFalse(clock.Active, "Ải 2 không có đồng hồ.");
+            Assert.IsFalse(plate.activeInHierarchy);
+
+            yield return AdvanceToStage(TimedStageIndex);
+            Assert.IsTrue(clock.Active, "Ải 3 phải có đồng hồ.");
+            Assert.AreEqual(GameContext.Balance.stageTimeLimitSeconds, clock.Remaining, 1f, "Ải 3 bắt đầu với đủ thời gian trong GameBalance.");
+            Assert.AreEqual(180f, GameContext.Balance.stageTimeLimitSeconds);
+            yield return null;
+            Assert.IsTrue(plate.activeInHierarchy, "Ải 3: HUD phải hiện đồng hồ.");
+            var banner = Object.FindObjectOfType<Poinpy.UI.StageGoalBanner>(true);
+            Assert.AreEqual(StageGoal.TimedKey, banner.CurrentKey, "Ải 3: dòng mục tiêu phải nhắc hết giờ.");
+
+            yield return AdvanceToStage(3);
+            Assert.IsFalse(clock.Active, "Ải Boss không có đồng hồ.");
+            AssertNoErrors();
+        }
+
         private static IEnumerator PickBuff(int index = 0)
         {
             var panel = Object.FindObjectOfType<Poinpy.UI.BuffChoicePanel>(true);
             Assert.IsNotNull(panel, "Scene Game không có BuffChoicePanel – chạy Poinpy/Build/Game UI.");
             yield return WaitUntil(() => panel.gameObject.activeSelf, "màn chọn buff không hiện sau Portal.");
-            for (var i = 0; i < panel.Shown.Count && panel.Shown[index].effect == BuffEffect.ExtraLife; i++) index = (index + 1) % panel.Shown.Count;
-            panel.Pick(index);
+            Assert.IsTrue(panel.SkipInteractable, "Cửa hàng ở Cổng phải luôn có nút Bỏ qua bấm được.");
+            for (var i = 0; i < panel.Shown.Count; i++)
+            {
+                var candidate = (index + i) % panel.Shown.Count;
+                if (panel.Shown[candidate].effect == BuffEffect.ExtraLife || !panel.CanPick(candidate)) continue;
+                panel.Pick(candidate);
+                yield break;
+            }
+            panel.Skip();
         }
 
         [UnityTest]
@@ -324,6 +381,8 @@ namespace Poinpy.Tests.PlayMode
             var panel = Object.FindObjectOfType<Poinpy.UI.BuffChoicePanel>(true);
             Assert.IsNotNull(panel);
             Assert.IsFalse(panel.gameObject.activeSelf, "Panel chọn buff hiện khi chưa qua ải.");
+            const int coins = 20;
+            for (var i = 0; i < coins; i++) GameEvents.RaiseCoinCollected(Vector3.zero);
 
             GameEvents.RaisePortalReached();
             yield return WaitUntil(() => panel.gameObject.activeSelf, "màn chọn buff không hiện sau Portal.");
@@ -337,10 +396,14 @@ namespace Poinpy.Tests.PlayMode
             Assert.IsTrue(director.Transitioning, "Trong lúc chọn buff director phải khoá (không Pause/chết).");
 
             var chosen = panel.Shown[1].effect;
+            var price = panel.Prices[1].Cost;
+            Assert.Greater(price, 0, "Buff ở Cổng phải có giá.");
+            Assert.IsTrue(panel.CanPick(1), $"{coins} coin phải mua được mọi thẻ.");
             panel.Pick(1);
             yield return WaitUntil(() => !director.Transitioning && director.Run.StageIndex == 1, "chưa sang ải 2 sau khi chọn buff.");
             Assert.AreEqual(1, director.Run.Buffs.Count(chosen));
             Assert.AreEqual(1, director.Run.Buffs.TotalPicked);
+            Assert.AreEqual(coins - price, director.Run.CompletedCoins, "Mua buff phải trừ đúng giá.");
             Assert.AreEqual(1f, Time.timeScale);
 
             var hud = Object.FindObjectOfType<Poinpy.UI.HudView>();
@@ -349,6 +412,64 @@ namespace Poinpy.Tests.PlayMode
             var chips = 0;
             foreach (Transform child in row) if (child.gameObject.activeSelf) chips++;
             Assert.AreEqual(1, chips, "HUD phải hiện đúng 1 icon buff.");
+            AssertNoErrors();
+        }
+
+        [UnityTest]
+        public IEnumerator PortalShop_ShowsPrices_SkipFree_BuyDeductsCoins_HudUpdates()
+        {
+            yield return EnterGameReady();
+            var director = Director;
+            var panel = Object.FindObjectOfType<Poinpy.UI.BuffChoicePanel>(true);
+            var hud = Object.FindObjectOfType<Poinpy.UI.HudView>();
+            var shop = BuffShopRules.FromBalance(Bootstrap.Balance);
+
+            GameEvents.RaisePortalReached();
+            yield return WaitUntil(() => panel.gameObject.activeSelf, "Cổng ải 1 không mở cửa hàng.");
+            Assert.AreEqual(0, panel.Coins);
+            StringAssert.Contains("0", panel.CoinsText, "Phải hiện số coin đang có.");
+            Assert.IsTrue(panel.SkipVisible && panel.SkipInteractable, "0 coin vẫn phải có nút Bỏ qua bấm được.");
+            StringAssert.Contains("0", panel.SkipText, "Nút Bỏ qua ghi số coin đang có.");
+            for (var i = 0; i < panel.Shown.Count; i++)
+            {
+                var expected = shop.PriceFor(panel.Shown[i].effect, 0);
+                Assert.AreEqual(expected, panel.Prices[i].Amount);
+                StringAssert.Contains(expected.ToString(), panel.PriceText(i), $"Thẻ {i} phải ghi rõ giá.");
+                Assert.IsFalse(panel.CanPick(i), "0 coin: không thẻ nào mua được.");
+                Assert.IsFalse(panel.CardInteractable(i), "Thẻ thiếu coin phải khoá.");
+                Assert.AreEqual(FeelConfig.Current.buffLockedAlpha, panel.CardAlpha(i), 0.01f, "Thẻ thiếu coin phải mờ đi.");
+            }
+            panel.Pick(0);
+            Assert.AreEqual(-1, panel.PickedIndex, "Bấm thẻ thiếu coin không được mua.");
+            panel.Skip();
+            yield return WaitUntil(() => !director.Transitioning && director.Run.StageIndex == 1, "Bỏ qua phải sang ải 2.");
+            Assert.AreEqual(0, director.Run.Buffs.TotalPicked, "Bỏ qua không nhận buff.");
+            Assert.AreEqual(0, director.Run.SpentCoins, "Bỏ qua không tốn coin.");
+            Assert.AreEqual(1f, Time.timeScale);
+
+            const int coins = 12;
+            for (var i = 0; i < coins; i++) GameEvents.RaiseCoinCollected(Vector3.zero);
+            GameEvents.RaisePortalReached();
+            yield return WaitUntil(() => panel.gameObject.activeSelf, "Cổng ải 2 không mở cửa hàng.");
+            Assert.AreEqual(coins, panel.Coins);
+            StringAssert.Contains(coins.ToString(), panel.CoinsText);
+            StringAssert.Contains(coins.ToString(), panel.SkipText);
+            var pick = -1;
+            for (var i = 0; i < panel.Shown.Count; i++)
+            {
+                Assert.AreEqual(panel.Prices[i].Amount <= coins, panel.CanPick(i));
+                Assert.AreEqual(panel.CanPick(i), panel.CardInteractable(i));
+                if (pick < 0 && panel.CanPick(i)) pick = i;
+            }
+            Assert.GreaterOrEqual(pick, 0, $"{coins} coin phải mua được ít nhất 1 thẻ.");
+            var price = panel.Prices[pick].Cost;
+            var effect = panel.Shown[pick].effect;
+            panel.Pick(pick);
+            yield return WaitUntil(() => !director.Transitioning && director.Run.StageIndex == 2, "Mua xong phải sang ải 3.");
+            Assert.AreEqual(1, director.Run.Buffs.Count(effect));
+            Assert.AreEqual(coins - price, director.Run.CompletedCoins, "Mua phải trừ đúng giá.");
+            Assert.AreEqual(price, director.Run.SpentCoins);
+            Assert.AreEqual(coins - price, hud.TargetCoins, "HUD phải hiện số coin còn lại sau khi mua.");
             AssertNoErrors();
         }
 
@@ -627,6 +748,7 @@ namespace Poinpy.Tests.PlayMode
             Assert.IsTrue(SavePaths.SamePath(Path.GetDirectoryName(save.FilePath), SavePaths.TestDirectory),
                 $"SaveSystem khi chạy test không ở thư mục test: {save.FilePath}");
 
+            Object.FindObjectOfType<GameCameraRig>()?.SetAspectOverride(PortraitAspect);
             var director = Object.FindObjectOfType<RunDirector>();
             yield return WaitUntil(() => director.Stage != null && !director.Transitioning, "ải đầu chưa sẵn sàng.");
             var badgesBefore = save.Data.badges;
@@ -867,7 +989,6 @@ namespace Poinpy.Tests.PlayMode
             var box = ground.AddComponent<BoxCollider2D>();
             box.size = new Vector2(10f, 1f);
 
-            // Đối chứng: đất cao hơn mép màn 0.5 -> chân hiện trên màn, đứng yên không chết.
             var visibleTop = bottom + 0.5f;
             ground.transform.position = new Vector3(x, visibleTop - 0.5f, 0f);
             Physics2D.SyncTransforms();
@@ -876,7 +997,6 @@ namespace Poinpy.Tests.PlayMode
             Assert.IsFalse(life.IsDead, "Đứng trên đất còn hiện trên màn mà chết.");
             Assert.AreEqual(visibleTop, body.bounds.min.y, 0.1f, "Player không đứng trên đất đối chứng.");
 
-            // Đất nằm dưới mép màn 0.3: chân khuất, nhưng thân cao hơn 0.3 nên đầu mèo vẫn hiện -> vẫn phải chết.
             var hiddenTop = bottom - margin - 0.3f;
             Assert.Greater(height, 0.3f, "Thân player quá thấp để còn lộ trên màn.");
             ground.transform.position = new Vector3(x, hiddenTop - 0.5f, 0f);
@@ -894,13 +1014,13 @@ namespace Poinpy.Tests.PlayMode
         [UnityTest]
         public IEnumerator SpeedRush_TimeUp_AdReviveExtendsInPlace_SecondTimeUpHasNoAd()
         {
-            yield return EnterGameReady();
+            yield return EnterTimedStageReady();
             var director = Director;
             var life = Object.FindObjectOfType<PlayerLife>();
             var clock = Object.FindObjectOfType<SpeedRushClock>();
             var flow = Object.FindObjectOfType<GameFlowController>();
             var revive = Object.FindObjectOfType<Poinpy.UI.RevivePanel>(true);
-            Assert.IsTrue(clock.Active, "Ải 1 (Speed Rush) phải có đồng hồ.");
+            Assert.IsTrue(clock.Active, "Ải 3 phải có đồng hồ.");
             var reviveButton = (UnityEngine.UI.Button)typeof(Poinpy.UI.RevivePanel)
                 .GetField("reviveButton", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(revive);
 
@@ -927,7 +1047,7 @@ namespace Poinpy.Tests.PlayMode
         [UnityTest]
         public IEnumerator SpeedRush_LastSeconds_RedDigitsPulseFrameBlinksAndTicks()
         {
-            yield return EnterGameReady();
+            yield return EnterTimedStageReady();
             var clock = Object.FindObjectOfType<SpeedRushClock>();
             var hud = Object.FindObjectOfType<Poinpy.UI.HudView>();
             var audio = Poinpy.Core.AudioManager.Instance;
@@ -1236,10 +1356,21 @@ namespace Poinpy.Tests.PlayMode
         [UnityTest]
         public IEnumerator Boss_PlayerRisingFasterThanCamera_StaysAtLeastMinGapBelowBoss()
         {
+            yield return BossKeepsMinGapWhilePlayerRises(1080f / 1920f);
+        }
+
+        [UnityTest]
+        public IEnumerator Boss_WebGLFullscreenOnLandscapeScreen_StaysAtLeastMinGapBelowBoss()
+        {
+            yield return BossKeepsMinGapWhilePlayerRises(Mathf.Floor(1080f * 9f / 16f) / 1080f);
+        }
+
+        private IEnumerator BossKeepsMinGapWhilePlayerRises(float aspect)
+        {
             yield return EnterGameReady();
             var director = Director;
             var life = Object.FindObjectOfType<PlayerLife>();
-            Object.FindObjectOfType<GameCameraRig>().SetAspectOverride(1080f / 1920f);
+            Object.FindObjectOfType<GameCameraRig>().SetAspectOverride(aspect);
             yield return null;
             life.SetInvulnerable(60f);
             var boss = SpawnBoss(life, "King_Slime", null);

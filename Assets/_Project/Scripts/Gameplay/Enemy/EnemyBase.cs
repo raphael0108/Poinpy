@@ -17,10 +17,14 @@ namespace Poinpy.Gameplay
         [SerializeField] protected Animator animator;
         [SerializeField] protected SpriteRenderer spriteRenderer;
         [SerializeField] protected bool spriteFacesRight = true;
+        [Tooltip("Loại quái (tên prefab, vd \"Slime\") – dùng cho cảnh báo \"!\" và dòng lần đầu gặp.")]
+        [SerializeField] private string kindId;
 
         protected Rigidbody2D rb;
 
         public bool IsDead { get; private set; }
+
+        public string KindId => kindId;
 
         public virtual EnemyBehavior Behavior => EnemyBehavior.Patrol;
 
@@ -31,6 +35,10 @@ namespace Poinpy.Gameplay
             if (animator == null) animator = GetComponentInChildren<Animator>();
             if (spriteRenderer == null) spriteRenderer = GetComponentInChildren<SpriteRenderer>();
         }
+
+        protected virtual void OnEnable() => EnemyRegistry.Register(this);
+
+        protected virtual void OnDisable() => EnemyRegistry.Unregister(this);
 
         protected void Face(int direction)
         {

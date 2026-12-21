@@ -48,8 +48,6 @@ namespace Poinpy.Tests
         [Test]
         public void CameraRisen_LandingOnGroundBelowEdge_BodyStillVisible_Dies()
         {
-            // Camera đã cuộn lên: đáy khung y=30. Đất có mặt trên y=29.7 (dưới mép 0.3), mèo cao 1.0 đứng trên đó:
-            // chân 29.7 < 30 -> chết dù đầu (30.7) còn hiện trên màn. Tâm 30.2 vẫn trên mép nên luật cũ (tâm) không bắt được.
             const float bottom = 30f, feet = 29.7f, height = 1f;
             var centre = feet + height * 0.5f;
             Assert.Greater(feet + height, bottom, "thân còn lộ trên màn");

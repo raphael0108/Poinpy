@@ -24,7 +24,7 @@ namespace Poinpy.Run
         private void OnStageStarted(int index, int total, StageType type, int biome)
         {
             balance = GameContext.Balance;
-            timer = type == StageType.SpeedRush && balance != null ? new StageTimer(balance.speedRushTimeLimit) : null;
+            timer = StageTimerRules.HasTimer(type, balance) ? new StageTimer(balance.stageTimeLimitSeconds) : null;
             shownSeconds = -1;
             Publish();
         }
@@ -42,7 +42,7 @@ namespace Poinpy.Run
         public void ExtendAfterAd()
         {
             if (timer == null) return;
-            timer.Extend(balance != null ? balance.speedRushReviveBonusSeconds : 15f);
+            timer.Extend(balance != null ? balance.timerReviveBonusSeconds : 15f);
             shownSeconds = -1;
             Publish();
         }
@@ -64,7 +64,7 @@ namespace Poinpy.Run
                 GameEvents.RaiseStageTimerChanged(-1f, false);
                 return;
             }
-            var warning = timer.IsWarning(balance != null ? balance.speedRushWarningSeconds : 10f);
+            var warning = timer.IsWarning(balance != null ? balance.timerWarningSeconds : 10f);
             var seconds = Mathf.CeilToInt(timer.Remaining);
             if (seconds == shownSeconds && warning == shownWarning) return;
             shownSeconds = seconds;

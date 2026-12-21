@@ -44,7 +44,6 @@ namespace Poinpy.Gameplay
 
         private float FeetY()
         {
-            // Collider của rigidbody đã tắt mô phỏng có bounds rỗng (về gốc toạ độ) nên chỉ tin bounds khi đang mô phỏng.
             var usable = bodyCollider != null && bodyCollider.enabled && bodyCollider.attachedRigidbody != null && bodyCollider.attachedRigidbody.simulated;
             return usable ? bodyCollider.bounds.min.y : life.transform.position.y;
         }

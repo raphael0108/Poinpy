@@ -6,7 +6,7 @@ namespace Poinpy.Core
     [Serializable]
     public class SaveData
     {
-        public const int CurrentVersion = 3;
+        public const int CurrentVersion = 4;
         public const string DefaultSkinId = "Classic_Cat";
 
         public int version;
@@ -25,6 +25,7 @@ namespace Poinpy.Core
         public long lastRunTicks;
         public List<string> achievementsUnlocked = new List<string>();
         public List<string> achievementsClaimed = new List<string>();
+        public List<string> seenEnemyKinds = new List<string>();
 
         public static SaveData CreateDefault(string defaultSkinId = DefaultSkinId)
         {

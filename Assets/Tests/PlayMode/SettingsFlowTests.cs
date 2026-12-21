@@ -415,7 +415,7 @@ namespace Poinpy.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator Lesson2_FailsOnceThenLearnsAirLaunch_ByBot_ReturnsToTutorialHub()
+        public IEnumerator Lesson2_HopInPlaceThenFreezeTeachesAirLaunch_ByBot_ReturnsToTutorialHub()
         {
             yield return RebootToHub();
             OpenSettings();
@@ -427,15 +427,17 @@ namespace Poinpy.Tests.PlayMode
             Assert.AreEqual(TutorialMode.Lesson, director.Mode);
             yield return WaitUntil(() => director.Ready, "Intro Stage chưa sẵn sàng.");
             Assert.AreEqual(TutorialStepId.Charges, director.Flow.Current.id, "Bài 2 bắt đầu ở bước Lên cao hơn.");
-            Assert.AreEqual(0, director.AirCoach.Failures, "Vào bài: số lần thất bại bắt đầu từ 0.");
+            Assert.AreEqual(AirFreezeState.Idle, director.AirFreeze.State, "Vào bài: chưa đứng hình.");
+            Assert.AreEqual(0, director.AirFreeze.FreezeCount);
 
             var started = new List<TutorialStepId> { director.Flow.Current.id };
             director.Flow.StepStarted += s => started.Add(s.id);
             var bot = new TutorialBot(director) { ChargesFailures = 1 };
             yield return bot.Run(BotTimeoutSeconds);
             Assert.IsNull(bot.Failure, bot.Failure);
-            Assert.AreEqual(1, director.AirCoach.Failures);
-            Assert.GreaterOrEqual(director.AirLaunchPromptCount, 1, "Sau 1 lần thất bại: lần thử sau có gợi ý.");
+            Assert.GreaterOrEqual(director.AirFreeze.FreezeCount, 1, "Nhảy tại chỗ: gần đỉnh game đứng hình chờ kéo lần nữa.");
+            Assert.AreEqual(director.AirFreeze.FreezeCount, bot.FreezeFollowed, "Kéo theo bàn tay là qua bước.");
+            Assert.AreEqual(0, director.Safety.ResetCount, "Không bị đặt lại.");
             CollectionAssert.AreEqual(new[] { TutorialStepId.Charges, TutorialStepId.WallBounce, TutorialStepId.Dive }, started);
 
             yield return WaitForScene(SceneId.Hub);

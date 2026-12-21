@@ -56,11 +56,14 @@ MonoBehaviour:
     cell: {x: -5, y: 2}
     anchor: 0
     travel: {x: 0, y: 0}
+    tag: 0
   - kind: 0
     cell: {x: 3, y: 8}
     anchor: 0
     travel: {x: 0, y: 0}
+    tag: 0
   - kind: 0
     cell: {x: 0, y: 6}
     anchor: 1
     travel: {x: 0, y: 0}
+    tag: 0

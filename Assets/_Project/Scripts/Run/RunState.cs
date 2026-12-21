@@ -13,6 +13,7 @@ namespace Poinpy.Run
 
         public int StageIndex { get; private set; }
         public int CompletedCoins { get; private set; }
+        public int SpentCoins { get; private set; }
         public double CompletedScore { get; private set; }
         public bool Finished { get; private set; }
         public bool Won { get; private set; }
@@ -47,6 +48,14 @@ namespace Poinpy.Run
                 return false;
             }
             StageIndex++;
+            return true;
+        }
+
+        public bool TrySpend(int price)
+        {
+            if (Finished || price < 0 || price > CompletedCoins) return false;
+            CompletedCoins -= price;
+            SpentCoins += price;
             return true;
         }
 

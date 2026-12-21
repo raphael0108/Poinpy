@@ -347,6 +347,28 @@ namespace Poinpy.Editor.Build
 
         public static string EnemyPrefabPath(string name) => $"{PrefabDir}/{name}.prefab";
 
+        [MenuItem("Poinpy/Build/Apply Enemy Kind Ids", priority = 31)]
+        public static void ApplyEnemyKindIds()
+        {
+            foreach (var spec in Enemies)
+            {
+                var root = PrefabUtility.LoadPrefabContents(spec.PrefabPath);
+                try
+                {
+                    var enemy = root.GetComponent<EnemyBase>()
+                                ?? throw new InvalidOperationException($"{spec.PrefabPath} thiếu EnemyBase.");
+                    EditorSerialized.SetString(enemy, "kindId", spec.Name);
+                    PrefabUtility.SaveAsPrefabAsset(root, spec.PrefabPath);
+                }
+                finally
+                {
+                    PrefabUtility.UnloadPrefabContents(root);
+                }
+            }
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Poinpy] Đã ghi kindId cho prefab quái.");
+        }
+
         private static bool EnemyPrefabsExist() => Array.TrueForAll(Enemies, e => File.Exists(e.PrefabPath)) && EnemyVariantBuilder.AllExist();
 
         private static void BuildEnemies()
@@ -414,6 +436,7 @@ namespace Poinpy.Editor.Build
                 EditorSerialized.Set(enemy, "bodyCollider", collider);
                 EditorSerialized.Set(enemy, "animator", animator);
                 EditorSerialized.Set(enemy, "spriteRenderer", sr);
+                EditorSerialized.SetString(enemy, "kindId", spec.Name);
 
                 PrefabUtility.SaveAsPrefabAsset(root, spec.PrefabPath);
             }

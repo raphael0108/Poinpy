@@ -36,6 +36,7 @@ namespace Poinpy.Run
         private float bestHeight;
         private float lastRaisedHeight;
         private BuffRules buffRules;
+        private BuffShopRules shopRules;
         private RunBuffApplier buffApplier;
         private readonly List<RoguelikeBuff> pickedBuffs = new List<RoguelikeBuff>();
 
@@ -55,6 +56,7 @@ namespace Poinpy.Run
             var request = RunLauncher.TryConsume(out var pending) ? pending : new RunRequest(0, RunLauncher.NewSeed());
             var seed = debugSeed >= 0 ? debugSeed : request.Seed;
             buffRules = balance != null ? BuffRules.FromBalance(balance) : default;
+            shopRules = balance != null ? BuffShopRules.FromBalance(balance) : new BuffShopRules(null, 0);
             var skin = ResolveSkin(request.SkinId);
             Run = new RunState(request.BiomeIndex, seed, balance != null ? balance.stagesPerRun : 4, buffRules, skin);
             if (launcher != null) PlayerSkinApplier.Apply(launcher.gameObject, GameContext.SkinCatalog, skin.SkinId);
@@ -126,14 +128,21 @@ namespace Poinpy.Run
             var choices = BuffPool.Draw(buffPanel.Pool, Run.Buffs, BuffMode.Solo, count, rng);
             if (choices.Count == 0) yield break;
 
+            var coins = Run.CompletedCoins;
+            var prices = shopRules.Quote(choices, Run.Buffs, coins);
             RoguelikeBuff picked = null;
+            var done = false;
             TimeScaleService.SetPaused(true);
-            buffPanel.Show(choices, buffRules, buff => picked = buff);
-            while (picked == null) yield return null;
+            buffPanel.Show(choices, buffRules, prices, coins, buff => { picked = buff; done = true; }, () => done = true);
+            while (!done) yield return null;
             buffPanel.Hide();
             TimeScaleService.SetPaused(false);
 
-            if (!Run.Buffs.Add(picked.effect)) yield break;
+            if (picked == null) yield break;
+            var price = prices[choices.IndexOf(picked)];
+            if (!Run.Buffs.CanOffer(picked.effect) || !Run.TrySpend(price.Cost)) yield break;
+            Run.Buffs.Add(picked.effect);
+            session.BeginStage(Run.CompletedCoins, Run.CompletedScore);
             if (!pickedBuffs.Exists(b => b.effect == picked.effect)) pickedBuffs.Add(picked);
             RaiseBuffs();
         }

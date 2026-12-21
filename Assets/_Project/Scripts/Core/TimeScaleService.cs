@@ -8,6 +8,7 @@ namespace Poinpy.Core
         private static float baseFixedDeltaTime = 0.02f;
         private static float slowMo = 1f;
         private static bool paused;
+        private static bool held;
         private static HitStopTimer hitStop;
         private static HitStopTimer prompt;
         private static float promptScale = 1f;
@@ -17,6 +18,7 @@ namespace Poinpy.Core
 
         public static float SlowMo => slowMo;
         public static bool Paused => paused;
+        public static bool Held => held;
 
         public static event Action<bool> PausedChanged;
 
@@ -26,6 +28,7 @@ namespace Poinpy.Core
             baseFixedDeltaTime = Time.fixedDeltaTime > 0f ? Time.fixedDeltaTime : 0.02f;
             slowMo = 1f;
             paused = false;
+            held = false;
             hitStop.Clear();
             hitStopApplied = false;
             prompt.Clear();
@@ -80,6 +83,13 @@ namespace Poinpy.Core
             if ((hitStopApplied && !HitStopActive) || (promptApplied && !PromptActive)) Apply();
         }
 
+        public static void SetHold(bool value)
+        {
+            if (held == value) return;
+            held = value;
+            Apply();
+        }
+
         public static void SetPaused(bool value)
         {
             var changed = paused != value;
@@ -97,7 +107,7 @@ namespace Poinpy.Core
         }
 
         private static float ResolvedScale() =>
-            TimeScaleRules.Resolve(paused, HitStopActive, FeelConfig.Current.hitStopTimeScale, PromptActive, promptScale, slowMo);
+            TimeScaleRules.Resolve(paused, held, HitStopActive, FeelConfig.Current.hitStopTimeScale, PromptActive, promptScale, slowMo);
 
         private static void EnsureDriver()
         {

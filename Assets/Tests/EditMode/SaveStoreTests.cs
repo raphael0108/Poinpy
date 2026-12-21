@@ -182,6 +182,66 @@ namespace Poinpy.Tests
         }
 
         [Test]
+        public void Load_V3File_UpgradesToV4_KeepsCoinsSkinsBadgesAndProgress()
+        {
+            const string v3 = "{\"version\":3,\"coins\":1234,\"badges\":3," +
+                "\"ownedSkins\":[\"Classic_Cat\",\"Sakura_Cat\",\"Golden_King\"],\"equippedSkin\":\"Golden_King\"," +
+                "\"unlockedBiomeCount\":3,\"lastBiomeIndex\":2,\"gachaPity\":7,\"ftueCompleted\":true," +
+                "\"settings\":{\"musicVolume\":0.4,\"sfxVolume\":0.6,\"language\":\"en\",\"graphicsQuality\":1,\"showStageGoal\":false,\"screenShake\":false}," +
+                "\"stats\":{\"runsPlayed\":12,\"runsWon\":4,\"fruits\":300,\"coinsPicked\":90,\"stomps\":55,\"bestCombo\":9,\"gachaPulls\":6,\"bossBiomeMask\":5,\"bestHeight\":812.5}," +
+                "\"leaderboard\":[{\"score\":9000,\"biomeIndex\":2,\"won\":true,\"skinId\":\"Golden_King\",\"dateTicks\":638000000000000000}]," +
+                "\"lastRunTicks\":638000000000000000," +
+                "\"achievementsUnlocked\":[\"stomp_50\",\"first_win\"],\"achievementsClaimed\":[\"first_win\"]}";
+            Directory.CreateDirectory(dir);
+            File.WriteAllText(store.FilePath, v3);
+
+            var d = store.Load();
+            AssertV3DataKept(d);
+            Assert.AreEqual(4, d.version);
+            Assert.IsNotNull(d.seenEnemyKinds);
+            Assert.IsEmpty(d.seenEnemyKinds);
+
+            store.Save(d);
+            var again = store.Load();
+            AssertV3DataKept(again);
+            Assert.AreEqual(4, again.version);
+            Assert.IsFalse(SaveMigrator.Migrate(again));
+        }
+
+        private static void AssertV3DataKept(SaveData d)
+        {
+            Assert.AreEqual(1234, d.coins);
+            Assert.AreEqual(3, d.badges);
+            CollectionAssert.AreEqual(new[] { "Classic_Cat", "Sakura_Cat", "Golden_King" }, d.ownedSkins);
+            Assert.AreEqual("Golden_King", d.equippedSkin);
+            Assert.AreEqual(3, d.unlockedBiomeCount);
+            Assert.AreEqual(2, d.lastBiomeIndex);
+            Assert.AreEqual(7, d.gachaPity);
+            Assert.IsTrue(d.ftueCompleted);
+            Assert.AreEqual("en", d.settings.language);
+            Assert.AreEqual(0.4f, d.settings.musicVolume, 1e-4f);
+            Assert.AreEqual(0.6f, d.settings.sfxVolume, 1e-4f);
+            Assert.AreEqual(1, d.settings.graphicsQuality);
+            Assert.IsFalse(d.settings.showStageGoal);
+            Assert.IsFalse(d.settings.screenShake);
+            Assert.AreEqual(12, d.stats.runsPlayed);
+            Assert.AreEqual(4, d.stats.runsWon);
+            Assert.AreEqual(300, d.stats.fruits);
+            Assert.AreEqual(90, d.stats.coinsPicked);
+            Assert.AreEqual(55, d.stats.stomps);
+            Assert.AreEqual(9, d.stats.bestCombo);
+            Assert.AreEqual(6, d.stats.gachaPulls);
+            Assert.AreEqual(5, d.stats.bossBiomeMask);
+            Assert.AreEqual(812.5f, d.stats.bestHeight, 1e-3f);
+            Assert.AreEqual(1, d.leaderboard.Count);
+            Assert.AreEqual(9000, d.leaderboard[0].score);
+            Assert.AreEqual("Golden_King", d.leaderboard[0].skinId);
+            Assert.AreEqual(638000000000000000L, d.lastRunTicks);
+            CollectionAssert.AreEqual(new[] { "stomp_50", "first_win" }, d.achievementsUnlocked);
+            CollectionAssert.AreEqual(new[] { "first_win" }, d.achievementsClaimed);
+        }
+
+        [Test]
         public void Load_FirstRun_ImportsLegacyPlayerPrefs()
         {
             prefs.SetInt("FruitCoins", 420);

@@ -1,5 +1,6 @@
 using System;
 using Poinpy.Core;
+using Poinpy.Gameplay;
 using Poinpy.Run;
 using UnityEngine;
 using UnityEngine.UI;
@@ -13,7 +14,7 @@ namespace Poinpy.UI
         private const float PanelFollowRate = 12f;
         private const float GlowPaddingViewport = 0.01f;
         private const float GlowPulseHz = 1.2f;
-        public const float AirHintScale = 1.5f;
+        private const float DragEdgeMargin = 0.02f;
         private static readonly Vector2 GestureAnchor = new Vector2(0.5f, 0.4f);
 
         [SerializeField] private RectTransform panel;
@@ -23,7 +24,7 @@ namespace Poinpy.UI
         [SerializeField] private Button confirmButton;
         [SerializeField] private LocalizedText confirmLabel;
         [SerializeField] private Button skipButton;
-        [Tooltip("Nền khung: chỉ nhận chạm (đóng thẻ ghi chú) ở bước ghi chú; các bước khác để chạm xuyên xuống game (vùng ngắm).")]
+        [Tooltip("Nền khung: KHÔNG bao giờ nhận chạm – chạm/kéo luôn xuyên xuống game (chỉ nút Bỏ qua nhận chạm).")]
         [SerializeField] private Image panelImage;
         [SerializeField] private Button noteButton;
         [SerializeField] private SpotlightMask mask;
@@ -38,16 +39,18 @@ namespace Poinpy.UI
 
         private Camera cam;
         private Transform player;
+        private Collider2D playerBody;
         private float switchSeconds = 1f;
-        private PanelSlot slot = PanelSlot.Bottom;
-        private float slotChangedAt = float.NegativeInfinity;
-        private float panelY = TutorialPanelPlacement.BottomSlot.center.y;
-        private bool centered;
+        private CanvasGroup panelGroup;
+        private bool faded;
+        private float fadeChangedAt = float.NegativeInfinity;
+        private bool noteTap;
         private bool hasGlowWorld;
         private Rect glowWorld;
         private float hintLineUntil = float.PositiveInfinity;
         private bool panelHidden;
         private bool followDrag;
+        private bool followTap;
         private Vector2 followDemo;
 
         public event Action ConfirmClicked;
@@ -60,16 +63,16 @@ namespace Poinpy.UI
         public bool PanelVisible => panel != null && panel.gameObject.activeSelf;
         public bool ConfirmVisible => confirmButton != null && confirmButton.gameObject.activeInHierarchy;
         public bool SkipVisible => skipButton != null && skipButton.gameObject.activeInHierarchy;
-        public bool NoteTappable => noteButton != null && noteButton.interactable && panelImage != null && panelImage.raycastTarget;
+        public bool NoteTappable => noteTap;
         public SpotlightMask Mask => mask;
         public HintGesture Gesture => gesture;
         public bool GlowVisible => glow != null && glow.gameObject.activeSelf;
-        public PanelSlot Slot => slot;
+        public bool PanelFaded => faded;
+        public float PanelAlpha => panelGroup != null ? panelGroup.alpha : 1f;
         public Button SkipButton => skipButton;
         public bool FinaleVisible => finale != null && finale.activeSelf;
         public string FinaleTitleKey => finaleTitle != null ? finaleTitle.Key : null;
         public bool IsSkipPromptOpen => skipPopup != null && skipPopup.IsOpen;
-        public bool PanelHiddenByCoach => panelHidden;
         public RectTransform Panel => panel;
         public RectTransform TitleRect => titleText != null ? (RectTransform)titleText.transform : null;
         public RectTransform BodyRect => bodyText != null ? (RectTransform)bodyText.transform : null;
@@ -105,6 +108,12 @@ namespace Poinpy.UI
             if (skipButton != null) skipButton.onClick.AddListener(() => SkipClicked?.Invoke());
             if (noteButton != null) noteButton.onClick.AddListener(() => NoteTapped?.Invoke());
             if (finaleButton != null) finaleButton.onClick.AddListener(() => NoteTapped?.Invoke());
+            if (panel != null && !panel.TryGetComponent(out panelGroup)) panelGroup = panel.gameObject.AddComponent<CanvasGroup>();
+            if (panelImage != null) panelImage.raycastTarget = false;
+            if (noteButton != null) noteButton.interactable = false;
+            if (mask != null) mask.DisableRaycasts();
+            if (glow != null) glow.raycastTarget = false;
+            PlaceStrip();
             HideAll();
         }
 
@@ -112,6 +121,7 @@ namespace Poinpy.UI
         {
             cam = gameCamera;
             player = playerTransform;
+            playerBody = playerTransform != null ? playerTransform.GetComponent<Collider2D>() : null;
             switchSeconds = Mathf.Max(0f, panelSwitchSeconds);
         }
 
@@ -127,21 +137,20 @@ namespace Poinpy.UI
             var hasConfirm = !string.IsNullOrEmpty(confirmKey);
             confirmButton.gameObject.SetActive(hasConfirm);
             if (hasConfirm) confirmLabel.Key = confirmKey;
-            panelImage.raycastTarget = step.isNote;
-            if (noteButton != null) noteButton.interactable = step.isNote;
+            panelImage.raycastTarget = false;
+            noteTap = step.isNote && !step.isFinale;
             skipButton.gameObject.SetActive(true);
 
-            centered = hasConfirm;
-            if (centered) panelY = 0.5f;
-
             RebuildPanelLayout();
-            if (step.gate.hasPressArea) mask.Show(step.gate.pressArea);
+            PlaceStrip();
+            if (step.hasSpotlight) mask.Show(step.spotlight);
             if (step.hintKind == TutorialHintKind.Drag && step.demoDrag.sqrMagnitude > 0.0001f) ShowDragHint(step.demoDrag);
         }
 
         public void ShowFinale(TutorialStepSpec step)
         {
             ClearVisuals();
+            noteTap = false;
             panelHidden = false;
             if (panel != null) panel.gameObject.SetActive(false);
             if (skipPopup != null) skipPopup.Close();
@@ -153,23 +162,45 @@ namespace Poinpy.UI
         private void ShowDragHint(Vector2 demoDrag)
         {
             if (cam == null) return;
-            followDrag = false;
-            gesture.ShowDrag(GestureAnchor, DragTarget(GestureAnchor, demoDrag));
+            ShowFollowDrag(demoDrag);
         }
 
-        private Vector2 DragTarget(Vector2 from, Vector2 demoDrag)
+        public void ShowDemoDrag(Vector2 demoDrag)
         {
-            var height = 2f * cam.orthographicSize;
-            var width = height * cam.aspect;
-            var to = from - new Vector2(demoDrag.x / width, demoDrag.y / height);
-            return new Vector2(Mathf.Clamp(to.x, 0.08f, 0.92f), Mathf.Clamp(to.y, 0.08f, 0.92f));
+            if (demoDrag.sqrMagnitude > 0.0001f) ShowDragHint(demoDrag);
+            else if (gesture.IsDrag) { followDrag = false; gesture.Hide(); }
         }
 
-        private bool TryPlayerViewport(out Vector2 viewport)
+        private void DragSegment(Vector2 anchorViewport, Vector2 demoDrag, out Vector2 fromViewport, out Vector2 toViewport) =>
+            DragSegment(anchorViewport, demoDrag, new Vector2(Screen.width, Screen.height), AimGeometry.PixelsPerUnit(cam),
+                out fromViewport, out toViewport);
+
+        public static void DragSegment(Vector2 anchorViewport, Vector2 demoDrag, Vector2 size, float pixelsPerUnit,
+            out Vector2 fromViewport, out Vector2 toViewport)
+        {
+            var a = Vector2.Scale(anchorViewport, size);
+            var b = a + AimGeometry.FingerDelta(demoDrag, pixelsPerUnit);
+            var shift = Vector2.zero;
+            var margin = DragEdgeMargin * Mathf.Min(size.x, size.y);
+            shift.x = EdgeShift(Mathf.Min(a.x, b.x), Mathf.Max(a.x, b.x), margin, size.x - margin);
+            shift.y = EdgeShift(Mathf.Min(a.y, b.y), Mathf.Max(a.y, b.y), margin, size.y - margin);
+            fromViewport = new Vector2((a.x + shift.x) / size.x, (a.y + shift.y) / size.y);
+            toViewport = new Vector2((b.x + shift.x) / size.x, (b.y + shift.y) / size.y);
+        }
+
+        private static float EdgeShift(float lo, float hi, float min, float max)
+        {
+            if (lo < min) return min - lo;
+            if (hi > max) return max - hi;
+            return 0f;
+        }
+
+        public bool TryPlayerViewport(out Vector2 viewport)
         {
             viewport = GestureAnchor;
             if (cam == null || player == null) return false;
-            var p = cam.WorldToViewportPoint(player.position);
+            var world = playerBody != null && playerBody.enabled ? playerBody.bounds.center : player.position;
+            var p = cam.WorldToViewportPoint(world);
             viewport = new Vector2(p.x, p.y);
             return true;
         }
@@ -177,26 +208,35 @@ namespace Poinpy.UI
         private void ShowFollowDrag(Vector2 demoDrag)
         {
             followDemo = demoDrag;
-            TryPlayerViewport(out var from);
+            TryPlayerViewport(out var anchor);
             followDrag = true;
-            gesture.ShowDrag(from, DragTarget(from, demoDrag), AirHintScale);
+            followTap = false;
+            DragSegment(anchor, demoDrag, out var from, out var to);
+            gesture.ShowDrag(from, to);
+            if (Debug.isDebugBuild && !Application.isEditor)
+                Debug.Log($"[TutorialHand] drag={demoDrag} fromViewport=({from.x:0.0000},{from.y:0.0000}) toViewport=({to.x:0.0000},{to.y:0.0000}) Screen={Screen.width}x{Screen.height}");
         }
 
         public void SetTapPrompt(bool on)
         {
-            if (on) gesture.ShowTap(GestureAnchor);
-            else if (gesture.IsTap) gesture.Hide();
+            if (on)
+            {
+                TryPlayerViewport(out var at);
+                followDrag = false;
+                followTap = true;
+                gesture.ShowTap(at);
+            }
+            else if (gesture.IsTap)
+            {
+                followTap = false;
+                gesture.Hide();
+            }
         }
 
         public void SetDragPrompt(Vector2 demoDrag, bool on)
         {
             if (on && demoDrag.sqrMagnitude > 0.0001f && cam != null) ShowFollowDrag(demoDrag);
             else if (gesture.IsDrag) { followDrag = false; gesture.Hide(); }
-        }
-
-        public void SetTitleKey(string key)
-        {
-            if (titleText != null) titleText.Key = key;
         }
 
         public void SetBodyKey(string key)
@@ -215,18 +255,23 @@ namespace Poinpy.UI
         {
             hintLine.Key = key;
             hintLine.gameObject.SetActive(true);
+            if (bodyText != null) bodyText.gameObject.SetActive(false);
             hintLineUntil = Time.unscaledTime + seconds;
+            RebuildPanelLayout();
         }
 
         public void HideHintLine()
         {
             hintLineUntil = float.PositiveInfinity;
             if (hintLine != null) hintLine.gameObject.SetActive(false);
+            if (bodyText != null) bodyText.gameObject.SetActive(true);
+            RebuildPanelLayout();
         }
 
         public void ClearVisuals()
         {
             followDrag = false;
+            followTap = false;
             if (mask != null) mask.Hide();
             if (gesture != null) gesture.Hide();
             if (glow != null) glow.gameObject.SetActive(false);
@@ -237,6 +282,7 @@ namespace Poinpy.UI
         public void HideForBuffChoice()
         {
             ClearVisuals();
+            noteTap = false;
             panelHidden = false;
             if (panel != null) panel.gameObject.SetActive(false);
             if (skipPopup != null) skipPopup.Close();
@@ -245,6 +291,7 @@ namespace Poinpy.UI
         public void HideAll()
         {
             ClearVisuals();
+            noteTap = false;
             panelHidden = false;
             if (panel != null) panel.gameObject.SetActive(false);
             if (finale != null) finale.SetActive(false);
@@ -264,12 +311,17 @@ namespace Poinpy.UI
         private void LateUpdate()
         {
             if (hintLine != null && hintLine.gameObject.activeSelf && Time.unscaledTime >= hintLineUntil) HideHintLine();
-            if (followDrag && gesture.IsDrag && TryPlayerViewport(out var from))
-                gesture.Retarget(from, DragTarget(from, followDemo));
+            if (followDrag && gesture.IsDrag && TryPlayerViewport(out var anchor))
+            {
+                DragSegment(anchor, followDemo, out var from, out var to);
+                gesture.Retarget(from, to);
+            }
+            else if (followTap && gesture.IsTap && TryPlayerViewport(out var at))
+                gesture.MoveTap(at);
             if (!PanelVisible) return;
 
-            var glowView = UpdateGlow();
-            UpdatePanel(glowView);
+            UpdateGlow();
+            UpdatePanel();
         }
 
         private Rect? UpdateGlow()
@@ -301,24 +353,33 @@ namespace Poinpy.UI
             return r;
         }
 
-        private void UpdatePanel(Rect? highlight)
+        private void UpdatePanel()
         {
-            if (!centered && cam != null && player != null)
+            PlaceStrip();
+            Rect? playerRect = null;
+            if (cam != null && player != null)
             {
                 var p = cam.WorldToViewportPoint(player.position);
-                var playerRect = TutorialPanelPlacement.Around(new Vector2(p.x, p.y), new Vector2(PlayerHalfWidth, PlayerHalfHeight));
-                var wanted = TutorialPanelPlacement.Choose(slot, playerRect, highlight, PanelHeightFraction);
-                if (wanted != slot && Time.unscaledTime - slotChangedAt >= switchSeconds)
-                {
-                    slot = wanted;
-                    slotChangedAt = Time.unscaledTime;
-                }
+                playerRect = TutorialPanelPlacement.Around(new Vector2(p.x, p.y), new Vector2(PlayerHalfWidth, PlayerHalfHeight));
             }
+            var wantFaded = TutorialPanelPlacement.CoversPlayer(playerRect, PanelHeightFraction);
+            if (wantFaded != faded && (wantFaded || Time.unscaledTime - fadeChangedAt >= switchSeconds))
+            {
+                faded = wantFaded;
+                fadeChangedAt = Time.unscaledTime;
+            }
+            if (panelGroup == null) return;
+            var target = faded ? TutorialPanelPlacement.FadedAlpha : 1f;
+            panelGroup.alpha = Mathf.Lerp(panelGroup.alpha, target, 1f - Mathf.Exp(-PanelFollowRate * Time.unscaledDeltaTime));
+            panelGroup.blocksRaycasts = !faded;
+        }
 
-            var targetY = centered ? 0.5f : TutorialPanelPlacement.SlotRect(slot, PanelHeightFraction).center.y;
-            panelY = Mathf.Lerp(panelY, targetY, 1f - Mathf.Exp(-PanelFollowRate * Time.unscaledDeltaTime));
-            panel.anchorMin = new Vector2(TutorialPanelPlacement.PanelXMin, panelY);
-            panel.anchorMax = new Vector2(TutorialPanelPlacement.PanelXMax, panelY);
+        private void PlaceStrip()
+        {
+            if (panel == null) return;
+            var y = TutorialPanelPlacement.StripRect(PanelHeightFraction).center.y;
+            panel.anchorMin = new Vector2(TutorialPanelPlacement.PanelXMin, y);
+            panel.anchorMax = new Vector2(TutorialPanelPlacement.PanelXMax, y);
             panel.anchoredPosition = Vector2.zero;
         }
     }

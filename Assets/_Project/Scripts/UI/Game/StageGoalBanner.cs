@@ -1,5 +1,6 @@
 using System.Collections;
 using Poinpy.Core;
+using Poinpy.Run;
 using UnityEngine;
 
 namespace Poinpy.UI
@@ -59,7 +60,7 @@ namespace Poinpy.UI
         public void Show(StageType type)
         {
             if (routine != null) StopCoroutine(routine);
-            label.Key = StageGoal.KeyFor(type);
+            label.Key = StageGoal.KeyFor(type, StageTimerRules.HasTimer(type, GameContext.Balance));
             group.alpha = 1f;
             routine = StartCoroutine(Run());
         }

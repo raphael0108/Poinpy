@@ -43,6 +43,17 @@ namespace Poinpy.Tests
         }
 
         [Test]
+        public void MarkEnemySeen_PersistsOncePerKind()
+        {
+            Assert.IsTrue(system.MarkEnemySeen("Bat"));
+            Assert.IsFalse(system.MarkEnemySeen("Bat"), "Đã gặp thì không ghi lại.");
+            Assert.IsFalse(system.MarkEnemySeen(""));
+            Assert.IsFalse(system.MarkEnemySeen(null));
+            Assert.IsTrue(system.MarkEnemySeen("Slime"));
+            CollectionAssert.AreEqual(new[] { "Bat", "Slime" }, Reload().seenEnemyKinds);
+        }
+
+        [Test]
         public void SetLanguage_AcceptsViAndEn_RejectsAnythingElse()
         {
             Assert.IsTrue(system.SetLanguage("en"));

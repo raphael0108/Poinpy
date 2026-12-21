@@ -14,5 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   type: 3
   nameKey: stage.boss
-  hasTimer: 0
   hasBoss: 1

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   chunkId: Checkpoint_Split
   role: 2
-  stageMask: -1
+  stageMask: 15
   biomeMask: 0
   difficulty: 1
   weight: 1

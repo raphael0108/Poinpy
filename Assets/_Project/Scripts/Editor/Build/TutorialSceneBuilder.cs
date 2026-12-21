@@ -72,7 +72,7 @@ namespace Poinpy.Editor.Build
             EditorSerialized.Set(director, "overlay", overlay);
             var worldFx = new GameObject("TutorialWorldFx").AddComponent<TutorialWorldFx>();
             worldFx.transform.SetParent(systems.transform, false);
-            EditorSerialized.SetSprites(worldFx, "hazardWarning", LoadStrip($"{EffectStrips}/TUT_Hazard_Warning_Strip_4f_64px.png"));
+            EditorSerialized.SetSprites(worldFx, "hazardWarning", LoadStrip(HazardWarningStrip));
             EditorSerialized.SetSprites(worldFx, "fruitCollect", LoadStrip($"{EffectStrips}/TUT_Fruit_Collect_Strip_6f_64px.png"));
             EditorSerialized.SetSprites(worldFx, "stageClear", LoadStrip($"{StageStrips}/TUT_Stage_Clear_Strip_6f_96px.png"));
             EditorSerialized.Set(director, "worldFx", worldFx);
@@ -136,14 +136,16 @@ namespace Poinpy.Editor.Build
         }
 
         private const string HandStrips = ArtPaths.TutorialStripsRoot + "/Hand";
-        private const string EffectStrips = ArtPaths.TutorialStripsRoot + "/Effects";
+        internal const string EffectStrips = ArtPaths.TutorialStripsRoot + "/Effects";
+        internal const string HazardWarningStrip = EffectStrips + "/TUT_Hazard_Warning_Strip_4f_64px.png";
         private const string StageStrips = ArtPaths.TutorialStripsRoot + "/Stage";
         private static readonly Color DimColor = new Color(0.03f, 0.02f, 0.1f, 0.55f);
         private const int TitleFontSize = 50;
         private const int BodyFontSize = 40;
-        private const int HintFontSize = 34;
-        private const float PanelSpacing = 8f;
-        private const float SkipWidth = 220f;
+        private const int MinBodyFontSize = 28;
+        private const int HintFontSize = 40;
+        private const float PanelSpacing = 16f;
+        private const float SkipWidth = 200f;
         private const float SkipHeight = 64f;
         private static readonly Vector2 Center = new Vector2(0.5f, 0.5f);
 
@@ -158,6 +160,7 @@ namespace Poinpy.Editor.Build
             var mask = maskRoot.gameObject.AddComponent<SpotlightMask>();
             var tiles = new[] { "Top", "Bottom", "Left", "Right" }
                 .Select(n => UiFactory.Panel(maskRoot, n, DimColor, false)).ToArray();
+            foreach (var tile in tiles) tile.raycastTarget = false;
             EditorSerialized.Set(mask, "top", tiles[0]);
             EditorSerialized.Set(mask, "bottom", tiles[1]);
             EditorSerialized.Set(mask, "left", tiles[2]);
@@ -181,7 +184,6 @@ namespace Poinpy.Editor.Build
             EditorSerialized.Set(gesture, "finger", finger);
             EditorSerialized.Set(gesture, "arrow", arrow);
             EditorSerialized.SetSprites(gesture, "tapFrames", LoadStrip($"{HandStrips}/TUT_Tap_Strip_6f_96px.png"));
-            EditorSerialized.SetSprites(gesture, "dragFrames", LoadStrip($"{HandStrips}/TUT_Drag_Strip_8f_96px.png"));
 
             var safe = UiFactory.Rect(root, "Safe");
             UiFactory.Stretch(safe);
@@ -190,8 +192,9 @@ namespace Poinpy.Editor.Build
             var panelImage = UiFactory.Popup(safe, "InstructionPanel");
             panelImage.raycastTarget = false;
             var panelRect = panelImage.rectTransform;
-            panelRect.anchorMin = new Vector2(TutorialPanelPlacement.PanelXMin, 0.2f);
-            panelRect.anchorMax = new Vector2(TutorialPanelPlacement.PanelXMax, 0.2f);
+            var stripY = TutorialPanelPlacement.Strip.center.y;
+            panelRect.anchorMin = new Vector2(TutorialPanelPlacement.PanelXMin, stripY);
+            panelRect.anchorMax = new Vector2(TutorialPanelPlacement.PanelXMax, stripY);
             panelRect.pivot = new Vector2(0.5f, 0.5f);
             panelRect.anchoredPosition = Vector2.zero;
             panelRect.sizeDelta = new Vector2(0f, 200f);
@@ -200,36 +203,28 @@ namespace Poinpy.Editor.Build
             noteButton.transition = Selectable.Transition.None;
             var panel = panelImage.rectTransform;
 
-            var column = panel.gameObject.AddComponent<VerticalLayoutGroup>();
+            var row = panel.gameObject.AddComponent<HorizontalLayoutGroup>();
             var inset = Mathf.RoundToInt(TutorialPanelPlacement.PanelInset);
-            column.padding = new RectOffset(inset, inset, inset, inset);
-            column.spacing = PanelSpacing;
-            column.childAlignment = TextAnchor.UpperLeft;
-            column.childControlWidth = column.childControlHeight = true;
-            column.childForceExpandWidth = true;
-            column.childForceExpandHeight = false;
-            var fitter = panel.gameObject.AddComponent<ContentSizeFitter>();
-            fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
-            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-
-            var header = UiFactory.Rect(panel, "Header");
-            var row = header.gameObject.AddComponent<HorizontalLayoutGroup>();
+            row.padding = new RectOffset(inset * 2, inset, inset, inset);
             row.spacing = PanelSpacing;
             row.childAlignment = TextAnchor.MiddleLeft;
             row.childControlWidth = row.childControlHeight = true;
             row.childForceExpandWidth = false;
             row.childForceExpandHeight = false;
+            panel.sizeDelta = new Vector2(0f, SkipHeight + 2f * inset);
 
-            var title = UiFactory.Text(header, "Title", null, TitleFontSize, new Color(1f, 0.85f, 0.3f), TextAlignmentOptions.MidlineLeft);
-            title.enableWordWrapping = true;
-            title.enableAutoSizing = false;
-            var titleLayout = title.gameObject.AddComponent<LayoutElement>();
-            titleLayout.flexibleWidth = 1f;
-            titleLayout.minWidth = 0f;
-            titleLayout.minHeight = SkipHeight;
+            var title = UiFactory.Text(panel, "Title", null, TitleFontSize, new Color(1f, 0.85f, 0.3f), TextAlignmentOptions.MidlineLeft);
+            title.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
             var titleText = title.gameObject.AddComponent<LocalizedText>();
+            title.gameObject.SetActive(false);
 
-            var skip = UiFactory.Button(header, "SkipButton", "tut.skip", UiFactory.Purple, new Vector2(SkipWidth, SkipHeight));
+            var body = OneLine(panel, "Body", BodyFontSize, Color.white);
+            var bodyText = body.gameObject.AddComponent<LocalizedText>();
+
+            var hint = OneLine(panel, "HintLine", HintFontSize, new Color(1f, 0.85f, 0.3f));
+            var hintText = hint.gameObject.AddComponent<LocalizedText>();
+
+            var skip = UiFactory.Button(panel, "SkipButton", "tut.skip", UiFactory.Purple, new Vector2(SkipWidth, SkipHeight));
             var skipLayout = skip.gameObject.AddComponent<LayoutElement>();
             skipLayout.preferredWidth = SkipWidth;
             skipLayout.minWidth = SkipWidth;
@@ -239,16 +234,6 @@ namespace Poinpy.Editor.Build
             skipLabel.fontSizeMax = BodyFontSize;
             skipLabel.fontSize = BodyFontSize;
             skipLabel.fontSizeMin = BodyFontSize - 12;
-
-            var body = UiFactory.Text(panel, "Body", null, BodyFontSize, Color.white, TextAlignmentOptions.TopLeft);
-            body.enableWordWrapping = true;
-            body.enableAutoSizing = false;
-            var bodyText = body.gameObject.AddComponent<LocalizedText>();
-
-            var hint = UiFactory.Text(panel, "HintLine", null, HintFontSize, new Color(1f, 0.6f, 0.5f), TextAlignmentOptions.TopLeft);
-            hint.enableWordWrapping = true;
-            hint.enableAutoSizing = false;
-            var hintText = hint.gameObject.AddComponent<LocalizedText>();
 
             var confirm = UiFactory.Button(panel, "ConfirmButton", null, UiFactory.Orange, new Vector2(560f, 130f));
             confirm.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
@@ -308,7 +293,25 @@ namespace Poinpy.Editor.Build
             return overlay;
         }
 
-        private static Sprite[] LoadStrip(string path)
+        private static TMP_Text OneLine(Transform parent, string name, int fontSize, Color color)
+        {
+            var text = UiFactory.Text(parent, name, null, fontSize, color, TextAlignmentOptions.MidlineLeft);
+            text.enableWordWrapping = false;
+            text.enableAutoSizing = true;
+            text.fontSizeMax = fontSize;
+            text.fontSizeMin = MinBodyFontSize;
+            text.overflowMode = TextOverflowModes.Ellipsis;
+            text.raycastTarget = false;
+            var layout = text.gameObject.AddComponent<LayoutElement>();
+            layout.flexibleWidth = 1f;
+            layout.minWidth = 0f;
+            layout.minHeight = SkipHeight;
+            layout.preferredHeight = SkipHeight;
+            layout.flexibleHeight = 0f;
+            return text;
+        }
+
+        internal static Sprite[] LoadStrip(string path)
         {
             var frames = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>()
                 .OrderBy(s => s.rect.x).ThenBy(s => s.name, System.StringComparer.Ordinal).ToArray();

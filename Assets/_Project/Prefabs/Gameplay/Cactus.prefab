@@ -113,6 +113,7 @@ MonoBehaviour:
   animator: {fileID: 8477327592901240035}
   spriteRenderer: {fileID: 5037402529550522090}
   spriteFacesRight: 1
+  kindId: Cactus
   groundMask:
     serializedVersion: 2
     m_Bits: 192

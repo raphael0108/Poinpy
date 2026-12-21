@@ -125,6 +125,8 @@ namespace Poinpy.Editor.Build
             var canvas = UiFactory.CreateCanvas("TutorialUI", HudSortingOrder);
             var root = canvas.transform;
             var hud = BuildHud(root, roles);
+            if (hud.EnergyBar != null) EditorSerialized.SetBool(hud.EnergyBar, "showEmptyHint", false);
+            EditorSerialized.SetBool(hud.GetComponent<EnemyAlertDirector>(), "announceFirstKinds", false);
             BuildFloatingLayer(root, session, hud);
             var buff = BuildBuffChoice(root, roles);
             var fader = BuildFader(root);
@@ -217,7 +219,13 @@ namespace Poinpy.Editor.Build
             EditorSerialized.Set(hud, "timerWarnFill", warnFill);
             EditorSerialized.Set(hud, "timerWarnBorder", warnBorder);
 
-            BuildBuffRow(rt, hud);
+            var buffRow = BuildBuffRow(rt, hud);
+            var energy = BuildEnergyBar(rt, hud);
+            var cornerFade = rt.gameObject.AddComponent<HudCornerFade>();
+            var hint = FindDeep(rt, "EnergyEmptyHint");
+            EditorSerialized.SetObjects(cornerFade, "areas", new Object[] { buffRow, energy.transform, hint });
+            EditorSerialized.SetObjects(cornerFade, "groups", new Object[] { AddFadeGroup(buffRow), AddFadeGroup(hint) });
+            EditorSerialized.Set(cornerFade, "energyBar", energy);
 
             EditorSerialized.Set(hud, "stageLabelText", stageLabel);
             EditorSerialized.Set(hud, "catalog", AssetDatabase.LoadAssetAtPath<BiomeCatalog>(BiomeCatalog.AssetPath));
@@ -227,17 +235,81 @@ namespace Poinpy.Editor.Build
             EditorSerialized.Set(hud, "comboText", combo);
             EditorSerialized.Set(hud, "comboBackdrop", comboPlate.gameObject);
             EditorSerialized.Set(hud, "pauseButton", pauseButton);
+            BuildEnemyAlerts(hudRoot);
             return hud;
+        }
+
+        internal const float EnemyLineWidth = 640f;
+        internal const float EnemyLineHeight = 72f;
+        internal const float EnemyLineStripGap = 0.006f;
+        internal const float EnemyArrowIconSize = 84f;
+
+        private static void BuildEnemyAlerts(RectTransform hudRoot)
+        {
+            var warn = TutorialSceneBuilder.LoadStrip(TutorialSceneBuilder.HazardWarningStrip);
+
+            var arrowsRt = UiFactory.Rect(hudRoot, "EnemyArrows");
+            UiFactory.Stretch(arrowsRt);
+            var arrows = arrowsRt.gameObject.AddComponent<EnemyEdgeArrows>();
+            var template = UiFactory.Rect(arrowsRt, "EnemyArrowTemplate");
+            template.sizeDelta = Vector2.one * EnemyArrowIconSize;
+            var icon = UiFactory.Panel(template, "Icon", Color.white, false);
+            icon.sprite = warn.Length > 0 ? warn[0] : null;
+            icon.preserveAspect = true;
+            icon.raycastTarget = false;
+            UiFactory.Place(icon.rectTransform, Center, Vector2.zero, Vector2.one * EnemyArrowIconSize);
+            var pointer = UiFactory.Rect(template, "Pointer");
+            pointer.sizeDelta = new Vector2(42f, 32f);
+            var tri = pointer.gameObject.AddComponent<UiTriangle>();
+            tri.color = new Color(1f, 0.45f, 0.36f, 1f);
+            tri.raycastTarget = false;
+            var group = template.gameObject.AddComponent<CanvasGroup>();
+            group.blocksRaycasts = false;
+            group.interactable = false;
+            template.gameObject.SetActive(false);
+            EditorSerialized.Set(arrows, "template", template);
+
+            var plate = UiFactory.Pill(hudRoot, "EnemyFirstLine");
+            plate.raycastTarget = false;
+            var y = TutorialPanelPlacement.Strip.yMin - EnemyLineStripGap;
+            var lineRt = plate.rectTransform;
+            lineRt.anchorMin = lineRt.anchorMax = new Vector2(0.5f, y);
+            lineRt.pivot = new Vector2(0.5f, 1f);
+            lineRt.anchoredPosition = Vector2.zero;
+            lineRt.sizeDelta = new Vector2(EnemyLineWidth, EnemyLineHeight);
+            var lineGroup = plate.gameObject.AddComponent<CanvasGroup>();
+            lineGroup.blocksRaycasts = false;
+            lineGroup.interactable = false;
+            var text = UiFactory.Text(plate.transform, "Text", null, 40, Color.white);
+            text.raycastTarget = false;
+            UiFactory.Stretch(text.rectTransform);
+            text.margin = new Vector4(24f, 4f, 24f, 4f);
+            text.enableWordWrapping = false;
+            text.enableAutoSizing = true;
+            text.fontSizeMin = 22;
+            text.fontSizeMax = 40;
+            var line = plate.gameObject.AddComponent<EnemyFirstLineView>();
+            EditorSerialized.Set(line, "label", text);
+            plate.gameObject.SetActive(false);
+
+            var director = hudRoot.gameObject.AddComponent<EnemyAlertDirector>();
+            EditorSerialized.SetSprites(director, "alertFrames", warn);
+            EditorSerialized.Set(director, "arrows", arrows);
+            EditorSerialized.Set(director, "firstLine", line);
         }
 
         private const float BuffChipSize = 60f;
         private const float BuffRowSpacing = 8f;
         private const float BuffRowWidth = 4f * BuffChipSize + 3f * BuffRowSpacing + 6f;
 
-        private static void BuildBuffRow(RectTransform safeArea, HudView hud)
+        internal const float CornerMargin = 30f;
+        internal const float BuffRowGap = 12f;
+        internal const float EnergyHintGap = 16f;
+
+        private static RectTransform BuildBuffRow(RectTransform safeArea, HudView hud)
         {
             var row = UiFactory.Rect(safeArea, "BuffRow");
-            UiFactory.Place(row, new Vector2(0f, 1f), new Vector2(30f, -(266f + (110f - BuffChipSize) * 0.5f)), new Vector2(BuffRowWidth, BuffChipSize));
+            UiFactory.Place(row, Vector2.zero, new Vector2(CornerMargin, CornerMargin + EnergyBarHeight + BuffRowGap), new Vector2(BuffRowWidth, BuffChipSize));
             var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
             layout.childAlignment = TextAnchor.MiddleLeft;
             layout.childControlWidth = layout.childControlHeight = false;
@@ -252,6 +324,73 @@ namespace Poinpy.Editor.Build
             shield.transform.Find("Icon").GetComponent<Image>().sprite = IconChoices.Require(IconChoices.ShieldSlot);
             shield.transform.SetAsFirstSibling();
             EditorSerialized.Set(hud, "shieldChip", shield.gameObject);
+            return row;
+        }
+
+        private static CanvasGroup AddFadeGroup(Transform t)
+        {
+            var group = t.gameObject.AddComponent<CanvasGroup>();
+            group.blocksRaycasts = false;
+            group.interactable = false;
+            return group;
+        }
+
+        private static Transform FindDeep(Transform root, string name)
+        {
+            foreach (var t in root.GetComponentsInChildren<Transform>(true))
+                if (t.name == name) return t;
+            return null;
+        }
+
+        internal const float EnergyBarWidth = 260f;
+        internal const float EnergyBarHeight = 96f;
+
+        internal const float EnergyHintWidth = 600f;
+        internal const float EnergyHintHeight = 64f;
+
+        private static EnergyBarView BuildEnergyBar(RectTransform safeArea, HudView hud)
+        {
+            var feel = AssetDatabase.LoadAssetAtPath<FeelConfig>(FeelConfig.AssetPath);
+            var plate = UiFactory.Pill(safeArea, "EnergyBar");
+            plate.raycastTarget = false;
+            UiFactory.Place(plate.rectTransform, Vector2.zero, new Vector2(CornerMargin, CornerMargin), new Vector2(EnergyBarWidth, EnergyBarHeight));
+            var label = UiFactory.Text(plate.transform, "EnergyLabel", "hud.energy", 30, new Color(1f, 1f, 1f, 0.85f));
+            label.raycastTarget = false;
+            UiFactory.Place(label.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -6f), new Vector2(EnergyBarWidth - 24f, 36f));
+
+            var track = UiFactory.Panel(plate.transform, "Track", new Color(0.07f, 0.05f, 0.16f, 1f), true);
+            track.raycastTarget = false;
+            UiFactory.Place(track.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 14f), new Vector2(EnergyBarWidth - 36f, 32f));
+            var fill = UiFactory.Panel(track.transform, "Fill", feel != null ? feel.energyFillColor : Color.green, true);
+            fill.raycastTarget = false;
+            fill.rectTransform.pivot = new Vector2(0f, 0.5f);
+            fill.rectTransform.anchorMin = Vector2.zero;
+            fill.rectTransform.anchorMax = Vector2.one;
+            fill.rectTransform.offsetMin = fill.rectTransform.offsetMax = Vector2.zero;
+            var bar = track.gameObject.AddComponent<UiProgressBar>();
+            bar.Bind(fill.rectTransform);
+            bar.Value = 1f;
+            EditorSerialized.Set(bar, "fill", fill.rectTransform);
+
+            var hint = UiFactory.Pill(safeArea, "EnergyEmptyHint");
+            hint.raycastTarget = false;
+            UiFactory.Place(hint.rectTransform, Vector2.zero,
+                new Vector2(CornerMargin + EnergyBarWidth + EnergyHintGap, CornerMargin + (EnergyBarHeight - EnergyHintHeight) * 0.5f),
+                new Vector2(EnergyHintWidth, EnergyHintHeight));
+            var hintText = UiFactory.Text(hint.transform, "Text", "energy.empty_hint", 38, Color.white);
+            hintText.raycastTarget = false;
+            UiFactory.Stretch(hintText.rectTransform);
+            hintText.enableAutoSizing = true;
+            hintText.fontSizeMin = 24;
+            hintText.fontSizeMax = 38;
+            hint.gameObject.SetActive(false);
+
+            var view = plate.gameObject.AddComponent<EnergyBarView>();
+            EditorSerialized.Set(view, "bar", bar);
+            EditorSerialized.Set(view, "fill", fill);
+            EditorSerialized.Set(view, "emptyHint", hint.gameObject);
+            EditorSerialized.Set(hud, "energyBar", view);
+            return view;
         }
 
         private static Image BuildChip(RectTransform row, string name)
@@ -273,11 +412,13 @@ namespace Poinpy.Editor.Build
         }
 
 
-        private static readonly Vector2 BuffCardSize = new Vector2(880f, 400f);
-        private const float BuffCardSpacing = 40f;
+        private static readonly Vector2 BuffCardSize = new Vector2(880f, 370f);
+        private const float BuffCardSpacing = 36f;
         private const int BuffCardCount = 3;
         private const float BuffTextLeft = 290f;
         private const float BuffTextRight = 40f;
+        private static readonly Vector2 BuffPriceSize = new Vector2(560f, 64f);
+        private static readonly Vector2 BuffSkipSize = new Vector2(760f, 130f);
 
         private static BuffChoicePanel BuildBuffChoice(Transform parent, System.Collections.Generic.IReadOnlyDictionary<string, string> roles)
         {
@@ -285,16 +426,26 @@ namespace Poinpy.Editor.Build
             UiFactory.Stretch(overlay.rectTransform);
             var panel = overlay.gameObject.AddComponent<BuffChoicePanel>();
 
-            var title = UiFactory.Text(overlay.transform, "Title", "buff.choose.title", 90, new Color(1f, 0.85f, 0.3f));
+            var title = UiFactory.Text(overlay.transform, "Title", "buff.shop.title", 90, new Color(1f, 0.85f, 0.3f));
             UiFactory.Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -230f), new Vector2(900f, 130f));
             title.enableAutoSizing = true;
             title.fontSizeMax = 90;
             title.fontSizeMin = 50;
 
+            var coins = UiFactory.Text(overlay.transform, "Coins", null, 48, Color.white);
+            UiFactory.Place(coins.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -370f), new Vector2(900f, 60f));
+            coins.enableAutoSizing = true;
+            coins.fontSizeMax = 48;
+            coins.fontSizeMin = 30;
+
+            var skip = UiFactory.Button(overlay.transform, "SkipButton", null, UiFactory.Blue, BuffSkipSize);
+            UiFactory.Place((RectTransform)skip.transform, new Vector2(0.5f, 0f), new Vector2(0f, 100f), BuffSkipSize);
+            var skipLabel = skip.transform.Find("Label").GetComponent<TMP_Text>();
+
             var cardViews = new SerializedCard[BuffCardCount];
             for (var i = 0; i < cardViews.Length; i++)
             {
-                var y = (1 - i) * (BuffCardSize.y + BuffCardSpacing) - 60f;
+                var y = (1 - i) * (BuffCardSize.y + BuffCardSpacing) - 81f;
                 cardViews[i] = BuildBuffCard(overlay.transform, i, y);
             }
 
@@ -308,7 +459,11 @@ namespace Poinpy.Editor.Build
                 element.FindPropertyRelative("icon").objectReferenceValue = cardViews[i].Icon;
                 element.FindPropertyRelative("title").objectReferenceValue = cardViews[i].Title;
                 element.FindPropertyRelative("description").objectReferenceValue = cardViews[i].Description;
+                element.FindPropertyRelative("price").objectReferenceValue = cardViews[i].Price;
             }
+            so.FindProperty("coinsLabel").objectReferenceValue = coins;
+            so.FindProperty("skipButton").objectReferenceValue = skip;
+            so.FindProperty("skipLabel").objectReferenceValue = skipLabel;
             so.ApplyModifiedPropertiesWithoutUndo();
 
             var buffs = new System.Collections.Generic.List<Object>();
@@ -327,6 +482,7 @@ namespace Poinpy.Editor.Build
             public Image Icon;
             public TMP_Text Title;
             public TMP_Text Description;
+            public TMP_Text Price;
         }
 
         private static SerializedCard BuildBuffCard(Transform parent, int index, float y)
@@ -350,7 +506,7 @@ namespace Poinpy.Editor.Build
             textBlock.anchorMin = Vector2.zero;
             textBlock.anchorMax = Vector2.one;
             textBlock.offsetMin = new Vector2(BuffTextLeft, 0f);
-            textBlock.offsetMax = new Vector2(-BuffTextRight, 0f);
+            textBlock.offsetMax = new Vector2(-BuffTextRight, -BuffPriceSize.y);
             var layout = textBlock.gameObject.AddComponent<VerticalLayoutGroup>();
             layout.childAlignment = TextAnchor.MiddleLeft;
             layout.childControlWidth = layout.childControlHeight = true;
@@ -371,7 +527,14 @@ namespace Poinpy.Editor.Build
             description.enableWordWrapping = true;
             description.fontSize = 44;
 
-            return new SerializedCard { Button = button, Icon = icon, Title = title, Description = description };
+            var price = UiFactory.Text(card.transform, "Price", null, 46, new Color(1f, 0.85f, 0.3f), TextAlignmentOptions.MidlineRight);
+            UiFactory.Place(price.rectTransform, new Vector2(1f, 1f), new Vector2(-BuffTextRight, -18f), BuffPriceSize);
+            price.enableAutoSizing = true;
+            price.fontSizeMax = 46;
+            price.fontSizeMin = 28;
+            price.richText = true;
+
+            return new SerializedCard { Button = button, Icon = icon, Title = title, Description = description, Price = price };
         }
 
         private static void FixedSize(GameObject go, float width, float height)

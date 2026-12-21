@@ -16,8 +16,12 @@ namespace Poinpy.Run
         public string bodyKey;
         public string hintKey;
         public InputGate gate;
+        public bool hasSpotlight;
+        public Rect spotlight;
         public TutorialHintKind hintKind;
         public Vector2 demoDrag;
+        public int demoMinBounces;
+        public string goalEarlyKey;
         public TutorialHighlight highlight;
         public int respawnZoneId = -1;
         public float minShowSeconds = 1f;

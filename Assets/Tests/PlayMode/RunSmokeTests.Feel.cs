@@ -108,9 +108,9 @@ namespace Poinpy.Tests.PlayMode
         [UnityTest]
         public IEnumerator HitStop_FreezesTimeScale_ButNotSpeedRushClock_AndPriorityIsPauseThenHitStopThenSlowMo()
         {
-            yield return EnterGameReady();
+            yield return EnterTimedStageReady();
             var clock = Object.FindObjectOfType<SpeedRushClock>();
-            Assert.IsTrue(clock.Active, "Ải 1 (Speed Rush) phải có đồng hồ.");
+            Assert.IsTrue(clock.Active, "Ải 3 phải có đồng hồ.");
             clock.DebugSetRemaining(30f);
             yield return null;
 

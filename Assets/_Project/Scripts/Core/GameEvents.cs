@@ -30,6 +30,7 @@ namespace Poinpy.Core
         public static event Action<int, float> ComboChanged;
         public static event Action<int> StageCoinsChanged;
         public static event Action<int, int> LaunchChargesChanged;
+        public static event Action<int, int, bool> EnergyChanged;
         public static event Action<int, int, StageType, int> StageStarted;
         public static event Action StageRevealed;
         public static event Action PortalReached;
@@ -72,5 +73,6 @@ namespace Poinpy.Core
         internal static void RaiseHeightProgressChanged(float best, float target) => HeightProgressChanged?.Invoke(best, target);
         internal static void RaiseStageTimerChanged(float remainingSeconds, bool warning) => StageTimerChanged?.Invoke(remainingSeconds, warning);
         internal static void RaiseLaunchChargesChanged(int remaining, int max) => LaunchChargesChanged?.Invoke(remaining, max);
+        internal static void RaiseEnergyChanged(int current, int max, bool canAffordLaunch) => EnergyChanged?.Invoke(current, max, canAffordLaunch);
     }
 }

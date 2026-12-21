@@ -23,6 +23,7 @@ namespace Poinpy.UI
         private CanvasGroup group;
         private int version;
         private float progress;
+        private bool opening;
 
         public float Progress => progress;
 
@@ -98,6 +99,7 @@ namespace Poinpy.UI
         public void SetClosed(bool closed)
         {
             version++;
+            opening = false;
             progress = closed ? 1f : 0f;
             Apply();
         }
@@ -106,6 +108,7 @@ namespace Poinpy.UI
         {
             var mine = ++version;
             var start = progress;
+            opening = target < start;
             var t = 0f;
             seconds = Mathf.Max(0.01f, seconds);
             while (t < seconds)
@@ -153,7 +156,7 @@ namespace Poinpy.UI
             var open = progress <= 0.0005f;
             left.gameObject.SetActive(!open);
             right.gameObject.SetActive(!open);
-            group.blocksRaycasts = !open;
+            group.blocksRaycasts = !open && !opening;
             if (open) return;
 
             var eased = progress * progress * (3f - 2f * progress);

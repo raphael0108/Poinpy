@@ -35,6 +35,43 @@ namespace Poinpy.Tests.PlayMode
         public bool FlyPastHazard;
         public int ChargesFailures;
         private int chargesFailed;
+        public int FreezeFollowed { get; private set; }
+
+        public int AttemptsAt(TutorialStepId id) => attempts.TryGetValue(id, out var n) ? n : 0;
+
+        public IEnumerator FollowDemoHand()
+        {
+            var gesture = director.Overlay.Gesture;
+            if (!gesture.IsDrag) yield break;
+            var start = new Vector2(gesture.From.x * Screen.width, gesture.From.y * Screen.height);
+            var end = new Vector2(gesture.To.x * Screen.width, gesture.To.y * Screen.height);
+            Source.Press(start);
+            Source.MoveTo(Vector2.Lerp(start, end, 0.5f));
+            yield return WaitSeconds(AimHoldSeconds);
+            Source.MoveTo(end);
+            yield return null;
+            yield return null;
+            Source.Release();
+            yield return null;
+            Launches++;
+        }
+
+        public IEnumerator LaunchWithoutBounce(Platform target)
+        {
+            yield return Settle();
+            if (!Ready) yield break;
+            yield return Launch(() =>
+            {
+                var world = LiveWorld();
+                var surface = SurfaceIndex(world, target);
+                if (!TutorialLaunchPlanner.TryPlan(world, Feet,
+                        o => o.Landed && o.Surface == surface && o.Bounces == 0 && o.LandX >= target.MinX + 0.8f && o.LandX <= target.MaxX - 0.8f,
+                        o => TutorialLaunchPlanner.Margin(o.LandX, target.MinX, target.MaxX), out var drag, out _))
+                    return null;
+                return drag;
+            });
+            yield return Settle();
+        }
 
         public TutorialBot(TutorialDirector director)
         {
@@ -92,6 +129,12 @@ namespace Poinpy.Tests.PlayMode
                     yield return null;
                     continue;
                 }
+                if (director.AirFreezeActive)
+                {
+                    yield return FollowFreezeHand();
+                    yield return Settle();
+                    continue;
+                }
 
                 attempts.TryGetValue(step.id, out var n);
                 attempts[step.id] = n + 1;
@@ -124,7 +167,11 @@ namespace Poinpy.Tests.PlayMode
                     yield return Charges();
                     break;
                 case TutorialStepId.WallBounce:
-                    yield return LaunchTo(Z4, Z4.MinX + 0.6f, Z4.MaxX - 0.6f, bounces: 1);
+                    yield return Settle();
+                    if (!Ready) break;
+                    if (director.Overlay != null && director.Overlay.Gesture.IsDrag) yield return FollowDemoHand();
+                    else yield return LaunchTo(Z4, Z4.MinX + 0.6f, Z4.MaxX - 0.6f, bounces: 1);
+                    yield return Settle();
                     break;
                 case TutorialStepId.Dive:
                     yield return DiveOnto(Z5);
@@ -168,7 +215,7 @@ namespace Poinpy.Tests.PlayMode
             yield return WaitSeconds(0.15f);
             while (Time.unscaledTime < end && !director.Finished)
             {
-                if (director.BuffOpen) yield break;
+                if (director.BuffOpen || director.AirFreezeActive) yield break;
                 if (director.Respawning || life.IsDead) { yield return null; continue; }
                 if (Standing) { yield return WaitSeconds(0.25f); if (Standing) yield break; }
                 yield return null;
@@ -323,7 +370,13 @@ namespace Poinpy.Tests.PlayMode
             if (!Ready || director.Finished) yield break;
 
             var end = Time.unscaledTime + 4f;
-            while (Time.unscaledTime < end && rb.velocity.y > 0.3f && !sensor.IsGrounded && !life.IsDead) yield return null;
+            while (Time.unscaledTime < end && rb.velocity.y > 0.3f && !sensor.IsGrounded && !life.IsDead && !director.AirFreezeActive) yield return null;
+            if (director.AirFreezeActive)
+            {
+                yield return FollowFreezeHand();
+                yield return Settle();
+                yield break;
+            }
             if (life.IsDead || sensor.IsGrounded || !launcher.CanLaunch)
             {
                 yield return Settle();
@@ -339,6 +392,13 @@ namespace Poinpy.Tests.PlayMode
                 return drag;
             });
             yield return Settle();
+        }
+
+        private IEnumerator FollowFreezeHand()
+        {
+            if (!director.AirFreezeActive) yield break;
+            FreezeFollowed++;
+            yield return Launch(() => director.AirFreezeDrag);
         }
 
         private IEnumerator DiveOnto(Platform target)
@@ -431,7 +491,13 @@ namespace Poinpy.Tests.PlayMode
             var panel = UnityEngine.Object.FindObjectOfType<Poinpy.UI.BuffChoicePanel>(true);
             var end = Time.unscaledTime + 5f;
             while (panel != null && !panel.gameObject.activeSelf && Time.unscaledTime < end) yield return null;
-            if (panel != null && panel.gameObject.activeSelf) panel.Pick(0);
+            if (panel != null && panel.gameObject.activeSelf)
+            {
+                var index = 0;
+                while (index < panel.Shown.Count && !panel.CanPick(index)) index++;
+                if (index < panel.Shown.Count) panel.Pick(index);
+                else panel.Skip();
+            }
             yield return WaitSeconds(0.3f);
         }
     }

@@ -9,8 +9,6 @@ namespace Poinpy.Run
         public StageType type;
         [Tooltip("Key localization tên ải (strings.csv).")]
         public string nameKey;
-        [Tooltip("Có đồng hồ đếm ngược (Speed Rush).")]
-        public bool hasTimer;
         [Tooltip("Có boss (ải 4).")]
         public bool hasBoss;
     }

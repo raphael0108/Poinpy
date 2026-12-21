@@ -219,6 +219,7 @@ MonoBehaviour:
   animator: {fileID: 4030676650743532065}
   spriteRenderer: {fileID: 8305967022646853270}
   spriteFacesRight: 1
+  kindId: Bat
   groundMask:
     serializedVersion: 2
     m_Bits: 192

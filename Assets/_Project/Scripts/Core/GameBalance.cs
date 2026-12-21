@@ -54,6 +54,28 @@ namespace Poinpy.Core
         [Tooltip("Kéo ngắn hơn khoảng này (units) khi thả = không phóng; nếu thả nhanh thì là Dậm xuống. Giá trị khởi đầu.")]
         public float minDragDistance = 0.3f;
 
+        [Header("Năng lượng (quả nạp, mỗi cú phóng tiêu)")]
+        [Tooltip("Năng lượng tối đa (thanh HUD).")]
+        public int energyMax = 100;
+        [Tooltip("Mỗi cú phóng (đất hoặc trên không) tiêu bấy nhiêu năng lượng.")]
+        public int energyCostPerLaunch = 8;
+        [Tooltip("Ăn 1 quả nạp bấy nhiêu năng lượng.")]
+        public int energyPerFruit = 21;
+        [Tooltip("Chạm checkpoint nạp bấy nhiêu năng lượng.")]
+        public int energyPerCheckpoint = 25;
+        [Tooltip("Đầu mỗi ải nạp đầy năng lượng.")]
+        public bool energyRefillOnStageStart = true;
+        [Tooltip("Không đủ năng lượng cho 1 cú phóng thì độ cao tối đa của cú phóng × hệ số này (sàn minLaunchHeight). Không khoá phóng.")]
+        [Range(0f, 1f)] public float energyLowHeightFactor = 0.5f;
+        [Tooltip("Hồi sinh: nạp năng lượng tới ít nhất tỷ lệ này của energyMax.")]
+        [Range(0f, 1f)] public float energyRespawnMinRatio = 0.5f;
+        [Tooltip("HUD: năng lượng ≤ tỷ lệ này của energyMax thì thanh đỏ nhấp nháy.")]
+        [Range(0f, 1f)] public float energyLowWarnRatio = 0.2f;
+        [Tooltip("Chỉ dùng cho test ngân sách năng lượng: độ cao leo trung bình mỗi cú phóng (units).")]
+        public float energyExpectedClimbPerLaunch = 3.5f;
+        [Tooltip("Chỉ dùng cho test ngân sách năng lượng: tỷ lệ quả người chơi nhặt được.")]
+        [Range(0f, 1f)] public float energyExpectedFruitPickupRatio = 0.5f;
+
         [Header("Dậm xuống")]
         [Tooltip("Chạm rồi thả trong ≤ N giây (thời gian thật) với độ kéo < minDragDistance = Dậm xuống.")]
         public float tapMaxDuration = 0.2f;
@@ -105,15 +127,20 @@ namespace Poinpy.Core
         public StageBalance[] stages =
         {
             new StageBalance(StageType.SpeedRush, 150f, 100f, 0f, 0f),
-            new StageBalance(StageType.Survival, 250f, 10f, 50f, 40f),
+            new StageBalance(StageType.Survival, 250f, 20f, 45f, 35f),
             new StageBalance(StageType.Hybrid, 300f, 50f, 25f, 25f),
             new StageBalance(StageType.Boss, 150f, 40f, 30f, 30f),
         };
         [Tooltip("Khoảng cách dọc giữa các lần spawn, units (khởi đầu từ code cũ).")]
         public float spawnIntervalY = 5f;
-        public float speedRushTimeLimit = 90f;
-        [Tooltip("Hết giờ Speed Rush, xem quảng cáo = +N giây.")]
-        public float speedRushReviveBonusSeconds = 15f;
+        [Tooltip("Các loại ải có đồng hồ đếm ngược (StageTimerRules). Mặc định chỉ ải 3 (Hybrid).")]
+        public StageType[] timedStages = { StageType.Hybrid };
+        [Tooltip("Thời gian (giây) của ải có đồng hồ.")]
+        [FormerlySerializedAs("speedRushTimeLimit")]
+        public float stageTimeLimitSeconds = 180f;
+        [Tooltip("Hết giờ, xem quảng cáo = +N giây.")]
+        [FormerlySerializedAs("speedRushReviveBonusSeconds")]
+        public float timerReviveBonusSeconds = 15f;
         public float checkpointSpacing = 50f;
 
         [Header("Boss bất tử")]
@@ -227,6 +254,12 @@ namespace Poinpy.Core
         public int buffChoicesPerStage = 3;
         public bool roguelikeBuffsStack = true;
 
+        [Header("Cửa hàng buff ở Cổng (mua bằng coin nhặt trong run)")]
+        [Tooltip("Giá gốc theo BuffEffect (chỉ số = giá trị enum): LaunchHeight, FruitMagnet, ExtraLife, ExtraLaunch, CoinBonus, RopeRange.")]
+        public int[] buffPrices = { 4, 3, 6, 5, 2, 4 };
+        [Tooltip("Mỗi lần đã sở hữu buff đó thì giá +bấy nhiêu coin.")]
+        public int buffPriceIncreasePerOwned = 1;
+
         [Header("Sinh màn theo chunk (giá trị khởi đầu)")]
         [Tooltip("Bề rộng lòng màn (ô) giữa hai tường. Phải = levelWidth − 2.")]
         public int chunkWidthCells = 10;
@@ -264,8 +297,9 @@ namespace Poinpy.Core
         public float birdWaveAmplitude = 0.35f;
         [Tooltip("Flower (Khu Vườn) đứng yên chặn đường: đoạn platform có Flower phải còn thêm ngần này ô trống ngoài safeLandingCells.")]
         public int stationaryExtraLandingCells = 1;
-        [Tooltip("Đồng hồ Speed Rush đổi màu cảnh báo khi còn ≤ N giây.")]
-        public float speedRushWarningSeconds = 10f;
+        [Tooltip("Đồng hồ ải đổi màu cảnh báo khi còn ≤ N giây.")]
+        [FormerlySerializedAs("speedRushWarningSeconds")]
+        public float timerWarningSeconds = 10f;
 
         [Header("Boss – theo bossId")]
         public BossBalance[] bosses =
@@ -290,14 +324,23 @@ namespace Poinpy.Core
         public float tutorialDiveSlowMoScale = 0.45f;
         [Tooltip("Bước Dậm xuống: chỉ hiện gợi ý chạm khi đang bay và tốc độ bay LÊN ≤ giá trị này (gần đỉnh quỹ đạo / đang rơi).")]
         public float tutorialDiveHintMaxRiseSpeed = 3f;
-        public float tutorialRespawnFadeSeconds = 0.3f;
         public float tutorialRespawnInvulnerableSeconds = 1f;
+        [Tooltip("Tutorial: chạm bẫy/quái/rơi thì KHÔNG chết – chớp tối nhanh rồi đặt lại đầu bước (giây mỗi chiều).")]
+        public float tutorialResetFadeSeconds = 0.15f;
+        [Tooltip("Bước 2 (Lên cao hơn): sau cú phóng từ mặt đất, khi tốc độ bay LÊN ≤ giá trị này (u/s, gần đỉnh) thì DỪNG HẲN game chờ kéo lần nữa.")]
+        public float tutorialAirFreezeRiseSpeed = 1f;
+        [Tooltip("Bước 2: chân phải cao hơn bục xuất phát ít nhất N units mới dừng (tránh dừng ngay khi vừa rời bục).")]
+        public float tutorialAirFreezeMinFeetAboveStart = 1f;
         [Tooltip("Khung dừng cảnh báo bẫy (bước Né bẫy).")]
         public float tutorialHazardWarnSeconds = 1f;
         [Tooltip("Khung hướng dẫn đổi chỗ (trên/dưới) để né player: tối thiểu bấy nhiêu giây giữa hai lần đổi.")]
         public float tutorialPanelSwitchSeconds = 1f;
         [Tooltip("Màn kết \"Bạn đã sẵn sàng!\": tự chuyển sau bấy nhiêu giây (hoặc chạm).")]
         public float tutorialReadySeconds = 2f;
+        [Tooltip("Bước Nảy tường: đáp lên bục đích mà chưa nảy tường thì hiện dòng nhắc bấy nhiêu giây (mèo ở yên trên bục, không đặt lại).")]
+        public float tutorialGoalEarlyHintSeconds = 3f;
+        [Tooltip("Bước Cổng: mọi buff giá bấy nhiêu coin (tutorial có đúng 2 coin). Thiếu coin thì 1 thẻ được miễn phí để luôn qua được.")]
+        public int tutorialBuffPrice = 2;
 
         [Header("Dòng mục tiêu đầu ải (tham số UX; lưu trong GameBalance.asset qua menu Poinpy/Build/Apply Tutorial Balance)")]
         [Tooltip("Banner giữ nguyên bấy nhiêu giây rồi mờ dần.")]

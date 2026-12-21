@@ -113,6 +113,7 @@ MonoBehaviour:
   animator: {fileID: 8228337180415304958}
   spriteRenderer: {fileID: 7717270112172977026}
   spriteFacesRight: 1
+  kindId: Mushroom
   groundMask:
     serializedVersion: 2
     m_Bits: 192

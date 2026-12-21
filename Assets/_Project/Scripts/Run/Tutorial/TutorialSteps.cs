@@ -24,9 +24,8 @@ namespace Poinpy.Run
     public static class TutorialSteps
     {
         public const int StepCount = 11;
-        public const string AirLaunchHintKey = "tut.hint.air_launch";
-        public const string ChargesApologyTitleKey = "tut.step.charges.oops_title";
-        public const string ChargesApologyKey = "tut.step.charges.oops";
+        public const string EnemyHintKey = "tut.hint.enemy_top";
+        public const string WallBounceFirstKey = "tut.step.wall.bounce_first";
 
         public static readonly TutorialLesson[] Lessons =
         {
@@ -45,23 +44,22 @@ namespace Poinpy.Run
             var noteSeconds = balance != null ? balance.tutorialNoteSeconds : 2.5f;
 
             var none = InputGate.None;
-            var aimLaunch = new InputGate { allowAim = true, allowLaunch = true }.WithPressArea(LowerHalf);
             var noDive = new InputGate { allowAim = true, allowLaunch = true };
             var all = InputGate.All;
 
             return new List<TutorialStepSpec>
             {
-                Step(TutorialStepId.Welcome, none, minShow, Req(TutorialSignalKind.Confirm)),
-                Step(TutorialStepId.Launch, aimLaunch, minShow, Req(TutorialSignalKind.Landed, 1, TutorialChunkLibrary.ZoneLaunch))
-                    .WithHint(TutorialHintKind.Drag, TutorialHighlight.WorldZone),
+                Note(TutorialStepId.Welcome, noDive, minShow, noteSeconds, -1),
+                Step(TutorialStepId.Launch, noDive, minShow, Req(TutorialSignalKind.Landed, 1, TutorialChunkLibrary.ZoneLaunch))
+                    .WithHint(TutorialHintKind.Drag, TutorialHighlight.WorldZone).WithSpotlight(LowerHalf),
                 Step(TutorialStepId.Charges, noDive, minShow,
                         Req(TutorialSignalKind.Launched, 1, -1, 0, 0),
                         Req(TutorialSignalKind.Landed, 1, TutorialChunkLibrary.ZoneCharges))
-                    .WithHint(TutorialHintKind.None, TutorialHighlight.None).Ordered().WithHintKey(AirLaunchHintKey),
+                    .WithHint(TutorialHintKind.Drag, TutorialHighlight.None).Ordered(),
                 Step(TutorialStepId.WallBounce, noDive, minShow,
                         Req(TutorialSignalKind.WallBounced),
                         Req(TutorialSignalKind.Landed, 1, TutorialChunkLibrary.ZoneWall))
-                    .WithHint(TutorialHintKind.Drag, TutorialHighlight.WorldZone).Ordered(),
+                    .WithHint(TutorialHintKind.Drag, TutorialHighlight.WorldZone).Ordered().WithDemoBounces(1).WithGoalEarlyKey(WallBounceFirstKey),
                 Step(TutorialStepId.Dive, all, minShow,
                         Req(TutorialSignalKind.DiveStarted),
                         Req(TutorialSignalKind.Landed, 1, TutorialChunkLibrary.ZoneDive))
@@ -71,7 +69,7 @@ namespace Poinpy.Run
                 Step(TutorialStepId.Stomp, all, minShow,
                         TutorialRequirement.Of(TutorialSignalKind.EnemyKilled, keepOnReset: true),
                         Req(TutorialSignalKind.Landed, 1, TutorialChunkLibrary.ZoneStomp))
-                    .WithHint(TutorialHintKind.None, TutorialHighlight.WorldZone).Ordered().WithHintKey("tut.hint.enemy_side"),
+                    .WithHint(TutorialHintKind.None, TutorialHighlight.WorldZone).Ordered().WithHintKey(EnemyHintKey),
                 Step(TutorialStepId.Hazard, all, minShow, Req(TutorialSignalKind.Landed, 1, TutorialChunkLibrary.ZoneHazard))
                     .WithHint(TutorialHintKind.None, TutorialHighlight.WorldZone),
                 Step(TutorialStepId.Portal, all, minShow,
@@ -110,7 +108,7 @@ namespace Poinpy.Run
             {
                 id = id,
                 titleKey = $"tut.step.{key}.title",
-                bodyKey = $"tut.step.{key}.body",
+                bodyKey = ShortKey(id),
                 gate = gate,
                 minShowSeconds = minShow,
                 respawnZoneId = RespawnZone(id),
@@ -146,9 +144,28 @@ namespace Poinpy.Run
             return s;
         }
 
+        private static TutorialStepSpec WithSpotlight(this TutorialStepSpec s, Rect area)
+        {
+            s.hasSpotlight = true;
+            s.spotlight = area;
+            return s;
+        }
+
         private static TutorialStepSpec Ordered(this TutorialStepSpec s)
         {
             s.ordered = true;
+            return s;
+        }
+
+        private static TutorialStepSpec WithDemoBounces(this TutorialStepSpec s, int bounces)
+        {
+            s.demoMinBounces = bounces;
+            return s;
+        }
+
+        private static TutorialStepSpec WithGoalEarlyKey(this TutorialStepSpec s, string key)
+        {
+            s.goalEarlyKey = key;
             return s;
         }
 
@@ -157,6 +174,8 @@ namespace Poinpy.Run
             s.hintKey = key;
             return s;
         }
+
+        public static string ShortKey(TutorialStepId id) => $"tut.step.{StepKey(id)}.short";
 
         public static string StepKey(TutorialStepId id)
         {

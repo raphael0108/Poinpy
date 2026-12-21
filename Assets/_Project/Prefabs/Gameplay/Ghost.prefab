@@ -219,6 +219,7 @@ MonoBehaviour:
   animator: {fileID: 8013195777348235603}
   spriteRenderer: {fileID: 2730361128749117159}
   spriteFacesRight: 1
+  kindId: Ghost
   groundMask:
     serializedVersion: 2
     m_Bits: 192

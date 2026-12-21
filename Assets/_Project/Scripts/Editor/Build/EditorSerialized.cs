@@ -37,6 +37,14 @@ namespace Poinpy.Editor.Build
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
+        public static void SetString(Object target, string field, string value)
+        {
+            var so = new SerializedObject(target);
+            var prop = so.FindProperty(field) ?? throw new System.ArgumentException($"{target.GetType().Name} không có field '{field}'");
+            prop.stringValue = value;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         public static void SetVector2(Object target, string field, Vector2 value)
         {
             var so = new SerializedObject(target);

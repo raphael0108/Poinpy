@@ -13,13 +13,13 @@ namespace Poinpy.Editor.DebugTools
         {
             if (!EditorApplication.isPlaying)
             {
-                Debug.LogWarning("[StageTimerDebugMenu] Chỉ dùng được khi đang Play (vào ải Speed Rush rồi chạy lại).");
+                Debug.LogWarning("[StageTimerDebugMenu] Chỉ dùng được khi đang Play (vào ải có đồng hồ – ải 3 – rồi chạy lại).");
                 return;
             }
             var clock = Object.FindObjectOfType<SpeedRushClock>();
             if (clock == null || !clock.Active)
             {
-                Debug.LogWarning("[StageTimerDebugMenu] Không có đồng hồ: ải hiện tại không phải Speed Rush.");
+                Debug.LogWarning("[StageTimerDebugMenu] Không có đồng hồ: ải hiện tại không nằm trong GameBalance.timedStages.");
                 return;
             }
             clock.DebugSetRemaining(Seconds);

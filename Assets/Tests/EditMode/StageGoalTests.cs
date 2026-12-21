@@ -14,7 +14,7 @@ namespace Poinpy.Tests
             return LocalizationTable.Parse(asset.text);
         }
 
-        [TestCase(StageType.SpeedRush, "Về đích trước khi hết giờ!")]
+        [TestCase(StageType.SpeedRush, "Ăn quả và leo tới Cổng!")]
         [TestCase(StageType.Survival, "Né bẫy và vượt chướng ngại để về đích!")]
         [TestCase(StageType.Hybrid, "Ăn quả, né bẫy và về đích!")]
         [TestCase(StageType.Boss, "Né đòn của Boss và về đích!")]
@@ -25,13 +25,28 @@ namespace Poinpy.Tests
         }
 
         [Test]
+        public void TimedStage_UsesTheTimedLine_InBothLanguages()
+        {
+            var table = LoadTable();
+            Assert.AreEqual(StageGoal.TimedKey, StageGoal.KeyFor(StageType.Hybrid, true));
+            Assert.IsTrue(table.TryGet(SaveSettings.LanguageVi, StageGoal.TimedKey, out var vi));
+            Assert.AreEqual("Ăn quả, né bẫy, về đích trước khi hết giờ!", vi);
+            Assert.IsTrue(table.TryGet(SaveSettings.LanguageEn, StageGoal.TimedKey, out var en));
+            StringAssert.Contains("time", en);
+            Assert.IsFalse(table.TryGet(SaveSettings.LanguageVi, StageGoal.KeyFor(StageType.SpeedRush), out var first) && first.Contains("giờ"),
+                "Ải 1 không còn đồng hồ: dòng mục tiêu không được nhắc tới giờ.");
+        }
+
+        [Test]
         public void Keys_AreDistinct_AndHaveBothLanguages_WithinFontCharset()
         {
             var table = LoadTable();
             var seen = new System.Collections.Generic.HashSet<string>();
-            foreach (StageType type in System.Enum.GetValues(typeof(StageType)))
+            var keys = new System.Collections.Generic.List<string>();
+            foreach (StageType type in System.Enum.GetValues(typeof(StageType))) keys.Add(StageGoal.KeyFor(type));
+            keys.Add(StageGoal.KeyFor(StageType.Hybrid, true));
+            foreach (var key in keys)
             {
-                var key = StageGoal.KeyFor(type);
                 Assert.IsTrue(seen.Add(key), $"{key} trùng giữa các loại ải");
                 foreach (var lang in new[] { SaveSettings.LanguageVi, SaveSettings.LanguageEn })
                 {

@@ -4,6 +4,8 @@ hud.score,Điểm,Score
 hud.coins,Coin,Coins
 hud.pause,Tạm dừng,Pause
 hud.combo,Combo x{0},Combo x{0}
+hud.energy,Năng lượng,Energy
+energy.empty_hint,Hết năng lượng – ăn quả để nạp!,Out of energy – eat fruit to refill!
 float.coin,+Coin,+Coin
 float.points,+{0},+{0}
 # Tạm dừng
@@ -37,9 +39,9 @@ mode.coop,2 Người chơi,2 Players
 mode.coming_soon,Sắp ra mắt,Coming soon
 common.close,Đóng,Close
 # Ải / Biome / Boss
-stage.speedrush,Đua tốc độ,Speed Rush
+stage.speedrush,Khởi động,Warm-up
 stage.survival,Sinh tồn,Survival
-stage.hybrid,Hỗn hợp,Hybrid
+stage.hybrid,Đua giờ,Time Rush
 stage.boss,Trùm cuối,Boss
 hud.stage,Ải {0}/{1}: {2},Stage {0}/{1}: {2}
 biome.garden,Khu Vườn,Garden
@@ -62,6 +64,12 @@ buff.coinbonus.name,Thợ săn coin,Coin Hunter
 buff.coinbonus.desc,+{0}% coin cuối run khi thắng,+{0}% coins at the end of a winning run
 buff.roperange.name,Dây dài hơn,Longer Rope
 buff.roperange.desc,+{0}% phạm vi dây (Co-op),+{0}% rope range (Co-op)
+buff.shop.title,Mua 1 sức mạnh,Buy a power-up
+buff.shop.coins,Bạn có {0} coin,You have {0} coins
+buff.shop.price,{0} coin,{0} coins
+buff.shop.not_enough,Thiếu {0} coin,Need {0} more
+buff.shop.free,Miễn phí lần đầu,First one free
+buff.shop.skip,Bỏ qua – giữ {0} coin,Skip – keep {0} coins
 # HUD ải + màn thắng run
 hud.stage_label,{0} – Ải {1}/{2},{0} – Stage {1}/{2}
 runcomplete.title,Hoàn thành!,Run complete!
@@ -138,26 +146,36 @@ tut.step.launch.title,Phóng,Launch
 tut.step.launch.body,Chạm giữ rồi KÉO ngược hướng muốn bay. Thả tay để phóng lên bục sáng.,Hold and DRAG away from where you want to go. Release to launch onto the glowing ledge.
 tut.step.charges.title,Lên cao hơn,Go higher
 tut.step.charges.body,Lên bục phía trên!,Reach the ledge above!
-tut.step.charges.oops_title,"Ôi!","Oops!"
-tut.step.charges.oops,"Ôi, xin lỗi! Tôi quên nói: bạn phóng được 2 lần liên tục, lần thứ hai ngay trên không!","Oops, sorry! I forgot to tell you: you can launch twice in a row, the second one in mid-air!"
-tut.hint.air_launch,Còn lượt thì phóng tiếp ngay trên không!,Got a launch left? Launch again mid-air!
+tut.charges.freeze,Kéo thêm lần nữa!,Drag once more!
 tut.step.wall.title,Nảy tường,Wall bounce
 tut.step.wall.body,Va vào tường để nảy sang bên kia.,Hit the wall to bounce across.
 tut.step.dive.title,Dậm xuống,Dive
 tut.step.dive.body,"Khi đang bay, chạm nhanh màn hình (hoặc phím S) để dậm xuống","While airborne, tap the screen quickly (or press S) to dive"
 tut.step.fruit.title,Trái cây,Fruit
-tut.step.fruit.body,Ăn trái cây để ghi điểm. Coin là tiền mua skin.,Collect fruit for points. Fruit Coins buy skins.
+tut.step.fruit.body,Ăn quả để nạp năng lượng. Hết năng lượng thì phóng thấp hơn.,Eat fruit to refill energy. Out of energy means lower launches.
 tut.step.combo.title,Combo,Combo
 tut.step.combo.body,Phóng liên tiếp không chạm đất để tăng Combo. Liên tục 5 lần không chạm đất: x1.5,Launch again without landing to build Combo. 5 in a row without landing: x1.5
 tut.step.stomp.title,Dẫm quái,Stomp
 tut.step.stomp.body,Đáp lên ĐẦU quái để hạ nó và được +1 lượt.,Land on an enemy's HEAD to defeat it and get +1 launch.
-tut.hint.enemy_side,Chạm cạnh quái là thua! Hãy đáp từ trên xuống.,Touching the side is fatal! Land from above.
+tut.hint.enemy_top,Đáp từ trên xuống!,Land from above!
 tut.step.hazard.title,Né bẫy,Hazards
 tut.step.hazard.body,Bẫy chạm vào là thua. Canh thời điểm rồi né qua.,Hazards are fatal. Time it and slip past.
 tut.step.portal.title,Cổng dịch chuyển,Portal
 tut.step.portal.body,Chạm Cổng dịch chuyển để qua ải rồi chọn 1 trong 3 phần thưởng.,Touch the Portal to clear the stage then pick 1 of 3 rewards.
 tut.step.complete.title,Bạn đã sẵn sàng!,You are ready!
 tut.step.complete.body,Chạm để tiếp tục,Tap to continue
+tut.step.welcome.short,Leo lên Cổng trên đỉnh!,Climb up to the Portal!
+tut.step.launch.short,Kéo ngược rồi thả để phóng,"Drag back, release to launch"
+tut.step.charges.short,Phóng lên bục cao,Launch to the high ledge
+tut.step.wall.short,Lao vào tường để nảy,Hit the wall to bounce
+tut.step.wall.bounce_first,"Chạm tường trước rồi hãy lên!","Hit a wall first, then land!"
+tut.step.dive.short,Chạm nhanh để dậm xuống,Tap quickly to dive down
+tut.step.fruit.short,Ăn quả để nạp năng lượng,Eat fruit to refill energy
+tut.step.combo.short,Phóng 5 lần liền: Combo x1.5,5 launches in a row: Combo x1.5
+tut.step.stomp.short,Đáp lên đầu quái,Land on the enemy's head
+tut.step.hazard.short,Né bẫy!,Dodge the traps!
+tut.step.portal.short,Chạm Cổng để qua ải,Touch the Portal
+tut.step.complete.short,Chạm để tiếp tục,Tap to continue
 tut.hub.title,Hướng dẫn,Tutorial
 tut.hub.subtitle,Chọn một bài để luyện tập,Pick a lesson to practice
 tut.hub.play_all,Chơi toàn bộ,Play all
@@ -186,10 +204,11 @@ settings.quality_high,Cao,High
 settings.on,Bật,On
 settings.off,Tắt,Off
 # Dòng mục tiêu đầu ải
-stage.goal.speedrush,Về đích trước khi hết giờ!,Reach the finish before time runs out!
+stage.goal.speedrush,Ăn quả và leo tới Cổng!,Collect fruit and climb to the Portal!
 stage.goal.survival,Né bẫy và vượt chướng ngại để về đích!,Dodge traps and clear obstacles to reach the finish!
 stage.goal.hybrid,"Ăn quả, né bẫy và về đích!","Collect fruit, dodge traps and reach the finish!"
 stage.goal.boss,Né đòn của Boss và về đích!,Dodge the Boss's attacks and reach the finish!
+stage.goal.timed,"Ăn quả, né bẫy, về đích trước khi hết giờ!","Collect fruit, dodge traps, finish before time runs out!"
 # Xếp hạng + Thành tựu
 record.new,Kỷ lục mới!,New record!
 rank.title,Xếp hạng & Thành tựu,Ranking & Achievements
@@ -235,3 +254,12 @@ ach.legendary.name,Huyền thoại,Legend
 ach.legendary.desc,Sở hữu 1 skin Huyền thoại,Own a Legendary skin
 ach.collector.name,Nhà sưu tập,Collector
 ach.collector.desc,Sở hữu 7 skin,Own 7 skins
+# Cảnh báo quái – dòng lần đầu gặp mỗi loại
+enemy.first.slime,Slime: dẫm lên đầu để hạ!,Slime: stomp its head to defeat it!
+enemy.first.snail,Ốc sên: chậm mà chắc – dẫm lên đầu!,Snail: slow and steady – stomp its head!
+enemy.first.mushroom,Nấm đi qua lại – đáp lên đầu và né cạnh!,Mushroom patrols – land on its head and dodge its sides!
+enemy.first.cactus,Xương rồng: chạm cạnh là thua – đáp từ trên!,Cactus: its sides are fatal – land from above!
+enemy.first.flower,Hoa đứng yên – né cạnh và dẫm đầu!,Flower stands still – dodge its sides and stomp its head!
+enemy.first.bat,Dơi bay qua lại – canh rồi dẫm!,Bat flies back and forth – time it and stomp!
+enemy.first.bird,Chim bay nhanh – canh rồi dẫm từ trên!,Bird flies fast – time it and stomp from above!
+enemy.first.ghost,Ma bay lượn – canh rồi dẫm từ trên!,Ghost floats around – time it and stomp from above!

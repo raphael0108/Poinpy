@@ -13,8 +13,15 @@ namespace Poinpy.UI
         public bool IsShown { get; private set; }
         public Rect Hole { get; private set; }
 
+        public void DisableRaycasts()
+        {
+            foreach (var tile in new[] { top, bottom, left, right })
+                if (tile != null) tile.raycastTarget = false;
+        }
+
         public void Show(Rect hole)
         {
+            DisableRaycasts();
             var x0 = Mathf.Clamp01(hole.xMin);
             var y0 = Mathf.Clamp01(hole.yMin);
             var x1 = Mathf.Clamp01(hole.xMax);

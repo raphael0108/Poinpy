@@ -35,7 +35,7 @@ namespace Poinpy.Run
         public static readonly Platform Floor = new Platform("Floor", 0, L, R);
         public static readonly Platform Z2 = new Platform("Z2", 4, 0, 4);
         public static readonly Platform Z3 = new Platform("Z3", 13, L, -1);
-        public static readonly Platform Z4 = new Platform("Z4", 16, L, -1);
+        public static readonly Platform Z4 = new Platform("Z4", 16, L, 1);
         public static readonly Platform Z5 = new Platform("Z5", 21, 2, 4);
         public static readonly Platform Z6 = new Platform("Z6", 26, L, -1);
         public static readonly Platform Z7 = new Platform("Z7", 31, 0, 4);
@@ -85,7 +85,7 @@ namespace Poinpy.Run
             list.Add(new Builder("Tut_Charges", ChunkRole.Normal, 12, 8)
                 .Plat(Z3).Plat(Z4)
                 .Zone(ZoneCharges, -3, Z3.S, 2, 2)
-                .Zone(ZoneWall, -3, Z4.S, 2, 2).Def);
+                .Zone(ZoneWall, -2, Z4.S, 3, 2).Def);
 
             list.Add(new Builder("Tut_Dive", ChunkRole.Normal, 20, 12)
                 .Plat(Z5).Plat(Z6)
