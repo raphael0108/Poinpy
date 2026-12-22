@@ -69,24 +69,28 @@ MonoBehaviour:
     fruitRate: 100
     enemyRate: 0
     hazardRate: 0
+    coinRate: 12
   - type: 1
     heightToPortal: 250
     fruitRate: 20
     enemyRate: 45
     hazardRate: 35
+    coinRate: 0
   - type: 2
     heightToPortal: 300
     fruitRate: 50
     enemyRate: 25
     hazardRate: 25
+    coinRate: 6
   - type: 3
     heightToPortal: 150
     fruitRate: 40
     enemyRate: 30
     hazardRate: 30
+    coinRate: 5
   spawnIntervalY: 5
   timedStages: 02000000
-  stageTimeLimitSeconds: 180
+  stageTimeLimitSeconds: 120
   timerReviveBonusSeconds: 15
   checkpointSpacing: 50
   bossWidthRatio: 0.42
@@ -183,6 +187,8 @@ MonoBehaviour:
   roguelikeBuffsStack: 1
   buffPrices: 040000000300000006000000050000000200000004000000
   buffPriceIncreasePerOwned: 1
+  coinPerStomp: 1
+  coinExpectedPickupRatio: 0.6
   chunkWidthCells: 10
   maxPlatformGap: 5
   wallBounceEveryHeight: 60

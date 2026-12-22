@@ -108,6 +108,38 @@ namespace Poinpy.Tests.PlayMode
             Assert.IsTrue(flower != null && flower.IsDead || flower == null, "Flower phải chết khi bị dẫm.");
             AssertNoErrors();
         }
+
+        [UnityTest]
+        public IEnumerator Stomp_DropsCoinPerStomp_IntoRunCoins()
+        {
+            yield return EnterGameReady();
+            var balance = GameContext.Balance;
+            Assert.Greater(balance.coinPerStomp, 0);
+            var life = Object.FindObjectOfType<PlayerLife>();
+            var session = Object.FindObjectOfType<Poinpy.Run.StageSession>();
+            var body = life.GetComponent<Rigidbody2D>();
+            var spot = life.transform.position + new Vector3(2f, 0f, 0f);
+            var flower = Object.Instantiate(LoadEnemyPrefab("Flower"), spot, Quaternion.identity).GetComponent<EnemyBase>();
+            for (var i = 0; i < 20; i++) yield return new WaitForFixedUpdate();
+            var before = session.Coins;
+            var drops = 0;
+            void Count(Vector3 _) => drops++;
+            GameEvents.CoinCollected += Count;
+            try
+            {
+                body.position = (Vector2)spot + new Vector2(0f, 2.5f);
+                body.velocity = new Vector2(0f, -8f);
+                yield return WaitUntil(() => flower == null || flower.IsDead || life.IsDead, "Player thả xuống đầu Flower mà không có gì xảy ra.");
+            }
+            finally
+            {
+                GameEvents.CoinCollected -= Count;
+            }
+            Assert.IsFalse(life.IsDead);
+            Assert.AreEqual(balance.coinPerStomp, drops, "mỗi lần dậm rơi đúng coinPerStomp coin");
+            Assert.AreEqual(before + balance.coinPerStomp, session.Coins, "coin dậm quái tự cộng vào coin trong ải");
+            AssertNoErrors();
+        }
     }
 }
 #endif

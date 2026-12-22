@@ -79,6 +79,12 @@ namespace Poinpy.Run
                 var cell = new Vector2Int(marker.cell.x, marker.cell.y + slotOrigins[i]);
                 var travel = new Vector2Int(rules.MovingHazardTravelCells, 0);
 
+                if (RollsCoin(rules, rng))
+                {
+                    AddItem(SpawnKind.Coin, marker.anchor == MarkerAnchor.Air ? cell : cell + Vector2Int.up);
+                    continue;
+                }
+
                 if (marker.anchor == MarkerAnchor.Air)
                 {
                     var roll = rng.PickWeighted(new[] { rules.FruitRate + rules.EnemyRate, rules.HazardRate });
@@ -110,6 +116,9 @@ namespace Poinpy.Run
 
             EnemyRules.Assign(layout, rules);
         }
+
+        public static bool RollsCoin(GenerationRules rules, SeededRandom rng) =>
+            rules.CoinRate > 0f && rng.Chance(Mathf.Clamp01(rules.CoinRate / 100f));
 
         public static bool CanOccupy(StageLayout layout, GenerationRules rules, ICollection<Vector2Int> occupied, Vector2Int cell)
         {

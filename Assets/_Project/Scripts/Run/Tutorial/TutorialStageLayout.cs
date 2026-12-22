@@ -17,6 +17,7 @@ namespace Poinpy.Run
             rules.FruitRate = 100f;
             rules.EnemyRate = 0f;
             rules.HazardRate = 0f;
+            rules.CoinRate = 0f;
             rules.MovingHazardShare = 0f;
             if (balance != null)
             {

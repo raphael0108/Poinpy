@@ -1,5 +1,6 @@
 using System;
 using Poinpy.Core;
+using UnityEngine;
 
 namespace Poinpy.Run
 {
@@ -8,12 +9,14 @@ namespace Poinpy.Run
         public readonly int BiomeIndex;
         public readonly int Seed;
         public readonly string SkinId;
+        public readonly DevLaunch? Dev;
 
-        public RunRequest(int biomeIndex, int seed, string skinId = null)
+        public RunRequest(int biomeIndex, int seed, string skinId = null, DevLaunch? dev = null)
         {
             BiomeIndex = biomeIndex;
             Seed = seed;
             SkinId = skinId;
+            Dev = dev;
         }
     }
 
@@ -47,6 +50,15 @@ namespace Poinpy.Run
         }
 
         public static void Queue(RunRequest request) => pending = request;
+
+        public static bool TryQueueDev(int stageCount)
+        {
+            if (!DevShortcuts.TryReadLaunch(stageCount, out var dev)) return false;
+            var save = SaveSystem.Instance;
+            pending = new RunRequest(dev.BiomeIndex, NewSeed(), save != null ? save.Data.equippedSkin : null, dev);
+            Debug.Log($"[RunLauncher] DEV: vào thẳng ải {dev.StageIndex + 1}, biome {dev.BiomeIndex}, {dev.Coins} coin.");
+            return true;
+        }
 
         public static bool TryConsume(out RunRequest request)
         {

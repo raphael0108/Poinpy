@@ -123,13 +123,13 @@ namespace Poinpy.Core
 
         [Header("Ải")]
         public int stagesPerRun = 4;
-        [Tooltip("Độ cao tới Portal + tỷ lệ spawn % quả/quái/bẫy (khởi đầu từ LevelConfig cũ).")]
+        [Tooltip("Độ cao tới Portal + tỷ lệ spawn % quả/quái/bẫy (khởi đầu từ LevelConfig cũ) + % ô Slot thành coin.")]
         public StageBalance[] stages =
         {
-            new StageBalance(StageType.SpeedRush, 150f, 100f, 0f, 0f),
-            new StageBalance(StageType.Survival, 250f, 20f, 45f, 35f),
-            new StageBalance(StageType.Hybrid, 300f, 50f, 25f, 25f),
-            new StageBalance(StageType.Boss, 150f, 40f, 30f, 30f),
+            new StageBalance(StageType.SpeedRush, 150f, 100f, 0f, 0f, 12f),
+            new StageBalance(StageType.Survival, 250f, 20f, 45f, 35f, 0f),
+            new StageBalance(StageType.Hybrid, 300f, 50f, 25f, 25f, 6f),
+            new StageBalance(StageType.Boss, 150f, 40f, 30f, 30f, 5f),
         };
         [Tooltip("Khoảng cách dọc giữa các lần spawn, units (khởi đầu từ code cũ).")]
         public float spawnIntervalY = 5f;
@@ -259,6 +259,10 @@ namespace Poinpy.Core
         public int[] buffPrices = { 4, 3, 6, 5, 2, 4 };
         [Tooltip("Mỗi lần đã sở hữu buff đó thì giá +bấy nhiêu coin.")]
         public int buffPriceIncreasePerOwned = 1;
+        [Tooltip("Dậm chết 1 quái (ngoài tutorial) rơi ra bấy nhiêu coin, tự cộng vào coin trong run.")]
+        public int coinPerStomp = 1;
+        [Tooltip("Chỉ dùng cho test ngân sách coin: tỷ lệ coin người chơi lấy được (coin rải + coin dậm quái).")]
+        [Range(0f, 1f)] public float coinExpectedPickupRatio = 0.6f;
 
         [Header("Sinh màn theo chunk (giá trị khởi đầu)")]
         [Tooltip("Bề rộng lòng màn (ô) giữa hai tường. Phải = levelWidth − 2.")]

@@ -65,6 +65,7 @@ namespace Poinpy.Tests.PlayMode
             LogAssert.ignoreFailingMessages = false;
             Time.timeScale = 1f;
             RunLauncher.Clear();
+            DevShortcuts.TestEnabled = null;
         }
 
         private void OnLog(string condition, string stackTrace, LogType type)

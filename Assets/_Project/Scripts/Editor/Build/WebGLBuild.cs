@@ -19,12 +19,15 @@ namespace Poinpy.Editor.Build
                 scenes = scenes,
                 locationPathName = output,
                 target = BuildTarget.WebGL,
-                options = HasArg("-webglDev") ? BuildOptions.Development : BuildOptions.None,
+                options = OptionsFor(HasArg("-webglDev")),
             });
             var summary = report.summary;
             Debug.Log($"[WebGLBuild] {summary.result}: {output} ({summary.totalSize / (1024 * 1024)} MB, {summary.totalErrors} lỗi, {summary.totalTime:mm\\:ss}).");
             if (summary.result != BuildResult.Succeeded) EditorApplication.Exit(1);
         }
+
+        public static BuildOptions OptionsFor(bool development) =>
+            development ? BuildOptions.Development : BuildOptions.None;
 
         private static bool HasArg(string name) => Array.IndexOf(Environment.GetCommandLineArgs(), name) >= 0;
 

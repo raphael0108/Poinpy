@@ -51,6 +51,13 @@ namespace Poinpy.Run
             return true;
         }
 
+        public void DevStartAt(int stageIndex, int coins)
+        {
+            if (Finished) return;
+            StageIndex = System.Math.Max(0, System.Math.Min(stageIndex, StageCount - 1));
+            CompletedCoins = System.Math.Max(0, coins);
+        }
+
         public bool TrySpend(int price)
         {
             if (Finished || price < 0 || price > CompletedCoins) return false;

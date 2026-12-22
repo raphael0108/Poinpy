@@ -50,6 +50,11 @@ namespace Poinpy.Core
 #if UNITY_EDITOR
             if (TryLoadEditorReturnScene()) return;
 #endif
+            if (DevShortcuts.Enabled && Poinpy.Run.RunLauncher.TryQueueDev(balance != null ? balance.stagesPerRun : 4))
+            {
+                SceneLoader.Load(SceneId.Game);
+                return;
+            }
             var save = SaveSystem.Instance;
             var skin = balance != null ? balance.defaultSkinId : SaveData.DefaultSkinId;
             SceneLoader.Load(FtueRouter.FirstScene(save != null ? save.Data : null, skin, firstScene));

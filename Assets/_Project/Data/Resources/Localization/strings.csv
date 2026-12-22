@@ -6,7 +6,7 @@ hud.pause,Tạm dừng,Pause
 hud.combo,Combo x{0},Combo x{0}
 hud.energy,Năng lượng,Energy
 energy.empty_hint,Hết năng lượng – ăn quả để nạp!,Out of energy – eat fruit to refill!
-float.coin,+Coin,+Coin
+float.coin,+1,+1
 float.points,+{0},+{0}
 # Tạm dừng
 pause.title,Tạm dừng,Paused
@@ -263,3 +263,5 @@ enemy.first.flower,Hoa đứng yên – né cạnh và dẫm đầu!,Flower stan
 enemy.first.bat,Dơi bay qua lại – canh rồi dẫm!,Bat flies back and forth – time it and stomp!
 enemy.first.bird,Chim bay nhanh – canh rồi dẫm từ trên!,Bird flies fast – time it and stomp from above!
 enemy.first.ghost,Ma bay lượn – canh rồi dẫm từ trên!,Ghost floats around – time it and stomp from above!
+# Dev (chỉ bản Development)
+dev.skip_stage,DEV: qua ải,DEV: skip stage

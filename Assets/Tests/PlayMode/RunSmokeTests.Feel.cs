@@ -226,16 +226,18 @@ namespace Poinpy.Tests.PlayMode
             var at = Object.FindObjectOfType<PlayerLife>().transform.position + Vector3.up * 2f;
             try
             {
+                var feel = FeelConfig.Current;
+                var stompCoins = CoinRules.StompCoins(GameContext.Balance);
                 settings.graphicsQuality = 2;
                 var before = pool.TotalEmitted;
                 GameEvents.RaiseEnemyKilled(at);
-                var high = pool.TotalEmitted - before;
+                var high = pool.TotalEmitted - before - stompCoins * VfxQuality.Count(feel.particlesCoin, 2);
                 TimeScaleService.ClearHitStop();
 
                 settings.graphicsQuality = 0;
                 before = pool.TotalEmitted;
                 GameEvents.RaiseEnemyKilled(at);
-                var low = pool.TotalEmitted - before;
+                var low = pool.TotalEmitted - before - stompCoins * VfxQuality.Count(feel.particlesCoin, 0);
                 TimeScaleService.ClearHitStop();
 
                 Assert.AreEqual(VfxQuality.Count(FeelConfig.Current.particlesStomp, 0), low, "Thấp: chỉ hạt khói, không sao/vòng.");

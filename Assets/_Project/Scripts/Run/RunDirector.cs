@@ -15,6 +15,7 @@ namespace Poinpy.Run
         private const int MaxGenerateAttempts = 5;
         private const float ProgressStep = 0.05f;
         private const int BuffSeedSalt = 1000;
+        private const float StompCoinRise = 0.8f;
 
         [SerializeField] private StageBuilder builder;
         [SerializeField] private ChunkPool chunkPool;
@@ -59,6 +60,7 @@ namespace Poinpy.Run
             shopRules = balance != null ? BuffShopRules.FromBalance(balance) : new BuffShopRules(null, 0);
             var skin = ResolveSkin(request.SkinId);
             Run = new RunState(request.BiomeIndex, seed, balance != null ? balance.stagesPerRun : 4, buffRules, skin);
+            if (DevShortcuts.Enabled && request.Dev.HasValue) Run.DevStartAt(request.Dev.Value.StageIndex, request.Dev.Value.Coins);
             if (launcher != null) PlayerSkinApplier.Apply(launcher.gameObject, GameContext.SkinCatalog, skin.SkinId);
             Shield = life != null ? life.GetComponent<PlayerShield>() ?? life.gameObject.AddComponent<PlayerShield>() : null;
             if (balance != null && launcher != null) buffApplier = new RunBuffApplier(launcher, balance, skin);
@@ -75,11 +77,37 @@ namespace Poinpy.Run
             return SkinLoadout.From(balance, id);
         }
 
-        private void OnEnable() => GameEvents.PortalReached += OnPortalReached;
+        private void OnEnable()
+        {
+            GameEvents.PortalReached += OnPortalReached;
+            GameEvents.EnemyKilled += OnEnemyKilled;
+        }
 
-        private void OnDisable() => GameEvents.PortalReached -= OnPortalReached;
+        private void OnDisable()
+        {
+            GameEvents.PortalReached -= OnPortalReached;
+            GameEvents.EnemyKilled -= OnEnemyKilled;
+        }
 
-        private void Start() => StartCoroutine(StageRoutine(first: true));
+        private void OnEnemyKilled(Vector3 position)
+        {
+            if (Transitioning || Run == null || Run.Finished) return;
+            var drop = position + Vector3.up * StompCoinRise;
+            for (var i = CoinRules.StompCoins(balance); i > 0; i--) GameEvents.RaiseCoinCollected(drop);
+        }
+
+        private void Start()
+        {
+            if (DevShortcuts.Enabled) DevSkipButton.Create(this);
+            StartCoroutine(StageRoutine(first: true));
+        }
+
+        public bool DevSkipStage()
+        {
+            if (!DevShortcuts.Enabled || Transitioning || Run == null || Run.Finished || life == null || life.IsDead) return false;
+            GameEvents.RaisePortalReached();
+            return true;
+        }
 
         private void Update()
         {
