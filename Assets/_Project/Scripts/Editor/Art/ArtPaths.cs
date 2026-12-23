@@ -9,7 +9,6 @@ namespace Poinpy.Editor.Art
         public const string StripsRoot = ArtRoot + "/Animation_Strips";
         public const string ManifestDir = ArtRoot + "/_Manifests";
         public const string StripsManifest = ManifestDir + "/Strips_Manifest.csv";
-        public const string StripsManifestFallback = StripsRoot + "/Strips_Manifest.csv";
         public const string TutorialRoot = ArtRoot + "/Tutorial";
         public const string TutorialStripsRoot = TutorialRoot + "/Animations";
         public const string TutorialManifest = TutorialRoot + "/Tutorial_Animation_Manifest.csv";

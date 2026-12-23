@@ -73,7 +73,7 @@ namespace Poinpy.Editor.Art
         {
             var result = new List<StripEntry>();
 
-            var stripsCsv = ArtPaths.ReadIfExists(ArtPaths.StripsManifest) ?? ArtPaths.ReadIfExists(ArtPaths.StripsManifestFallback);
+            var stripsCsv = ArtPaths.ReadIfExists(ArtPaths.StripsManifest);
             if (stripsCsv == null) Debug.LogError($"[StripManifest] Không tìm thấy {ArtPaths.StripsManifest}");
             else result.AddRange(ParseStrips(stripsCsv, ArtPaths.StripsRoot));
 

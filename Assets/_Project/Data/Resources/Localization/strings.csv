@@ -55,7 +55,7 @@ buff.choose.title,Chọn 1 sức mạnh,Pick a power-up
 buff.launchheight.name,Phóng cao hơn,Higher Launch
 buff.launchheight.desc,+{0} độ cao phóng tối đa,+{0} max launch height
 buff.fruitmagnet.name,Nam châm trái cây,Fruit Magnet
-buff.fruitmagnet.desc,Hút quả và coin trong bán kính {0},Pulls fruit and Fruit Coins within {0} units
+buff.fruitmagnet.desc,Hút quả và coin trong bán kính {0},Pulls fruit and coins within {0} units
 buff.extralife.name,Mạng dự phòng,Spare Life
 buff.extralife.desc,Chết một lần được hồi sinh tại checkpoint,Revive once at the checkpoint after dying
 buff.extralaunch.name,Thêm lượt phóng,Extra Launch
@@ -91,7 +91,7 @@ rarity.common,Thường,Common
 rarity.rare,Hiếm,Rare
 rarity.epic,Sử thi,Epic
 rarity.legendary,Huyền thoại,Legendary
-buff.skin.coin,+{0}% coin,+{0}% Fruit Coin
+buff.skin.coin,+{0}% coin,+{0}% coin
 buff.skin.height,+{0}% độ cao phóng,+{0}% launch height
 buff.skin.launch,+{0} lượt phóng,+{0} launch
 buff.skin.shield,+{0} khiên mỗi ải,+{0} shield per stage
@@ -185,7 +185,7 @@ tut.lesson.1.desc,"Chạm, kéo, thả để phóng","Touch, drag, release to la
 tut.lesson.2.title,Phóng nhảy,Jumping
 tut.lesson.2.desc,"Lượt phóng, nảy tường, dậm xuống","Launches, wall bounce and dive"
 tut.lesson.3.title,Thu thập,Collecting
-tut.lesson.3.desc,"Trái cây, coin và combo","Fruit, Fruit Coins and combo"
+tut.lesson.3.desc,"Trái cây, coin và combo","Fruit, coins and combo"
 tut.lesson.4.title,Tránh bẫy,Dangers
 tut.lesson.4.desc,Dẫm quái và né bẫy,Stomp enemies and dodge hazards
 tut.lesson.5.title,Buff và Cổng,Buffs and Portal

@@ -23,8 +23,9 @@ namespace Poinpy.UI
         [SerializeField] private LocalizedText hintLine;
         [SerializeField] private Button confirmButton;
         [SerializeField] private LocalizedText confirmLabel;
+        [Tooltip("Nút Bỏ qua ở góc trên phải (chỗ nút Tạm dừng của Game), tách khỏi dải chữ: hiện cùng dải nhưng không mờ theo.")]
         [SerializeField] private Button skipButton;
-        [Tooltip("Nền khung: KHÔNG bao giờ nhận chạm – chạm/kéo luôn xuyên xuống game (chỉ nút Bỏ qua nhận chạm).")]
+        [Tooltip("Nền khung: KHÔNG bao giờ nhận chạm – chạm/kéo luôn xuyên xuống game.")]
         [SerializeField] private Image panelImage;
         [SerializeField] private Button noteButton;
         [SerializeField] private SpotlightMask mask;
@@ -93,7 +94,7 @@ namespace Poinpy.UI
         public void SetPanelHidden(bool hidden)
         {
             panelHidden = hidden;
-            if (panel != null) panel.gameObject.SetActive(!hidden);
+            SetPanelActive(!hidden);
             if (!hidden) RebuildPanelLayout();
         }
 
@@ -130,7 +131,7 @@ namespace Poinpy.UI
             ClearVisuals();
             if (finale != null) finale.SetActive(false);
             panelHidden = false;
-            panel.gameObject.SetActive(true);
+            SetPanelActive(true);
             titleText.Key = step.titleKey;
             bodyText.Key = step.bodyKey;
 
@@ -139,7 +140,6 @@ namespace Poinpy.UI
             if (hasConfirm) confirmLabel.Key = confirmKey;
             panelImage.raycastTarget = false;
             noteTap = step.isNote && !step.isFinale;
-            skipButton.gameObject.SetActive(true);
 
             RebuildPanelLayout();
             PlaceStrip();
@@ -152,7 +152,7 @@ namespace Poinpy.UI
             ClearVisuals();
             noteTap = false;
             panelHidden = false;
-            if (panel != null) panel.gameObject.SetActive(false);
+            SetPanelActive(false);
             if (skipPopup != null) skipPopup.Close();
             finaleTitle.Key = step.titleKey;
             finaleBody.Key = step.bodyKey;
@@ -193,6 +193,35 @@ namespace Poinpy.UI
             if (lo < min) return min - lo;
             if (hi > max) return max - hi;
             return 0f;
+        }
+
+        private float CanvasScale()
+        {
+            var canvas = panel != null ? panel.GetComponentInParent<Canvas>(true) : null;
+            return canvas != null && canvas.rootCanvas.scaleFactor > 0.0001f ? canvas.rootCanvas.scaleFactor : 1f;
+        }
+
+        public float StripTopPixels
+        {
+            get
+            {
+                if (panel == null || !(panel.parent is RectTransform safe)) return 0f;
+                var c = new Vector3[4];
+                safe.GetWorldCorners(c);
+                return c[0].y + TutorialPanelPlacement.TopPixels * CanvasScale();
+            }
+        }
+
+        public bool HandOverStrip
+        {
+            get
+            {
+                if (panel == null || gesture == null || !gesture.IsShown) return false;
+                var c = new Vector3[4];
+                panel.GetWorldCorners(c);
+                var strip = Rect.MinMaxRect(c[0].x, c[0].y, c[2].x, Mathf.Max(c[2].y, StripTopPixels));
+                return TutorialPanelPlacement.OverlapArea(strip, gesture.ScreenBounds()) > 0f;
+            }
         }
 
         public bool TryPlayerViewport(out Vector2 viewport)
@@ -284,7 +313,7 @@ namespace Poinpy.UI
             ClearVisuals();
             noteTap = false;
             panelHidden = false;
-            if (panel != null) panel.gameObject.SetActive(false);
+            SetPanelActive(false);
             if (skipPopup != null) skipPopup.Close();
         }
 
@@ -293,7 +322,7 @@ namespace Poinpy.UI
             ClearVisuals();
             noteTap = false;
             panelHidden = false;
-            if (panel != null) panel.gameObject.SetActive(false);
+            SetPanelActive(false);
             if (finale != null) finale.SetActive(false);
             if (skipPopup != null) skipPopup.Close();
         }
@@ -362,7 +391,7 @@ namespace Poinpy.UI
                 var p = cam.WorldToViewportPoint(player.position);
                 playerRect = TutorialPanelPlacement.Around(new Vector2(p.x, p.y), new Vector2(PlayerHalfWidth, PlayerHalfHeight));
             }
-            var wantFaded = TutorialPanelPlacement.CoversPlayer(playerRect, PanelHeightFraction);
+            var wantFaded = TutorialPanelPlacement.CoversPlayer(PanelViewport(), playerRect) || HandOverStrip;
             if (wantFaded != faded && (wantFaded || Time.unscaledTime - fadeChangedAt >= switchSeconds))
             {
                 faded = wantFaded;
@@ -374,13 +403,27 @@ namespace Poinpy.UI
             panelGroup.blocksRaycasts = !faded;
         }
 
+        private Rect PanelViewport()
+        {
+            if (Screen.width <= 0 || Screen.height <= 0) return TutorialPanelPlacement.StripRect(PanelHeightFraction);
+            var c = new Vector3[4];
+            panel.GetWorldCorners(c);
+            return Rect.MinMaxRect(c[0].x / Screen.width, c[0].y / Screen.height, c[2].x / Screen.width, c[2].y / Screen.height);
+        }
+
+        private void SetPanelActive(bool on)
+        {
+            if (panel != null) panel.gameObject.SetActive(on);
+            if (skipButton != null) skipButton.gameObject.SetActive(on);
+        }
+
         private void PlaceStrip()
         {
             if (panel == null) return;
-            var y = TutorialPanelPlacement.StripRect(PanelHeightFraction).center.y;
-            panel.anchorMin = new Vector2(TutorialPanelPlacement.PanelXMin, y);
-            panel.anchorMax = new Vector2(TutorialPanelPlacement.PanelXMax, y);
-            panel.anchoredPosition = Vector2.zero;
+            panel.anchorMin = new Vector2(TutorialPanelPlacement.PanelXMin, 0f);
+            panel.anchorMax = new Vector2(TutorialPanelPlacement.PanelXMax, 0f);
+            panel.pivot = new Vector2(0.5f, 0f);
+            panel.anchoredPosition = new Vector2(0f, TutorialPanelPlacement.BottomMargin);
         }
     }
 }

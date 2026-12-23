@@ -145,8 +145,9 @@ namespace Poinpy.Editor.Build
         private const int MinBodyFontSize = 28;
         private const int HintFontSize = 40;
         private const float PanelSpacing = 16f;
-        private const float SkipWidth = 200f;
-        private const float SkipHeight = 64f;
+        private const float SkipWidth = 180f;
+        private const float SkipLabelPadding = 14f;
+        private const float LineHeight = 64f;
         private static readonly Vector2 Center = new Vector2(0.5f, 0.5f);
 
         private static TutorialOverlay BuildOverlay(Transform parent, HudView hud)
@@ -188,15 +189,15 @@ namespace Poinpy.Editor.Build
             var safe = UiFactory.Rect(root, "Safe");
             UiFactory.Stretch(safe);
             safe.gameObject.AddComponent<SafeAreaFitter>();
+            gestureRoot.SetAsLastSibling();
 
             var panelImage = UiFactory.Popup(safe, "InstructionPanel");
             panelImage.raycastTarget = false;
             var panelRect = panelImage.rectTransform;
-            var stripY = TutorialPanelPlacement.Strip.center.y;
-            panelRect.anchorMin = new Vector2(TutorialPanelPlacement.PanelXMin, stripY);
-            panelRect.anchorMax = new Vector2(TutorialPanelPlacement.PanelXMax, stripY);
-            panelRect.pivot = new Vector2(0.5f, 0.5f);
-            panelRect.anchoredPosition = Vector2.zero;
+            panelRect.anchorMin = new Vector2(TutorialPanelPlacement.PanelXMin, 0f);
+            panelRect.anchorMax = new Vector2(TutorialPanelPlacement.PanelXMax, 0f);
+            panelRect.pivot = new Vector2(0.5f, 0f);
+            panelRect.anchoredPosition = new Vector2(0f, TutorialPanelPlacement.BottomMargin);
             panelRect.sizeDelta = new Vector2(0f, 200f);
             var noteButton = panelImage.gameObject.AddComponent<Button>();
             noteButton.targetGraphic = panelImage;
@@ -211,7 +212,7 @@ namespace Poinpy.Editor.Build
             row.childControlWidth = row.childControlHeight = true;
             row.childForceExpandWidth = false;
             row.childForceExpandHeight = false;
-            panel.sizeDelta = new Vector2(0f, SkipHeight + 2f * inset);
+            panel.sizeDelta = new Vector2(0f, LineHeight + 2f * inset);
 
             var title = UiFactory.Text(panel, "Title", null, TitleFontSize, new Color(1f, 0.85f, 0.3f), TextAlignmentOptions.MidlineLeft);
             title.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
@@ -224,21 +225,19 @@ namespace Poinpy.Editor.Build
             var hint = OneLine(panel, "HintLine", HintFontSize, new Color(1f, 0.85f, 0.3f));
             var hintText = hint.gameObject.AddComponent<LocalizedText>();
 
-            var skip = UiFactory.Button(panel, "SkipButton", "tut.skip", UiFactory.Purple, new Vector2(SkipWidth, SkipHeight));
-            var skipLayout = skip.gameObject.AddComponent<LayoutElement>();
-            skipLayout.preferredWidth = SkipWidth;
-            skipLayout.minWidth = SkipWidth;
-            skipLayout.preferredHeight = SkipHeight;
-            skipLayout.minHeight = SkipHeight;
+            var skipSize = new Vector2(SkipWidth, GameUiBuilder.TopRowHeight);
+            var skip = UiFactory.Button(safe, "SkipButton", "tut.skip", UiFactory.Purple, skipSize);
+            UiFactory.Place((RectTransform)skip.transform, Vector2.one, -Vector2.one * GameUiBuilder.TopRowMargin, skipSize);
             var skipLabel = skip.GetComponentInChildren<TMP_Text>();
             skipLabel.fontSizeMax = BodyFontSize;
             skipLabel.fontSize = BodyFontSize;
             skipLabel.fontSizeMin = BodyFontSize - 12;
+            skipLabel.margin = new Vector4(SkipLabelPadding, skipLabel.margin.y, SkipLabelPadding, skipLabel.margin.w);
 
             var confirm = UiFactory.Button(panel, "ConfirmButton", null, UiFactory.Orange, new Vector2(560f, 130f));
             confirm.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-            UiFactory.Place((RectTransform)confirm.transform, new Vector2(0.5f, 0f), new Vector2(0f, -24f), new Vector2(560f, 130f));
-            ((RectTransform)confirm.transform).pivot = new Vector2(0.5f, 1f);
+            UiFactory.Place((RectTransform)confirm.transform, new Vector2(0.5f, 1f), new Vector2(0f, 24f), new Vector2(560f, 130f));
+            ((RectTransform)confirm.transform).pivot = new Vector2(0.5f, 0f);
             var confirmLabel = confirm.GetComponentInChildren<TMP_Text>().gameObject;
             var confirmText = confirmLabel.GetComponent<LocalizedText>();
             if (confirmText == null) confirmText = confirmLabel.AddComponent<LocalizedText>();
@@ -289,6 +288,7 @@ namespace Poinpy.Editor.Build
             glow.gameObject.SetActive(false);
             gesture.gameObject.SetActive(false);
             panel.gameObject.SetActive(false);
+            skip.gameObject.SetActive(false);
             finaleImage.gameObject.SetActive(false);
             return overlay;
         }
@@ -305,8 +305,8 @@ namespace Poinpy.Editor.Build
             var layout = text.gameObject.AddComponent<LayoutElement>();
             layout.flexibleWidth = 1f;
             layout.minWidth = 0f;
-            layout.minHeight = SkipHeight;
-            layout.preferredHeight = SkipHeight;
+            layout.minHeight = LineHeight;
+            layout.preferredHeight = LineHeight;
             layout.flexibleHeight = 0f;
             return text;
         }

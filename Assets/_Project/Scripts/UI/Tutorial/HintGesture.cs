@@ -48,6 +48,27 @@ namespace Poinpy.UI
         public bool OutlineVisible => outline != null && outline.gameObject.activeSelf && outline.sprite != null;
         public bool EndMarkerVisible => endMarker != null && endMarker.gameObject.activeSelf;
         public Vector2 EndMarkerScreen => endMarker != null ? RectToScreen(endMarker.rectTransform) : Vector2.zero;
+        public RectTransform FingerRect => finger.rectTransform;
+        public RectTransform OutlineRect => outline != null ? outline.rectTransform : null;
+        public RectTransform EndMarkerRect => endMarker != null ? endMarker.rectTransform : null;
+        public RectTransform TrailRect => arrow.rectTransform;
+
+        public float HalfExtentPixels(bool tap)
+        {
+            EnsureBooks();
+            var size = finger.rectTransform.rect.size;
+            var grow = tap ? TapScale * (1f + TapPulse) * OutlineGrow : 1f;
+            return 0.5f * Mathf.Max(size.x, size.y) * Mathf.Abs(fingerBaseScale.y) * grow * CanvasScale();
+        }
+
+        public Rect ScreenBounds()
+        {
+            var half = Vector2.one * HalfExtentPixels(!dragging);
+            var a = dragging ? ScreenFrom : FingerScreen;
+            var b = dragging ? ScreenTo : a;
+            return Rect.MinMaxRect(Mathf.Min(a.x, b.x) - half.x, Mathf.Min(a.y, b.y) - half.y,
+                Mathf.Max(a.x, b.x) + half.x, Mathf.Max(a.y, b.y) + half.y);
+        }
 
         private void Awake() => EnsureBooks();
 

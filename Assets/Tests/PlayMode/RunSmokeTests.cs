@@ -337,6 +337,58 @@ namespace Poinpy.Tests.PlayMode
             AssertNoErrors();
         }
 
+        [UnityTest]
+        public IEnumerator BuffShop_MagnetDescription_SaysCoins_AndFitsCard_BothLanguages()
+        {
+            yield return EnterGameReady();
+            var panel = Object.FindObjectOfType<Poinpy.UI.BuffChoicePanel>(true);
+            Assert.IsNotNull(panel);
+            RoguelikeBuff magnet = null;
+            foreach (var buff in panel.Pool) if (buff.effect == BuffEffect.FruitMagnet) magnet = buff;
+            Assert.IsNotNull(magnet, "Pool buff thiếu FruitMagnet.");
+            var rules = BuffRules.FromBalance(Bootstrap.Balance);
+            var prices = new List<BuffPrice> { new BuffPrice(99, false, false) };
+
+            var original = Localization.Language;
+            try
+            {
+                foreach (var language in new[] { SaveSettings.LanguageEn, SaveSettings.LanguageVi })
+                {
+                    Localization.SetLanguage(language);
+                    panel.Show(new[] { magnet }, rules, prices, 0, _ => { }, () => { });
+                    yield return null;
+                    var description = BuffText.Description(magnet, rules);
+                    if (language == SaveSettings.LanguageEn)
+                    {
+                        StringAssert.Contains("coins", description);
+                        StringAssert.DoesNotContain("Fruit Coin", description);
+                    }
+                    var found = false;
+                    foreach (var text in panel.GetComponentsInChildren<TMPro.TMP_Text>())
+                    {
+                        text.ForceMeshUpdate();
+                        var tag = $"{language}: {text.name} = '{text.text}'";
+                        Assert.IsFalse(text.isTextOverflowing, "Chữ tràn: " + tag);
+                        if (!string.IsNullOrEmpty(text.text))
+                        {
+                            var rect = text.rectTransform.rect;
+                            Assert.LessOrEqual(text.textBounds.size.x, rect.width + 1f, "Chữ rộng quá khung: " + tag);
+                            Assert.LessOrEqual(text.textBounds.size.y, rect.height + 1f, "Chữ cao quá khung: " + tag);
+                        }
+                        found |= text.text == description;
+                    }
+                    Assert.IsTrue(found, $"{language}: thẻ không hiện mô tả nam châm.");
+                    panel.Hide();
+                }
+            }
+            finally
+            {
+                panel.Hide();
+                Localization.SetLanguage(original);
+            }
+            AssertNoErrors();
+        }
+
         private static Rect ScreenRect(RectTransform rt)
         {
             var corners = new Vector3[4];

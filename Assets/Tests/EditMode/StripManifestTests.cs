@@ -62,7 +62,7 @@ namespace Poinpy.Tests
         [Test]
         public void RealManifest_IsConsistentWithFiles()
         {
-            var csv = ArtPaths.ReadIfExists(ArtPaths.StripsManifest) ?? ArtPaths.ReadIfExists(ArtPaths.StripsManifestFallback);
+            var csv = ArtPaths.ReadIfExists(ArtPaths.StripsManifest);
             Assert.IsNotNull(csv, "Thiếu Strips_Manifest.csv");
 
             var list = StripManifest.ParseStrips(csv, ArtPaths.StripsRoot);

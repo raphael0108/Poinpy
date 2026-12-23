@@ -447,6 +447,176 @@ namespace Poinpy.Tests.PlayMode
             AssertNoErrors();
         }
 
+        private static void AssertCardTexts(SkinCardView[] cards, string screen)
+        {
+            var bound = 0;
+            foreach (var card in cards)
+            {
+                if (card.Skin == null || !card.gameObject.activeSelf) continue;
+                bound++;
+                var tag = $"{screen} {card.Skin.skinId} ({Localization.Language})";
+                Assert.AreEqual(Localization.Get(card.Skin.nameKey), card.NameLabel, "Tên skin trên thẻ: " + tag);
+                Assert.AreEqual(Localization.Get(RarityKey(card.Skin.rarity)), card.RarityLabel, "Độ hiếm trên thẻ: " + tag);
+                if (card.StatusVisible)
+                    CollectionAssert.Contains(new[] { Localization.Get("shop.owned"), Localization.Get("wardrobe.equipped") }, card.StatusLabel, "Nhãn trạng thái: " + tag);
+            }
+            Assert.Greater(bound, 0, screen + ": không có thẻ nào.");
+        }
+
+        private static string RarityKey(Rarity rarity) => "rarity." + rarity.ToString().ToLowerInvariant();
+
+        private static void AssertWardrobePreview(WardrobeScreen wardrobe)
+        {
+            var skin = Bootstrap.SkinCatalog.Find(wardrobe.SelectedSkinId);
+            Assert.AreEqual(Localization.Get(skin.nameKey), wardrobe.NameLabel, "Tên skin ở khung xem trước Tủ đồ.");
+            Assert.AreEqual(Localization.Get(RarityKey(skin.rarity)), wardrobe.RarityLabel, "Độ hiếm ở khung xem trước Tủ đồ.");
+        }
+
+        private static void AssertHomeSkinInfo()
+        {
+            var info = Object.FindObjectOfType<HubSkinInfo>(true);
+            var skin = Bootstrap.SkinCatalog.Find(SaveSystem.Instance.Data.equippedSkin);
+            Assert.AreEqual(Localization.Get(skin.nameKey), info.NameLabel, "Tên skin ở Home.");
+            Assert.AreEqual(Localization.Get(RarityKey(skin.rarity)), info.RarityLabel, "Độ hiếm ở Home.");
+        }
+
+        private static void SwitchLanguage(string language)
+        {
+            OpenSettings();
+            Find<Button>(language == SaveSettings.LanguageVi ? "ViButton" : "EnButton").onClick.Invoke();
+            Assert.AreEqual(language, Localization.Language);
+        }
+
+        private static string ShippedText(string language, string key)
+        {
+            var table = LocalizationTable.Parse(Resources.Load<TextAsset>(Localization.ResourcePath).text);
+            Assert.IsTrue(table.TryGet(language, key, out var text), key);
+            return text;
+        }
+
+        [UnityTest]
+        public IEnumerator ShopAndWardrobe_CardTexts_FollowLanguage_ViEnVi()
+        {
+            yield return RebootToHub();
+            Assert.IsTrue(SaveSystem.Instance.Transact(d => { Poinpy.Meta.SkinInventory.Grant(d, "Panda_Poinpy"); return true; }));
+            var hub = HubController.Current;
+            var shop = Object.FindObjectOfType<ShopScreen>(true);
+            var wardrobe = Object.FindObjectOfType<WardrobeScreen>(true);
+            Assert.AreNotEqual(ShippedText("vi", "rarity.common"), ShippedText("en", "rarity.common"), "Cần chữ vi/en khác nhau để test có nghĩa.");
+            Assert.AreNotEqual(ShippedText("vi", "skin.Classic_Cat.name"), ShippedText("en", "skin.Classic_Cat.name"));
+
+            Find<Button>("ShopButton").onClick.Invoke();
+            yield return null;
+            AssertCardTexts(shop.Cards, "Shop vi");
+
+            foreach (var language in new[] { SaveSettings.LanguageEn, SaveSettings.LanguageVi })
+            {
+                var other = language == SaveSettings.LanguageEn ? SaveSettings.LanguageVi : SaveSettings.LanguageEn;
+
+                // Đổi ngôn ngữ khi Shop đang mở.
+                Assert.AreEqual(HubScreen.Shop, hub.CurrentScreen);
+                SwitchLanguage(language);
+                yield return null;
+                AssertCardTexts(shop.Cards, "Shop đang mở, đổi sang " + language);
+                Assert.IsTrue(hub.HandleBack(), "Đóng Cài đặt.");
+
+                // Tủ đồ bị tắt lúc đổi: mở lại phải ra chữ mới.
+                Assert.IsTrue(hub.HandleBack(), "Về Home.");
+                AssertHomeSkinInfo();
+                Find<Button>("WardrobeButton").onClick.Invoke();
+                yield return null;
+                AssertCardTexts(wardrobe.Cards, "Tủ đồ mở lại, " + language);
+                AssertWardrobePreview(wardrobe);
+
+                // Đổi qua lại khi Tủ đồ đang mở.
+                SwitchLanguage(other);
+                yield return null;
+                AssertCardTexts(wardrobe.Cards, "Tủ đồ đang mở, đổi sang " + other);
+                AssertWardrobePreview(wardrobe);
+                SwitchLanguage(language);
+                yield return null;
+                AssertCardTexts(wardrobe.Cards, "Tủ đồ đang mở, đổi lại " + language);
+                AssertWardrobePreview(wardrobe);
+                Assert.IsTrue(hub.HandleBack(), "Đóng Cài đặt.");
+
+                // Shop: đổi sang ngôn ngữ kia khi Shop tắt rồi mở lại, sau đó trả về ngôn ngữ của vòng này.
+                Assert.IsTrue(hub.HandleBack(), "Về Home.");
+                SwitchLanguage(other);
+                Assert.IsTrue(hub.HandleBack(), "Đóng Cài đặt.");
+                AssertHomeSkinInfo();
+                Find<Button>("ShopButton").onClick.Invoke();
+                yield return null;
+                AssertCardTexts(shop.Cards, "Shop mở lại, " + other);
+                SwitchLanguage(language);
+                yield return null;
+                AssertCardTexts(shop.Cards, "Shop đang mở, đổi lại " + language);
+                Assert.IsTrue(hub.HandleBack(), "Đóng Cài đặt.");
+            }
+            Assert.AreEqual(SaveSettings.LanguageVi, Localization.Language);
+            AssertNoErrors();
+        }
+
+        [UnityTest]
+        public IEnumerator EnglishCoinWording_FitsHubTexts()
+        {
+            yield return RebootToHub();
+            var hub = HubController.Current;
+            var catalog = Bootstrap.SkinCatalog;
+            Assert.IsTrue(SaveSystem.Instance.Transact(d =>
+            {
+                foreach (var skin in catalog.Skins) Poinpy.Meta.SkinInventory.Grant(d, skin.skinId);
+                return true;
+            }));
+            SwitchLanguage(SaveSettings.LanguageEn);
+            Assert.IsTrue(hub.HandleBack());
+            StringAssert.DoesNotContain("Fruit Coin", Localization.Get("buff.skin.coin"));
+            StringAssert.DoesNotContain("Fruit Coin", Localization.Get("tut.lesson.3.desc"));
+
+            var coinSkins = 0;
+            var wardrobe = Object.FindObjectOfType<WardrobeScreen>(true);
+            var info = Object.FindObjectOfType<HubSkinInfo>(true);
+            foreach (var skin in catalog.Skins)
+            {
+                var hasCoin = false;
+                foreach (var line in Poinpy.Meta.SkinLoadout.From(Bootstrap.Balance, skin.skinId).BuffLines())
+                    hasCoin |= line.LocalizationKey == "buff.skin.coin";
+                if (!hasCoin) continue;
+                coinSkins++;
+                Assert.IsTrue(SaveSystem.Instance.TryEquipSkin(catalog, skin.skinId));
+                yield return null;
+                AssertTextsFit(info.transform, "Home " + skin.skinId, " coin");
+                Find<Button>("WardrobeButton").onClick.Invoke();
+                wardrobe.Select(skin.skinId);
+                yield return null;
+                AssertTextsFit(wardrobe.transform, "Tủ đồ " + skin.skinId, " coin");
+                Assert.IsTrue(hub.HandleBack());
+            }
+            Assert.Greater(coinSkins, 0, "Không có skin nào có buff coin để kiểm tra.");
+
+            hub.Show(HubScreen.Tutorial);
+            yield return null;
+            AssertTextsFit(Object.FindObjectOfType<TutorialHubScreen>().transform, "Hub hướng dẫn", Localization.Get("tut.lesson.3.desc"));
+            hub.Show(HubScreen.Home);
+            AssertNoErrors();
+        }
+
+        private static void AssertTextsFit(Transform root, string where, string mustShow)
+        {
+            var found = false;
+            foreach (var text in root.GetComponentsInChildren<TMP_Text>())
+            {
+                if (!text.text.Contains(mustShow)) continue;
+                found = true;
+                text.ForceMeshUpdate();
+                var tag = $"{where}: {text.name} = '{text.text}'";
+                Assert.IsFalse(text.isTextOverflowing, "Chữ tràn: " + tag);
+                var rect = text.rectTransform.rect;
+                Assert.LessOrEqual(text.textBounds.size.x, rect.width + 1f, "Chữ rộng quá khung: " + tag);
+                Assert.LessOrEqual(text.textBounds.size.y, rect.height + 1f, "Chữ cao quá khung: " + tag);
+            }
+            Assert.IsTrue(found, $"{where}: không thấy chữ '{mustShow}'.");
+        }
+
         [UnityTest]
         public IEnumerator PlayAll_Replay_ExitReturnsToTutorialHub_WithoutSaving()
         {

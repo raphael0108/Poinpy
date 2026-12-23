@@ -7,19 +7,21 @@ namespace Poinpy.UI
         public const float ReferenceHeight = 1920f;
         public const float PanelInset = 16f;
         public const float MaxPanelHeight = 130f;
-        public const float TopEdge = 0.74f;
+        public const float BottomMargin = 30f;
+        public const float TopPixels = BottomMargin + MaxPanelHeight;
+        public const float BottomEdge = BottomMargin / ReferenceHeight;
         public const float MaxHeightFraction = MaxPanelHeight / ReferenceHeight;
         public const float PanelXMin = 0.04f;
         public const float PanelXMax = 0.96f;
         public const float FadedAlpha = 0.3f;
         public const float FadeMargin = 0.004f;
 
-        public static readonly Rect Strip = new Rect(PanelXMin, TopEdge - MaxHeightFraction, PanelXMax - PanelXMin, MaxHeightFraction);
+        public static readonly Rect Strip = new Rect(PanelXMin, BottomEdge, PanelXMax - PanelXMin, MaxHeightFraction);
 
         public static Rect StripRect(float heightFraction = MaxHeightFraction)
         {
             var h = Mathf.Clamp(heightFraction, 0f, MaxHeightFraction);
-            return new Rect(PanelXMin, TopEdge - h, PanelXMax - PanelXMin, h);
+            return new Rect(PanelXMin, BottomEdge, PanelXMax - PanelXMin, h);
         }
 
         public static float OverlapArea(Rect a, Rect b)
@@ -29,8 +31,11 @@ namespace Poinpy.UI
             return w > 0f && h > 0f ? w * h : 0f;
         }
 
+        public static bool CoversPlayer(Rect strip, Rect? player) =>
+            player.HasValue && OverlapArea(strip, player.Value) > FadeMargin * FadeMargin;
+
         public static bool CoversPlayer(Rect? player, float heightFraction = MaxHeightFraction) =>
-            player.HasValue && OverlapArea(StripRect(heightFraction), player.Value) > FadeMargin * FadeMargin;
+            CoversPlayer(StripRect(heightFraction), player);
 
         public static float TargetAlpha(Rect? player, float heightFraction = MaxHeightFraction) =>
             CoversPlayer(player, heightFraction) ? FadedAlpha : 1f;

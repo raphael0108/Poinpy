@@ -16,15 +16,20 @@ namespace Poinpy.UI
         [SerializeField] private SkinCatalog catalog;
         [SerializeField] private RarityTheme theme;
 
+        public string NameLabel => nameText.text;
+        public string RarityLabel => rarityText.text;
+
         private void OnEnable()
         {
             Refresh();
             if (SaveSystem.Instance != null) SaveSystem.Instance.Changed += Refresh;
+            Localization.LanguageChanged += Refresh;
         }
 
         private void OnDisable()
         {
             if (SaveSystem.Instance != null) SaveSystem.Instance.Changed -= Refresh;
+            Localization.LanguageChanged -= Refresh;
         }
 
         public void Refresh()

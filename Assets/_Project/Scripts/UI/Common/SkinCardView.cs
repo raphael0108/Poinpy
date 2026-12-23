@@ -29,6 +29,8 @@ namespace Poinpy.UI
         private static readonly Color PriceOk = Color.white;
         private static readonly Color PriceShort = new Color(1f, 0.35f, 0.35f, 1f);
 
+        private RarityStyle style;
+
         public SkinDefinition Skin { get; private set; }
         public UnityEvent OnClick => button.onClick;
         public bool IsLocked => lockIcon != null && lockIcon.activeSelf;
@@ -40,20 +42,29 @@ namespace Poinpy.UI
         public bool StatusVisible => statusRoot != null && statusRoot.activeSelf;
         public string StatusLabel => statusText != null ? statusText.text : string.Empty;
         public bool IsSelected => selection != null && selection.activeSelf;
+        public string NameLabel => nameText != null ? nameText.text : string.Empty;
+        public string RarityLabel => rarityText != null ? rarityText.text : string.Empty;
 
-        public void Bind(SkinDefinition skin, RarityStyle style)
+        public void Bind(SkinDefinition skin, RarityStyle rarityStyle)
         {
             Skin = skin;
+            style = rarityStyle;
             if (skin == null) return;
             pose.sprite = skin.poseSprite;
             pose.enabled = skin.poseSprite != null;
-            nameText.text = Localization.Get(skin.nameKey);
             if (style != null)
             {
-                rarityText.text = Localization.Get(style.nameKey);
                 rarityText.color = style.frameColor;
                 frame.Apply(style);
             }
+            RefreshTexts();
+        }
+
+        public void RefreshTexts()
+        {
+            if (Skin == null) return;
+            nameText.text = Localization.Get(Skin.nameKey);
+            if (style != null) rarityText.text = Localization.Get(style.nameKey);
         }
 
         public void SetLocked(bool locked)

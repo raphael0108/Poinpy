@@ -446,7 +446,17 @@ namespace Poinpy.Tests.PlayMode
             var panelRt = (RectTransform)overlay.transform.Find("Safe/InstructionPanel");
             var panel = ViewportRect(panelRt);
             var skip = ViewportRect((RectTransform)overlay.SkipButton.transform);
-            Assert.IsTrue(panel.Contains(skip.min) && panel.Contains(skip.max), "Nút Bỏ qua nằm trong khung (không đè nhãn ải).");
+            Assert.IsFalse(Overlaps(panel, skip), "Nút Bỏ qua tách khỏi dải chữ.");
+            Assert.IsFalse(hud.PauseVisible, "Tutorial không có nút Tạm dừng.");
+            var pause = ViewportRect((RectTransform)hud.transform.Find("SafeArea/TopRow/PauseButton"));
+            Assert.AreEqual(pause.xMax, skip.xMax, 0.002f, "Nút Bỏ qua ở chỗ nút Tạm dừng (mép phải).");
+            Assert.AreEqual(pause.yMax, skip.yMax, 0.002f, "Nút Bỏ qua ở chỗ nút Tạm dừng (mép trên).");
+            foreach (var name in new[] { "TopRow/CoinBox", "TopRow/ScorePlate", "StagePlate", "StageLabel" })
+            {
+                var rt = (RectTransform)hud.transform.Find("SafeArea/" + name);
+                if (rt == null || !rt.gameObject.activeInHierarchy) continue;
+                Assert.IsFalse(Overlaps(skip, ViewportRect(rt)), $"Nút Bỏ qua đè {name}: skip={skip} {name}={ViewportRect(rt)}");
+            }
 
             if (Screen.height > Screen.width * 1.6f)
             {
@@ -456,14 +466,10 @@ namespace Poinpy.Tests.PlayMode
                     if (rt == null || !rt.gameObject.activeInHierarchy) continue;
                     Assert.IsFalse(Overlaps(panel, ViewportRect(rt)), $"Khung hướng dẫn che {name}: panel={panel} {name}={ViewportRect(rt)}");
                 }
-                var stage = ViewportRect((RectTransform)hud.transform.Find("SafeArea/StageLabel"));
-                Assert.IsFalse(Overlaps(skip, stage), "Nút Bỏ qua không được đè nhãn ải.");
             }
-            else
-            {
-                var strip = Poinpy.UI.TutorialPanelPlacement.StripRect(overlay.PanelHeightFraction);
-                Assert.AreEqual(strip.center.y, panel.center.y, 0.03f, "Dải chữ nằm ở vị trí trên cố định.");
-            }
+            Assert.Less(panel.yMax, 0.5f, "Dải chữ nằm sát đáy màn.");
+            Assert.AreEqual(overlay.StripTopPixels - Poinpy.UI.TutorialPanelPlacement.MaxPanelHeight * overlay.Panel.lossyScale.y,
+                panel.yMin * Screen.height, 1f, "Dải chữ cách mép dưới vùng an toàn 30px (canvas).");
             Assert.IsTrue(overlay.SkipVisible);
             var skipRt = (RectTransform)overlay.SkipButton.transform;
             Assert.GreaterOrEqual(skipRt.rect.height, 48f, "Nút Bỏ qua cao tối thiểu 48 px ở màn 1080x1920.");
@@ -506,10 +512,10 @@ namespace Poinpy.Tests.PlayMode
 
             Assert.IsFalse(overlay.TitleRect.gameObject.activeSelf, $"{what}: khung một dòng không có tiêu đề");
             Assert.AreEqual(2f * inset, line.xMin - p.xMin, 1.5f, $"{what}: lề trái");
-            Assert.AreEqual(inset, p.xMax - skip.xMax, 1.5f, $"{what}: lề phải");
-            Assert.AreEqual(inset, p.yMax - skip.yMax, 1.5f, $"{what}: lề trên");
-            Assert.AreEqual(inset, skip.yMin - p.yMin, 1.5f, $"{what}: lề dưới (không còn khoảng trống thừa)");
-            Assert.LessOrEqual(line.xMax, skip.xMin + 0.5f, $"{what}: chữ đè nút Bỏ qua");
+            Assert.AreEqual(inset, p.xMax - line.xMax, 1.5f, $"{what}: lề phải");
+            Assert.AreEqual(inset, p.yMax - line.yMax, 1.5f, $"{what}: lề trên");
+            Assert.AreEqual(inset, line.yMin - p.yMin, 1.5f, $"{what}: lề dưới (không còn khoảng trống thừa)");
+            Assert.IsFalse(Overlaps(p, skip), $"{what}: nút Bỏ qua phải tách khỏi dải chữ");
             lineText.ForceMeshUpdate();
             Assert.AreEqual(1, lineText.textInfo.lineCount, $"{what}: phải đúng 1 dòng");
             Assert.IsFalse(lineText.isTextOverflowing, $"{what}: chữ bị cắt");
@@ -553,7 +559,8 @@ namespace Poinpy.Tests.PlayMode
                     var c = Camera.main.WorldToViewportPoint(b.max);
                     var catRect = Rect.MinMaxRect(a.x, a.y, c.x, c.y);
                     var panelView = ViewportRect(overlay.Panel);
-                    Assert.GreaterOrEqual(panelView.yMin, 0.5f, $"{what}: dải chữ phải ở nửa trên");
+                    Assert.Less(panelView.yMax, 0.5f, $"{what}: dải chữ phải ở sát đáy");
+                    Assert.LessOrEqual(panelView.yMax * Screen.height, overlay.StripTopPixels + 0.5f, $"{what}: dải chữ phải ở sát đáy");
                     Assert.IsTrue(!Overlaps(panelView, catRect) || overlay.PanelFaded, $"{what}: dải chữ che mèo mà không mờ đi");
                 }
             }
@@ -763,7 +770,7 @@ namespace Poinpy.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator Strip_AndSkip_AlwaysInUpperHalf_ForEveryCatPosition_FadeWhenCatIsUnderIt()
+        public IEnumerator Strip_AtTheBottom_SkipTopRight_ForEveryCatPosition_FadeWhenCatIsUnderIt()
         {
             TutorialDirector director = null;
             yield return EnterLaunchStep(d => director = d);
@@ -773,36 +780,49 @@ namespace Poinpy.Tests.PlayMode
             if (brain != null) brain.enabled = false;
             var rb = director.Life.GetComponent<Rigidbody2D>();
             var cat = director.Life.transform;
-            var stripY = Poinpy.UI.TutorialPanelPlacement.Strip.center.y;
+            var stripY = ViewportRect(overlay.Panel).center.y;
             var settle = GameContext.Balance.tutorialPanelSwitchSeconds + 0.3f;
             var sawFaded = false;
+            var sawSolid = false;
+            var sawHandFade = false;
             rb.simulated = false;
             foreach (var vy in new[] { 0.08f, 0.25f, 0.45f, 0.6f, stripY, 0.85f, 0.3f })
             foreach (var vx in new[] { 0.2f, 0.5f, 0.8f })
             {
                 var world = cam.ViewportToWorldPoint(new Vector3(vx, vy, -cam.transform.position.z));
                 cat.position = new Vector3(world.x, world.y, cat.position.z);
-                yield return RealSeconds(vy < 0.5f ? settle : 0.3f);
+                yield return RealSeconds(settle);
                 var view = cam.WorldToViewportPoint(cat.position);
                 var panel = ViewportRect(overlay.Panel);
                 var skip = ViewportRect((RectTransform)overlay.SkipButton.transform);
                 var what = $"mèo ở ({view.x:0.00},{view.y:0.00})";
                 Assert.IsTrue(overlay.PanelVisible && overlay.SkipVisible, what);
-                Assert.GreaterOrEqual(panel.yMin, 0.5f, $"{what}: dải chữ xuống nửa dưới ({panel})");
-                Assert.GreaterOrEqual(skip.yMin, 0.5f, $"{what}: nút Bỏ qua xuống nửa dưới ({skip})");
+                Assert.Less(panel.yMax, 0.5f, $"{what}: dải chữ rời đáy màn ({panel})");
+                Assert.LessOrEqual(panel.yMax * Screen.height, overlay.StripTopPixels + 0.5f, $"{what}: dải chữ rời đáy màn ({panel})");
+                Assert.GreaterOrEqual(skip.yMin, 0.5f, $"{what}: nút Bỏ qua phải ở góc trên ({skip})");
+                Assert.Greater(skip.xMin, 0.5f, $"{what}: nút Bỏ qua phải ở góc phải ({skip})");
+                Assert.IsTrue(overlay.SkipButton.interactable, $"{what}: nút Bỏ qua vẫn bấm được");
                 if (Mathf.Abs(view.y - panel.center.y) < 0.02f && view.x > panel.xMin && view.x < panel.xMax)
                 {
                     Assert.IsTrue(overlay.PanelFaded, $"{what}: mèo nằm dưới dải chữ thì dải phải mờ");
                     Assert.Less(overlay.PanelAlpha, 0.6f, $"{what}: dải chưa mờ");
                     sawFaded = true;
                 }
-                if (view.y < 0.5f)
+                if (overlay.HandOverStrip)
                 {
-                    Assert.IsFalse(overlay.PanelFaded, $"{what}: mèo ở dưới thì dải chữ rõ");
+                    Assert.IsTrue(overlay.PanelFaded, $"{what}: bàn tay chạm dải chữ thì dải phải mờ");
+                    sawHandFade = true;
+                }
+                else if (view.y - 0.07f > panel.yMax + 0.01f)
+                {
+                    Assert.IsFalse(overlay.PanelFaded, $"{what}: mèo và bàn tay ở trên dải chữ thì dải chữ rõ");
                     Assert.Greater(overlay.PanelAlpha, 0.9f, $"{what}: dải chữ phải rõ lại");
+                    sawSolid = true;
                 }
             }
-            Assert.IsTrue(sawFaded, "Phải kiểm được trường hợp mèo sát mép trên.");
+            Assert.IsTrue(sawFaded, "Phải kiểm được trường hợp mèo sát mép dưới.");
+            Assert.IsTrue(sawSolid, "Phải kiểm được trường hợp dải chữ rõ.");
+            Assert.IsTrue(sawHandFade, "Phải kiểm được trường hợp bàn tay chạm dải chữ.");
             rb.simulated = true;
             if (brain != null) brain.enabled = true;
             director.Flow.Skip();
@@ -1757,6 +1777,200 @@ namespace Poinpy.Tests.PlayMode
             AssertNoErrors();
         }
 
+
+        [UnityTest]
+        public IEnumerator Strip_DragAndTapStartingOnIt_StillLaunchAndDive()
+        {
+            TutorialDirector director = null;
+            yield return EnterLaunchStep(d => director = d);
+            var overlay = director.Overlay;
+            var source = new ScriptedPointerSource();
+            director.Launcher.PointerSource = source;
+            var launches = 0;
+            var dives = 0;
+            System.Action<bool> onLaunch = _ => launches++;
+            System.Action onDive = () => dives++;
+            GameEvents.PlayerLaunched += onLaunch;
+            GameEvents.DiveStarted += onDive;
+            try
+            {
+                Assert.IsTrue(overlay.PanelVisible, "Bước Launch có dải chữ.");
+                var onStrip = StripCenterScreen(overlay);
+                AssertNothingCatchesTouch(onStrip, "dải chữ (Launch)");
+                var ppu = Screen.height / (2f * Camera.main.orthographicSize);
+                var pull = Mathf.Min(1.5f * GameContext.Balance.minDragDistance * ppu, onStrip.y - 1f);
+                Assert.Greater(pull / ppu, GameContext.Balance.minDragDistance, "khe dưới dải chữ đủ để kéo.");
+                source.Press(onStrip);
+                source.MoveTo(onStrip + Vector2.down * pull);
+                yield return RealSeconds(0.3f);
+                Assert.IsTrue(director.Launcher.IsAiming, "Kéo bắt đầu trên dải chữ phải ngắm được.");
+                source.Release();
+                yield return null;
+                yield return null;
+                Assert.AreEqual(1, launches, "Kéo bắt đầu trên dải chữ phải phóng mèo.");
+
+                director.Flow.Begin((int)TutorialStepId.Dive, TutorialSteps.StepCount - 1);
+                director.Life.RespawnAt(TutorialZone.Find(TutorialChunkLibrary.ZoneWall).RespawnPoint, 0f);
+                yield return WaitStanding(director);
+                Assert.IsTrue(director.Launcher.TryLaunch(new Vector2(0f, GameContext.Balance.maxDragDistance)));
+                yield return WaitUntil(() => director.DivePromptActive, "không hiện gợi ý chạm để dậm.");
+                yield return null;
+                Assert.IsTrue(overlay.PanelVisible, "Lúc chờ dậm vẫn có dải chữ.");
+                onStrip = StripCenterScreen(overlay);
+                AssertNothingCatchesTouch(onStrip, "dải chữ (Dive)");
+                Assert.AreEqual(0, dives);
+                source.Press(onStrip);
+                yield return null;
+                source.Release();
+                yield return WaitUntil(() => dives > 0, "Chạm bắt đầu trên dải chữ phải dậm.");
+            }
+            finally
+            {
+                GameEvents.PlayerLaunched -= onLaunch;
+                GameEvents.DiveStarted -= onDive;
+            }
+            director.Flow.Skip();
+            yield return WaitForScene(SceneId.Hub);
+            AssertNoErrors();
+        }
+
+        private static Vector2 StripCenterScreen(Poinpy.UI.TutorialOverlay overlay) => ScreenRect(overlay.Panel).center;
+
+        private static void AssertNothingCatchesTouch(Vector2 screen, string what)
+        {
+            var es = UnityEngine.EventSystems.EventSystem.current;
+            Assert.IsNotNull(es, "Thiếu EventSystem.");
+            var hits = new List<UnityEngine.EventSystems.RaycastResult>();
+            es.RaycastAll(new UnityEngine.EventSystems.PointerEventData(es) { position = screen }, hits);
+            var names = new List<string>();
+            foreach (var hit in hits) names.Add(hit.gameObject.name);
+            Assert.IsEmpty(names, $"{what}: có UI nhận chạm ở {screen}: {string.Join(", ", names)}");
+        }
+
+        private static Rect ScreenRect(RectTransform rt)
+        {
+            var c = new Vector3[4];
+            rt.GetWorldCorners(c);
+            var min = Vector2.Min(Vector2.Min(c[0], c[1]), Vector2.Min(c[2], c[3]));
+            var max = Vector2.Max(Vector2.Max(c[0], c[1]), Vector2.Max(c[2], c[3]));
+            return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+        }
+
+        private static Rect MaxStripScreen(Poinpy.UI.TutorialOverlay overlay)
+        {
+            var strip = ScreenRect(overlay.Panel);
+            strip.yMax = Mathf.Max(strip.yMax, overlay.StripTopPixels);
+            return strip;
+        }
+
+        private static bool AssertStripClearOfHandAndHud(TutorialDirector director, string what)
+        {
+            var overlay = director.Overlay;
+            var gesture = overlay.Gesture;
+            var strip = MaxStripScreen(overlay);
+            var hud = Object.FindObjectOfType<Poinpy.UI.HudView>();
+            foreach (var n in new[] { "SafeArea/EnergyBar", "SafeArea/BuffRow", "SafeArea/EnergyEmptyHint" })
+            {
+                var t = (RectTransform)hud.transform.Find(n);
+                Assert.IsNotNull(t, $"Thiếu {n}.");
+                Assert.IsFalse(Overlaps(strip, ScreenRect(t)), $"{what}: dải chữ chồng {n} ({strip} vs {ScreenRect(t)})");
+            }
+            Assert.IsFalse(Overlaps(strip, ScreenRect((RectTransform)overlay.SkipButton.transform)), $"{what}: dải chữ chồng nút Bỏ qua");
+            if (!overlay.PanelVisible || !gesture.IsShown) return false;
+
+            var finger = ScreenRect(gesture.FingerRect);
+            var parts = new List<(string name, Rect rect)> { ("ngón tay", finger) };
+            if (gesture.IsDrag)
+            {
+                var half = Vector2.one * gesture.HalfExtentPixels(false);
+                parts.Add(("đầu kéo", new Rect(gesture.ScreenFrom - half, half * 2f)));
+                parts.Add(("cuối kéo", new Rect(gesture.ScreenTo - half, half * 2f)));
+                parts.Add(("đường kéo", ScreenRect(gesture.TrailRect)));
+                if (gesture.EndMarkerVisible) parts.Add(("vòng cuối", ScreenRect(gesture.EndMarkerRect)));
+            }
+            else
+            {
+                var half = Vector2.one * gesture.HalfExtentPixels(true);
+                parts.Add(("vòng chạm lúc to nhất", new Rect(gesture.FingerScreen - half, half * 2f)));
+                if (gesture.OutlineVisible) parts.Add(("viền vòng chạm", ScreenRect(gesture.OutlineRect)));
+            }
+            foreach (var (name, rect) in parts)
+                Assert.IsFalse(Overlaps(strip, rect), $"{what}: dải chữ che {name} (dải {strip}, {name} {rect})");
+            return true;
+        }
+
+        private static IEnumerator CheckStripBothLanguages(TutorialDirector director, string what, List<string> seen)
+        {
+            foreach (var lang in new[] { "vi", "en" })
+            {
+                Localization.SetLanguage(lang);
+                director.Overlay.RebuildPanelLayout();
+                yield return null;
+                yield return null;
+                if (AssertStripClearOfHandAndHud(director, $"{what}/{lang} @{Screen.width}x{Screen.height}")) seen.Add($"{what}/{lang}");
+            }
+            Localization.SetLanguage("vi");
+        }
+
+        public static readonly Vector2Int[] StripResolutions =
+        {
+            new Vector2Int(1080, 1920), new Vector2Int(1080, 2400), new Vector2Int(450, 800),
+        };
+
+        [UnityTest]
+        public IEnumerator Strip_NeverCoversTheHand_EnergyBuffsOrSkip_EveryHandStep_BothLanguages([ValueSource(nameof(StripResolutions))] Vector2Int res)
+        {
+            yield return SetScreen(res.x, res.y);
+            TutorialDirector.AspectOverride = null;
+            TutorialDirector director = null;
+            yield return EnterLaunchStep(d => director = d);
+            var seen = new List<string>();
+            var hud = Object.FindObjectOfType<Poinpy.UI.HudView>();
+            Assert.IsFalse(hud.PauseVisible, "Tutorial không có nút Tạm dừng.");
+            Assert.IsTrue(director.Overlay.SkipVisible, "Có nút Bỏ qua.");
+
+            yield return RealSeconds(0.3f);
+            Assert.IsTrue(director.Overlay.Gesture.IsDrag);
+            yield return CheckStripBothLanguages(director, "Launch", seen);
+
+            director.Flow.Begin((int)TutorialStepId.Charges, TutorialSteps.StepCount - 1);
+            director.Life.RespawnAt(TutorialZone.Find(TutorialChunkLibrary.ZoneLaunch).RespawnPoint + Vector3.right * 1.5f, 0f);
+            yield return WaitStanding(director);
+            yield return WaitUntil(() => !director.ChargesHopPending, "Charges: tính cú mẫu không xong.");
+            Assert.IsTrue(director.Overlay.Gesture.IsDrag);
+            yield return CheckStripBothLanguages(director, "Charges", seen);
+
+            yield return PlaceOnWallStep(director, -1.4f, TutorialChunkLibrary.ZoneCharges);
+            Assert.IsTrue(director.Overlay.Gesture.IsDrag);
+            yield return CheckStripBothLanguages(director, "WallBounce", seen);
+
+            director.Flow.Begin((int)TutorialStepId.Dive, TutorialSteps.StepCount - 1);
+            director.Life.RespawnAt(TutorialZone.Find(TutorialChunkLibrary.ZoneWall).RespawnPoint, 0f);
+            yield return WaitStanding(director);
+            yield return WaitUntil(() => director.DiveLaunchPromptActive && director.Overlay.Gesture.IsDrag, "Dive: đứng trên bục không có bàn tay.");
+            Assert.AreEqual(TutorialDirector.DiveLaunchFirstKey, director.Overlay.BodyKey, "Dòng \"Phóng lên trước đã!\" nằm trong dải chữ.");
+            yield return CheckStripBothLanguages(director, "Dive (phóng lên trước)", seen);
+            Assert.IsTrue(director.Launcher.TryLaunch(new Vector2(0f, GameContext.Balance.maxDragDistance)));
+            yield return WaitUntil(() => director.DivePromptActive, "không hiện gợi ý chạm để dậm.");
+            yield return null;
+            Assert.IsTrue(director.Overlay.Gesture.IsTap);
+            yield return CheckStripBothLanguages(director, "Dive (chạm dậm)", seen);
+
+            director.Flow.Begin((int)TutorialStepId.Charges, TutorialSteps.StepCount - 1);
+            director.Life.RespawnAt(TutorialZone.Find(TutorialChunkLibrary.ZoneLaunch).RespawnPoint + Vector3.right * 1.5f, 0f);
+            yield return WaitStanding(director);
+            yield return WaitUntil(() => !director.ChargesHopPending, "Charges: tính cú mẫu không xong.");
+            Assert.IsTrue(director.Launcher.TryLaunch(new Vector2(0f, GameContext.Balance.maxDragDistance)));
+            yield return WaitUntil(() => director.AirFreezeActive, "Gần đỉnh: game phải đứng hình chờ kéo.");
+            yield return WaitUntil(() => director.Overlay.Gesture.IsDrag && director.Overlay.PanelVisible, "Đứng hình: không có bàn tay kéo.");
+            Assert.AreEqual(TutorialDirector.AirFreezeKey, director.Overlay.HintLineKey, "Dòng \"Kéo thêm lần nữa!\" nằm trong dải chữ.");
+            yield return CheckStripBothLanguages(director, "Charges (kéo thêm)", seen);
+
+            Assert.AreEqual(12, seen.Count, "Phải kiểm đủ 6 trạng thái có bàn tay × 2 ngôn ngữ: " + string.Join(", ", seen));
+            director.Flow.Skip();
+            yield return WaitForScene(SceneId.Hub);
+            AssertNoErrors();
+        }
 
         public static readonly Vector2Int[] HandResolutions =
         {

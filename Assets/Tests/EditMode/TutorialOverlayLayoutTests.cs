@@ -9,23 +9,22 @@ namespace Poinpy.Tests
 {
     public class TutorialOverlayLayoutTests
     {
-        private const float HudTopStart = 0.75f;
-
         private static readonly float[] Heights = { 0f, 0.3f * TutorialPanelPlacement.MaxHeightFraction, TutorialPanelPlacement.MaxHeightFraction, 0.9f };
 
         [Test]
-        public void Strip_IsJustBelowHud_InTheUpperHalf_InsideScreen()
+        public void Strip_SitsAtTheBottom_ThirtyPixelsAboveTheEdge_InsideScreen()
         {
+            Assert.AreEqual(30f, TutorialPanelPlacement.BottomMargin, 0.01f, "cách mép dưới khoảng 30px ở canvas 1080x1920");
             foreach (var h in Heights)
             {
                 var strip = TutorialPanelPlacement.StripRect(h);
-                Assert.LessOrEqual(strip.yMax, HudTopStart, "dải chữ không được che xu/điểm/nhãn ải/combo");
-                Assert.GreaterOrEqual(strip.yMax, HudTopStart - 0.02f, "dải chữ nằm ngay dưới hàng HUD");
-                Assert.GreaterOrEqual(strip.yMin, 0.5f, $"dải chữ phải ở nửa trên (h={h})");
+                Assert.AreEqual(30f / 1920f, strip.yMin, 1e-5f, $"dải chữ phải sát đáy (h={h})");
+                Assert.LessOrEqual(strip.yMax, (30f + 130f) / 1920f + 1e-5f, $"dải chữ phải ở dưới đáy (h={h})");
                 Assert.GreaterOrEqual(strip.xMin, 0f);
                 Assert.LessOrEqual(strip.xMax, 1f);
             }
             Assert.AreEqual(TutorialPanelPlacement.Strip, TutorialPanelPlacement.StripRect());
+            Assert.AreEqual(TutorialPanelPlacement.BottomMargin + TutorialPanelPlacement.MaxPanelHeight, TutorialPanelPlacement.TopPixels, 1e-4f);
         }
 
         [Test]
@@ -36,18 +35,18 @@ namespace Poinpy.Tests
         }
 
         [Test]
-        public void ShorterPanel_HugsTheTopEdge_AndTallerOnesAreClamped()
+        public void ShorterPanel_HugsTheBottomEdge_AndTallerOnesAreClamped()
         {
             var small = 0.6f * TutorialPanelPlacement.MaxHeightFraction;
-            var top = TutorialPanelPlacement.StripRect(small);
-            Assert.AreEqual(TutorialPanelPlacement.TopEdge, top.yMax, 1e-5f);
-            Assert.AreEqual(small, top.height, 1e-5f);
+            var bottom = TutorialPanelPlacement.StripRect(small);
+            Assert.AreEqual(TutorialPanelPlacement.BottomEdge, bottom.yMin, 1e-5f);
+            Assert.AreEqual(small, bottom.height, 1e-5f);
             var huge = TutorialPanelPlacement.StripRect(0.9f);
             Assert.AreEqual(TutorialPanelPlacement.MaxHeightFraction, huge.height, 1e-5f, "khung cao quá bị kẹp, không tràn xuống");
         }
 
         [Test]
-        public void ForEveryCatPosition_StripStaysOnTop_AndOnlyFadesWhenCovering()
+        public void ForEveryCatPosition_StripStaysAtTheBottom_AndOnlyFadesWhenCovering()
         {
             var half = new Vector2(0.12f, 0.07f);
             for (var x = 0f; x <= 1.0001f; x += 0.05f)
@@ -57,7 +56,7 @@ namespace Poinpy.Tests
                 foreach (var h in Heights)
                 {
                     var strip = TutorialPanelPlacement.StripRect(h);
-                    Assert.GreaterOrEqual(strip.yMin, 0.5f, $"mèo ở ({x:0.00},{y:0.00}): dải chữ xuống nửa dưới");
+                    Assert.AreEqual(TutorialPanelPlacement.BottomEdge, strip.yMin, 1e-5f, $"mèo ở ({x:0.00},{y:0.00}): dải chữ rời đáy");
                     var covers = TutorialPanelPlacement.OverlapArea(strip, cat) > TutorialPanelPlacement.FadeMargin * TutorialPanelPlacement.FadeMargin;
                     Assert.AreEqual(covers, TutorialPanelPlacement.CoversPlayer(cat, h));
                     Assert.AreEqual(covers ? TutorialPanelPlacement.FadedAlpha : 1f, TutorialPanelPlacement.TargetAlpha(cat, h), 1e-5f,
@@ -67,7 +66,7 @@ namespace Poinpy.Tests
         }
 
         [Test]
-        public void CatAtTheTop_FadesTheStrip_CatBelow_KeepsItSolid()
+        public void CatOnTheStrip_FadesIt_CatAbove_KeepsItSolid()
         {
             var half = new Vector2(0.12f, 0.07f);
             var onStrip = TutorialPanelPlacement.Around(TutorialPanelPlacement.Strip.center, half);
@@ -75,6 +74,7 @@ namespace Poinpy.Tests
             Assert.Less(TutorialPanelPlacement.FadedAlpha, 0.5f, "mờ rõ để thấy mèo");
             Assert.Greater(TutorialPanelPlacement.FadedAlpha, 0f, "chỉ mờ chứ không biến mất");
             Assert.AreEqual(1f, TutorialPanelPlacement.TargetAlpha(TutorialPanelPlacement.Around(new Vector2(0.5f, 0.2f), half)), 1e-5f);
+            Assert.AreEqual(1f, TutorialPanelPlacement.TargetAlpha(TutorialPanelPlacement.Around(new Vector2(0.5f, 0.8f), half)), 1e-5f);
             Assert.AreEqual(1f, TutorialPanelPlacement.TargetAlpha(null), 1e-5f);
         }
 

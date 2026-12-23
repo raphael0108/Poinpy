@@ -57,11 +57,8 @@ namespace Poinpy.Tests
                 Assert.AreEqual(bounds.center.x, rects["TimerPlate"].center.x, 0.5f, "Đồng hồ phải ở giữa.");
                 Assert.AreEqual(266f, bounds.yMax - rects["TimerPlate"].yMax, 0.5f, "Đồng hồ phải giữ vị trí cũ.");
 
-                var strip = Poinpy.UI.TutorialPanelPlacement.StripRect();
                 foreach (var n in new[] { "BuffRow", "EnergyBar", "EnergyEmptyHint" })
                 {
-                    var top = (rects[n].yMax - bounds.yMin) / bounds.height;
-                    Assert.Less(top, strip.yMin, $"{n} chạm dải chữ Tutorial ở canvas {size}.");
                     foreach (var other in new[] { "PausePanel/Card", "StageGoalBanner" })
                     {
                         var t = FindPath(hud.root, other);
@@ -108,11 +105,15 @@ namespace Poinpy.Tests
                     Assert.GreaterOrEqual(line.xMin, bounds.xMin, $"{id}: dòng tràn trái ({size}).");
                     Assert.LessOrEqual(line.xMax, bounds.xMax, $"{id}: dòng tràn phải ({size}).");
 
-                    var strip = Poinpy.UI.TutorialPanelPlacement.StripRect();
                     var top = (line.yMax - bounds.yMin) / bounds.height;
                     var bottom = (line.yMin - bounds.yMin) / bounds.height;
-                    Assert.LessOrEqual(top, strip.yMin, $"{id}: dòng chạm dải chữ Tutorial ({size}).");
+                    Assert.AreEqual(0.74f - 130f / 1920f - 0.006f, top, 0.001f, $"{id}: dòng lần đầu gặp quái phải giữ vị trí cũ ({size}).");
                     Assert.Greater(bottom, 0.55f, $"{id}: dòng phải ở gần trên đầu màn ({size}).");
+                    if (id == SceneId.Tutorial)
+                    {
+                        Assert.IsFalse(line.Overlaps(TutorialStripRect(hud)), $"{id}: dòng chạm dải chữ Tutorial ({size}).");
+                        Assert.IsFalse(line.Overlaps(WorldRect(TutorialSkip(hud))), $"{id}: dòng chạm nút Bỏ qua ({size}).");
+                    }
 
                     var names = new[] { "CoinBox", "ScorePlate", "PauseButton", "StagePlate", "TimerPlate", "ComboPlate", "BuffRow", "EnergyBar", "EnergyEmptyHint", "HeightBar" };
                     var rects = Measure(hud, names);
@@ -132,6 +133,105 @@ namespace Poinpy.Tests
                     EditorSceneManager.CloseScene(scene, true);
                 }
             }
+        }
+
+        [TestCase(450, 800)]
+        [TestCase(720, 1280)]
+        [TestCase(1080, 1920)]
+        [TestCase(1080, 2340)]
+        [TestCase(1080, 2400)]
+        [TestCase(1080, 1600)]
+        public void Tutorial_StripAtTheBottom_ClearsEnergyBuffsAndSkip_SkipTakesThePauseSlot(int screenWidth, int screenHeight)
+        {
+            var scene = EditorSceneManager.OpenScene(SceneLoader.GetScenePath(SceneId.Tutorial), OpenSceneMode.Additive);
+            try
+            {
+                var hud = FindInScene(scene, "Hud");
+                Assert.IsNotNull(hud, "Tutorial.unity chưa có Hud – chạy Poinpy/Build/Tutorial Scene.");
+                var canvasRt = Prepare(hud, screenWidth, screenHeight, out var size);
+                var bounds = canvasRt.rect;
+                bounds.position += (Vector2)canvasRt.position;
+
+                var panel = (RectTransform)FindPath(hud.root, "TutorialOverlay/Safe/InstructionPanel");
+                Assert.IsNotNull(panel, "Thiếu InstructionPanel.");
+                Assert.IsNull(panel.Find("SkipButton"), "Nút Bỏ qua phải tách khỏi dải chữ.");
+                var hand = FindPath(hud.root, "TutorialOverlay/HintGesture");
+                Assert.IsNotNull(hand, "Thiếu HintGesture.");
+                Assert.Greater(hand.GetSiblingIndex(), panel.parent.GetSiblingIndex(), "Bàn tay chỉ dẫn phải vẽ trên dải chữ, dải chữ không bao giờ che tay.");
+                var strip = TutorialStripRect(hud);
+                Assert.AreEqual(30f, strip.yMin - bounds.yMin, 0.5f, $"dải chữ cách mép dưới 30px ({size}).");
+                Assert.LessOrEqual(WorldRect(panel).height, Poinpy.UI.TutorialPanelPlacement.MaxPanelHeight + 0.5f, $"dải chữ cao tối đa 130px ({size}).");
+                Assert.GreaterOrEqual(strip.xMin, bounds.xMin);
+                Assert.LessOrEqual(strip.xMax, bounds.xMax);
+                var confirm = panel.Find("ConfirmButton");
+                foreach (var g in panel.GetComponentsInChildren<UnityEngine.UI.Graphic>(true))
+                    if (confirm == null || !g.transform.IsChildOf(confirm))
+                        Assert.IsFalse(g.raycastTarget, $"InstructionPanel/{g.name} chặn chạm.");
+
+                var skip = WorldRect(TutorialSkip(hud));
+                Assert.IsFalse(skip.Overlaps(strip), $"nút Bỏ qua chồng dải chữ ({size}).");
+                Assert.GreaterOrEqual(skip.height, 48f, $"nút Bỏ qua quá thấp ({size}).");
+                var names = new[] { "CoinBox", "ScorePlate", "PauseButton", "StagePlate", "TimerPlate", "ComboPlate", "BuffRow", "EnergyBar", "EnergyEmptyHint", "HeightBar" };
+                var rects = Measure(hud, names);
+                Assert.AreEqual(rects["PauseButton"].xMax, skip.xMax, 0.5f, $"nút Bỏ qua thẳng mép phải nút Tạm dừng ({size}).");
+                Assert.AreEqual(rects["PauseButton"].yMax, skip.yMax, 0.5f, $"nút Bỏ qua thẳng mép trên nút Tạm dừng ({size}).");
+                Assert.AreEqual(rects["PauseButton"].height, skip.height, 0.5f, $"nút Bỏ qua cao bằng nút Tạm dừng ({size}).");
+                foreach (var n in new[] { "CoinBox", "ScorePlate", "StagePlate", "TimerPlate", "ComboPlate", "HeightBar" })
+                    Assert.IsFalse(skip.Overlaps(rects[n]), $"nút Bỏ qua chồng {n} ở canvas {size}: {skip} vs {rects[n]}");
+
+                foreach (var n in new[] { "BuffRow", "EnergyBar", "EnergyEmptyHint" })
+                {
+                    Assert.IsFalse(rects[n].Overlaps(strip), $"{n} chồng dải chữ ở canvas {size}: {rects[n]} vs {strip}");
+                    Assert.Greater(rects[n].yMin, strip.yMax, $"{n} phải nằm trên dải chữ ({size}).");
+                    Assert.IsFalse(rects[n].Overlaps(skip), $"{n} chồng nút Bỏ qua ({size}).");
+                    Assert.GreaterOrEqual(rects[n].xMin, bounds.xMin, $"{n} tràn trái ({size}).");
+                    Assert.LessOrEqual(rects[n].xMax, bounds.xMax, $"{n} tràn phải ({size}).");
+                }
+                Assert.GreaterOrEqual(rects["BuffRow"].yMin, rects["EnergyBar"].yMax, $"hàng buff vẫn ở trên thanh năng lượng ({size}).");
+                Assert.Less(rects["BuffRow"].yMax, bounds.center.y, $"hàng buff vẫn ở nửa dưới ({size}).");
+            }
+            finally
+            {
+                EditorSceneManager.CloseScene(scene, true);
+            }
+        }
+
+        [TestCase(450, 800)]
+        [TestCase(1080, 1920)]
+        [TestCase(1080, 2400)]
+        public void Game_EnergyBar_StaysInTheBottomCorner_NotLiftedLikeTutorial(int screenWidth, int screenHeight)
+        {
+            var scene = EditorSceneManager.OpenScene(SceneLoader.GetScenePath(SceneId.Game), OpenSceneMode.Additive);
+            try
+            {
+                var hud = FindInScene(scene, "Hud");
+                Assert.IsNotNull(hud, "Game.unity chưa có Hud – chạy Poinpy/Build/Game UI.");
+                var canvasRt = Prepare(hud, screenWidth, screenHeight, out var size);
+                var bounds = canvasRt.rect;
+                bounds.position += (Vector2)canvasRt.position;
+                var bar = WorldRect((RectTransform)FindChild(hud, "EnergyBar"));
+                Assert.AreEqual(30f, bar.yMin - bounds.yMin, 0.5f, $"Game: thanh năng lượng giữ ở góc dưới ({size}).");
+            }
+            finally
+            {
+                EditorSceneManager.CloseScene(scene, true);
+            }
+        }
+
+        private static Rect TutorialStripRect(Transform hud)
+        {
+            var panel = (RectTransform)FindPath(hud.root, "TutorialOverlay/Safe/InstructionPanel");
+            Assert.IsNotNull(panel, "Thiếu InstructionPanel.");
+            var r = WorldRect(panel);
+            var scale = hud.GetComponentInParent<Canvas>().transform.lossyScale.y;
+            return new Rect(r.xMin, r.yMin, r.width, Poinpy.UI.TutorialPanelPlacement.MaxPanelHeight * scale);
+        }
+
+        private static RectTransform TutorialSkip(Transform hud)
+        {
+            var skip = (RectTransform)FindPath(hud.root, "TutorialOverlay/Safe/SkipButton");
+            Assert.IsNotNull(skip, "Thiếu TutorialOverlay/Safe/SkipButton.");
+            return skip;
         }
 
         [Test]

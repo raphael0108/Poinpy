@@ -98,7 +98,7 @@ namespace Poinpy.Tests
 
         [TestCase("tut.lesson.1.desc", "Chạm, kéo, thả để phóng", "Touch, drag, release to launch")]
         [TestCase("tut.lesson.2.desc", "Lượt phóng, nảy tường, dậm xuống", "Launches, wall bounce and dive")]
-        [TestCase("tut.lesson.3.desc", "Trái cây, coin và combo", "Fruit, Fruit Coins and combo")]
+        [TestCase("tut.lesson.3.desc", "Trái cây, coin và combo", "Fruit, coins and combo")]
         public void ShippedCsv_LessonDescriptions_KeepCommasInsideTheirCell(string key, string vi, string en)
         {
             var t = LoadShipped();
@@ -106,6 +106,17 @@ namespace Poinpy.Tests
             Assert.IsTrue(t.TryGet("en", key, out var gotEn));
             Assert.AreEqual(vi, gotVi);
             Assert.AreEqual(en, gotEn);
+        }
+
+        [TestCase("buff.fruitmagnet.desc", "Pulls fruit and coins within {0} units")]
+        [TestCase("buff.skin.coin", "+{0}% coin")]
+        [TestCase("tut.lesson.3.desc", "Fruit, coins and combo")]
+        public void ShippedCsv_English_SaysCoinNotFruitCoin(string key, string en)
+        {
+            var t = LoadShipped();
+            Assert.IsTrue(t.TryGet("en", key, out var got));
+            Assert.AreEqual(en, got);
+            StringAssert.DoesNotContain("Fruit Coin", got);
         }
 
         [Test]

@@ -55,15 +55,18 @@ namespace Poinpy.UI
             lastBought = null;
             Refresh();
             if (SaveSystem.Instance != null) SaveSystem.Instance.Changed += Refresh;
+            Localization.LanguageChanged += Refresh;
         }
 
         private void OnDisable()
         {
             if (SaveSystem.Instance != null) SaveSystem.Instance.Changed -= Refresh;
+            Localization.LanguageChanged -= Refresh;
         }
 
         public void Refresh()
         {
+            foreach (var card in cards) card.RefreshTexts();
             var data = SaveSystem.Instance != null ? SaveSystem.Instance.Data : null;
             if (data == null || shop == null) return;
             foreach (var card in cards)

@@ -206,9 +206,17 @@ namespace Poinpy.UI
             GameEvents.ShieldsChanged -= OnShields;
         }
 
+        public bool PauseVisible => pauseButton != null && pauseButton.gameObject.activeInHierarchy &&
+                                    (!pauseButton.TryGetComponent(out CanvasGroup g) || g.alpha > 0f);
+
         public void SetPauseVisible(bool visible)
         {
-            if (pauseButton != null) pauseButton.gameObject.SetActive(visible);
+            if (pauseButton == null) return;
+            // Ẩn mà vẫn giữ chỗ trong hàng trên cùng: khung điểm không bị dồn sang phải (tutorial đặt nút Bỏ qua vào chỗ này).
+            if (!pauseButton.TryGetComponent(out CanvasGroup group)) group = pauseButton.gameObject.AddComponent<CanvasGroup>();
+            group.alpha = visible ? 1f : 0f;
+            group.blocksRaycasts = visible;
+            group.interactable = visible;
         }
 
         public void SetInteractable(bool value)

@@ -64,7 +64,7 @@ namespace Poinpy.Editor.Build
             var canvas = UiFactory.CreateCanvas(UiRootName, HudSortingOrder);
             var uiRoot = canvas.transform;
 
-            var hud = BuildHud(uiRoot, roles);
+            var hud = BuildHud(uiRoot, roles, CornerMargin);
             BuildFloatingLayer(uiRoot, session, hud);
             BuildStageGoalBanner(uiRoot);
             var pause = BuildPause(uiRoot, roles);
@@ -124,7 +124,7 @@ namespace Poinpy.Editor.Build
             UiFactory.EnsureEventSystem();
             var canvas = UiFactory.CreateCanvas("TutorialUI", HudSortingOrder);
             var root = canvas.transform;
-            var hud = BuildHud(root, roles);
+            var hud = BuildHud(root, roles, TutorialCornerBottom);
             if (hud.EnergyBar != null) EditorSerialized.SetBool(hud.EnergyBar, "showEmptyHint", false);
             EditorSerialized.SetBool(hud.GetComponent<EnemyAlertDirector>(), "announceFirstKinds", false);
             BuildFloatingLayer(root, session, hud);
@@ -134,7 +134,10 @@ namespace Poinpy.Editor.Build
             return new TutorialUiParts(root, hud, buff, fader);
         }
 
-        private static HudView BuildHud(Transform parent, System.Collections.Generic.IReadOnlyDictionary<string, string> roles)
+        internal const float TopRowHeight = 130f;
+        internal const float TopRowMargin = 30f;
+
+        private static HudView BuildHud(Transform parent, System.Collections.Generic.IReadOnlyDictionary<string, string> roles, float cornerBottom)
         {
             var hudRoot = UiFactory.Rect(parent, "Hud");
             UiFactory.Stretch(hudRoot);
@@ -143,13 +146,12 @@ namespace Poinpy.Editor.Build
             UiFactory.Stretch(rt);
             rt.gameObject.AddComponent<SafeAreaFitter>();
 
-            const float TopRowHeight = 130f;
             var topRow = UiFactory.Rect(rt, "TopRow");
             topRow.anchorMin = new Vector2(0f, 1f);
             topRow.anchorMax = new Vector2(1f, 1f);
             topRow.pivot = new Vector2(0.5f, 1f);
-            topRow.offsetMin = new Vector2(30f, -30f - TopRowHeight);
-            topRow.offsetMax = new Vector2(-30f, -30f);
+            topRow.offsetMin = new Vector2(TopRowMargin, -TopRowMargin - TopRowHeight);
+            topRow.offsetMax = new Vector2(-TopRowMargin, -TopRowMargin);
             var rowLayout = topRow.gameObject.AddComponent<HorizontalLayoutGroup>();
             rowLayout.childAlignment = TextAnchor.MiddleCenter;
             rowLayout.childControlWidth = rowLayout.childControlHeight = true;
@@ -219,8 +221,8 @@ namespace Poinpy.Editor.Build
             EditorSerialized.Set(hud, "timerWarnFill", warnFill);
             EditorSerialized.Set(hud, "timerWarnBorder", warnBorder);
 
-            var buffRow = BuildBuffRow(rt, hud);
-            var energy = BuildEnergyBar(rt, hud);
+            var buffRow = BuildBuffRow(rt, hud, cornerBottom);
+            var energy = BuildEnergyBar(rt, hud, cornerBottom);
             var cornerFade = rt.gameObject.AddComponent<HudCornerFade>();
             var hint = FindDeep(rt, "EnergyEmptyHint");
             EditorSerialized.SetObjects(cornerFade, "areas", new Object[] { buffRow, energy.transform, hint });
@@ -241,7 +243,7 @@ namespace Poinpy.Editor.Build
 
         internal const float EnemyLineWidth = 640f;
         internal const float EnemyLineHeight = 72f;
-        internal const float EnemyLineStripGap = 0.006f;
+        internal const float EnemyLineAnchorY = 0.74f - 130f / 1920f - 0.006f;
         internal const float EnemyArrowIconSize = 84f;
 
         private static void BuildEnemyAlerts(RectTransform hudRoot)
@@ -271,9 +273,8 @@ namespace Poinpy.Editor.Build
 
             var plate = UiFactory.Pill(hudRoot, "EnemyFirstLine");
             plate.raycastTarget = false;
-            var y = TutorialPanelPlacement.Strip.yMin - EnemyLineStripGap;
             var lineRt = plate.rectTransform;
-            lineRt.anchorMin = lineRt.anchorMax = new Vector2(0.5f, y);
+            lineRt.anchorMin = lineRt.anchorMax = new Vector2(0.5f, EnemyLineAnchorY);
             lineRt.pivot = new Vector2(0.5f, 1f);
             lineRt.anchoredPosition = Vector2.zero;
             lineRt.sizeDelta = new Vector2(EnemyLineWidth, EnemyLineHeight);
@@ -305,11 +306,13 @@ namespace Poinpy.Editor.Build
         internal const float CornerMargin = 30f;
         internal const float BuffRowGap = 12f;
         internal const float EnergyHintGap = 16f;
+        internal const float TutorialStripGap = 16f;
+        internal const float TutorialCornerBottom = TutorialPanelPlacement.TopPixels + TutorialStripGap;
 
-        private static RectTransform BuildBuffRow(RectTransform safeArea, HudView hud)
+        private static RectTransform BuildBuffRow(RectTransform safeArea, HudView hud, float bottom)
         {
             var row = UiFactory.Rect(safeArea, "BuffRow");
-            UiFactory.Place(row, Vector2.zero, new Vector2(CornerMargin, CornerMargin + EnergyBarHeight + BuffRowGap), new Vector2(BuffRowWidth, BuffChipSize));
+            UiFactory.Place(row, Vector2.zero, new Vector2(CornerMargin, bottom + EnergyBarHeight + BuffRowGap), new Vector2(BuffRowWidth, BuffChipSize));
             var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
             layout.childAlignment = TextAnchor.MiddleLeft;
             layout.childControlWidth = layout.childControlHeight = false;
@@ -348,12 +351,12 @@ namespace Poinpy.Editor.Build
         internal const float EnergyHintWidth = 600f;
         internal const float EnergyHintHeight = 64f;
 
-        private static EnergyBarView BuildEnergyBar(RectTransform safeArea, HudView hud)
+        private static EnergyBarView BuildEnergyBar(RectTransform safeArea, HudView hud, float bottom)
         {
             var feel = AssetDatabase.LoadAssetAtPath<FeelConfig>(FeelConfig.AssetPath);
             var plate = UiFactory.Pill(safeArea, "EnergyBar");
             plate.raycastTarget = false;
-            UiFactory.Place(plate.rectTransform, Vector2.zero, new Vector2(CornerMargin, CornerMargin), new Vector2(EnergyBarWidth, EnergyBarHeight));
+            UiFactory.Place(plate.rectTransform, Vector2.zero, new Vector2(CornerMargin, bottom), new Vector2(EnergyBarWidth, EnergyBarHeight));
             var label = UiFactory.Text(plate.transform, "EnergyLabel", "hud.energy", 30, new Color(1f, 1f, 1f, 0.85f));
             label.raycastTarget = false;
             UiFactory.Place(label.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -6f), new Vector2(EnergyBarWidth - 24f, 36f));
@@ -375,7 +378,7 @@ namespace Poinpy.Editor.Build
             var hint = UiFactory.Pill(safeArea, "EnergyEmptyHint");
             hint.raycastTarget = false;
             UiFactory.Place(hint.rectTransform, Vector2.zero,
-                new Vector2(CornerMargin + EnergyBarWidth + EnergyHintGap, CornerMargin + (EnergyBarHeight - EnergyHintHeight) * 0.5f),
+                new Vector2(CornerMargin + EnergyBarWidth + EnergyHintGap, bottom + (EnergyBarHeight - EnergyHintHeight) * 0.5f),
                 new Vector2(EnergyHintWidth, EnergyHintHeight));
             var hintText = UiFactory.Text(hint.transform, "Text", "energy.empty_hint", 38, Color.white);
             hintText.raycastTarget = false;

@@ -33,6 +33,8 @@ namespace Poinpy.UI
         public string SelectedSkinId => selectedId;
         public bool EquipButtonVisible => equipButton.gameObject.activeSelf;
         public string StatusLabel => statusRoot.activeSelf ? statusText.text : string.Empty;
+        public string NameLabel => nameText.text;
+        public string RarityLabel => rarityText.text;
 
         private GameBalance Balance => Bootstrap.Balance != null ? Bootstrap.Balance : balance;
         private SkinCatalog Catalog => Bootstrap.SkinCatalog != null ? Bootstrap.SkinCatalog : catalog;
@@ -60,11 +62,13 @@ namespace Poinpy.UI
             selectedId = SaveSystem.Instance != null ? SaveSystem.Instance.Data.equippedSkin : SaveData.DefaultSkinId;
             Refresh();
             if (SaveSystem.Instance != null) SaveSystem.Instance.Changed += Refresh;
+            Localization.LanguageChanged += Refresh;
         }
 
         private void OnDisable()
         {
             if (SaveSystem.Instance != null) SaveSystem.Instance.Changed -= Refresh;
+            Localization.LanguageChanged -= Refresh;
         }
 
         public void Select(string skinId)
@@ -75,6 +79,7 @@ namespace Poinpy.UI
 
         public void Refresh()
         {
+            foreach (var card in cards) card.RefreshTexts();
             var skins = Catalog;
             var b = Balance;
             var data = SaveSystem.Instance != null ? SaveSystem.Instance.Data : null;
