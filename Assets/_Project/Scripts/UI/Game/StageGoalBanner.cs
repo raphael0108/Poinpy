@@ -12,11 +12,17 @@ namespace Poinpy.UI
         [SerializeField] private float holdSeconds = 2.5f;
         [SerializeField] private float fadeSeconds = 0.6f;
 
+        private static StageGoalBanner active;
+
         private CanvasGroup group;
         private Coroutine routine;
         private StageType pendingType;
+        private bool awaitingReveal;
 
         public bool IsShowing => group != null && group.alpha > 0.001f;
+        public bool IsBlocking => isActiveAndEnabled && Enabled && (awaitingReveal || IsShowing);
+
+        public static bool Blocking => active != null && active.IsBlocking;
         public string CurrentKey => label != null ? label.Key : null;
 
         private void Awake()
@@ -35,12 +41,15 @@ namespace Poinpy.UI
 
         private void OnEnable()
         {
+            active = this;
             GameEvents.StageStarted += OnStageStarted;
             GameEvents.StageRevealed += OnStageRevealed;
         }
 
         private void OnDisable()
         {
+            if (active == this) active = null;
+            awaitingReveal = false;
             GameEvents.StageStarted -= OnStageStarted;
             GameEvents.StageRevealed -= OnStageRevealed;
         }
@@ -49,11 +58,20 @@ namespace Poinpy.UI
         {
             pendingType = type;
             Hide();
+            awaitingReveal = Enabled;
+        }
+
+        private static bool Enabled => StageGoal.IsEnabled(SaveSystem.Instance != null ? SaveSystem.Instance.Data : null);
+
+        private void Update()
+        {
+            if (IsShowing && !Enabled) Hide();
         }
 
         private void OnStageRevealed()
         {
-            if (!StageGoal.IsEnabled(SaveSystem.Instance != null ? SaveSystem.Instance.Data : null)) return;
+            awaitingReveal = false;
+            if (!Enabled) return;
             Show(pendingType);
         }
 

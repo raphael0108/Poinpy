@@ -61,7 +61,15 @@ namespace Poinpy.UI
         public bool CardInteractable(int index) => cards[index].button.interactable;
         public bool CanPick(int index) => index >= 0 && index < shown.Count && (index >= prices.Count || prices[index].Affordable);
 
-        private void OnEnable() => transform.SetAsLastSibling();
+        private readonly AchievementPopupLayer.HoldToken popupHold = new AchievementPopupLayer.HoldToken();
+
+        private void OnEnable()
+        {
+            transform.SetAsLastSibling();
+            popupHold.Set(true);
+        }
+
+        private void OnDisable() => popupHold.Set(false);
 
         private void Awake()
         {

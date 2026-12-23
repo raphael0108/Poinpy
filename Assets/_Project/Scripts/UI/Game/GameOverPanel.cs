@@ -15,6 +15,8 @@ namespace Poinpy.UI
         [Tooltip("Ruy băng 'Kỷ lục mới!' – chỉ hiện khi run vừa chơi phá kỷ lục điểm.")]
         [SerializeField] private GameObject newRecordBadge;
 
+        private readonly AchievementPopupLayer.HoldToken popupHold = new AchievementPopupLayer.HoldToken();
+
         public event Action RestartClicked;
         public event Action HomeClicked;
 
@@ -35,5 +37,9 @@ namespace Poinpy.UI
         }
 
         public void Hide() => gameObject.SetActive(false);
+
+        private void OnEnable() => popupHold.Set(true);
+
+        private void OnDisable() => popupHold.Set(false);
     }
 }

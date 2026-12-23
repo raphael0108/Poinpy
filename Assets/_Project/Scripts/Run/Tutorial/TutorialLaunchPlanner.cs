@@ -84,18 +84,31 @@ namespace Poinpy.Run
         public int Collected;
         public Vector2 Apex;
         public bool HitAvoid;
+        public bool Stopped;
+        public Vector2 StopFeet;
     }
 
     public static class TutorialLaunchPlanner
     {
         private const float Dt = 0.01f;
+        public const float StepSeconds = Dt;
         private const float MaxTime = 4f;
         private const float WallContact = 0.05f;
 
-        public static PlannerOutcome Simulate(PlannerWorld world, Vector2 feet, Vector2 drag)
+        public static PlannerOutcome Simulate(PlannerWorld world, Vector2 feet, Vector2 drag) =>
+            Simulate(world, feet, world.Physics.LaunchVelocity(drag, world.HeightBonus), float.NaN, float.NegativeInfinity, null);
+
+        public static PlannerOutcome SimulateToFreeze(PlannerWorld world, Vector2 feet, Vector2 drag, float maxRiseSpeed, float minFeetY) =>
+            Simulate(world, feet, world.Physics.LaunchVelocity(drag, world.HeightBonus), maxRiseSpeed, minFeetY, null);
+
+        public static PlannerOutcome Fly(PlannerWorld world, Vector2 feet, Vector2 velocity, Func<Vector2, Vector2, bool> keepGoing) =>
+            Simulate(world, feet, velocity, float.NaN, float.NegativeInfinity, keepGoing);
+
+        private static PlannerOutcome Simulate(PlannerWorld world, Vector2 feet, Vector2 velocity, float stopRiseSpeed, float stopMinFeetY,
+            Func<Vector2, Vector2, bool> keepGoing)
         {
             var ph = world.Physics;
-            var v = ph.LaunchVelocity(drag, world.HeightBonus);
+            var v = velocity;
             var pos = new Vector2(feet.x, feet.y + ph.BodyCenter);
             var o = new PlannerOutcome { Surface = -1, Apex = pos };
             var collectedMask = 0L;
@@ -141,8 +154,24 @@ namespace Poinpy.Run
                 foreach (var r in world.Avoid)
                     if (r.Contains(pos)) o.HitAvoid = true;
 
-                if (v.y >= 0f) continue;
                 var feetY = pos.y - ph.BodyCenter;
+                if (keepGoing != null && !keepGoing(new Vector2(pos.x, feetY), v))
+                {
+                    o.Stopped = true;
+                    o.StopFeet = new Vector2(pos.x, feetY);
+                    o.LandTime = t + Dt;
+                    o.Collected = CountBits(collectedMask);
+                    return o;
+                }
+                if (!float.IsNaN(stopRiseSpeed) && v.y <= stopRiseSpeed && feetY >= stopMinFeetY)
+                {
+                    o.Stopped = true;
+                    o.StopFeet = new Vector2(pos.x, feetY);
+                    o.LandTime = t + Dt;
+                    o.Collected = CountBits(collectedMask);
+                    return o;
+                }
+                if (v.y >= 0f) continue;
 
                 if (world.Moving != null && prevFeetY >= world.Moving.S && feetY < world.Moving.S
                     && Mathf.Abs(pos.x - world.Moving.CenterX(t + Dt)) <= world.Moving.HalfWidth)

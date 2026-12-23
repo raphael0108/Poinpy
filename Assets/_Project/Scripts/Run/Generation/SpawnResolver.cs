@@ -30,6 +30,9 @@ namespace Poinpy.Run
                 layout.Spawns.Add(spawn);
             }
 
+            var startY = StartY(layout);
+            bool Safe(Vector2Int cell, Vector2Int travel = default) => rules.InSafeStart(startY, cell.y - Mathf.Abs(travel.y));
+
             foreach (var placement in layout.Placements)
             foreach (var marker in placement.Chunk.markers)
             {
@@ -54,6 +57,13 @@ namespace Poinpy.Run
                         break;
                     case MarkerKind.Coin:
                         AddItem(SpawnKind.Coin, cell);
+                        break;
+                    case MarkerKind.Enemy when Safe(cell):
+                    case MarkerKind.StaticHazard when Safe(cell):
+                        AddItem(SpawnKind.Fruit, cell + Vector2Int.up);
+                        break;
+                    case MarkerKind.MovingHazard when Safe(cell, marker.travel):
+                        AddItem(SpawnKind.Fruit, marker.anchor == MarkerAnchor.Air ? cell : cell + Vector2Int.up);
                         break;
                     case MarkerKind.Enemy:
                         occupied.Add(cell);
@@ -85,10 +95,11 @@ namespace Poinpy.Run
                     continue;
                 }
 
+                var safe = Safe(cell);
                 if (marker.anchor == MarkerAnchor.Air)
                 {
                     var roll = rng.PickWeighted(new[] { rules.FruitRate + rules.EnemyRate, rules.HazardRate });
-                    if (roll == 1 && PathFree(layout, rules, cell, travel))
+                    if (roll == 1 && !safe && PathFree(layout, rules, cell, travel))
                         layout.Spawns.Add(new LayoutSpawn(SpawnKind.MovingHazard, cell, MarkerAnchor.Air) { Travel = travel });
                     else
                         AddItem(SpawnKind.Fruit, cell);
@@ -97,11 +108,11 @@ namespace Poinpy.Run
 
                 switch (rng.PickWeighted(new[] { rules.FruitRate, rules.EnemyRate, rules.HazardRate }))
                 {
-                    case 1 when CanOccupy(layout, rules, occupied, cell):
+                    case 1 when !safe && CanOccupy(layout, rules, occupied, cell):
                         occupied.Add(cell);
                         layout.Spawns.Add(new LayoutSpawn(SpawnKind.Enemy, cell, MarkerAnchor.Surface));
                         break;
-                    case 2 when CanOccupy(layout, rules, occupied, cell):
+                    case 2 when !safe && CanOccupy(layout, rules, occupied, cell):
                         occupied.Add(cell);
                         if (rng.Chance(rules.MovingHazardShare) && PathFree(layout, rules, cell, travel))
                             layout.Spawns.Add(new LayoutSpawn(SpawnKind.MovingHazard, cell, MarkerAnchor.Surface) { Travel = travel });
@@ -116,6 +127,17 @@ namespace Poinpy.Run
 
             EnemyRules.Assign(layout, rules);
         }
+
+        public static float StartY(StageLayout layout)
+        {
+            foreach (var placement in layout.Placements)
+            foreach (var marker in placement.Chunk.markers)
+                if (marker.kind == MarkerKind.PlayerStart) return marker.cell.y + placement.OriginY;
+            return float.NaN;
+        }
+
+        public static bool IsDanger(SpawnKind kind) =>
+            kind == SpawnKind.Enemy || kind == SpawnKind.StaticHazard || kind == SpawnKind.MovingHazard;
 
         public static bool RollsCoin(GenerationRules rules, SeededRandom rng) =>
             rules.CoinRate > 0f && rng.Chance(Mathf.Clamp01(rules.CoinRate / 100f));

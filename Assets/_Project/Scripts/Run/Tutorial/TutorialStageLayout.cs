@@ -19,6 +19,7 @@ namespace Poinpy.Run
             rules.HazardRate = 0f;
             rules.CoinRate = 0f;
             rules.MovingHazardShare = 0f;
+            rules.SafeStartHeight = 0f;
             if (balance != null)
             {
                 rules.MaxAirLaunchGap = 2f * balance.maxLaunchHeight;

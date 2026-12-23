@@ -97,6 +97,72 @@ namespace Poinpy.Tests.PlayMode
                 save.Transact(d => { d.seenEnemyKinds = new System.Collections.Generic.List<string>(seenBefore); return true; });
             }
         }
+
+        [UnityTest]
+        public IEnumerator EnemyFirstLine_WaitsForStageGoalBanner_AndMovesOffTheEnemy_ExclamationTimerStartsAfterBanner()
+        {
+            yield return EnterGameReady();
+            var save = SaveSystem.Instance;
+            var showGoal = save.Data.settings.showStageGoal;
+            var seenBefore = new System.Collections.Generic.List<string>(save.Data.seenEnemyKinds);
+            save.SetShowStageGoal(true);
+            save.Data.seenEnemyKinds.Remove("Ghost");
+            try
+            {
+                var banner = Object.FindObjectOfType<StageGoalBanner>(true);
+                var director = Object.FindObjectOfType<EnemyAlertDirector>();
+                var line = Object.FindObjectOfType<EnemyFirstLineView>(true);
+                Assert.IsNotNull(banner);
+                Assert.IsNotNull(director);
+                Assert.IsNotNull(line);
+                foreach (var other in EnemyRegistry.Items.ToArray()) Object.Destroy(other.gameObject);
+                yield return null;
+                banner.Show(Director.Run.CurrentStageType);
+                Assert.IsTrue(StageGoalBanner.Blocking, "bảng mục tiêu đang hiện");
+
+                var cam = Camera.main;
+                var size = cam.orthographicSize;
+                var bottom = cam.transform.position.y - size;
+                var home = line.ViewportRectAt(line.HomeTop);
+                var worldY = bottom + home.center.y * 2f * size;
+                var ghost = Object.Instantiate(LoadEnemyPrefab("Ghost"), new Vector3(cam.transform.position.x, worldY, 0f), Quaternion.identity);
+                var flyer = ghost.GetComponent<FlyingEnemy>();
+                yield return new WaitForFixedUpdate();
+                SetHover(flyer, worldY);
+                yield return WaitUntil(() => director.HasAlerted(flyer), "quái vào khung mà không bật \"!\".");
+                Assert.IsTrue(line.IsWaiting, "bảng mục tiêu còn hiện: dòng lần đầu xếp hàng chờ");
+                Assert.IsFalse(line.IsShowing, "không hiện chồng lên bảng mục tiêu");
+                var until = Time.realtimeSinceStartup + 0.5f;
+                while (Time.realtimeSinceStartup < until) yield return null;
+                Assert.IsTrue(banner.IsShowing);
+                Assert.IsFalse(line.IsShowing);
+                Assert.AreEqual(0f, director.MarkAge(flyer), 1e-4f, "dấu \"!\" chưa tính giờ khi bảng mục tiêu còn hiện");
+
+                yield return WaitUntil(() => !banner.IsShowing, "bảng mục tiêu không tự tắt.");
+                yield return WaitUntil(() => line.IsShowing, "bảng mục tiêu tắt mà dòng lần đầu không hiện.");
+                Assert.AreEqual(Localization.Get("enemy.first.ghost"), line.CurrentText);
+                yield return null;
+                yield return null;
+                Assert.Greater(director.MarkAge(flyer), 0f, "bảng mục tiêu tắt: dấu \"!\" bắt đầu tính giờ");
+                for (var i = 0; i < 20 && line.IsShowing; i++)
+                {
+                    var p0 = cam.WorldToViewportPoint(ghost.GetComponent<Collider2D>().bounds.min);
+                    var p1 = cam.WorldToViewportPoint(ghost.GetComponent<Collider2D>().bounds.max);
+                    var enemyRect = Rect.MinMaxRect(p0.x, p0.y, p1.x, p1.y);
+                    Assert.IsFalse(line.ViewportRectAt(line.CurrentTop).Overlaps(enemyRect),
+                        $"dòng lần đầu che con quái: dòng {line.ViewportRectAt(line.CurrentTop)} quái {enemyRect}");
+                    yield return null;
+                }
+                Assert.AreNotEqual(line.HomeTop, line.CurrentTop, "quái nằm đúng chỗ dòng: dòng phải dời đi");
+                Object.Destroy(ghost);
+                AssertNoErrors();
+            }
+            finally
+            {
+                save.SetShowStageGoal(showGoal);
+                save.Transact(d => { d.seenEnemyKinds = new System.Collections.Generic.List<string>(seenBefore); return true; });
+            }
+        }
     }
 }
 #endif

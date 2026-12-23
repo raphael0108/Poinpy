@@ -16,7 +16,7 @@ namespace Poinpy.UI
         [Tooltip("Ruy băng 'Kỷ lục mới!'.")]
         [SerializeField] private GameObject newRecordBadge;
 
-        private bool holdingPopups;
+        private readonly AchievementPopupLayer.HoldToken popupHold = new AchievementPopupLayer.HoldToken();
 
         public event Action RestartClicked;
         public event Action HomeClicked;
@@ -47,11 +47,6 @@ namespace Poinpy.UI
 
         private void OnDisable() => HoldPopups(false);
 
-        private void HoldPopups(bool hold)
-        {
-            if (holdingPopups == hold) return;
-            holdingPopups = hold;
-            if (hold) AchievementPopupLayer.Hold(); else AchievementPopupLayer.Release();
-        }
+        private void HoldPopups(bool hold) => popupHold.Set(hold);
     }
 }

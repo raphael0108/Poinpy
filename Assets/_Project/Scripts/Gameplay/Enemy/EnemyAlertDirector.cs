@@ -72,7 +72,7 @@ namespace Poinpy.Gameplay
                 {
                     SpawnMark(enemy);
                     Alerted?.Invoke(enemy);
-                    Announce(enemy.KindId);
+                    Announce(enemy);
                 }
                 else if (!tracker.HasAlerted(enemy.GetInstanceID())
                          && EnemyAlertRules.WantsArrow(enemy.Behavior, view, point, feel.enemyArrowLookAhead))
@@ -82,7 +82,27 @@ namespace Poinpy.Gameplay
             }
 
             UpdateArrows(feel);
-            UpdateMarks(feel, Time.deltaTime);
+            UpdateMarks(feel, StageGoalBanner.Blocking ? 0f : Time.deltaTime);
+        }
+
+        public float MarkAge(EnemyBase enemy)
+        {
+            foreach (var mark in marks)
+                if (mark.Enemy == enemy) return mark.Age;
+            return -1f;
+        }
+
+        private Rect? ViewportBounds(EnemyBase enemy)
+        {
+            if (enemy == null || enemy.IsDead) return null;
+            var cam = viewCamera != null ? viewCamera : Camera.main;
+            if (cam == null) return null;
+            var body = enemy.GetComponent<Collider2D>();
+            var bounds = body != null && body.enabled ? body.bounds : new Bounds(enemy.transform.position, Vector3.one);
+            var min = cam.WorldToViewportPoint(bounds.min);
+            var markTop = bounds.max.y + MarkGap + FeelConfig.Current.enemyAlertSize;
+            var max = cam.WorldToViewportPoint(new Vector3(bounds.max.x, markTop, 0f));
+            return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
         }
 
         private static Vector2 AlertPoint(EnemyBase enemy)
@@ -105,14 +125,15 @@ namespace Poinpy.Gameplay
             arrows.Show(count);
         }
 
-        private void Announce(string kindId)
+        private void Announce(EnemyBase enemy)
         {
+            var kindId = enemy.KindId;
             if (string.IsNullOrEmpty(kindId) || announced.Contains(kindId)) return;
             var save = SaveSystem.Instance;
             var seen = save != null && save.Data != null ? save.Data.seenEnemyKinds : null;
             if (!EnemyAlertRules.IsFirstSighting(kindId, seen, announceFirstKinds)) return;
             announced.Add(kindId);
-            if (firstLine != null) firstLine.Show(Localization.Get(EnemyAlertRules.FirstLineKey(kindId)));
+            if (firstLine != null) firstLine.Show(Localization.Get(EnemyAlertRules.FirstLineKey(kindId)), () => ViewportBounds(enemy));
             if (save != null) save.MarkEnemySeen(kindId);
             FirstSighting?.Invoke(kindId);
         }

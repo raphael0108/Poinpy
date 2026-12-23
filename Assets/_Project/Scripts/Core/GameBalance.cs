@@ -273,6 +273,8 @@ namespace Poinpy.Core
         public float wallBounceEveryHeight = 60f;
         [Tooltip("Mỗi đoạn platform luôn còn ≥ N ô trống để đáp (không bị bẫy/quái chiếm hết).")]
         public int safeLandingCells = 3;
+        [Tooltip("Vùng an toàn đầu ải (units, tính từ chân điểm xuất phát lên): không sinh bẫy đứng yên, bẫy di chuyển hay quái – chỉ quả/coin. Áp cho cả marker đặt sẵn lẫn ô Slot; Tutorial không dùng.")]
+        public float safeStartHeight = 8f;
         [Tooltip("Phần bẫy là chướng ngại di động (0–1) theo loại ải (không đặt trong StageBalance để asset cũ không mất giá trị).")]
         public StageHazardSplit[] hazardSplits =
         {
@@ -328,6 +330,12 @@ namespace Poinpy.Core
         public float tutorialDiveSlowMoScale = 0.45f;
         [Tooltip("Bước Dậm xuống: chỉ hiện gợi ý chạm khi đang bay và tốc độ bay LÊN ≤ giá trị này (gần đỉnh quỹ đạo / đang rơi).")]
         public float tutorialDiveHintMaxRiseSpeed = 3f;
+        [Tooltip("Bước Dậm xuống: slow-mo khi mèo gần đỉnh VÀ đang ở phía trên bục đích (dậm lúc này là rơi trúng bục).")]
+        public float tutorialDiveGoalSlowMoScale = 0.25f;
+        [Tooltip("Bước Dậm xuống: slow-mo chậm nhất được phép khi khoảng dậm trúng bục quá ngắn.")]
+        public float tutorialDiveGoalMinSlowMoScale = 0.1f;
+        [Tooltip("Bước Dậm xuống: vòng chạm phía trên bục đích phải hiện ít nhất bấy nhiêu giây THỰC.")]
+        public float tutorialDiveGoalRingRealSeconds = 0.8f;
         public float tutorialRespawnInvulnerableSeconds = 1f;
         [Tooltip("Tutorial: chạm bẫy/quái/rơi thì KHÔNG chết – chớp tối nhanh rồi đặt lại đầu bước (giây mỗi chiều).")]
         public float tutorialResetFadeSeconds = 0.15f;

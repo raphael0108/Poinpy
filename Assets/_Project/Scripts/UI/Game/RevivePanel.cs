@@ -19,6 +19,7 @@ namespace Poinpy.UI
         [SerializeField] private Button restartButton;
         [SerializeField] private Button homeButton;
 
+        private readonly AchievementPopupLayer.HoldToken popupHold = new AchievementPopupLayer.HoldToken();
         private bool adReady = true;
         private bool busy;
 
@@ -67,6 +68,10 @@ namespace Poinpy.UI
         }
 
         public void Hide() => gameObject.SetActive(false);
+
+        private void OnEnable() => popupHold.Set(true);
+
+        private void OnDisable() => popupHold.Set(false);
 
         public void SetCountdown(float secondsLeft, float totalSeconds = 0f)
         {

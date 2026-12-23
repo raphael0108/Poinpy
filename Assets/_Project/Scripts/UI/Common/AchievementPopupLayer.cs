@@ -27,6 +27,20 @@ namespace Poinpy.UI
 
         public static void Release() => holds = Mathf.Max(0, holds - 1);
 
+        public sealed class HoldToken
+        {
+            private bool held;
+
+            public bool Held => held;
+
+            public void Set(bool hold)
+            {
+                if (held == hold) return;
+                held = hold;
+                if (hold) Hold(); else Release();
+            }
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics() => holds = 0;
 

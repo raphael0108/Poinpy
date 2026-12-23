@@ -170,6 +170,7 @@ tut.step.charges.short,Phóng lên bục cao,Launch to the high ledge
 tut.step.wall.short,Lao vào tường để nảy,Hit the wall to bounce
 tut.step.wall.bounce_first,"Chạm tường trước rồi hãy lên!","Hit a wall first, then land!"
 tut.step.dive.short,Chạm nhanh để dậm xuống,Tap quickly to dive down
+tut.step.dive.launch_first,Phóng lên trước đã!,Launch up first!
 tut.step.fruit.short,Ăn quả để nạp năng lượng,Eat fruit to refill energy
 tut.step.combo.short,Phóng 5 lần liền: Combo x1.5,5 launches in a row: Combo x1.5
 tut.step.stomp.short,Đáp lên đầu quái,Land on the enemy's head

@@ -90,7 +90,7 @@ MonoBehaviour:
     coinRate: 5
   spawnIntervalY: 5
   timedStages: 02000000
-  stageTimeLimitSeconds: 120
+  stageTimeLimitSeconds: 180
   timerReviveBonusSeconds: 15
   checkpointSpacing: 50
   bossWidthRatio: 0.42
@@ -193,6 +193,7 @@ MonoBehaviour:
   maxPlatformGap: 5
   wallBounceEveryHeight: 60
   safeLandingCells: 3
+  safeStartHeight: 8
   hazardSplits:
   - type: 0
     movingShare: 0
@@ -249,6 +250,9 @@ MonoBehaviour:
   tutorialPromptTimeScale: 0.05
   tutorialDiveSlowMoScale: 0.45
   tutorialDiveHintMaxRiseSpeed: 3
+  tutorialDiveGoalSlowMoScale: 0.25
+  tutorialDiveGoalMinSlowMoScale: 0.1
+  tutorialDiveGoalRingRealSeconds: 0.8
   tutorialRespawnInvulnerableSeconds: 1
   tutorialResetFadeSeconds: 0.15
   tutorialAirFreezeRiseSpeed: 1

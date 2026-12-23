@@ -253,6 +253,43 @@ namespace Poinpy.Tests
             Assert.Less(hint.yMax, safe.yMin + safe.height * 0.25f, $"Dòng nhắc không được lên giữa màn ({size}).");
         }
 
+        [TestCase(450, 800)]
+        [TestCase(720, 1280)]
+        [TestCase(1080, 1920)]
+        [TestCase(1080, 2340)]
+        [TestCase(1080, 1600)]
+        public void EnemyFirstLine_LowSlot_StaysOffHud_AndAbovePlayer(int screenWidth, int screenHeight)
+        {
+            var scene = EditorSceneManager.OpenScene(SceneLoader.GetScenePath(SceneId.Game), OpenSceneMode.Additive);
+            try
+            {
+                var hud = FindInScene(scene, "Hud");
+                Assert.IsNotNull(hud);
+                var canvasRt = Prepare(hud, screenWidth, screenHeight, out var size);
+                var bounds = canvasRt.rect;
+                bounds.position += (Vector2)canvasRt.position;
+                var lineRt = (RectTransform)FindChild(hud, "EnemyFirstLine");
+                var home = lineRt.anchorMin.y;
+                var low = home - Poinpy.UI.EnemyFirstLineView.LowSlotDrop;
+                lineRt.anchorMin = new Vector2(lineRt.anchorMin.x, low);
+                lineRt.anchorMax = new Vector2(lineRt.anchorMax.x, low);
+                Canvas.ForceUpdateCanvases();
+                var line = WorldRect(lineRt);
+                var bottom = (line.yMin - bounds.yMin) / bounds.height;
+                var top = (line.yMax - bounds.yMin) / bounds.height;
+                Assert.Less(top, home - 0.01f, $"ô dưới phải thấp hơn hẳn ô mặc định ({size})");
+                Assert.Greater(bottom, 1f - 0.62f + 0.08f, $"ô dưới không được xuống tới mèo (camera giữ mèo ở 38% màn) ({size})");
+                var names = new[] { "CoinBox", "ScorePlate", "PauseButton", "StagePlate", "TimerPlate", "ComboPlate", "BuffRow", "EnergyBar", "EnergyEmptyHint", "HeightBar" };
+                var rects = Measure(hud, names);
+                foreach (var n in names)
+                    Assert.IsFalse(line.Overlaps(rects[n]), $"ô dưới chồng {n} ở canvas {size}");
+            }
+            finally
+            {
+                EditorSceneManager.CloseScene(scene, true);
+            }
+        }
+
         private static RectTransform Prepare(Transform hud, int screenWidth, int screenHeight, out Vector2 size)
         {
             var canvas = hud.GetComponentInParent<Canvas>();

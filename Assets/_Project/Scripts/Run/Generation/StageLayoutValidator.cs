@@ -22,6 +22,7 @@ namespace Poinpy.Run
             CheckCheckpoints(layout, rules, errors);
             CheckWallBounce(layout, rules, errors);
             CheckSpawns(layout, rules, errors);
+            CheckSafeStart(layout, rules, errors);
             return errors;
         }
 
@@ -111,6 +112,16 @@ namespace Poinpy.Run
             {
                 if (marks[i] - marks[i - 1] > rules.WallBounceEveryHeight + Epsilon)
                     errors.Add($"{Where(layout)} hai đoạn nảy tường cách nhau {marks[i] - marks[i - 1]:0.#}u > {rules.WallBounceEveryHeight}u.");
+            }
+        }
+
+        public static void CheckSafeStart(StageLayout layout, GenerationRules rules, List<string> errors)
+        {
+            var startY = layout.StartY;
+            foreach (var spawn in layout.Spawns)
+            {
+                if (!SpawnResolver.IsDanger(spawn.Kind) || !rules.InSafeStart(startY, spawn.Cell.y - Mathf.Abs(spawn.Travel.y))) continue;
+                errors.Add($"{Where(layout)} {spawn.Kind} {spawn.Cell} nằm trong vùng an toàn đầu ải ({rules.SafeStartHeight}u trên điểm xuất phát).");
             }
         }
 

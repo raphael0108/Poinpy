@@ -90,7 +90,12 @@ namespace Poinpy.Tests.PlayMode
 
             var popup = Object.FindObjectOfType<AchievementPopupLayer>();
             Assert.IsNotNull(popup, "Bootstrap phải tạo AchievementPopupLayer.");
-            Assert.IsTrue(popup.IsShowing, "Thành tựu vừa mở phải hiện popup.");
+            yield return null;
+            Assert.IsFalse(popup.IsShowing, "Bảng kết quả (Game Over) đang mở: popup thành tựu xếp hàng chờ.");
+            Assert.GreaterOrEqual(popup.QueueCount, 1, "Thành tựu chờ trong hàng, không mất.");
+            gameOver.Hide();
+            yield return null;
+            Assert.IsTrue(popup.IsShowing, "Đóng bảng: thành tựu vừa mở phải hiện popup.");
             Assert.IsNull(popup.GetComponentInChildren<GraphicRaycaster>(true), "Popup không có raycaster.");
             foreach (var g in popup.GetComponentsInChildren<Graphic>(true)) Assert.IsFalse(g.raycastTarget, $"{g.name} chặn chạm.");
             var group = popup.Panel.GetComponent<CanvasGroup>();

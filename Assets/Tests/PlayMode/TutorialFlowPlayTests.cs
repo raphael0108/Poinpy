@@ -1098,8 +1098,15 @@ namespace Poinpy.Tests.PlayMode
 
             yield return RealSeconds(0.5f);
             Assert.IsTrue(sensor.IsGrounded);
-            Assert.IsFalse(director.DivePromptActive, "Đứng trên đất: không có gợi ý.");
-            Assert.IsFalse(overlay.Gesture.IsShown);
+            Assert.IsFalse(director.DivePromptActive, "Đứng trên đất: không có vòng chạm.");
+            Assert.IsTrue(director.DiveLaunchPromptActive, "Đứng trên đất: nhắc phóng lên trước.");
+            Assert.IsTrue(overlay.Gesture.IsDrag, "Đứng trên đất: bàn tay kéo, không phải vòng chạm.");
+            Assert.Greater(director.DiveLaunchDrag.sqrMagnitude, 0.01f, "có cú kéo mẫu");
+            Assert.AreEqual(TutorialDirector.DiveLaunchFirstKey, overlay.BodyKey);
+            Assert.AreEqual("Phóng lên trước đã!", Localization.Get(TutorialDirector.DiveLaunchFirstKey));
+            Localization.SetLanguage("en");
+            Assert.AreEqual("Launch up first!", Localization.Get(TutorialDirector.DiveLaunchFirstKey));
+            Localization.SetLanguage("vi");
             Assert.AreEqual(1f, Time.timeScale, 0.001f);
 
             Assert.IsTrue(director.Launcher.TryLaunch(new Vector2(0f, balance.maxDragDistance)));
@@ -1107,7 +1114,10 @@ namespace Poinpy.Tests.PlayMode
                 "Không bay lên tới gần đỉnh.");
             yield return null;
             Assert.IsTrue(director.DivePromptActive, "Đang bay gần đỉnh: hiện gợi ý.");
+            Assert.IsFalse(director.DiveLaunchPromptActive, "Đã bay: tắt nhắc phóng.");
             Assert.IsTrue(overlay.Gesture.IsTap, "Gợi ý là vòng chạm (Tap).");
+            Assert.AreEqual(TutorialSteps.ShortKey(TutorialStepId.Dive), overlay.BodyKey, "Đang bay: \"Chạm nhanh để dậm xuống\".");
+            Assert.AreEqual("Chạm nhanh để dậm xuống", Localization.Get(overlay.BodyKey));
             Assert.AreEqual(balance.tutorialDiveSlowMoScale, Time.timeScale, 0.01f, "Slow-mo nhẹ để kịp chạm.");
 
             Assert.IsTrue(life.GetComponent<PlayerDive>().TryDive());
@@ -1173,6 +1183,121 @@ namespace Poinpy.Tests.PlayMode
             yield return null;
             source.Release();
             yield return null;
+        }
+
+        private static Vector2 HandError(Vector2 drag, float degrees, float length)
+        {
+            var a = (Mathf.Atan2(drag.y, drag.x) * Mathf.Rad2Deg + degrees) * Mathf.Deg2Rad;
+            return new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * Mathf.Min(drag.magnitude * (1f + length), GameContext.Balance.maxDragDistance);
+        }
+
+        [UnityTest]
+        public IEnumerator Charges_FollowingTheHand_WithHandError_StillReachesZ3([Values(0, 1, 2, 3, 4)] int corner)
+        {
+            var errors = new[] { (0f, 0f, 0f, 0f), (8f, -0.15f, -8f, 0.15f), (-8f, 0.15f, 8f, -0.15f), (8f, 0.15f, 8f, 0.15f), (-8f, -0.15f, -8f, -0.15f) };
+            var (hopDeg, hopLen, airDeg, airLen) = errors[corner];
+            TutorialDirector director = null;
+            yield return EnterChargesOnZ2(d => director = d);
+            var hop = director.Steps[(int)TutorialStepId.Charges].demoDrag;
+            Assert.Greater(hop.sqrMagnitude, 0.01f);
+            Assert.Less(hop.x, 0f, "cú mẫu đầu nghiêng về phía Z3 (bên trái)");
+            Assert.IsTrue(director.Launcher.TryLaunch(HandError(hop, hopDeg, hopLen)));
+            yield return WaitUntil(() => director.AirFreezeActive, $"cú đầu lệch ({hopDeg}°, {hopLen:P0}) không đứng hình.");
+            var air = director.AirFreezeDrag;
+            var body = director.Life.GetComponent<Collider2D>();
+            var frozen = new Vector2(body.bounds.center.x, body.bounds.min.y);
+            var sensor = director.Life.GetComponent<PlayerGroundSensor>();
+            var rb = director.Life.GetComponent<Rigidbody2D>();
+            Assert.IsTrue(director.Launcher.TryLaunch(HandError(air, airDeg, airLen)));
+            var v0 = rb.velocity;
+            var apex = frozen.y;
+            var landed = Vector2.zero;
+            var resets = director.Safety.ResetCount;
+            yield return WaitUntil(() =>
+            {
+                apex = Mathf.Max(apex, body.bounds.min.y);
+                if (landed == Vector2.zero && sensor.IsGrounded && rb.velocity.y <= 0.01f) landed = new Vector2(body.bounds.center.x, body.bounds.min.y);
+                return landed != Vector2.zero || director.Safety.ResetCount > resets;
+            }, $"lệch tay (cú đầu {hopDeg}°/{hopLen:P0}, cú hai {airDeg}°/{airLen:P0}): không đáp xuống đâu cả.");
+            yield return RealSeconds(0.5f);
+            Assert.AreNotEqual(TutorialStepId.Charges, director.Flow.Current.id,
+                $"lệch tay (cú đầu {hopDeg}°/{hopLen:P0}, cú hai {airDeg}°/{airLen:P0}): hop {hop}, đứng hình ở {frozen} (gốc Z2={TutorialZone.Find(TutorialChunkLibrary.ZoneLaunch).transform.position.y}), " +
+                $"cú hai mẫu {air} → v {v0}, đỉnh chân {apex:0.00}, đáp {landed}");
+            Assert.AreEqual(TutorialStepId.WallBounce, director.Flow.Current.id);
+            Assert.AreEqual(0, director.Safety.ResetCount, "Không bị đặt lại.");
+            director.Flow.Skip();
+            yield return WaitForScene(SceneId.Hub);
+            AssertNoErrors();
+        }
+
+        [UnityTest]
+        public IEnumerator Charges_ReplanOnANewSpot_SpreadsOverFrames_HidesHandUntilReady_DragStillLaunches()
+        {
+            TutorialDirector director = null;
+            yield return EnterChargesOnZ2(d => director = d);
+            var overlay = director.Overlay;
+            var sensor = director.Life.GetComponent<PlayerGroundSensor>();
+            var step = director.Steps[(int)TutorialStepId.Charges];
+            var source = new ScriptedPointerSource();
+            director.Launcher.PointerSource = source;
+            Assert.IsFalse(director.ChargesHopPending, "Đứng đúng chỗ đã tính sẵn: dùng lại kết quả, không tính lại.");
+            Assert.IsTrue(overlay.Gesture.IsDrag);
+            var start = TutorialZone.Find(TutorialChunkLibrary.ZoneLaunch).RespawnPoint;
+
+            director.Life.RespawnAt(start + Vector3.right * 0.8f, 1f);
+            yield return WaitUntil(() => director.ChargesHopPending, "Đứng chỗ mới trên Z2: phải tính lại cú mẫu.");
+            var frames = 0;
+            var t0 = Time.realtimeSinceStartup;
+            while (director.ChargesHopPending)
+            {
+                Assert.IsFalse(overlay.Gesture.IsDrag, "Đang tính cú mẫu: chưa hiện bàn tay.");
+                Assert.Less(Time.realtimeSinceStartup - t0, 30f, "Tính cú mẫu quá lâu.");
+                frames++;
+                yield return null;
+            }
+            Debug.Log($"[ChargesHopJob] {director.ChargesHopSlices} khung, khung lâu nhất {director.ChargesHopMaxSliceMs:0.00} ms");
+            Assert.Greater(director.ChargesHopSlices, 1, "Việc tính được chia ra nhiều khung hình.");
+            Assert.Greater(frames, 1);
+            Assert.IsTrue(sensor.IsGrounded);
+            Assert.Greater(step.demoDrag.sqrMagnitude, 0.01f);
+            Assert.IsTrue(overlay.Gesture.IsDrag, "Tính xong: hiện bàn tay.");
+
+            director.Life.RespawnAt(start + Vector3.left * 0.8f, 1f);
+            yield return WaitUntil(() => director.ChargesHopPending, "Đứng chỗ mới khác: tính lại.");
+            yield return WaitUntil(() => sensor.IsGrounded && director.Launcher.CanLaunch, "Chưa đứng vững để phóng.");
+            Assert.IsTrue(director.ChargesHopPending, "Vẫn đang tính khi người chơi bắt đầu kéo.");
+            Assert.IsFalse(overlay.Gesture.IsDrag);
+            var launches = 0;
+            System.Action<bool> onLaunch = _ => launches++;
+            GameEvents.PlayerLaunched += onLaunch;
+            var aimed = false;
+            try
+            {
+                var ppu = Screen.height / (2f * Camera.main.orthographicSize);
+                var from = new Vector2(Screen.width * 0.5f, Screen.height * 0.4f);
+                source.Press(from);
+                source.MoveTo(from + Vector2.down * (0.8f * ppu));
+                yield return RealSeconds(0.1f);
+                aimed = director.Launcher.IsAiming;
+                source.MoveTo(from - new Vector2(0f, GameContext.Balance.maxDragDistance) * ppu);
+                yield return null;
+                yield return null;
+                source.Release();
+                yield return null;
+            }
+            finally
+            {
+                GameEvents.PlayerLaunched -= onLaunch;
+            }
+            Assert.IsTrue(aimed, "Đang tính cú mẫu vẫn ngắm được.");
+            Assert.AreEqual(1, launches, "Đang tính cú mẫu vẫn kéo phóng được.");
+            Assert.IsFalse(director.ChargesHopPending, "Phóng rồi: bỏ việc tính cú mẫu.");
+            Assert.IsFalse(overlay.Gesture.IsDrag);
+            yield return WaitUntil(() => director.AirFreezeActive, "Cú phóng trong lúc chờ vẫn tới điểm đứng hình như thường.");
+
+            director.Flow.Skip();
+            yield return WaitForScene(SceneId.Hub);
+            AssertNoErrors();
         }
 
         [UnityTest]
@@ -1610,6 +1735,7 @@ namespace Poinpy.Tests.PlayMode
             director.Flow.Begin((int)TutorialStepId.Charges, TutorialSteps.StepCount - 1);
             director.Life.RespawnAt(TutorialZone.Find(TutorialChunkLibrary.ZoneLaunch).RespawnPoint + Vector3.right * 1.5f, 0f);
             yield return WaitStanding(director);
+            yield return WaitUntil(() => !director.ChargesHopPending, "Charges: tính cú mẫu không xong.");
             Assert.IsTrue(director.Overlay.Gesture.IsDrag);
             AssertHandOnCat(director, "Charges");
 
@@ -1800,6 +1926,174 @@ namespace Poinpy.Tests.PlayMode
             Assert.GreaterOrEqual(gesture.FingerDiameterPixels, 0.2f * Mathf.Min(size.x, size.y), $"{tag}: vòng chạm quá nhỏ ({gesture.FingerDiameterPixels:0}px).");
             Assert.IsTrue(gesture.OutlineVisible, $"{tag}: thiếu viền tối cho vòng chạm.");
 
+            director.Flow.Skip();
+            yield return WaitForScene(SceneId.Hub);
+            AssertNoErrors();
+        }
+
+        private static IEnumerator TapScreen(ScriptedPointerSource source)
+        {
+            source.Press(new Vector2(Screen.width * 0.5f, Screen.height * 0.4f));
+            yield return null;
+            source.Release();
+            yield return null;
+        }
+
+        private IEnumerator EnterDiveStep(System.Action<TutorialDirector, ScriptedPointerSource> got, float? bodyX = null)
+        {
+            yield return EnterTutorial();
+            var director = Object.FindObjectOfType<TutorialDirector>();
+            var source = new ScriptedPointerSource();
+            director.Launcher.PointerSource = source;
+            director.Flow.Begin((int)TutorialStepId.Dive, TutorialSteps.StepCount - 1);
+            var start = TutorialZone.Find(TutorialChunkLibrary.ZoneWall).RespawnPoint;
+            if (bodyX.HasValue)
+            {
+                var offset = director.Life.GetComponent<Collider2D>().bounds.center.x - director.Life.transform.position.x;
+                start.x = bodyX.Value - offset;
+            }
+            director.Life.RespawnAt(start, 0f);
+            yield return WaitStanding(director);
+            yield return WaitUntil(() => director.DiveLaunchPromptActive, "Đứng trên Z4: không có bàn tay nhắc phóng lên.");
+            got(director, source);
+        }
+
+        private static IEnumerator WaitForDiveRing(TutorialDirector director, string tag)
+        {
+            var sensor = director.Life.GetComponent<PlayerGroundSensor>();
+            yield return WaitUntil(() => !sensor.IsGrounded, $"{tag}: không bay lên.");
+            yield return WaitUntil(() => director.DivePromptActive || sensor.IsGrounded, $"{tag}: không thấy vòng chạm cũng không đáp.");
+        }
+
+        private static float DiveGoodX(TutorialDirector director) => (director.DiveCourse.StepX0 + director.DiveCourse.StepX1) * 0.5f;
+
+        [UnityTest]
+        public IEnumerator Dive_FollowTheDemoShot_WithHandError_TapWhenTheRingShows_PassesTheStep([Values(0, 1, 2, 3, 4)] int corner)
+        {
+            var errors = new[] { (0f, 0f), (8f, 0.15f), (8f, -0.15f), (-8f, 0.15f), (-8f, -0.15f) };
+            var (deg, len) = errors[corner];
+            var tag = $"lệch tay {deg}°/{len:P0}";
+            TutorialDirector director = null;
+            ScriptedPointerSource source = null;
+            var balance = GameContext.Balance;
+            yield return EnterDiveStep((d, s) => { director = d; source = s; });
+            var goodX = DiveGoodX(director);
+            var offset = director.Life.GetComponent<Collider2D>().bounds.center.x - director.Life.transform.position.x;
+            var start = TutorialZone.Find(TutorialChunkLibrary.ZoneWall).RespawnPoint;
+            director.Life.RespawnAt(new Vector3(goodX - offset, start.y, start.z), 0f);
+            yield return WaitStanding(director);
+            yield return WaitUntil(() => director.DiveLaunchPromptActive, "Đứng trên Z4: không có bàn tay nhắc phóng lên.");
+
+            Assert.AreEqual(DiveLaunchKind.Shot, director.DiveLaunchKind, $"đứng ở x={goodX:0.00}: bàn tay phải chỉ cú bay lên Z5.");
+            var demo = director.DiveLaunchDrag;
+            AssertHandOnCat(director, "Dive (trên Z4)");
+            Assert.IsTrue(director.Launcher.TryLaunch(HandError(demo, deg, len)));
+            yield return WaitForDiveRing(director, tag);
+            Assert.IsTrue(director.DivePromptActive, $"{tag}: chưa thấy vòng chạm thì mèo đã đáp.");
+            Assert.IsTrue(director.DiveGoalActive, $"{tag}: vòng chạm phải hiện lúc mèo ở phía trên Z5.");
+            Assert.LessOrEqual(Time.timeScale, balance.tutorialDiveGoalSlowMoScale + 0.001f, $"{tag}: phía trên bục phải chậm hơn.");
+            yield return TapScreen(source);
+            yield return WaitUntil(() => director.Flow.Current == null || director.Flow.Current.id != TutorialStepId.Dive,
+                () => $"{tag}: dậm lúc vòng chạm hiện mà không qua bước (chân y={FeetY(director):0.00}).");
+            Assert.AreEqual(TutorialStepId.Fruit, director.Flow.Current.id, tag);
+            Assert.AreEqual(0, director.RespawnCount, $"{tag}: bị đặt lại.");
+            director.Flow.Skip();
+            yield return WaitForScene(SceneId.Hub);
+            AssertNoErrors();
+        }
+
+        [UnityTest]
+        public IEnumerator Dive_FollowTheHandFromTheRespawn_RingAboveTheGoalLasts08RealSeconds_ThenOnTheGoalTheHandPullsStraightDown()
+        {
+            TutorialDirector director = null;
+            ScriptedPointerSource source = null;
+            var balance = GameContext.Balance;
+            yield return EnterDiveStep((d, s) => { director = d; source = s; });
+            var sensor = director.Life.GetComponent<PlayerGroundSensor>();
+            var gesture = director.Overlay.Gesture;
+
+            for (var launch = 1; ; launch++)
+            {
+                Assert.LessOrEqual(launch, 3, "theo đúng bàn tay: tối đa 2 cú trước khi tới phía trên Z5.");
+                var kind = director.DiveLaunchKind;
+                yield return DragAlongTheHand(director, source, $"Dive cú {launch} ({kind})", () => director.DiveLaunchDrag);
+                yield return WaitForDiveRing(director, $"cú {launch}");
+                if (director.DivePromptActive) break;
+                Assert.AreEqual(DiveLaunchKind.Step, kind, $"cú {launch}: cú bay theo bàn tay không có lúc hiện vòng chạm.");
+                yield return WaitStanding(director);
+                yield return WaitUntil(() => director.DiveLaunchPromptActive, "không có bàn tay sau cú bước.");
+            }
+
+            Assert.IsTrue(director.DiveGoalActive, "vòng chạm chỉ hiện khi mèo ở phía trên Z5.");
+            var ringStart = Time.unscaledTime;
+            var slowest = 1f;
+            var shown = true;
+            while (director.DiveGoalActive && !sensor.IsGrounded)
+            {
+                shown &= gesture.IsTap && gesture.FingerVisible;
+                slowest = Mathf.Min(slowest, Time.timeScale);
+                yield return null;
+            }
+            var ringSeconds = Time.unscaledTime - ringStart;
+            Assert.IsTrue(shown, "vòng chạm phải hiện suốt lúc ở phía trên bục.");
+            Assert.GreaterOrEqual(ringSeconds, balance.tutorialDiveGoalRingRealSeconds, $"vòng chạm phía trên bục chỉ hiện {ringSeconds:0.00}s thực.");
+            Assert.LessOrEqual(slowest, balance.tutorialDiveGoalSlowMoScale + 0.001f, "phía trên bục phải slow-mo mạnh hơn.");
+
+            yield return WaitStanding(director);
+            Assert.AreEqual(TutorialChunkLibrary.Z5.S, FeetY(director), 0.3f, "không dậm thì mèo vẫn đáp lên bục đích Z5.");
+            Assert.AreEqual(TutorialStepId.Dive, director.Flow.Current.id, "chưa dậm thì chưa qua bước.");
+            yield return WaitUntil(() => director.DiveLaunchPromptActive, "đứng trên Z5: không có bàn tay.");
+            Assert.AreEqual(DiveLaunchKind.StraightUp, director.DiveLaunchKind);
+            Assert.AreEqual(new Vector2(0f, balance.maxDragDistance), director.DiveLaunchDrag, "đứng trên bục đích: kéo thẳng xuống hết cỡ.");
+            yield return RealSeconds(0.1f);
+            Assert.IsTrue(gesture.IsDrag, "đứng trên bục đích: bàn tay phải kéo, không đứng yên.");
+            AssertHandOnCat(director, "trên Z5");
+            var pull = gesture.ScreenTo - gesture.ScreenFrom;
+            Assert.Less(Mathf.Abs(pull.x), 1.5f, $"bàn tay phải kéo thẳng xuống ({pull}).");
+            Assert.Less(pull.y, -0.1f * Screen.height, $"bàn tay phải kéo xuống đủ dài ({pull}).");
+
+            yield return DragAlongTheHand(director, source, "Dive trên Z5", () => director.DiveLaunchDrag);
+            yield return WaitForDiveRing(director, "trên Z5");
+            Assert.IsTrue(director.DivePromptActive && director.DiveGoalActive, "phóng thẳng từ Z5: vòng chạm hiện phía trên bục.");
+            yield return TapScreen(source);
+            yield return WaitUntil(() => director.Flow.Current == null || director.Flow.Current.id != TutorialStepId.Dive,
+                () => $"dậm từ cú kéo thẳng trên Z5 mà không qua bước (chân y={FeetY(director):0.00}).");
+            Assert.AreEqual(TutorialStepId.Fruit, director.Flow.Current.id);
+            Assert.AreEqual(0, director.RespawnCount);
+            director.Flow.Skip();
+            yield return WaitForScene(SceneId.Hub);
+            AssertNoErrors();
+        }
+
+        [UnityTest]
+        public IEnumerator Dive_AlreadyStandingOnTheGoal_HandPullsStraightDown_LaunchThenTapPasses()
+        {
+            yield return EnterTutorial();
+            var director = Object.FindObjectOfType<TutorialDirector>();
+            var source = new ScriptedPointerSource();
+            director.Launcher.PointerSource = source;
+            director.Flow.Begin((int)TutorialStepId.Dive, TutorialSteps.StepCount - 1);
+            director.Life.RespawnAt(TutorialZone.Find(TutorialChunkLibrary.ZoneDive).RespawnPoint, 0f);
+            yield return WaitStanding(director);
+            yield return WaitUntil(() => director.DiveLaunchPromptActive, "đứng trên Z5: không có bàn tay.");
+            Assert.AreEqual(TutorialStepId.Dive, director.Flow.Current.id, "đứng sẵn trên bục đích mà chưa dậm: chưa qua bước.");
+            Assert.AreEqual(DiveLaunchKind.StraightUp, director.DiveLaunchKind);
+            Assert.AreEqual(0f, director.DiveLaunchDrag.x, 1e-5f);
+            Assert.AreEqual(GameContext.Balance.maxDragDistance, director.DiveLaunchDrag.y, 1e-5f);
+            yield return RealSeconds(0.1f);
+            var gesture = director.Overlay.Gesture;
+            Assert.IsTrue(gesture.IsDrag, "bàn tay phải chỉ cú kéo, không đứng yên trên mèo.");
+            Assert.Greater((gesture.ScreenTo - gesture.ScreenFrom).magnitude, 0.1f * Screen.height, "cú kéo mẫu quá ngắn – nhìn như bàn tay đứng yên.");
+            AssertHandOnCat(director, "đứng sẵn trên Z5");
+
+            Assert.IsTrue(director.Launcher.TryLaunch(director.DiveLaunchDrag));
+            yield return WaitForDiveRing(director, "trên Z5");
+            Assert.IsTrue(director.DivePromptActive && director.DiveGoalActive, "phóng thẳng từ Z5: vòng chạm hiện phía trên bục.");
+            yield return TapScreen(source);
+            yield return WaitUntil(() => director.Flow.Current == null || director.Flow.Current.id != TutorialStepId.Dive,
+                () => $"dậm mà không qua bước (chân y={FeetY(director):0.00}).");
+            Assert.AreEqual(TutorialStepId.Fruit, director.Flow.Current.id);
+            Assert.AreEqual(0, director.RespawnCount);
             director.Flow.Skip();
             yield return WaitForScene(SceneId.Hub);
             AssertNoErrors();

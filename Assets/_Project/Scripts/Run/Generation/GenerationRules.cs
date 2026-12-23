@@ -9,6 +9,7 @@ namespace Poinpy.Run
         public float MaxPlatformGap = 5f;
         public float WallBounceEveryHeight = 60f;
         public int SafeLandingCells = 3;
+        public float SafeStartHeight;
         public int ItemClearance = 1;
         public float CheckpointSpacing = 50f;
         public float HeightToPortal = 150f;
@@ -32,6 +33,8 @@ namespace Poinpy.Run
             return MaxPlatformGap;
         }
 
+        public bool InSafeStart(float startY, float y) => SafeStartHeight > 0f && !float.IsNaN(startY) && y - startY < SafeStartHeight;
+
         public int MinX => -(ChunkWidthCells / 2);
 
         public int MaxX => MinX + ChunkWidthCells - 1;
@@ -46,6 +49,7 @@ namespace Poinpy.Run
                 MaxPlatformGap = balance.maxPlatformGap,
                 WallBounceEveryHeight = balance.wallBounceEveryHeight,
                 SafeLandingCells = balance.safeLandingCells,
+                SafeStartHeight = balance.safeStartHeight,
                 ItemClearance = balance.itemClearance,
                 CheckpointSpacing = balance.checkpointSpacing,
                 HeightToPortal = stage.heightToPortal,
