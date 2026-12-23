@@ -133,9 +133,24 @@ namespace Poinpy.Gameplay
             var seen = save != null && save.Data != null ? save.Data.seenEnemyKinds : null;
             if (!EnemyAlertRules.IsFirstSighting(kindId, seen, announceFirstKinds)) return;
             announced.Add(kindId);
-            if (firstLine != null) firstLine.Show(Localization.Get(EnemyAlertRules.FirstLineKey(kindId)), () => ViewportBounds(enemy));
-            if (save != null) save.MarkEnemySeen(kindId);
+            if (firstLine != null)
+                firstLine.Show(Localization.Get(EnemyAlertRules.FirstLineKey(kindId)), () => ViewportBounds(enemy),
+                    () => MarkSeen(kindId), () => announced.Remove(kindId));
+            else MarkSeen(kindId);
             FirstSighting?.Invoke(kindId);
+        }
+
+        private static void MarkSeen(string kindId)
+        {
+            var save = SaveSystem.Instance;
+            if (save != null) save.MarkEnemySeen(kindId);
+        }
+
+        private void OnEnable() => GameEvents.StageStarted += OnStageStarted;
+
+        private void OnStageStarted(int index, int total, StageType type, int biome)
+        {
+            if (firstLine != null) firstLine.Clear();
         }
 
         private void SpawnMark(EnemyBase enemy)
@@ -187,6 +202,7 @@ namespace Poinpy.Gameplay
 
         private void OnDisable()
         {
+            GameEvents.StageStarted -= OnStageStarted;
             foreach (var mark in marks)
                 if (mark.Renderer != null) Destroy(mark.Renderer.gameObject);
             marks.Clear();

@@ -16,13 +16,26 @@ namespace Poinpy.UI
 
         [SerializeField] private TMP_Text label;
 
-        private readonly Queue<(string Text, Func<Rect?> Focus)> pending = new Queue<(string, Func<Rect?>)>();
+        private struct Entry
+        {
+            public string Text;
+            public Func<Rect?> Focus;
+            public Action Shown;
+            public Action Dropped;
+        }
+
+        private static EnemyFirstLineView active;
+
+        private readonly Queue<Entry> pending = new Queue<Entry>();
+        private Entry current;
         private CanvasGroup group;
         private RectTransform rt;
         private Coroutine running;
         private Func<Rect?> focus;
         private float homeTop = -1f;
         private bool waiting;
+
+        public static bool AnyShowing => active != null && active.IsShowing;
 
         public bool IsShowing => gameObject.activeSelf && !waiting;
         public bool IsWaiting => gameObject.activeSelf && waiting;
@@ -32,13 +45,18 @@ namespace Poinpy.UI
         public float CurrentTop => rt != null ? rt.anchorMin.y : EnsureHome();
         public float LowTop => EnsureHome() - LowSlotDrop;
 
-        public void Show(string message, Func<Rect?> focusViewport = null)
+        public void Show(string message, Func<Rect?> focusViewport = null, Action shown = null, Action dropped = null)
         {
             if (string.IsNullOrEmpty(message)) return;
-            pending.Enqueue((message, focusViewport));
+            pending.Enqueue(new Entry { Text = message, Focus = focusViewport, Shown = shown, Dropped = dropped });
             if (running != null) return;
             gameObject.SetActive(true);
             running = StartCoroutine(Run());
+        }
+
+        public void Clear()
+        {
+            if (gameObject.activeSelf) gameObject.SetActive(false);
         }
 
         private float EnsureHome()
@@ -96,16 +114,17 @@ namespace Poinpy.UI
             EnsureHome();
             while (pending.Count > 0)
             {
-                var next = pending.Dequeue();
+                current = pending.Dequeue();
                 waiting = true;
                 group.alpha = 0f;
-                while (StageGoalBanner.Blocking) yield return null;
+                while (StageGoalBanner.Blocking || AchievementPopupLayer.BlocksFirstLine) yield return null;
                 waiting = false;
-                label.text = next.Text;
-                focus = next.Focus;
+                label.text = current.Text;
+                focus = current.Focus;
                 PlaceAt(HomeTop);
                 Avoid();
                 group.alpha = 1f;
+                current.Shown?.Invoke();
                 var hold = FeelConfig.Current.enemyFirstLineSeconds;
                 var t = 0f;
                 while (t < hold) { t += Time.unscaledDeltaTime; yield return null; }
@@ -114,11 +133,18 @@ namespace Poinpy.UI
             }
             running = null;
             focus = null;
+            current = default;
             gameObject.SetActive(false);
         }
 
+        private void OnEnable() => active = this;
+
         private void OnDisable()
         {
+            if (active == this) active = null;
+            if (waiting) current.Dropped?.Invoke();
+            foreach (var entry in pending) entry.Dropped?.Invoke();
+            current = default;
             running = null;
             focus = null;
             waiting = false;

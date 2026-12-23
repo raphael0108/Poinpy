@@ -35,6 +35,9 @@ namespace Poinpy.Tests.PlayMode
                 Assert.IsNotNull(arrows);
                 var sightings = new System.Collections.Generic.List<string>();
                 director.FirstSighting += sightings.Add;
+                var popup = Object.FindObjectOfType<AchievementPopupLayer>();
+                if (popup != null)
+                    yield return WaitUntil(() => !popup.IsShowing && popup.QueueCount == 0, "popup thành tựu của test trước không hết.");
 
                 foreach (var other in EnemyRegistry.Items.ToArray()) Object.Destroy(other.gameObject);
                 yield return null;

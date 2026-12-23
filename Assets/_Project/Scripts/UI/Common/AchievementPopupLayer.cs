@@ -21,7 +21,14 @@ namespace Poinpy.UI
 
         private static int holds;
 
+        private static AchievementPopupLayer instance;
+
         public static bool IsHeld => holds > 0;
+
+        public static bool IsBlocked => IsHeld || StageGoalBanner.Blocking || EnemyFirstLineView.AnyShowing;
+
+        public static bool BlocksFirstLine => instance != null && instance.isActiveAndEnabled
+            && (instance.IsShowing || (instance.queue.Count > 0 && !IsHeld && !StageGoalBanner.Blocking));
 
         public static void Hold() => holds++;
 
@@ -42,7 +49,11 @@ namespace Poinpy.UI
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics() => holds = 0;
+        private static void ResetStatics()
+        {
+            holds = 0;
+            instance = null;
+        }
 
         private readonly Queue<AchievementDef> queue = new Queue<AchievementDef>();
         private RectTransform panel;
@@ -68,6 +79,7 @@ namespace Poinpy.UI
 
         private void Awake()
         {
+            instance = this;
             var root = new GameObject("AchievementPopupCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
             root.transform.SetParent(transform, false);
             canvas = root.GetComponent<Canvas>();
@@ -120,6 +132,11 @@ namespace Poinpy.UI
             return text;
         }
 
+        private void OnDestroy()
+        {
+            if (instance == this) instance = null;
+        }
+
         private void OnEnable() => AchievementService.Unlocked += Enqueue;
 
         private void OnDisable() => AchievementService.Unlocked -= Enqueue;
@@ -128,13 +145,13 @@ namespace Poinpy.UI
         {
             if (def == null) return;
             queue.Enqueue(def);
-            if (phase == 0 && !IsHeld) StartNext();
+            if (phase == 0 && !IsBlocked) StartNext();
         }
 
         private void StartNext()
         {
             current = null;
-            if (queue.Count == 0 || IsHeld)
+            if (queue.Count == 0 || IsBlocked)
             {
                 phase = 0;
                 panel.gameObject.SetActive(false);
@@ -152,7 +169,7 @@ namespace Poinpy.UI
 
         private void Update()
         {
-            if (IsHeld)
+            if (IsBlocked)
             {
                 if (phase != 0)
                 {
