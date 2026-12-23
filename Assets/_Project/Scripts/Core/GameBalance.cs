@@ -60,7 +60,7 @@ namespace Poinpy.Core
         [Tooltip("Mỗi cú phóng (đất hoặc trên không) tiêu bấy nhiêu năng lượng.")]
         public int energyCostPerLaunch = 8;
         [Tooltip("Ăn 1 quả nạp bấy nhiêu năng lượng.")]
-        public int energyPerFruit = 21;
+        public int energyPerFruit = 25;
         [Tooltip("Chạm checkpoint nạp bấy nhiêu năng lượng.")]
         public int energyPerCheckpoint = 25;
         [Tooltip("Đầu mỗi ải nạp đầy năng lượng.")]
@@ -123,13 +123,13 @@ namespace Poinpy.Core
 
         [Header("Ải")]
         public int stagesPerRun = 4;
-        [Tooltip("Độ cao tới Portal + tỷ lệ spawn % quả/quái/bẫy (khởi đầu từ LevelConfig cũ) + % ô Slot thành coin.")]
+        [Tooltip("Độ cao tới Portal + tỷ lệ spawn % quả/quái/bẫy (khởi đầu từ LevelConfig cũ) + % ô Slot thành coin + % quả Slot bị bỏ.")]
         public StageBalance[] stages =
         {
-            new StageBalance(StageType.SpeedRush, 150f, 100f, 0f, 0f, 12f),
-            new StageBalance(StageType.Survival, 250f, 20f, 45f, 35f, 0f),
-            new StageBalance(StageType.Hybrid, 300f, 50f, 25f, 25f, 6f),
-            new StageBalance(StageType.Boss, 150f, 40f, 30f, 30f, 5f),
+            new StageBalance(StageType.SpeedRush, 150f, 100f, 0f, 0f, 12f, 15f),
+            new StageBalance(StageType.Survival, 250f, 20f, 45f, 35f, 0f, 15f),
+            new StageBalance(StageType.Hybrid, 300f, 50f, 25f, 25f, 6f, 15f),
+            new StageBalance(StageType.Boss, 150f, 40f, 30f, 30f, 5f, 15f),
         };
         [Tooltip("Khoảng cách dọc giữa các lần spawn, units (khởi đầu từ code cũ).")]
         public float spawnIntervalY = 5f;
@@ -137,7 +137,7 @@ namespace Poinpy.Core
         public StageType[] timedStages = { StageType.Hybrid };
         [Tooltip("Thời gian (giây) của ải có đồng hồ.")]
         [FormerlySerializedAs("speedRushTimeLimit")]
-        public float stageTimeLimitSeconds = 180f;
+        public float stageTimeLimitSeconds = 120f;
         [Tooltip("Hết giờ, xem quảng cáo = +N giây.")]
         [FormerlySerializedAs("speedRushReviveBonusSeconds")]
         public float timerReviveBonusSeconds = 15f;

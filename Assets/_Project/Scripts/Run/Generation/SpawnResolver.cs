@@ -10,6 +10,7 @@ namespace Poinpy.Run
     {
         private const int ItemSearchRadius = 4;
         private static readonly int FruitTypeCount = Enum.GetValues(typeof(FruitType)).Length;
+        private const int FruitSkipSalt = 0x5F;
 
         public static void Resolve(StageLayout layout, GenerationRules rules, SeededRandom rng)
         {
@@ -18,16 +19,25 @@ namespace Poinpy.Run
             var area = new RectInt(layout.MinX, 0, layout.ChunkWidthCells, layout.TotalHeight);
             var slots = new List<ChunkMarker>();
             var slotOrigins = new List<int>();
+            var skippableFruits = new List<LayoutSpawn>();
+            var skipRng = rng.Fork(FruitSkipSalt);
 
-            void AddItem(SpawnKind kind, Vector2Int desired)
+            LayoutSpawn AddItem(SpawnKind kind, Vector2Int desired)
             {
                 if (!CellClearance.TryFindNearest(layout.IsSolid, c => taken.Contains(c) || occupied.Contains(c), desired,
                         rules.ItemClearance, area, ItemSearchRadius, out var cell))
-                    return;
+                    return null;
                 taken.Add(cell);
                 var spawn = new LayoutSpawn(kind, cell, MarkerAnchor.Air);
                 if (kind == SpawnKind.Fruit) spawn.Fruit = (FruitType)rng.Range(0, FruitTypeCount);
                 layout.Spawns.Add(spawn);
+                return spawn;
+            }
+
+            void AddSlotFruit(Vector2Int desired, bool skippable)
+            {
+                var spawn = AddItem(SpawnKind.Fruit, desired);
+                if (spawn != null && skippable) skippableFruits.Add(spawn);
             }
 
             var startY = StartY(layout);
@@ -102,11 +112,12 @@ namespace Poinpy.Run
                     if (roll == 1 && !safe && PathFree(layout, rules, cell, travel))
                         layout.Spawns.Add(new LayoutSpawn(SpawnKind.MovingHazard, cell, MarkerAnchor.Air) { Travel = travel });
                     else
-                        AddItem(SpawnKind.Fruit, cell);
+                        AddSlotFruit(cell, roll != 1 || !safe);
                     continue;
                 }
 
-                switch (rng.PickWeighted(new[] { rules.FruitRate, rules.EnemyRate, rules.HazardRate }))
+                var pick = rng.PickWeighted(new[] { rules.FruitRate, rules.EnemyRate, rules.HazardRate });
+                switch (pick)
                 {
                     case 1 when !safe && CanOccupy(layout, rules, occupied, cell):
                         occupied.Add(cell);
@@ -120,12 +131,30 @@ namespace Poinpy.Run
                             layout.Spawns.Add(new LayoutSpawn(SpawnKind.StaticHazard, cell, MarkerAnchor.Surface));
                         break;
                     default:
-                        AddItem(SpawnKind.Fruit, cell + Vector2Int.up);
+                        AddSlotFruit(cell + Vector2Int.up, pick <= 0 || !safe);
                         break;
                 }
             }
 
             EnemyRules.Assign(layout, rules);
+            SkipFruits(layout, skippableFruits, rules.FruitSkipPercent, skipRng);
+        }
+
+        // Bỏ đều theo chiều cao: quả thứ i (xếp theo y) bị bỏ khi (i·p + pha) qua một số nguyên; p ≤ 50% nên không bỏ hai quả liền nhau.
+        // Chạy sau khi đã chia Slot, RNG riêng → quái/bẫy/coin của cùng seed giữ nguyên. Tính bằng số nguyên để mọi nền tảng ra như nhau.
+        public static void SkipFruits(StageLayout layout, List<LayoutSpawn> candidates, float percent, SeededRandom rng)
+        {
+            const int Scale = 10000;
+            var p = Mathf.RoundToInt(Mathf.Clamp(percent, 0f, 50f) * Scale / 100f);
+            if (p <= 0 || candidates.Count == 0) return;
+
+            candidates.Sort((a, b) => a.Cell.y != b.Cell.y ? a.Cell.y.CompareTo(b.Cell.y) : a.Cell.x.CompareTo(b.Cell.x));
+            var phase = rng.Range(0, Scale);
+            var skipped = new HashSet<LayoutSpawn>();
+            for (var i = 0; i < candidates.Count; i++)
+                if (((i + 1) * p + phase) / Scale > (i * p + phase) / Scale)
+                    skipped.Add(candidates[i]);
+            layout.Spawns.RemoveAll(skipped.Contains);
         }
 
         public static float StartY(StageLayout layout)

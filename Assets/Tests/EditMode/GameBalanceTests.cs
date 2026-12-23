@@ -73,7 +73,7 @@ namespace Poinpy.Tests
             Assert.AreEqual(4, balance.stagesPerRun);
             Assert.AreEqual(balance.stagesPerRun, balance.stages.Length);
             CollectionAssert.AreEqual(new[] { StageType.Hybrid }, balance.timedStages, "Đồng hồ chỉ ở ải 3 (Hybrid).");
-            Assert.AreEqual(180f, balance.stageTimeLimitSeconds);
+            Assert.AreEqual(120f, balance.stageTimeLimitSeconds);
             Assert.AreEqual(15f, balance.timerReviveBonusSeconds);
             Assert.AreEqual(10f, balance.timerWarningSeconds);
             Assert.AreEqual(50f, balance.checkpointSpacing);

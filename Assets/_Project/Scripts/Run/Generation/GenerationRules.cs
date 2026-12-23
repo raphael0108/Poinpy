@@ -17,6 +17,7 @@ namespace Poinpy.Run
         public float EnemyRate;
         public float HazardRate;
         public float CoinRate;
+        public float FruitSkipPercent;
         public float MovingHazardShare;
         public int MovingHazardTravelCells = 2;
         public int StationaryExtraLandingCells = 1;
@@ -57,6 +58,7 @@ namespace Poinpy.Run
                 EnemyRate = stage.enemyRate,
                 HazardRate = stage.hazardRate,
                 CoinRate = stage.coinRate,
+                FruitSkipPercent = stage.fruitSkipPercent,
                 MovingHazardShare = balance.GetMovingHazardShare(type),
                 MovingHazardTravelCells = balance.movingHazardTravelCells,
                 StationaryExtraLandingCells = balance.stationaryExtraLandingCells,

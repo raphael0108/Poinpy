@@ -195,7 +195,7 @@ namespace Poinpy.Tests.PlayMode
             yield return AdvanceToStage(TimedStageIndex);
             Assert.IsTrue(clock.Active, "Ải 3 phải có đồng hồ.");
             Assert.AreEqual(GameContext.Balance.stageTimeLimitSeconds, clock.Remaining, 1f, "Ải 3 bắt đầu với đủ thời gian trong GameBalance.");
-            Assert.AreEqual(180f, GameContext.Balance.stageTimeLimitSeconds);
+            Assert.AreEqual(120f, GameContext.Balance.stageTimeLimitSeconds);
             yield return null;
             Assert.IsTrue(plate.activeInHierarchy, "Ải 3: HUD phải hiện đồng hồ.");
             var banner = Object.FindObjectOfType<Poinpy.UI.StageGoalBanner>(true);
