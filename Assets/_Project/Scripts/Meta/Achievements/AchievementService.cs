@@ -14,10 +14,20 @@ namespace Poinpy.Meta
         private readonly PlayerStats pending = new PlayerStats();
         private SaveSystem save;
         private bool inRun;
-        private float lastTarget;
         private bool busy;
 
+        // Độ cao cộng dồn của run – để riêng, vì pending bị xoá mỗi lần mở thành tựu hoặc Flush giữa run.
+        private float runHeightBanked;
+        private float stageHeightBest;
+        private float stageTarget;
+        private bool stageBanked;
+
         public PlayerStats Pending => pending;
+
+        /// <summary>Tổng độ cao các ải đã qua trong run + độ cao cao nhất đang đạt ở ải hiện tại.</summary>
+        public float RunHeight => runHeightBanked + (stageBanked ? 0f : stageHeightBest);
+
+        internal bool InRun { get => inRun; set => inRun = value; }
 
         public static AchievementService Create(GameObject host)
         {
@@ -44,6 +54,7 @@ namespace Poinpy.Meta
             GameEvents.ComboChanged += OnCombo;
             GameEvents.HeightProgressChanged += OnHeight;
             GameEvents.PortalReached += OnPortal;
+            GameEvents.StageStarted += OnStageStarted;
             SceneManager.activeSceneChanged += OnSceneChanged;
         }
 
@@ -55,6 +66,7 @@ namespace Poinpy.Meta
             GameEvents.ComboChanged -= OnCombo;
             GameEvents.HeightProgressChanged -= OnHeight;
             GameEvents.PortalReached -= OnPortal;
+            GameEvents.StageStarted -= OnStageStarted;
             SceneManager.activeSceneChanged -= OnSceneChanged;
         }
 
@@ -101,20 +113,47 @@ namespace Poinpy.Meta
             Evaluate();
         }
 
-        private void OnHeight(float best, float target)
+        internal void OnStageStarted(int index, int total, StageType type, int biome)
         {
             if (!inRun) return;
-            lastTarget = target;
-            if (best <= pending.bestHeight) return;
-            pending.bestHeight = best;
+            if (index == 0) runHeightBanked = 0f;
+            stageHeightBest = 0f;
+            stageTarget = 0f;
+            stageBanked = false;
+        }
+
+        internal void OnHeight(float best, float target)
+        {
+            if (!inRun) return;
+            stageTarget = target;
+            if (stageBanked || best <= stageHeightBest) return;
+            stageHeightBest = best;
+            ReportRunHeight();
+        }
+
+        internal void OnPortal()
+        {
+            if (!inRun || stageBanked) return;
+            stageBanked = true;
+            runHeightBanked += Math.Max(stageTarget, stageHeightBest);
+            stageHeightBest = 0f;
+            ReportRunHeight();
+        }
+
+        private void ReportRunHeight()
+        {
+            var height = RunHeight;
+            if (height <= pending.bestHeight) return;
+            pending.bestHeight = height;
             Evaluate();
         }
 
-        private void OnPortal()
+        internal void ResetRunHeight()
         {
-            if (!inRun || lastTarget <= pending.bestHeight) return;
-            pending.bestHeight = lastTarget;
-            Evaluate();
+            runHeightBanked = 0f;
+            stageHeightBest = 0f;
+            stageTarget = 0f;
+            stageBanked = false;
         }
 
         private void OnSceneChanged(Scene previous, Scene next)
@@ -122,7 +161,7 @@ namespace Poinpy.Meta
             var wasRun = inRun;
             inRun = IsRunScene(next);
             if (wasRun && !inRun) Flush();
-            lastTarget = 0f;
+            ResetRunHeight();
         }
 
         private static bool IsRunScene(Scene scene) => scene.name == SceneLoader.GetSceneName(SceneId.Game);

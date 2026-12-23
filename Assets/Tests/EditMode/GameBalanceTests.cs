@@ -55,7 +55,7 @@ namespace Poinpy.Tests
 
         [TestCase(StageType.SpeedRush, 150f, 100f, 0f, 0f)]
         [TestCase(StageType.Survival, 250f, 20f, 45f, 35f)]
-        [TestCase(StageType.Hybrid, 300f, 50f, 25f, 25f)]
+        [TestCase(StageType.Hybrid, 250f, 44f, 31f, 25f)]
         [TestCase(StageType.Boss, 150f, 40f, 30f, 30f)]
         public void Stages_MatchGdd(StageType type, float height, float fruit, float enemy, float hazard)
         {

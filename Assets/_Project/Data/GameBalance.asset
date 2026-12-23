@@ -79,9 +79,9 @@ MonoBehaviour:
     coinRate: 0
     fruitSkipPercent: 15
   - type: 2
-    heightToPortal: 300
-    fruitRate: 50
-    enemyRate: 25
+    heightToPortal: 250
+    fruitRate: 44
+    enemyRate: 31
     hazardRate: 25
     coinRate: 6
     fruitSkipPercent: 15

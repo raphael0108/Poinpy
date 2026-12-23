@@ -220,7 +220,7 @@ rank.won,Thắng,Won
 rank.lost,Thua,Lost
 rank.latest,Vừa chơi,Latest
 rank.more,Chơi thêm để lấp đầy bảng!,Play more to fill the board!
-rank.stats,Độ cao cao nhất: {0}m  ·  Combo cao nhất: {1},Best height: {0}m  ·  Best combo: {1}
+rank.stats,Độ cao cao nhất trong 1 run: {0}m  ·  Combo cao nhất: {1},Best run height: {0}m  ·  Best combo: {1}
 rank.line,{0} · {1} · {2},{0} · {1} · {2}
 ach.popup,Đạt thành tựu!,Achievement unlocked!
 ach.claim,Nhận,Claim
@@ -241,8 +241,8 @@ ach.stomp_500.name,Kẻ hủy diệt,Stomp Master
 ach.stomp_500.desc,Dẫm 500 quái,Stomp 500 enemies
 ach.combo_10.name,Chuỗi combo,Combo Chain
 ach.combo_10.desc,Đạt combo 10 lần phóng liên tiếp,Reach a 10-launch combo
-ach.height_300.name,Chạm mây,Sky High
-ach.height_300.desc,Leo 300m trong một ải,Climb 300m in one stage
+ach.height_500.name,Chạm mây,Sky High
+ach.height_500.desc,Leo tổng cộng 500m trong 1 run,Climb 500m in total in one run
 ach.biome_ice.name,Đến Băng Tuyết,Frozen Explorer
 ach.biome_ice.desc,Mở khoá Băng Tuyết,Unlock the Frozen Realm
 ach.biome_lava.name,Đến Dung Nham,Lava Explorer

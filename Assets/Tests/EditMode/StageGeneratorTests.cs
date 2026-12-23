@@ -132,7 +132,7 @@ namespace Poinpy.Tests
                 }
             }
             var fruitShare = (float)fruit / (fruit + danger);
-            Assert.That(fruitShare, Is.InRange(0.5f, 0.8f), "Hybrid 50/25/25: quả chiếm khoảng một nửa trở lên (slot bẫy không đặt được đổi thành quả)");
+            Assert.That(fruitShare, Is.InRange(0.5f, 0.8f), "Hybrid 44/31/25: quả chiếm khoảng một nửa trở lên (slot bẫy không đặt được đổi thành quả)");
         }
 
         [Test]

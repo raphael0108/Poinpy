@@ -9,7 +9,7 @@ fruit_1000,Fruits,1000,800
 stomp_50,Stomps,50,200
 stomp_500,Stomps,500,800
 combo_10,BestCombo,10,300
-height_300,BestHeight,300,300
+height_500,BestHeight,500,300
 biome_ice,BiomesUnlocked,2,300
 biome_lava,BiomesUnlocked,3,500
 boss_all,BossBiomesCleared,3,1000

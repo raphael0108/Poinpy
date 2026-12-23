@@ -17,7 +17,7 @@ namespace Poinpy.Editor.DebugTools
                 d.stats.fruits = Math.Max(d.stats.fruits, 100);
                 d.stats.stomps = Math.Max(d.stats.stomps, 50);
                 d.stats.bestCombo = Math.Max(d.stats.bestCombo, 10);
-                d.stats.bestHeight = Math.Max(d.stats.bestHeight, 300f);
+                d.stats.bestHeight = Math.Max(d.stats.bestHeight, 500f);
             });
         }
     }

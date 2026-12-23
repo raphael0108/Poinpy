@@ -89,6 +89,54 @@ namespace Poinpy.Tests
             }
         }
 
+        [TestCase("vi", 1080, 1920)]
+        [TestCase("vi", 1080, 2400)]
+        [TestCase("en", 1080, 1920)]
+        [TestCase("en", 1080, 2400)]
+        public void RunHeightTexts_FitTheirBoxes(string language, int screenWidth, int screenHeight)
+        {
+            var previous = Localization.Language;
+            Localization.Load(Resources.Load<TextAsset>(Localization.ResourcePath).text);
+            Localization.SetLanguage(language);
+            var scene = EditorSceneManager.OpenScene(SceneLoader.GetScenePath(SceneId.Hub), OpenSceneMode.Additive);
+            try
+            {
+                var screen = Find(scene, "RankingScreen");
+                Assert.IsNotNull(screen, "Hub.unity chưa có RankingScreen – chạy Poinpy/Build/Hub Scene.");
+                screen.gameObject.SetActive(true);
+                var panel = FindChild(screen, "AchievementPanel");
+                var boardPanel = FindChild(screen, "BoardPanel");
+                panel.gameObject.SetActive(true);
+                boardPanel.gameObject.SetActive(true);
+                var template = FindChild(panel, "RowTemplate");
+                template.gameObject.SetActive(true);
+                var stats = FindChild(boardPanel, "StatsText").GetComponent<TMPro.TMP_Text>();
+                var description = FindChild(template, "Description").GetComponent<TMPro.TMP_Text>();
+                var title = Localization.Get("ach.height_500.name");
+                var desc = Localization.Get("ach.height_500.desc");
+                Assert.AreNotEqual("ach.height_500.desc", desc, "strings.csv thiếu khoá ach.height_500.desc");
+                Prepare(screen, screenWidth, screenHeight, out _, () =>
+                {
+                    stats.text = Localization.Format("rank.stats", 99999, 999);
+                    template.GetComponent<AchievementRowView>().Bind("height_500", title, desc, 500, 500, 300, true, false, null);
+                });
+                var size = $"{language} {screenWidth}x{screenHeight}";
+                foreach (var text in new[] { stats, description })
+                {
+                    text.ForceMeshUpdate();
+                    var box = text.rectTransform.rect;
+                    Assert.LessOrEqual(text.textBounds.size.x, box.width + 0.5f, $"{text.name} tràn ngang ({size}): \"{text.text}\"");
+                    Assert.LessOrEqual(text.textBounds.size.y, box.height + 0.5f, $"{text.name} tràn dọc ({size}): \"{text.text}\"");
+                }
+                Assert.GreaterOrEqual(stats.fontSize, stats.fontSizeMin, $"StatsText nhỏ hơn cỡ tối thiểu ({size})");
+            }
+            finally
+            {
+                EditorSceneManager.CloseScene(scene, true);
+                Localization.SetLanguage(previous);
+            }
+        }
+
         private static void Prepare(Transform root, int screenWidth, int screenHeight, out RectTransform canvasRt, System.Action beforeLayout)
         {
             var canvas = root.GetComponentInParent<Canvas>();
