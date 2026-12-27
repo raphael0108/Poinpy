@@ -1,3 +1,4 @@
+using Poinpy.Core;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -23,6 +24,8 @@ namespace Poinpy.UI
         [SerializeField] private float tapFps = 8f;
 
         private UiSpriteFlipbook fingerBook;
+        private CanvasGroup group;
+        private float alpha;
         private Image outline;
         private Image endMarker;
         private bool dragging;
@@ -38,6 +41,9 @@ namespace Poinpy.UI
         public bool IsShown { get; private set; }
         public bool IsTap => IsShown && !dragging;
         public bool IsDrag => IsShown && dragging;
+        // Hide() chỉ đổi IsShown; hình còn mờ dần (không nhận chạm) rồi mới tắt GameObject.
+        public bool IsFadingOut => !IsShown && gameObject.activeSelf;
+        public float Alpha => alpha;
 
         public Vector2 ScreenFrom => ViewportToScreen(from);
         public Vector2 ScreenTo => ViewportToScreen(to);
@@ -75,6 +81,9 @@ namespace Poinpy.UI
         private void EnsureBooks()
         {
             if (fingerBook == null) fingerBook = Book(finger);
+            if (group == null && !TryGetComponent(out group)) group = gameObject.AddComponent<CanvasGroup>();
+            group.blocksRaycasts = false;
+            group.interactable = false;
             if (scalesCaptured) return;
             scalesCaptured = true;
             fingerBaseScale = finger.rectTransform.localScale;
@@ -170,7 +179,7 @@ namespace Poinpy.UI
         public void Hide()
         {
             IsShown = false;
-            gameObject.SetActive(false);
+            if (!gameObject.activeInHierarchy || FadeSeconds <= 0f) SetAlpha(0f);
         }
 
         private void Begin(bool drag)
@@ -179,12 +188,26 @@ namespace Poinpy.UI
             dragging = drag;
             IsShown = true;
             clock = 0f;
+            if (!gameObject.activeSelf) SetAlpha(0f);
             gameObject.SetActive(true);
+            if (FadeSeconds <= 0f) SetAlpha(1f);
+        }
+
+        private static float FadeSeconds => FeelConfig.Current.tutorialSwitchSeconds;
+
+        private void SetAlpha(float value)
+        {
+            alpha = Mathf.Clamp01(value);
+            if (group != null) group.alpha = alpha;
+            if (!IsShown && alpha <= 0f && gameObject.activeSelf) gameObject.SetActive(false);
         }
 
         private void Update()
         {
-            if (!IsShown) return;
+            var seconds = FadeSeconds;
+            var step = seconds > 0f ? Time.unscaledDeltaTime / seconds : 1f;
+            SetAlpha(Mathf.MoveTowards(alpha, IsShown ? 1f : 0f, step));
+            if (!gameObject.activeSelf) return;
             clock += Time.unscaledDeltaTime;
             Tick();
         }

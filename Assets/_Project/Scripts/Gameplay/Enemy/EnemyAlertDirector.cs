@@ -14,9 +14,6 @@ namespace Poinpy.Gameplay
         [SerializeField] private Camera viewCamera;
         [SerializeField] private Sprite[] alertFrames;
         [SerializeField] private EnemyEdgeArrows arrows;
-        [SerializeField] private EnemyFirstLineView firstLine;
-        [Tooltip("Tắt ở Tutorial: chỉ hiện \"!\", không hiện dòng lần đầu gặp và không ghi save.")]
-        [SerializeField] private bool announceFirstKinds = true;
 
         private sealed class Mark
         {
@@ -34,16 +31,13 @@ namespace Poinpy.Gameplay
         private readonly EnemyAlertTracker tracker = new EnemyAlertTracker();
         private readonly List<Mark> marks = new List<Mark>();
         private readonly List<ArrowCandidate> candidates = new List<ArrowCandidate>();
-        private readonly HashSet<string> announced = new HashSet<string>();
         private readonly List<EnemyBase> scratch = new List<EnemyBase>();
 
         public event Action<EnemyBase> Alerted;
-        public event Action<string> FirstSighting;
 
         public int AlertedCount => tracker.Count;
         public int ActiveMarkCount => marks.Count;
         public int ActiveArrowCount => arrows != null ? arrows.ActiveCount : 0;
-        public bool AnnounceFirstKinds => announceFirstKinds;
 
         public bool HasAlerted(EnemyBase enemy) => enemy != null && tracker.HasAlerted(enemy.GetInstanceID());
 
@@ -72,7 +66,6 @@ namespace Poinpy.Gameplay
                 {
                     SpawnMark(enemy);
                     Alerted?.Invoke(enemy);
-                    Announce(enemy);
                 }
                 else if (!tracker.HasAlerted(enemy.GetInstanceID())
                          && EnemyAlertRules.WantsArrow(enemy.Behavior, view, point, feel.enemyArrowLookAhead))
@@ -90,19 +83,6 @@ namespace Poinpy.Gameplay
             foreach (var mark in marks)
                 if (mark.Enemy == enemy) return mark.Age;
             return -1f;
-        }
-
-        private Rect? ViewportBounds(EnemyBase enemy)
-        {
-            if (enemy == null || enemy.IsDead) return null;
-            var cam = viewCamera != null ? viewCamera : Camera.main;
-            if (cam == null) return null;
-            var body = enemy.GetComponent<Collider2D>();
-            var bounds = body != null && body.enabled ? body.bounds : new Bounds(enemy.transform.position, Vector3.one);
-            var min = cam.WorldToViewportPoint(bounds.min);
-            var markTop = bounds.max.y + MarkGap + FeelConfig.Current.enemyAlertSize;
-            var max = cam.WorldToViewportPoint(new Vector3(bounds.max.x, markTop, 0f));
-            return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
         }
 
         private static Vector2 AlertPoint(EnemyBase enemy)
@@ -123,34 +103,6 @@ namespace Poinpy.Gameplay
                 arrows.Set(i, pos, EnemyAlertRules.ArrowAngle(pos, candidates[i].Viewport));
             }
             arrows.Show(count);
-        }
-
-        private void Announce(EnemyBase enemy)
-        {
-            var kindId = enemy.KindId;
-            if (string.IsNullOrEmpty(kindId) || announced.Contains(kindId)) return;
-            var save = SaveSystem.Instance;
-            var seen = save != null && save.Data != null ? save.Data.seenEnemyKinds : null;
-            if (!EnemyAlertRules.IsFirstSighting(kindId, seen, announceFirstKinds)) return;
-            announced.Add(kindId);
-            if (firstLine != null)
-                firstLine.Show(Localization.Get(EnemyAlertRules.FirstLineKey(kindId)), () => ViewportBounds(enemy),
-                    () => MarkSeen(kindId), () => announced.Remove(kindId));
-            else MarkSeen(kindId);
-            FirstSighting?.Invoke(kindId);
-        }
-
-        private static void MarkSeen(string kindId)
-        {
-            var save = SaveSystem.Instance;
-            if (save != null) save.MarkEnemySeen(kindId);
-        }
-
-        private void OnEnable() => GameEvents.StageStarted += OnStageStarted;
-
-        private void OnStageStarted(int index, int total, StageType type, int biome)
-        {
-            if (firstLine != null) firstLine.Clear();
         }
 
         private void SpawnMark(EnemyBase enemy)
@@ -202,7 +154,6 @@ namespace Poinpy.Gameplay
 
         private void OnDisable()
         {
-            GameEvents.StageStarted -= OnStageStarted;
             foreach (var mark in marks)
                 if (mark.Renderer != null) Destroy(mark.Renderer.gameObject);
             marks.Clear();

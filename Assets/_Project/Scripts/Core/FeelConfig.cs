@@ -190,6 +190,10 @@ namespace Poinpy.Core
         public float tutorialWarnScale = 1.3f;
         [Tooltip("Thời gian hiện hiệu ứng ăn quả / chạm Cổng của Tutorial (giây).")]
         public float tutorialFxSeconds = 0.75f;
+        [Tooltip("Chuyển bước Tutorial: thời gian mờ MỖI CHIỀU (giây, thời gian thật) của chữ trong dải, nền tối, vệt sáng bục đích và bàn tay.")]
+        public float tutorialSwitchSeconds = 0.2f;
+        [Tooltip("Bàn tay kéo chỉ hiện lại khi mèo đã đứng trên bục liên tục bấy nhiêu giây (thời gian thật).")]
+        public float tutorialHandLandDelaySeconds = 0.15f;
 
         [Header("Thanh năng lượng HUD")]
         public Color energyFillColor = new Color(0.36f, 0.88f, 0.42f, 1f);
@@ -206,7 +210,7 @@ namespace Poinpy.Core
         [Tooltip("Tốc độ chuyển độ mờ (càng lớn càng nhanh).")]
         public float hudCornerFadeRate = 12f;
 
-        [Header("Cảnh báo quái: dấu \"!\" khi vào khung, mũi tên mép cho quái bay, dòng lần đầu gặp")]
+        [Header("Cảnh báo quái: dấu \"!\" khi vào khung, mũi tên mép cho quái bay")]
         [Tooltip("Dấu \"!\" hiện bấy nhiêu giây (bật ra rồi mờ đi). Mỗi con chỉ một lần.")]
         public float enemyAlertSeconds = 0.8f;
         [Tooltip("Lúc bật ra dấu \"!\" phóng tới hệ số này rồi thu về 1.")]
@@ -222,8 +226,6 @@ namespace Poinpy.Core
         public float enemyArrowBlinkHz = 3f;
         [Tooltip("Vùng đặt mũi tên (viewport): kẹp trong khung này để không lọt dưới hàng HUD trên cùng hay mép màn.")]
         public Rect enemyArrowSafeViewport = new Rect(0.08f, 0.1f, 0.84f, 0.68f);
-        [Tooltip("Dòng \"lần đầu gặp quái\" hiện bấy nhiêu giây (thời gian thật).")]
-        public float enemyFirstLineSeconds = 2.5f;
 
         private static FeelConfig current;
 

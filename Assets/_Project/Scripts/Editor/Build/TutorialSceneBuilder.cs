@@ -159,6 +159,7 @@ namespace Poinpy.Editor.Build
             var maskRoot = UiFactory.Rect(root, "SpotlightMask");
             UiFactory.Stretch(maskRoot);
             var mask = maskRoot.gameObject.AddComponent<SpotlightMask>();
+            FadeGroup(maskRoot.gameObject);
             var tiles = new[] { "Top", "Bottom", "Left", "Right" }
                 .Select(n => UiFactory.Panel(maskRoot, n, DimColor, false)).ToArray();
             foreach (var tile in tiles) tile.raycastTarget = false;
@@ -174,6 +175,7 @@ namespace Poinpy.Editor.Build
             var gestureRoot = UiFactory.Rect(root, "HintGesture");
             UiFactory.Stretch(gestureRoot);
             var gesture = gestureRoot.gameObject.AddComponent<HintGesture>();
+            FadeGroup(gestureRoot.gameObject);
             var finger = UiFactory.Panel(gestureRoot, "Finger", Color.white, false);
             finger.preserveAspect = true;
             finger.raycastTarget = false;
@@ -221,9 +223,11 @@ namespace Poinpy.Editor.Build
 
             var body = OneLine(panel, "Body", BodyFontSize, Color.white);
             var bodyText = body.gameObject.AddComponent<LocalizedText>();
+            FadeGroup(body.gameObject);
 
             var hint = OneLine(panel, "HintLine", HintFontSize, new Color(1f, 0.85f, 0.3f));
             var hintText = hint.gameObject.AddComponent<LocalizedText>();
+            FadeGroup(hint.gameObject);
 
             var skipSize = new Vector2(SkipWidth, GameUiBuilder.TopRowHeight);
             var skip = UiFactory.Button(safe, "SkipButton", "tut.skip", UiFactory.Purple, skipSize);
@@ -291,6 +295,14 @@ namespace Poinpy.Editor.Build
             skip.gameObject.SetActive(false);
             finaleImage.gameObject.SetActive(false);
             return overlay;
+        }
+
+        // Nhóm mờ khi chuyển bước (chữ trong dải, nền tối, bàn tay): không bao giờ nhận chạm.
+        private static void FadeGroup(GameObject go)
+        {
+            var group = go.AddComponent<CanvasGroup>();
+            group.blocksRaycasts = false;
+            group.interactable = false;
         }
 
         private static TMP_Text OneLine(Transform parent, string name, int fontSize, Color color)

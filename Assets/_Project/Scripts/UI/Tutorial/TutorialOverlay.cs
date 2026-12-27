@@ -48,7 +48,22 @@ namespace Poinpy.UI
         private bool noteTap;
         private bool hasGlowWorld;
         private Rect glowWorld;
+        private bool glowShown;
+        private Rect glowShownWorld;
+        private float glowFade;
         private float hintLineUntil = float.PositiveInfinity;
+        private CanvasGroup bodyGroup;
+        private CanvasGroup hintGroup;
+        private string wantBody;
+        private string wantHint;
+        private string shownBody;
+        private string shownHint;
+        private float textAlpha = 1f;
+        private int textPhase;
+        private bool dragGate = true;
+        private bool wantDragOn;
+        private bool dragForced;
+        private Vector2 wantDrag;
         private bool panelHidden;
         private bool followDrag;
         private bool followTap;
@@ -59,8 +74,28 @@ namespace Poinpy.UI
         public event Action NoteTapped;
 
         public string TitleKey => titleText != null ? titleText.Key : null;
-        public string BodyKey => bodyText != null ? bodyText.Key : null;
-        public string HintLineKey => hintLine != null && hintLine.gameObject.activeSelf ? hintLine.Key : null;
+        // Khóa đích (đổi ngay); chữ trên màn chỉ đổi khi đã mờ hết (ShownBodyKey/ShownHintKey).
+        public string BodyKey => wantBody;
+        public string HintLineKey => wantHint;
+        public string ShownBodyKey => shownBody;
+        public string ShownHintKey => shownHint;
+        public float TextAlpha => textAlpha;
+        public bool TextSettled => textPhase == 0;
+        public bool GlowWanted => hasGlowWorld;
+        public float GlowFade => glowShown ? glowFade : 0f;
+        public Rect GlowShownWorld => glowShownWorld;
+        // Director mở cổng khi mèo đã đứng trên bục đủ lâu; bàn tay kéo chỉ hiện khi cổng mở (trừ lúc đứng hình).
+        public bool DragHandGate
+        {
+            get => dragGate;
+            set
+            {
+                if (dragGate == value) return;
+                dragGate = value;
+                SyncDrag();
+            }
+        }
+        public bool DragHandWanted => wantDragOn;
         public bool PanelVisible => panel != null && panel.gameObject.activeSelf;
         public bool ConfirmVisible => confirmButton != null && confirmButton.gameObject.activeInHierarchy;
         public bool SkipVisible => skipButton != null && skipButton.gameObject.activeInHierarchy;
@@ -110,12 +145,24 @@ namespace Poinpy.UI
             if (noteButton != null) noteButton.onClick.AddListener(() => NoteTapped?.Invoke());
             if (finaleButton != null) finaleButton.onClick.AddListener(() => NoteTapped?.Invoke());
             if (panel != null && !panel.TryGetComponent(out panelGroup)) panelGroup = panel.gameObject.AddComponent<CanvasGroup>();
+            bodyGroup = TextGroup(bodyText);
+            hintGroup = TextGroup(hintLine);
+            shownBody = wantBody = bodyText != null ? bodyText.Key : null;
             if (panelImage != null) panelImage.raycastTarget = false;
             if (noteButton != null) noteButton.interactable = false;
             if (mask != null) mask.DisableRaycasts();
             if (glow != null) glow.raycastTarget = false;
             PlaceStrip();
             HideAll();
+        }
+
+        private static CanvasGroup TextGroup(LocalizedText text)
+        {
+            if (text == null) return null;
+            if (!text.TryGetComponent(out CanvasGroup group)) group = text.gameObject.AddComponent<CanvasGroup>();
+            group.blocksRaycasts = false;
+            group.interactable = false;
+            return group;
         }
 
         public void Bind(Camera gameCamera, Transform playerTransform, float panelSwitchSeconds)
@@ -128,12 +175,15 @@ namespace Poinpy.UI
 
         public void ShowStep(TutorialStepSpec step, string confirmKey)
         {
+            var wasHidden = !PanelVisible;
             ClearVisuals();
             if (finale != null) finale.SetActive(false);
             panelHidden = false;
             SetPanelActive(true);
             titleText.Key = step.titleKey;
-            bodyText.Key = step.bodyKey;
+            wantBody = step.bodyKey;
+            if (wasHidden) ShowTextNow(true);
+            else RequestText();
 
             var hasConfirm = !string.IsNullOrEmpty(confirmKey);
             confirmButton.gameObject.SetActive(hasConfirm);
@@ -159,16 +209,42 @@ namespace Poinpy.UI
             finale.SetActive(true);
         }
 
-        private void ShowDragHint(Vector2 demoDrag)
-        {
-            if (cam == null) return;
-            ShowFollowDrag(demoDrag);
-        }
+        private void ShowDragHint(Vector2 demoDrag) => RequestDrag(demoDrag, false);
 
         public void ShowDemoDrag(Vector2 demoDrag)
         {
             if (demoDrag.sqrMagnitude > 0.0001f) ShowDragHint(demoDrag);
-            else if (gesture.IsDrag) { followDrag = false; gesture.Hide(); }
+            else ClearDrag();
+        }
+
+        private void RequestDrag(Vector2 demoDrag, bool force)
+        {
+            wantDragOn = true;
+            wantDrag = demoDrag;
+            dragForced = force;
+            SyncDrag();
+        }
+
+        private void ClearDrag()
+        {
+            wantDragOn = false;
+            dragForced = false;
+            SyncDrag();
+        }
+
+        private void SyncDrag()
+        {
+            if (gesture == null) return;
+            var on = wantDragOn && (dragGate || dragForced) && cam != null;
+            if (on)
+            {
+                if (!gesture.IsDrag || !followDrag || followDemo != wantDrag) ShowFollowDrag(wantDrag);
+            }
+            else if (gesture.IsDrag)
+            {
+                followDrag = false;
+                gesture.Hide();
+            }
         }
 
         private void DragSegment(Vector2 anchorViewport, Vector2 demoDrag, out Vector2 fromViewport, out Vector2 toViewport) =>
@@ -262,16 +338,17 @@ namespace Poinpy.UI
             }
         }
 
-        public void SetDragPrompt(Vector2 demoDrag, bool on)
+        // ignoreGate: bàn tay hiện cả khi mèo đang bay (lúc đứng hình chờ kéo thêm lần nữa).
+        public void SetDragPrompt(Vector2 demoDrag, bool on, bool ignoreGate = false)
         {
-            if (on && demoDrag.sqrMagnitude > 0.0001f && cam != null) ShowFollowDrag(demoDrag);
-            else if (gesture.IsDrag) { followDrag = false; gesture.Hide(); }
+            if (on && demoDrag.sqrMagnitude > 0.0001f && cam != null) RequestDrag(demoDrag, ignoreGate);
+            else ClearDrag();
         }
 
         public void SetBodyKey(string key)
         {
-            if (bodyText != null) bodyText.Key = key;
-            RebuildPanelLayout();
+            wantBody = key;
+            RequestText();
         }
 
         public void SetGlowWorld(Rect worldRect)
@@ -282,28 +359,98 @@ namespace Poinpy.UI
 
         public void ShowHintLine(string key, float seconds)
         {
-            hintLine.Key = key;
-            hintLine.gameObject.SetActive(true);
-            if (bodyText != null) bodyText.gameObject.SetActive(false);
+            wantHint = key;
             hintLineUntil = Time.unscaledTime + seconds;
-            RebuildPanelLayout();
+            RequestText();
         }
 
         public void HideHintLine()
         {
             hintLineUntil = float.PositiveInfinity;
-            if (hintLine != null) hintLine.gameObject.SetActive(false);
-            if (bodyText != null) bodyText.gameObject.SetActive(true);
+            wantHint = null;
+            RequestText();
+        }
+
+        private static float FadeSeconds => FeelConfig.Current.tutorialSwitchSeconds;
+
+        // Nền dải đứng yên; chỉ chữ mờ ra, đổi nội dung, rồi mờ vào. Đổi liên tiếp thì lúc chữ tắt hẳn mới lấy khóa mới nhất.
+        private void RequestText()
+        {
+            if (wantBody == shownBody && wantHint == shownHint)
+            {
+                if (textPhase < 0) textPhase = 1;
+                return;
+            }
+            if (FadeSeconds <= 0f || panel == null || !panel.gameObject.activeInHierarchy)
+            {
+                ShowTextNow(false);
+                return;
+            }
+            textPhase = -1;
+        }
+
+        private void ShowTextNow(bool fadeIn)
+        {
+            ApplyText();
+            var animate = fadeIn && FadeSeconds > 0f;
+            SetTextAlpha(animate ? 0f : 1f);
+            textPhase = animate ? 1 : 0;
+        }
+
+        private void ApplyText()
+        {
+            if (bodyText != null)
+            {
+                if (wantBody != null && bodyText.Key != wantBody) bodyText.Key = wantBody;
+                bodyText.gameObject.SetActive(wantHint == null);
+            }
+            if (hintLine != null)
+            {
+                if (wantHint != null) hintLine.Key = wantHint;
+                hintLine.gameObject.SetActive(wantHint != null);
+            }
+            shownBody = wantBody;
+            shownHint = wantHint;
             RebuildPanelLayout();
+        }
+
+        private void SetTextAlpha(float value)
+        {
+            textAlpha = Mathf.Clamp01(value);
+            if (bodyGroup != null) bodyGroup.alpha = textAlpha;
+            if (hintGroup != null) hintGroup.alpha = textAlpha;
+        }
+
+        private void UpdateText()
+        {
+            if (textPhase == 0) return;
+            if (!PanelVisible)
+            {
+                ShowTextNow(false);
+                return;
+            }
+            var seconds = FadeSeconds;
+            var step = seconds > 0f ? Time.unscaledDeltaTime / seconds : 1f;
+            if (textPhase < 0)
+            {
+                SetTextAlpha(textAlpha - step);
+                if (textAlpha > 0f) return;
+                ApplyText();
+                textPhase = 1;
+                return;
+            }
+            SetTextAlpha(textAlpha + step);
+            if (textAlpha >= 1f) textPhase = 0;
         }
 
         public void ClearVisuals()
         {
             followDrag = false;
             followTap = false;
+            wantDragOn = false;
+            dragForced = false;
             if (mask != null) mask.Hide();
             if (gesture != null) gesture.Hide();
-            if (glow != null) glow.gameObject.SetActive(false);
             hasGlowWorld = false;
             HideHintLine();
         }
@@ -339,7 +486,9 @@ namespace Poinpy.UI
 
         private void LateUpdate()
         {
-            if (hintLine != null && hintLine.gameObject.activeSelf && Time.unscaledTime >= hintLineUntil) HideHintLine();
+            if (wantHint != null && Time.unscaledTime >= hintLineUntil) HideHintLine();
+            UpdateText();
+            SyncDrag();
             if (followDrag && gesture.IsDrag && TryPlayerViewport(out var anchor))
             {
                 DragSegment(anchor, followDemo, out var from, out var to);
@@ -347,29 +496,43 @@ namespace Poinpy.UI
             }
             else if (followTap && gesture.IsTap && TryPlayerViewport(out var at))
                 gesture.MoveTap(at);
+            UpdateGlow();
             if (!PanelVisible) return;
 
-            UpdateGlow();
             UpdatePanel();
         }
 
+        // Vệt sáng bục đích: mờ ra ở bục cũ rồi mới mờ vào ở bục mới, không nhảy chỗ khi còn sáng.
         private Rect? UpdateGlow()
         {
             if (glow == null) return null;
-            Rect? view = null;
-            if (hasGlowWorld && cam != null)
+            var want = hasGlowWorld && cam != null && PanelVisible;
+            var seconds = FadeSeconds;
+            var step = seconds > 0f ? Time.unscaledDeltaTime / seconds : 1f;
+            if (glowShown && (!want || glowShownWorld != glowWorld))
             {
-                var a = cam.WorldToViewportPoint(new Vector3(glowWorld.xMin, glowWorld.yMin, 0f));
-                var b = cam.WorldToViewportPoint(new Vector3(glowWorld.xMax, glowWorld.yMax, 0f));
-                view = Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.y, b.y), Mathf.Max(a.x, b.x), Mathf.Max(a.y, b.y));
+                glowFade = Mathf.MoveTowards(glowFade, 0f, step);
+                if (glowFade <= 0f) glowShown = false;
+            }
+            else if (want)
+            {
+                if (!glowShown)
+                {
+                    glowShown = true;
+                    glowShownWorld = glowWorld;
+                    glowFade = seconds > 0f ? 0f : 1f;
+                }
+                glowFade = Mathf.MoveTowards(glowFade, 1f, step);
             }
 
-            if (!view.HasValue)
+            if (!glowShown || cam == null)
             {
                 glow.gameObject.SetActive(false);
                 return null;
             }
-            var r = view.Value;
+            var a = cam.WorldToViewportPoint(new Vector3(glowShownWorld.xMin, glowShownWorld.yMin, 0f));
+            var b = cam.WorldToViewportPoint(new Vector3(glowShownWorld.xMax, glowShownWorld.yMax, 0f));
+            var r = Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.y, b.y), Mathf.Max(a.x, b.x), Mathf.Max(a.y, b.y));
             glow.gameObject.SetActive(true);
             var rt = glow.rectTransform;
             rt.anchorMin = new Vector2(r.xMin - GlowPaddingViewport * 0.5f, r.yMin - GlowPaddingViewport);
@@ -377,7 +540,7 @@ namespace Poinpy.UI
             rt.offsetMin = rt.offsetMax = Vector2.zero;
             var pulse = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * GlowPulseHz * Mathf.PI * 2f);
             var c = glow.color;
-            c.a = Mathf.Lerp(0.18f, 0.5f, pulse);
+            c.a = Mathf.Lerp(0.18f, 0.5f, pulse) * glowFade;
             glow.color = c;
             return r;
         }

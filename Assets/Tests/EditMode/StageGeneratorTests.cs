@@ -46,8 +46,8 @@ namespace Poinpy.Tests
             var rules = GenerationRules.FromBalance(balance, StageType.Survival);
             Assert.AreEqual(250f, rules.HeightToPortal);
             Assert.AreEqual(20f, rules.FruitRate);
-            Assert.AreEqual(45f, rules.EnemyRate);
-            Assert.AreEqual(35f, rules.HazardRate);
+            Assert.AreEqual(52f, rules.EnemyRate);
+            Assert.AreEqual(28f, rules.HazardRate);
             Assert.AreEqual(0.5f, rules.MovingHazardShare);
             Assert.AreEqual(-5, rules.MinX);
             Assert.AreEqual(4, rules.MaxX, "lòng màn x −5..4, tường ở −6 và 5 (khớp builder)");

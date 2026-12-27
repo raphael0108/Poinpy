@@ -80,13 +80,8 @@ namespace Poinpy.Tests
             }
         }
 
-        [TestCase(450, 800)]
-        [TestCase(720, 1280)]
-        [TestCase(1080, 1920)]
-        [TestCase(1080, 2340)]
-        [TestCase(1080, 2400)]
-        [TestCase(1080, 1600)]
-        public void EnemyFirstLine_NearTop_DoesNotOverlapStripEnergyBuffsOrHud(int screenWidth, int screenHeight)
+        [Test]
+        public void EnemyArrows_DoNotBlockTouch_NoFirstLine()
         {
             foreach (var id in new[] { SceneId.Game, SceneId.Tutorial })
             {
@@ -95,36 +90,7 @@ namespace Poinpy.Tests
                 {
                     var hud = FindInScene(scene, "Hud");
                     Assert.IsNotNull(hud, $"{id}: chưa có Hud.");
-                    var canvasRt = Prepare(hud, screenWidth, screenHeight, out var size);
-                    var bounds = canvasRt.rect;
-                    bounds.position += (Vector2)canvasRt.position;
-
-                    var lineT = FindChild(hud, "EnemyFirstLine");
-                    Assert.IsNotNull(lineT, $"{id}: thiếu EnemyFirstLine – chạy Poinpy/Build/Game UI.");
-                    var line = WorldRect((RectTransform)lineT);
-                    Assert.GreaterOrEqual(line.xMin, bounds.xMin, $"{id}: dòng tràn trái ({size}).");
-                    Assert.LessOrEqual(line.xMax, bounds.xMax, $"{id}: dòng tràn phải ({size}).");
-
-                    var top = (line.yMax - bounds.yMin) / bounds.height;
-                    var bottom = (line.yMin - bounds.yMin) / bounds.height;
-                    Assert.AreEqual(0.74f - 130f / 1920f - 0.006f, top, 0.001f, $"{id}: dòng lần đầu gặp quái phải giữ vị trí cũ ({size}).");
-                    Assert.Greater(bottom, 0.55f, $"{id}: dòng phải ở gần trên đầu màn ({size}).");
-                    if (id == SceneId.Tutorial)
-                    {
-                        Assert.IsFalse(line.Overlaps(TutorialStripRect(hud)), $"{id}: dòng chạm dải chữ Tutorial ({size}).");
-                        Assert.IsFalse(line.Overlaps(WorldRect(TutorialSkip(hud))), $"{id}: dòng chạm nút Bỏ qua ({size}).");
-                    }
-
-                    var names = new[] { "CoinBox", "ScorePlate", "PauseButton", "StagePlate", "TimerPlate", "ComboPlate", "BuffRow", "EnergyBar", "EnergyEmptyHint", "HeightBar" };
-                    var rects = Measure(hud, names);
-                    foreach (var n in names)
-                        Assert.IsFalse(line.Overlaps(rects[n]), $"{id}: dòng chồng {n} ở canvas {size}: {line} vs {rects[n]}");
-                    var banner = FindPath(hud.root, "StageGoalBanner");
-                    if (banner != null)
-                        Assert.IsFalse(line.Overlaps(WorldRect((RectTransform)banner)), $"{id}: dòng chồng StageGoalBanner ở canvas {size}.");
-
-                    foreach (var g in lineT.GetComponentsInChildren<UnityEngine.UI.Graphic>(true))
-                        Assert.IsFalse(g.raycastTarget, $"{id}: EnemyFirstLine/{g.name} chặn chạm.");
+                    Assert.IsNull(FindChild(hud, "EnemyFirstLine"), $"{id}: đã bỏ dòng lần đầu gặp quái – chạy lại Poinpy/Build/Game UI.");
                     foreach (var g in FindChild(hud, "EnemyArrows").GetComponentsInChildren<UnityEngine.UI.Graphic>(true))
                         Assert.IsFalse(g.raycastTarget, $"{id}: EnemyArrows/{g.name} chặn chạm.");
                 }
@@ -235,7 +201,7 @@ namespace Poinpy.Tests
         }
 
         [Test]
-        public void EnemyAlerts_Wired_GameAnnounces_TutorialOnlyExclamation()
+        public void EnemyAlerts_Wired_ExclamationAndArrows_BothScenes()
         {
             foreach (var id in new[] { SceneId.Game, SceneId.Tutorial })
             {
@@ -247,11 +213,10 @@ namespace Poinpy.Tests
                     Assert.IsNotNull(director, $"{id}: Hud thiếu EnemyAlertDirector.");
                     var so = new SerializedObject(director);
                     Assert.IsNotNull(so.FindProperty("arrows").objectReferenceValue, $"{id}: chưa gán mũi tên.");
-                    Assert.IsNotNull(so.FindProperty("firstLine").objectReferenceValue, $"{id}: chưa gán dòng lần đầu.");
+                    Assert.IsNull(so.FindProperty("firstLine"), $"{id}: đã bỏ dòng lần đầu gặp quái.");
                     var frames = so.FindProperty("alertFrames");
                     Assert.Greater(frames.arraySize, 0, $"{id}: thiếu hình dấu \"!\".");
                     Assert.IsNotNull(frames.GetArrayElementAtIndex(0).objectReferenceValue);
-                    Assert.AreEqual(id == SceneId.Game, director.AnnounceFirstKinds, $"{id}: chỉ Game hiện dòng lần đầu gặp.");
                     var template = new SerializedObject(FindChild(hud, "EnemyArrows").GetComponent<Poinpy.UI.EnemyEdgeArrows>())
                         .FindProperty("template").objectReferenceValue as RectTransform;
                     Assert.IsNotNull(template, $"{id}: chưa gán mẫu mũi tên.");
@@ -351,43 +316,6 @@ namespace Poinpy.Tests
             Assert.Less(hint.yMin, bar.yMax, $"Dòng nhắc cùng dải với thanh ({size}).");
             Assert.LessOrEqual(hint.xMax, safe.xMax, $"Dòng nhắc tràn phải vùng an toàn ({size}).");
             Assert.Less(hint.yMax, safe.yMin + safe.height * 0.25f, $"Dòng nhắc không được lên giữa màn ({size}).");
-        }
-
-        [TestCase(450, 800)]
-        [TestCase(720, 1280)]
-        [TestCase(1080, 1920)]
-        [TestCase(1080, 2340)]
-        [TestCase(1080, 1600)]
-        public void EnemyFirstLine_LowSlot_StaysOffHud_AndAbovePlayer(int screenWidth, int screenHeight)
-        {
-            var scene = EditorSceneManager.OpenScene(SceneLoader.GetScenePath(SceneId.Game), OpenSceneMode.Additive);
-            try
-            {
-                var hud = FindInScene(scene, "Hud");
-                Assert.IsNotNull(hud);
-                var canvasRt = Prepare(hud, screenWidth, screenHeight, out var size);
-                var bounds = canvasRt.rect;
-                bounds.position += (Vector2)canvasRt.position;
-                var lineRt = (RectTransform)FindChild(hud, "EnemyFirstLine");
-                var home = lineRt.anchorMin.y;
-                var low = home - Poinpy.UI.EnemyFirstLineView.LowSlotDrop;
-                lineRt.anchorMin = new Vector2(lineRt.anchorMin.x, low);
-                lineRt.anchorMax = new Vector2(lineRt.anchorMax.x, low);
-                Canvas.ForceUpdateCanvases();
-                var line = WorldRect(lineRt);
-                var bottom = (line.yMin - bounds.yMin) / bounds.height;
-                var top = (line.yMax - bounds.yMin) / bounds.height;
-                Assert.Less(top, home - 0.01f, $"ô dưới phải thấp hơn hẳn ô mặc định ({size})");
-                Assert.Greater(bottom, 1f - 0.62f + 0.08f, $"ô dưới không được xuống tới mèo (camera giữ mèo ở 38% màn) ({size})");
-                var names = new[] { "CoinBox", "ScorePlate", "PauseButton", "StagePlate", "TimerPlate", "ComboPlate", "BuffRow", "EnergyBar", "EnergyEmptyHint", "HeightBar" };
-                var rects = Measure(hud, names);
-                foreach (var n in names)
-                    Assert.IsFalse(line.Overlaps(rects[n]), $"ô dưới chồng {n} ở canvas {size}");
-            }
-            finally
-            {
-                EditorSceneManager.CloseScene(scene, true);
-            }
         }
 
         private static RectTransform Prepare(Transform hud, int screenWidth, int screenHeight, out Vector2 size)

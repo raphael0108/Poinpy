@@ -48,12 +48,32 @@ namespace Poinpy.Tests
             layout.Spawns.Where(s => s.Kind == SpawnKind.Fruit)
                 .OrderBy(s => s.Cell.y).ThenBy(s => s.Cell.x).ToList();
 
+        private const float Tolerance = 5f;
+
+        // Ải 1 bỏ nhiều quả hơn (35%), ba ải còn lại 15%.
+        private static float ExpectedSkip(StageType type) => type == StageType.SpeedRush ? 35f : 15f;
+
         [Test]
-        public void ShippedAsset_SkipsFifteenPercent_EveryStage()
+        public void ShippedAsset_SkipsPerStage_SpeedRush35_Others15()
         {
             foreach (var type in AllStages)
-                Assert.AreEqual(15f, balance.GetStage(type).fruitSkipPercent, type.ToString());
+                Assert.AreEqual(ExpectedSkip(type), balance.GetStage(type).fruitSkipPercent, type.ToString());
             Assert.AreEqual(25, balance.energyPerFruit);
+        }
+
+        [Test]
+        public void CodeDefaults_SkipPerStage_SpeedRush35_Others15()
+        {
+            var fresh = UnityEngine.ScriptableObject.CreateInstance<GameBalance>();
+            try
+            {
+                foreach (var type in AllStages)
+                    Assert.AreEqual(ExpectedSkip(type), fresh.GetStage(type).fruitSkipPercent, type.ToString());
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(fresh);
+            }
         }
 
         [Test]
@@ -72,7 +92,7 @@ namespace Poinpy.Tests
         }
 
         [Test]
-        public void FiftySeeds_FruitDropsAbout15Percent_DangersAndCoinsUnchanged_SpreadEvenly()
+        public void FiftySeeds_FruitDropsByStagePercent_DangersAndCoinsUnchanged_SpreadEvenly()
         {
             var table = new StringBuilder("[FruitSkip] ải | quả tb trước | quả tb sau | giảm\n");
             var failures = new List<string>();
@@ -101,9 +121,12 @@ namespace Poinpy.Tests
                     after += kept.Count;
                 }
 
-                var drop = 1f - (float)after / before;
-                table.AppendLine($"{type} | {(float)before / Seeds:0.0} | {(float)after / Seeds:0.0} | {drop * 100f:0.0}%");
-                if (drop < 0.10f || drop > 0.20f) failures.Add($"{type}: giảm {drop * 100f:0.0}% (cần 10–20%)");
+                var drop = (1f - (float)after / before) * 100f;
+                var expected = balance.GetStage(type).fruitSkipPercent;
+                Assert.AreEqual(ExpectedSkip(type), expected, type.ToString());
+                table.AppendLine($"{type} | {(float)before / Seeds:0.0} | {(float)after / Seeds:0.0} | {drop:0.0}% (cấu hình {expected:0}%)");
+                if (drop < expected - Tolerance || drop > expected + Tolerance)
+                    failures.Add($"{type}: giảm {drop:0.0}% (cần {expected - Tolerance:0}–{expected + Tolerance:0}%)");
             }
 
             TestContext.WriteLine(table.ToString());

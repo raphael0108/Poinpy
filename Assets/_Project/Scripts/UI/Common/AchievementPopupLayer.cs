@@ -21,14 +21,9 @@ namespace Poinpy.UI
 
         private static int holds;
 
-        private static AchievementPopupLayer instance;
-
         public static bool IsHeld => holds > 0;
 
-        public static bool IsBlocked => IsHeld || StageGoalBanner.Blocking || EnemyFirstLineView.AnyShowing;
-
-        public static bool BlocksFirstLine => instance != null && instance.isActiveAndEnabled
-            && (instance.IsShowing || (instance.queue.Count > 0 && !IsHeld && !StageGoalBanner.Blocking));
+        public static bool IsBlocked => IsHeld || StageGoalBanner.Blocking;
 
         public static void Hold() => holds++;
 
@@ -52,7 +47,6 @@ namespace Poinpy.UI
         private static void ResetStatics()
         {
             holds = 0;
-            instance = null;
         }
 
         private readonly Queue<AchievementDef> queue = new Queue<AchievementDef>();
@@ -79,7 +73,6 @@ namespace Poinpy.UI
 
         private void Awake()
         {
-            instance = this;
             var root = new GameObject("AchievementPopupCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
             root.transform.SetParent(transform, false);
             canvas = root.GetComponent<Canvas>();
@@ -130,11 +123,6 @@ namespace Poinpy.UI
             text.raycastTarget = false;
             text.enableWordWrapping = false;
             return text;
-        }
-
-        private void OnDestroy()
-        {
-            if (instance == this) instance = null;
         }
 
         private void OnEnable() => AchievementService.Unlocked += Enqueue;

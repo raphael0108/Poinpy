@@ -11,7 +11,7 @@ using UnityEngine.TestTools;
 
 namespace Poinpy.Tests.PlayMode
 {
-    public class TutorialFlowPlayTests
+    public partial class TutorialFlowPlayTests
     {
         private const int MaxWaitFrames = 1800;
         private const float MinWaitSeconds = 8f;
@@ -496,6 +496,7 @@ namespace Poinpy.Tests.PlayMode
             var overlay = director.Overlay;
             overlay.ShowStep(step, step.IsConfirmOnly ? "tut.start" : null);
             if (bodyKey != null) overlay.SetBodyKey(bodyKey);
+            yield return WaitUntil(() => overlay.TextSettled, "Chữ trong dải chưa đổi xong.");
             yield return null;
             yield return null;
         }
@@ -786,6 +787,8 @@ namespace Poinpy.Tests.PlayMode
             var sawSolid = false;
             var sawHandFade = false;
             rb.simulated = false;
+            // Mèo bị dời giữa không trung nên bàn tay thường đã ẩn; bật như lúc đứng hình để vẫn kiểm được bàn tay chạm dải chữ.
+            overlay.SetDragPrompt(director.Flow.Current.demoDrag, true, ignoreGate: true);
             foreach (var vy in new[] { 0.08f, 0.25f, 0.45f, 0.6f, stripY, 0.85f, 0.3f })
             foreach (var vx in new[] { 0.2f, 0.5f, 0.8f })
             {
@@ -1039,39 +1042,48 @@ namespace Poinpy.Tests.PlayMode
             yield return EnterTutorial();
             var director = Object.FindObjectOfType<TutorialDirector>();
             var balance = GameContext.Balance;
-            var fx = Object.FindObjectOfType<TutorialWorldFx>();
-            Assert.IsNotNull(fx, "Tutorial thiếu TutorialWorldFx – chạy Poinpy/Build/Rebuild All UI.");
-            Assert.IsFalse(director.HazardWarnActive, "Chưa tới bước Bẫy: không có khung dừng.");
-
-            director.Flow.Begin((int)TutorialStepId.Hazard, TutorialSteps.StepCount - 1);
-            yield return null;
-            Assert.IsTrue(director.HazardWarnActive, "Đầu bước Bẫy phải có khung dừng.");
-            Assert.AreEqual(balance.tutorialPromptTimeScale, Time.timeScale, 0.001f, "Game gần như đứng hình.");
-            var hazards = Object.FindObjectsOfType<Hazard>().Length;
-            Assert.Greater(hazards, 0, "Khu bẫy phải có bẫy.");
-            Assert.AreEqual(hazards, fx.WarningCount, "Mỗi bẫy một hình TUT_Hazard_Warning.");
-
-            var warn = fx.GetComponentInChildren<SpriteRenderer>();
-            var first = warn.sprite;
-            var changed = false;
-            var until = Time.unscaledTime + 0.6f;
-            while (Time.unscaledTime < until)
+            var shipped = balance.tutorialHazardWarnSeconds;
+            balance.tutorialHazardWarnSeconds = 1f;
+            try
             {
-                changed |= warn.sprite != first;
+                var fx = Object.FindObjectOfType<TutorialWorldFx>();
+                Assert.IsNotNull(fx, "Tutorial thiếu TutorialWorldFx – chạy Poinpy/Build/Rebuild All UI.");
+                Assert.IsFalse(director.HazardWarnActive, "Chưa tới bước Bẫy: không có khung dừng.");
+
+                director.Flow.Begin((int)TutorialStepId.Hazard, TutorialSteps.StepCount - 1);
                 yield return null;
+                Assert.IsTrue(director.HazardWarnActive, "Đầu bước Bẫy phải có khung dừng.");
+                Assert.AreEqual(balance.tutorialPromptTimeScale, Time.timeScale, 0.001f, "Game gần như đứng hình.");
+                var hazards = Object.FindObjectsOfType<Hazard>().Length;
+                Assert.Greater(hazards, 0, "Khu bẫy phải có bẫy.");
+                Assert.AreEqual(hazards, fx.WarningCount, "Mỗi bẫy một hình TUT_Hazard_Warning.");
+
+                var warn = fx.GetComponentInChildren<SpriteRenderer>();
+                var first = warn.sprite;
+                var changed = false;
+                var until = Time.unscaledTime + 0.6f;
+                while (Time.unscaledTime < until)
+                {
+                    changed |= warn.sprite != first;
+                    yield return null;
+                }
+                Assert.IsTrue(changed, "Cảnh báo nhấp (đổi frame) kể cả khi timeScale ≈ 0.");
+
+                director.DismissHazardWarn();
+                Assert.IsFalse(director.HazardWarnActive);
+                Assert.AreEqual(1f, Time.timeScale, 0.001f, "Chạm bỏ qua: trả tốc độ ngay.");
+
+                director.Flow.Begin((int)TutorialStepId.Hazard, TutorialSteps.StepCount - 1);
+                yield return null;
+                Assert.IsTrue(director.HazardWarnActive);
+                yield return RealSeconds(balance.tutorialHazardWarnSeconds + 0.4f);
+                Assert.IsFalse(director.HazardWarnActive, "Hết giờ tự tắt.");
+                Assert.AreEqual(1f, Time.timeScale, 0.001f, "Hết giờ: tốc độ bình thường.");
             }
-            Assert.IsTrue(changed, "Cảnh báo nhấp (đổi frame) kể cả khi timeScale ≈ 0.");
-
-            director.DismissHazardWarn();
-            Assert.IsFalse(director.HazardWarnActive);
-            Assert.AreEqual(1f, Time.timeScale, 0.001f, "Chạm bỏ qua: trả tốc độ ngay.");
-
-            director.Flow.Begin((int)TutorialStepId.Hazard, TutorialSteps.StepCount - 1);
-            yield return null;
-            Assert.IsTrue(director.HazardWarnActive);
-            yield return RealSeconds(balance.tutorialHazardWarnSeconds + 0.4f);
-            Assert.IsFalse(director.HazardWarnActive, "Hết giờ tự tắt.");
-            Assert.AreEqual(1f, Time.timeScale, 0.001f, "Hết giờ: tốc độ bình thường.");
+            finally
+            {
+                balance.tutorialHazardWarnSeconds = shipped;
+            }
 
             director.Flow.Skip();
             yield return WaitForScene(SceneId.Hub);
@@ -1343,7 +1355,9 @@ namespace Poinpy.Tests.PlayMode
 
             Assert.IsTrue(director.Launcher.TryLaunch(new Vector2(0f, balance.maxDragDistance)));
             yield return null;
-            Assert.IsFalse(overlay.PanelVisible, "Phóng cú đầu: dải chữ tự ẩn.");
+            Assert.IsTrue(overlay.PanelVisible, "Phóng cú đầu: dải chữ vẫn hiện.");
+            Assert.IsTrue(overlay.SkipVisible, "Phóng cú đầu: nút Bỏ qua vẫn hiện.");
+            Assert.AreEqual(TutorialSteps.ShortKey(TutorialStepId.Charges), overlay.BodyKey, "Phóng cú đầu: giữ nguyên chữ của bước.");
             Assert.IsFalse(overlay.Gesture.IsShown, "Phóng cú đầu: tắt bàn tay.");
             Assert.IsFalse(director.AirFreezeActive, "Vừa rời bục: chưa đứng hình.");
             Assert.AreEqual(1f, Time.timeScale, 0.001f);
@@ -1421,7 +1435,9 @@ namespace Poinpy.Tests.PlayMode
             Assert.IsTrue(overlay.PanelVisible, "Đáp lại Z2: hiện lại dải chữ.");
             Assert.AreEqual(TutorialSteps.ShortKey(TutorialStepId.Charges), overlay.BodyKey, "Không có câu xin lỗi.");
             Assert.AreNotEqual("tut.step.charges.oops", overlay.BodyKey);
-            Assert.IsTrue(overlay.Gesture.IsDrag, "Bàn tay demo hiện lại, không thêm chữ.");
+            yield return WaitUntil(() => overlay.Gesture.IsDrag, "Bàn tay demo không hiện lại sau khi đáp.");
+            Assert.GreaterOrEqual(director.HandGroundSeconds, FeelConfig.Current.tutorialHandLandDelaySeconds,
+                "Bàn tay chỉ hiện lại khi mèo đã đứng trên bục đủ lâu.");
             Assert.AreEqual(0, director.Safety.ResetCount, "Đáp lại Z2 không phải là rơi.");
 
             yield return LaunchAndWaitForFreeze(director);
@@ -1441,7 +1457,7 @@ namespace Poinpy.Tests.PlayMode
             var respawns = director.RespawnCount;
             Assert.IsTrue(director.Launcher.TryLaunch(new Vector2(0f, GameContext.Balance.maxDragDistance)));
             yield return null;
-            Assert.IsFalse(overlay.PanelVisible);
+            Assert.IsTrue(overlay.PanelVisible && overlay.SkipVisible, "Đang bay ở bước Charges: dải chữ và nút Bỏ qua vẫn hiện.");
             Assert.IsFalse(director.Life.Die(DeathCause.Fall), "Tutorial không chết.");
             yield return WaitUntil(() => director.RespawnCount > respawns && !director.Respawning, "Không đặt lại.");
             yield return null;

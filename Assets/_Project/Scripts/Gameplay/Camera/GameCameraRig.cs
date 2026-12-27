@@ -57,7 +57,11 @@ namespace Poinpy.Gameplay
             if (vcam == null || balance == null) return;
             if (aspectOverride == null && Screen.height <= 0) return;
             var aspect = aspectOverride ?? (float)Screen.width / Screen.height;
-            vcam.m_Lens.OrthographicSize = CameraFraming.OrthoSize(balance.levelWidth, balance.cameraWidthMargin, aspect);
+            var size = CameraFraming.OrthoSize(balance.levelWidth, balance.cameraWidthMargin, aspect);
+            if (Mathf.Approximately(vcam.m_Lens.OrthographicSize, size)) return;
+            vcam.m_Lens.OrthographicSize = size;
+            // Confiner2D tính sẵn vùng cho cỡ camera cũ; không xoá thì camera bị kẹp như còn khung dọc (mép dưới cao hơn chân mèo → báo rơi).
+            if (vcam.TryGetComponent(out CinemachineConfiner2D confiner)) confiner.InvalidateCache();
         }
 
         public float Aspect => aspectOverride ?? (Screen.height > 0 ? (float)Screen.width / Screen.height : 9f / 16f);

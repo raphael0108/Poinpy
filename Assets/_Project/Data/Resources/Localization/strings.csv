@@ -256,13 +256,5 @@ ach.legendary.desc,Sở hữu 1 skin Huyền thoại,Own a Legendary skin
 ach.collector.name,Nhà sưu tập,Collector
 ach.collector.desc,Sở hữu 7 skin,Own 7 skins
 # Cảnh báo quái – dòng lần đầu gặp mỗi loại
-enemy.first.slime,Slime: dẫm lên đầu để hạ!,Slime: stomp its head to defeat it!
-enemy.first.snail,Ốc sên: chậm mà chắc – dẫm lên đầu!,Snail: slow and steady – stomp its head!
-enemy.first.mushroom,Nấm đi qua lại – đáp lên đầu và né cạnh!,Mushroom patrols – land on its head and dodge its sides!
-enemy.first.cactus,Xương rồng: chạm cạnh là thua – đáp từ trên!,Cactus: its sides are fatal – land from above!
-enemy.first.flower,Hoa đứng yên – né cạnh và dẫm đầu!,Flower stands still – dodge its sides and stomp its head!
-enemy.first.bat,Dơi bay qua lại – canh rồi dẫm!,Bat flies back and forth – time it and stomp!
-enemy.first.bird,Chim bay nhanh – canh rồi dẫm từ trên!,Bird flies fast – time it and stomp from above!
-enemy.first.ghost,Ma bay lượn – canh rồi dẫm từ trên!,Ghost floats around – time it and stomp from above!
 # Dev (chỉ bản Development)
 dev.skip_stage,DEV: qua ải,DEV: skip stage

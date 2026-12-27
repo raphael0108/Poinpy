@@ -84,29 +84,10 @@ namespace Poinpy.Tests
         }
 
         [Test]
-        public void FirstSighting_NewKindOnly_AndNeverInTutorial()
+        public void EveryEnemyPrefab_HasUniqueKindId_MatchingName_NoFirstLineStrings()
         {
-            var seen = new List<string> { "Slime" };
-            Assert.IsTrue(EnemyAlertRules.IsFirstSighting("Bat", seen, true));
-            Assert.IsFalse(EnemyAlertRules.IsFirstSighting("Slime", seen, true), "Đã gặp thì không hiện lại.");
-            Assert.IsFalse(EnemyAlertRules.IsFirstSighting("Bat", seen, false), "Tutorial không hiện dòng.");
-            Assert.IsFalse(EnemyAlertRules.IsFirstSighting("", seen, true));
-            Assert.IsTrue(EnemyAlertRules.IsFirstSighting("Bat", null, true), "Không có save vẫn hiện.");
-            Assert.AreEqual("enemy.first.slime", EnemyAlertRules.FirstLineKey("Slime"));
-        }
-
-        [Test]
-        public void FirstLine_IgnoresShowStageGoalSetting()
-        {
-            var data = SaveData.CreateDefault();
-            data.settings.showStageGoal = false;
-            Assert.IsTrue(EnemyAlertRules.IsFirstSighting("Bat", data.seenEnemyKinds, true));
-        }
-
-        [Test]
-        public void EveryEnemyPrefab_HasUniqueKindId_MatchingName_WithLocalizedLine()
-        {
-            var strings = LocalizationTable.Parse(File.ReadAllText("Assets/_Project/Data/Resources/Localization/strings.csv"));
+            var csv = File.ReadAllText("Assets/_Project/Data/Resources/Localization/strings.csv");
+            Assert.IsFalse(csv.Contains("enemy.first."), "Đã bỏ dòng lần đầu gặp quái: không còn khóa enemy.first.*");
             var ids = new List<string>();
             foreach (var spec in GameplayPrefabBuilder.Enemies)
             {
@@ -116,9 +97,6 @@ namespace Poinpy.Tests
                 Assert.IsNotNull(enemy, spec.PrefabPath);
                 Assert.AreEqual(spec.Name, enemy.KindId, $"{spec.Name}: kindId chưa gán – chạy Poinpy/Build/Apply Enemy Kind Ids.");
                 ids.Add(enemy.KindId);
-                var key = EnemyAlertRules.FirstLineKey(enemy.KindId);
-                Assert.IsTrue(strings.TryGet("vi", key, out var vi) && !string.IsNullOrEmpty(vi), $"Thiếu chữ vi {key}");
-                Assert.IsTrue(strings.TryGet("en", key, out var en) && !string.IsNullOrEmpty(en), $"Thiếu chữ en {key}");
             }
             Assert.AreEqual(ids.Count, ids.Distinct().Count(), "kindId bị trùng.");
         }
@@ -134,7 +112,6 @@ namespace Poinpy.Tests
             Assert.AreEqual(6f, feel.enemyArrowLookAhead, 1e-4f);
             Assert.AreEqual(3, feel.enemyArrowMax);
             Assert.AreEqual(3f, feel.enemyArrowBlinkHz, 1e-4f);
-            Assert.AreEqual(2.5f, feel.enemyFirstLineSeconds, 1e-4f);
         }
 
         [Test]

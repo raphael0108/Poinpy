@@ -10,6 +10,7 @@ namespace Poinpy.Run
         private float elapsed;
         private int last;
         private int highestZone = -1;
+        private float noteReadyAt = -1f;
 
         public TutorialFlow(IReadOnlyList<TutorialStepSpec> steps)
         {
@@ -29,6 +30,10 @@ namespace Poinpy.Run
         public TutorialStepSpec Current => IsRunning ? steps[Index] : null;
         public float StepElapsed => elapsed;
         public bool StrictNotes { get; set; }
+        // Director báo mèo đang bay hay đứng; thẻ ghi chú hết giờ/được chạm lúc đang bay thì chờ đáp, tối đa NoteLandWaitSeconds.
+        public bool PlayerAirborne { get; set; }
+        public float NoteLandWaitSeconds { get; set; } = 3f;
+        public bool WaitingForLanding => IsRunning && noteReadyAt >= 0f;
 
         public int Progress(int requirement) =>
             IsRunning && requirement >= 0 && requirement < counts.Length ? counts[requirement] : 0;
@@ -152,7 +157,15 @@ namespace Poinpy.Run
             var timedOut = elapsed >= step.noteSeconds;
             var dismissed = RuleSatisfied() && elapsed >= step.minShowSeconds;
             if (!timedOut && !dismissed) return false;
-            return !StrictNotes || step.noteGoalZoneId < 0 || highestZone >= step.noteGoalZoneId;
+            if (StrictNotes && step.noteGoalZoneId >= 0 && highestZone < step.noteGoalZoneId) return false;
+            return step.isFinale || LandedOrWaitedEnough();
+        }
+
+        private bool LandedOrWaitedEnough()
+        {
+            if (!PlayerAirborne) return true;
+            if (noteReadyAt < 0f) noteReadyAt = elapsed;
+            return elapsed - noteReadyAt >= NoteLandWaitSeconds;
         }
 
         private void Advance()
@@ -172,6 +185,7 @@ namespace Poinpy.Run
         {
             Index = index;
             elapsed = 0f;
+            noteReadyAt = -1f;
             counts = new int[steps[index].requirements.Length];
             StepStarted?.Invoke(steps[index]);
         }

@@ -126,7 +126,6 @@ namespace Poinpy.Editor.Build
             var root = canvas.transform;
             var hud = BuildHud(root, roles, TutorialCornerBottom);
             if (hud.EnergyBar != null) EditorSerialized.SetBool(hud.EnergyBar, "showEmptyHint", false);
-            EditorSerialized.SetBool(hud.GetComponent<EnemyAlertDirector>(), "announceFirstKinds", false);
             BuildFloatingLayer(root, session, hud);
             var buff = BuildBuffChoice(root, roles);
             var fader = BuildFader(root);
@@ -241,9 +240,6 @@ namespace Poinpy.Editor.Build
             return hud;
         }
 
-        internal const float EnemyLineWidth = 640f;
-        internal const float EnemyLineHeight = 72f;
-        internal const float EnemyLineAnchorY = 0.74f - 130f / 1920f - 0.006f;
         internal const float EnemyArrowIconSize = 84f;
 
         private static void BuildEnemyAlerts(RectTransform hudRoot)
@@ -271,32 +267,9 @@ namespace Poinpy.Editor.Build
             template.gameObject.SetActive(false);
             EditorSerialized.Set(arrows, "template", template);
 
-            var plate = UiFactory.Pill(hudRoot, "EnemyFirstLine");
-            plate.raycastTarget = false;
-            var lineRt = plate.rectTransform;
-            lineRt.anchorMin = lineRt.anchorMax = new Vector2(0.5f, EnemyLineAnchorY);
-            lineRt.pivot = new Vector2(0.5f, 1f);
-            lineRt.anchoredPosition = Vector2.zero;
-            lineRt.sizeDelta = new Vector2(EnemyLineWidth, EnemyLineHeight);
-            var lineGroup = plate.gameObject.AddComponent<CanvasGroup>();
-            lineGroup.blocksRaycasts = false;
-            lineGroup.interactable = false;
-            var text = UiFactory.Text(plate.transform, "Text", null, 40, Color.white);
-            text.raycastTarget = false;
-            UiFactory.Stretch(text.rectTransform);
-            text.margin = new Vector4(24f, 4f, 24f, 4f);
-            text.enableWordWrapping = false;
-            text.enableAutoSizing = true;
-            text.fontSizeMin = 22;
-            text.fontSizeMax = 40;
-            var line = plate.gameObject.AddComponent<EnemyFirstLineView>();
-            EditorSerialized.Set(line, "label", text);
-            plate.gameObject.SetActive(false);
-
             var director = hudRoot.gameObject.AddComponent<EnemyAlertDirector>();
             EditorSerialized.SetSprites(director, "alertFrames", warn);
             EditorSerialized.Set(director, "arrows", arrows);
-            EditorSerialized.Set(director, "firstLine", line);
         }
 
         private const float BuffChipSize = 60f;

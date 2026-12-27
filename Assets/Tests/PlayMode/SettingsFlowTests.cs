@@ -331,31 +331,41 @@ namespace Poinpy.Tests.PlayMode
         public IEnumerator HazardWarnFreeze_AlsoInLessonAndReplay()
         {
             yield return RebootToHub();
-            OpenSettings();
-            Find<Button>("ReplayTutorialButton").onClick.Invoke();
-            Find<Button>("Lesson_4").onClick.Invoke();
-            yield return WaitForScene(SceneId.Tutorial);
-            var director = Object.FindObjectOfType<TutorialDirector>();
-            Assert.AreEqual(TutorialMode.Lesson, director.Mode);
-            yield return WaitUntil(() => director.Ready, "Intro Stage chưa sẵn sàng.");
-            director.Flow.Begin((int)TutorialStepId.Hazard, TutorialSteps.StepCount - 1);
-            yield return null;
-            Assert.IsTrue(director.HazardWarnActive, "Lesson: vẫn có khung dừng bẫy.");
-            director.Skip();
-            yield return WaitForScene(SceneId.Hub);
+            var balance = GameContext.Balance;
+            var shipped = balance.tutorialHazardWarnSeconds;
+            balance.tutorialHazardWarnSeconds = 1f;
+            try
+            {
+                OpenSettings();
+                Find<Button>("ReplayTutorialButton").onClick.Invoke();
+                Find<Button>("Lesson_4").onClick.Invoke();
+                yield return WaitForScene(SceneId.Tutorial);
+                var director = Object.FindObjectOfType<TutorialDirector>();
+                Assert.AreEqual(TutorialMode.Lesson, director.Mode);
+                yield return WaitUntil(() => director.Ready, "Intro Stage chưa sẵn sàng.");
+                director.Flow.Begin((int)TutorialStepId.Hazard, TutorialSteps.StepCount - 1);
+                yield return null;
+                Assert.IsTrue(director.HazardWarnActive, "Lesson: vẫn có khung dừng bẫy.");
+                director.Skip();
+                yield return WaitForScene(SceneId.Hub);
 
-            Find<Button>("PlayAllButton").onClick.Invoke();
-            yield return WaitForScene(SceneId.Tutorial);
-            director = Object.FindObjectOfType<TutorialDirector>();
-            Assert.AreEqual(TutorialMode.Replay, director.Mode);
-            yield return WaitUntil(() => director.Ready, "Intro Stage chưa sẵn sàng.");
-            director.Flow.Begin((int)TutorialStepId.Hazard, TutorialSteps.StepCount - 1);
-            yield return null;
-            Assert.IsTrue(director.HazardWarnActive, "Replay: vẫn có khung dừng bẫy.");
-            director.Skip();
-            yield return WaitForScene(SceneId.Hub);
-            Assert.AreEqual(1f, Time.timeScale, 0.001f);
-            AssertNoErrors();
+                Find<Button>("PlayAllButton").onClick.Invoke();
+                yield return WaitForScene(SceneId.Tutorial);
+                director = Object.FindObjectOfType<TutorialDirector>();
+                Assert.AreEqual(TutorialMode.Replay, director.Mode);
+                yield return WaitUntil(() => director.Ready, "Intro Stage chưa sẵn sàng.");
+                director.Flow.Begin((int)TutorialStepId.Hazard, TutorialSteps.StepCount - 1);
+                yield return null;
+                Assert.IsTrue(director.HazardWarnActive, "Replay: vẫn có khung dừng bẫy.");
+                director.Skip();
+                yield return WaitForScene(SceneId.Hub);
+                Assert.AreEqual(1f, Time.timeScale, 0.001f);
+                AssertNoErrors();
+            }
+            finally
+            {
+                balance.tutorialHazardWarnSeconds = shipped;
+            }
         }
 
         [UnityTest]

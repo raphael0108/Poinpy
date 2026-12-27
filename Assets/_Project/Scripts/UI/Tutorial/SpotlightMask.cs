@@ -1,3 +1,4 @@
+using Poinpy.Core;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -10,13 +11,21 @@ namespace Poinpy.UI
         [SerializeField] private Image left;
         [SerializeField] private Image right;
 
+        private CanvasGroup group;
+        private float alpha;
+
         public bool IsShown { get; private set; }
         public Rect Hole { get; private set; }
+        public bool IsFadingOut => !IsShown && gameObject.activeSelf;
+        public float Alpha => alpha;
 
         public void DisableRaycasts()
         {
             foreach (var tile in new[] { top, bottom, left, right })
                 if (tile != null) tile.raycastTarget = false;
+            if (group == null && !TryGetComponent(out group)) group = gameObject.AddComponent<CanvasGroup>();
+            group.blocksRaycasts = false;
+            group.interactable = false;
         }
 
         public void Show(Rect hole)
@@ -28,7 +37,9 @@ namespace Poinpy.UI
             var y1 = Mathf.Clamp01(hole.yMax);
             Hole = Rect.MinMaxRect(x0, y0, x1, y1);
             IsShown = true;
+            if (!gameObject.activeSelf) SetAlpha(0f);
             gameObject.SetActive(true);
+            if (FadeSeconds <= 0f) SetAlpha(1f);
             Anchor(top, 0f, y1, 1f, 1f);
             Anchor(bottom, 0f, 0f, 1f, y0);
             Anchor(left, 0f, y0, x0, y1);
@@ -38,7 +49,22 @@ namespace Poinpy.UI
         public void Hide()
         {
             IsShown = false;
-            gameObject.SetActive(false);
+            if (!gameObject.activeInHierarchy || FadeSeconds <= 0f) SetAlpha(0f);
+        }
+
+        private static float FadeSeconds => FeelConfig.Current.tutorialSwitchSeconds;
+
+        private void SetAlpha(float value)
+        {
+            alpha = Mathf.Clamp01(value);
+            if (group != null) group.alpha = alpha;
+            if (!IsShown && alpha <= 0f && gameObject.activeSelf) gameObject.SetActive(false);
+        }
+
+        private void Update()
+        {
+            var seconds = FadeSeconds;
+            SetAlpha(Mathf.MoveTowards(alpha, IsShown ? 1f : 0f, seconds > 0f ? Time.unscaledDeltaTime / seconds : 1f));
         }
 
         private static void Anchor(Image tile, float x0, float y0, float x1, float y1)

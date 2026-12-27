@@ -70,8 +70,8 @@ namespace Poinpy.Tests
         {
             var stage = balance.GetStage(StageType.Survival);
             Assert.AreEqual(20f, stage.fruitRate);
-            Assert.AreEqual(45f, stage.enemyRate);
-            Assert.AreEqual(35f, stage.hazardRate);
+            Assert.AreEqual(52f, stage.enemyRate);
+            Assert.AreEqual(28f, stage.hazardRate);
         }
     }
 }

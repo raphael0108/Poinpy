@@ -57,6 +57,8 @@ namespace Poinpy.Run
         private bool pendingEnemyHint;
         private bool pendingChargesHint;
         private bool holdOn;
+        private bool launchLatch;
+        private float handGroundTime;
         private PlannerWorld plannerWorld;
         private readonly List<(Vector2 Feet, float Bonus, Vector2 Hop)> chargesHopCache = new List<(Vector2, float, Vector2)>();
         private Coroutine chargesHopJob;
@@ -99,6 +101,8 @@ namespace Poinpy.Run
         public const string AirFreezeKey = "tut.charges.freeze";
         public const string DiveLaunchFirstKey = "tut.step.dive.launch_first";
         public bool HazardWarnActive => hazardWarnOn;
+        public bool PlayerAirborne => launchLatch || (sensor != null && !sensor.IsGrounded);
+        public float HandGroundSeconds => handGroundTime;
         public int RespawnCount { get; private set; }
         public TutorialSafety Safety => safety;
         public bool Finished { get; private set; }
@@ -111,7 +115,11 @@ namespace Poinpy.Run
             steps = TutorialSteps.CreateDefault(balance);
             ResolveRange(request);
 
-            Flow = new TutorialFlow(steps) { StrictNotes = Mode == TutorialMode.Lesson };
+            Flow = new TutorialFlow(steps)
+            {
+                StrictNotes = Mode == TutorialMode.Lesson,
+                NoteLandWaitSeconds = balance != null ? balance.tutorialNoteLandWaitSeconds : 3f,
+            };
             if (worldFx != null) worldFx.Bind(Flow);
             buffRules = balance != null ? BuffRules.FromBalance(balance) : default;
             runBuffs = new RunBuffs(buffRules);
@@ -511,13 +519,30 @@ namespace Poinpy.Run
             if (!Ready || finishing) return;
             if (Input.GetKeyDown(KeyCode.Escape)) RequestSkip();
             RefreshPause();
+            UpdateHandGate();
             if (SkipPromptOpen) return;
             UpdateAirFreeze();
 
+            Flow.PlayerAirborne = PlayerAirborne;
             if (!respawning) Flow.Tick(Time.unscaledDeltaTime);
             UpdateDivePrompt();
             UpdateDiveLaunchPrompt();
             UpdateHazardWarn();
+        }
+
+        // Bàn tay kéo ẩn ngay khi phóng; chỉ hiện lại khi mèo đã đứng trên bục liên tục tutorialHandLandDelaySeconds.
+        private void UpdateHandGate()
+        {
+            if (launchLatch && !sensor.IsGrounded) launchLatch = false;
+            var standing = sensor.IsGrounded && !launchLatch && !respawning && !life.IsDead;
+            handGroundTime = standing ? handGroundTime + Time.unscaledDeltaTime : 0f;
+            if (overlay != null) overlay.DragHandGate = handGroundTime >= FeelConfig.Current.tutorialHandLandDelaySeconds;
+        }
+
+        private void CloseHandGate()
+        {
+            handGroundTime = 0f;
+            if (overlay != null) overlay.DragHandGate = false;
         }
 
         private void UpdateDiveLaunchPrompt()
@@ -639,7 +664,7 @@ namespace Poinpy.Run
             if (overlay == null) return;
             overlay.SetPanelHidden(false);
             overlay.ShowHintLine(AirFreezeKey, float.PositiveInfinity);
-            overlay.SetDragPrompt(drag, true);
+            overlay.SetDragPrompt(drag, true, ignoreGate: true);
         }
 
         private Vector2 PlannerFeet => new Vector2(Feet.x, Feet.y - SurfaceBaseY);
@@ -792,16 +817,15 @@ namespace Poinpy.Run
 
         private void OnLaunched(bool fromGround)
         {
+            launchLatch = true;
+            Flow.PlayerAirborne = true;
+            CloseHandGate();
             if (InChargesStep)
             {
                 CancelChargesHop();
                 AirFreeze.OnLaunched(fromGround);
                 ReleaseFreeze();
-                if (overlay != null)
-                {
-                    overlay.SetDragPrompt(Vector2.zero, false);
-                    overlay.SetPanelHidden(true);
-                }
+                if (overlay != null) overlay.SetDragPrompt(Vector2.zero, false);
             }
             Flow.Notify(new TutorialSignal(TutorialSignalKind.Launched, -1, fromGround ? 1 : 0));
         }
@@ -810,6 +834,8 @@ namespace Poinpy.Run
 
         private void OnLanded()
         {
+            launchLatch = false;
+            Flow.PlayerAirborne = false;
             var feet = Feet;
             var height = Mathf.RoundToInt(feet.y - SurfaceBaseY);
             if (Ready && !respawning && !finishing && TutorialSafety.FellBelowStep(height, RespawnSurface(Flow.Current)))
@@ -959,6 +985,8 @@ namespace Poinpy.Run
             var point = RespawnPointFor(step ?? Flow.Current);
             life.RespawnAt(point, balance != null ? balance.tutorialRespawnInvulnerableSeconds : 1f);
             respawn.ResetForStage(point);
+            launchLatch = false;
+            CloseHandGate();
             RespawnCount++;
             safety.EndReset();
             respawning = false;

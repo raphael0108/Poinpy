@@ -126,8 +126,8 @@ namespace Poinpy.Core
         [Tooltip("Độ cao tới Portal + tỷ lệ spawn % quả/quái/bẫy (khởi đầu từ LevelConfig cũ) + % ô Slot thành coin + % quả Slot bị bỏ.")]
         public StageBalance[] stages =
         {
-            new StageBalance(StageType.SpeedRush, 150f, 100f, 0f, 0f, 12f, 15f),
-            new StageBalance(StageType.Survival, 250f, 20f, 45f, 35f, 0f, 15f),
+            new StageBalance(StageType.SpeedRush, 150f, 100f, 0f, 0f, 12f, 35f),
+            new StageBalance(StageType.Survival, 250f, 20f, 52f, 28f, 0f, 15f),
             new StageBalance(StageType.Hybrid, 250f, 44f, 31f, 25f, 6f, 15f),
             new StageBalance(StageType.Boss, 150f, 40f, 30f, 30f, 5f, 15f),
         };
@@ -324,6 +324,8 @@ namespace Poinpy.Core
         public float tutorialMinStepSeconds = 1f;
         [Tooltip("Thẻ ghi chú (Trái cây, Combo): tự chuyển bước sau bấy nhiêu giây (hoặc chạm thẻ).")]
         public float tutorialNoteSeconds = 2.5f;
+        [Tooltip("Thẻ ghi chú hết giờ / được chạm khi mèo đang bay: chờ mèo đáp mới chuyển bước, tối đa thêm bấy nhiêu giây.")]
+        public float tutorialNoteLandWaitSeconds = 3f;
         [Tooltip("Slow-mo khi khung dừng hướng dẫn.")]
         public float tutorialPromptTimeScale = 0.05f;
         [Tooltip("Bước Dậm xuống: slow-mo nhẹ khi player đang trên không để kịp chạm.")]
@@ -344,7 +346,7 @@ namespace Poinpy.Core
         [Tooltip("Bước 2: chân phải cao hơn bục xuất phát ít nhất N units mới dừng (tránh dừng ngay khi vừa rời bục).")]
         public float tutorialAirFreezeMinFeetAboveStart = 1f;
         [Tooltip("Khung dừng cảnh báo bẫy (bước Né bẫy).")]
-        public float tutorialHazardWarnSeconds = 1f;
+        public float tutorialHazardWarnSeconds = 0f;
         [Tooltip("Khung hướng dẫn đổi chỗ (trên/dưới) để né player: tối thiểu bấy nhiêu giây giữa hai lần đổi.")]
         public float tutorialPanelSwitchSeconds = 1f;
         [Tooltip("Màn kết \"Bạn đã sẵn sàng!\": tự chuyển sau bấy nhiêu giây (hoặc chạm).")]

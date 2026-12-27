@@ -44,11 +44,6 @@ namespace Poinpy.Gameplay
             var d = to - from;
             return d.sqrMagnitude < 1e-8f ? 90f : Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg;
         }
-
-        public static bool IsFirstSighting(string kindId, ICollection<string> seenKinds, bool announce) =>
-            announce && !string.IsNullOrEmpty(kindId) && (seenKinds == null || !seenKinds.Contains(kindId));
-
-        public static string FirstLineKey(string kindId) => $"enemy.first.{kindId.ToLowerInvariant()}";
     }
 
     public sealed class EnemyAlertTracker

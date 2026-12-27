@@ -70,12 +70,12 @@ MonoBehaviour:
     enemyRate: 0
     hazardRate: 0
     coinRate: 12
-    fruitSkipPercent: 15
+    fruitSkipPercent: 35
   - type: 1
     heightToPortal: 250
     fruitRate: 20
-    enemyRate: 45
-    hazardRate: 35
+    enemyRate: 52
+    hazardRate: 28
     coinRate: 0
     fruitSkipPercent: 15
   - type: 2
@@ -251,6 +251,7 @@ MonoBehaviour:
   noRepeatBiomeMinUnlocked: 2
   tutorialMinStepSeconds: 1
   tutorialNoteSeconds: 2.5
+  tutorialNoteLandWaitSeconds: 3
   tutorialPromptTimeScale: 0.05
   tutorialDiveSlowMoScale: 0.45
   tutorialDiveHintMaxRiseSpeed: 3
@@ -261,7 +262,7 @@ MonoBehaviour:
   tutorialResetFadeSeconds: 0.15
   tutorialAirFreezeRiseSpeed: 1
   tutorialAirFreezeMinFeetAboveStart: 1
-  tutorialHazardWarnSeconds: 1
+  tutorialHazardWarnSeconds: 0
   tutorialPanelSwitchSeconds: 1
   tutorialReadySeconds: 2
   tutorialGoalEarlyHintSeconds: 3
