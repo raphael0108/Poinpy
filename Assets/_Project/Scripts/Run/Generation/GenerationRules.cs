@@ -18,6 +18,8 @@ namespace Poinpy.Run
         public float HazardRate;
         public float CoinRate;
         public float FruitSkipPercent;
+        // Có giá trị → bỏ quả không được kéo nguồn năng lượng dự kiến xuống dưới mức cần (EnergyRules). Chỉ FromBalance gán.
+        public GameBalance EnergyFloorBalance;
         public float MovingHazardShare;
         public int MovingHazardTravelCells = 2;
         public int StationaryExtraLandingCells = 1;
@@ -59,6 +61,7 @@ namespace Poinpy.Run
                 HazardRate = stage.hazardRate,
                 CoinRate = stage.coinRate,
                 FruitSkipPercent = stage.fruitSkipPercent,
+                EnergyFloorBalance = balance,
                 MovingHazardShare = balance.GetMovingHazardShare(type),
                 MovingHazardTravelCells = balance.movingHazardTravelCells,
                 StationaryExtraLandingCells = balance.stationaryExtraLandingCells,

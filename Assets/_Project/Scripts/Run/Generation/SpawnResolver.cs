@@ -137,12 +137,28 @@ namespace Poinpy.Run
             }
 
             EnemyRules.Assign(layout, rules);
-            SkipFruits(layout, skippableFruits, rules.FruitSkipPercent, skipRng);
+            SkipFruits(layout, skippableFruits, rules.FruitSkipPercent, skipRng, MaxFruitSkip(layout, rules));
+        }
+
+        // Số quả được bỏ tối đa để nguồn năng lượng dự kiến vẫn ≥ mức cần; không có EnergyFloorBalance → không giới hạn.
+        public static int MaxFruitSkip(StageLayout layout, GenerationRules rules)
+        {
+            if (rules.EnergyFloorBalance == null) return int.MaxValue;
+            var fruits = 0;
+            var checkpoints = 0;
+            foreach (var spawn in layout.Spawns)
+            {
+                if (spawn.Kind == SpawnKind.Fruit) fruits++;
+                else if (spawn.Kind == SpawnKind.Checkpoint) checkpoints++;
+            }
+            return Math.Max(0, fruits - EnergyRules.MinFruits(rules.HeightToPortal, checkpoints, fruits, rules.EnergyFloorBalance));
         }
 
         // Bỏ đều theo chiều cao: quả thứ i (xếp theo y) bị bỏ khi (i·p + pha) qua một số nguyên; p ≤ 50% nên không bỏ hai quả liền nhau.
         // Chạy sau khi đã chia Slot, RNG riêng → quái/bẫy/coin của cùng seed giữ nguyên. Tính bằng số nguyên để mọi nền tảng ra như nhau.
-        public static void SkipFruits(StageLayout layout, List<LayoutSpawn> candidates, float percent, SeededRandom rng)
+        // Bỏ quá maxSkip → hạ p của màn này xuống maxSkip·Scale / số ứng viên (cùng pha), nên bỏ không quá maxSkip.
+        public static void SkipFruits(StageLayout layout, List<LayoutSpawn> candidates, float percent, SeededRandom rng,
+            int maxSkip = int.MaxValue)
         {
             const int Scale = 10000;
             var p = Mathf.RoundToInt(Mathf.Clamp(percent, 0f, 50f) * Scale / 100f);
@@ -150,6 +166,9 @@ namespace Poinpy.Run
 
             candidates.Sort((a, b) => a.Cell.y != b.Cell.y ? a.Cell.y.CompareTo(b.Cell.y) : a.Cell.x.CompareTo(b.Cell.x));
             var phase = rng.Range(0, Scale);
+            if ((candidates.Count * p + phase) / Scale > maxSkip)
+                p = Math.Min(p, (int)((long)Math.Max(0, maxSkip) * Scale / candidates.Count));
+            if (p <= 0) return;
             var skipped = new HashSet<LayoutSpawn>();
             for (var i = 0; i < candidates.Count; i++)
                 if (((i + 1) * p + phase) / Scale > (i * p + phase) / Scale)

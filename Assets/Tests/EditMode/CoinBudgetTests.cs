@@ -12,7 +12,7 @@ namespace Poinpy.Tests
     {
         private const int Seeds = 50;
         private const float FirstGateMinAverage = 6f;
-        private const float FirstGateMaxAverage = 8f;
+        private const float FirstGateMaxAverage = 9f;
         private const int FirstGateMin = 4;
         private const int SecondGateMin = 10;
 
@@ -71,7 +71,7 @@ namespace Poinpy.Tests
         }
 
         [Test]
-        public void FirstGate_AverageSixToEight_MinFour()
+        public void FirstGate_AverageSixToNine_MinFour()
         {
             var gate = GateCoins(1);
             TestContext.WriteLine($"[CoinBudget] Cổng 1: min {gate.Min()} / tb {gate.Average():0.0} / max {gate.Max()}");

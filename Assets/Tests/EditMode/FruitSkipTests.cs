@@ -50,11 +50,11 @@ namespace Poinpy.Tests
 
         private const float Tolerance = 5f;
 
-        // Ải 1 bỏ nhiều quả hơn (35%), ba ải còn lại 15%.
-        private static float ExpectedSkip(StageType type) => type == StageType.SpeedRush ? 35f : 15f;
+        // Ải 1 bỏ nhiều quả hơn (45%), ba ải còn lại 30%.
+        private static float ExpectedSkip(StageType type) => type == StageType.SpeedRush ? 45f : 30f;
 
         [Test]
-        public void ShippedAsset_SkipsPerStage_SpeedRush35_Others15()
+        public void ShippedAsset_SkipsPerStage_SpeedRush45_Others30()
         {
             foreach (var type in AllStages)
                 Assert.AreEqual(ExpectedSkip(type), balance.GetStage(type).fruitSkipPercent, type.ToString());
@@ -62,7 +62,7 @@ namespace Poinpy.Tests
         }
 
         [Test]
-        public void CodeDefaults_SkipPerStage_SpeedRush35_Others15()
+        public void CodeDefaults_SkipPerStage_SpeedRush45_Others30()
         {
             var fresh = UnityEngine.ScriptableObject.CreateInstance<GameBalance>();
             try

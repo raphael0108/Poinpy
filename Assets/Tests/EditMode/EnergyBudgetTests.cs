@@ -9,7 +9,7 @@ namespace Poinpy.Tests
 {
     public class EnergyBudgetTests
     {
-        private const int Seeds = 50;
+        private const int Seeds = 300;
 
         private GameBalance balance;
         private ChunkPool pool;

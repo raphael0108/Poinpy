@@ -69,29 +69,29 @@ MonoBehaviour:
     fruitRate: 100
     enemyRate: 0
     hazardRate: 0
-    coinRate: 12
-    fruitSkipPercent: 35
+    coinRate: 16
+    fruitSkipPercent: 45
   - type: 1
     heightToPortal: 250
     fruitRate: 20
     enemyRate: 52
     hazardRate: 28
     coinRate: 0
-    fruitSkipPercent: 15
+    fruitSkipPercent: 30
   - type: 2
     heightToPortal: 250
     fruitRate: 44
     enemyRate: 31
     hazardRate: 25
     coinRate: 6
-    fruitSkipPercent: 15
+    fruitSkipPercent: 30
   - type: 3
     heightToPortal: 150
     fruitRate: 40
     enemyRate: 30
     hazardRate: 30
     coinRate: 5
-    fruitSkipPercent: 15
+    fruitSkipPercent: 30
   spawnIntervalY: 5
   timedStages: 02000000
   stageTimeLimitSeconds: 120
