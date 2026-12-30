@@ -16,16 +16,15 @@ namespace Poinpy.Editor.Art
 
         public static Sprite GardenGlow() => AssetDatabase.LoadAssetAtPath<Sprite>(GardenGlowPath);
 
-        public static Sprite EnsureGardenGlow()
+        public static string TrapArtPath(string biome) => biome == "Garden" ? GardenGlowPath : $"{Root}/Hazard_{biome}_Trap.png";
+
+        public static Sprite TrapArt(string biome)
         {
-            if (GardenGlow() == null) BuildBatch();
-            var sprite = GardenGlow();
-            if (sprite == null) throw new InvalidOperationException($"Không dựng được {GardenGlowPath} – chạy Poinpy/Art/Build Hazard Glow.");
+            var path = TrapArtPath(biome);
+            var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+            if (sprite == null) throw new InvalidOperationException($"Thiếu hình bẫy {path} – khôi phục file này từ Git.");
             return sprite;
         }
-
-        [MenuItem("Poinpy/Art/Build Hazard Glow", priority = 18)]
-        private static void Menu() => BuildBatch();
 
         public static void BuildBatch()
         {

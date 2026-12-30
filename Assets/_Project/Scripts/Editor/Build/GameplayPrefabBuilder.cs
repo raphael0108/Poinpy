@@ -567,14 +567,14 @@ namespace Poinpy.Editor.Build
             foreach (var biome in HazardBiomes)
             {
                 var sprite = SpriteRoles.RequireAt(roles, $"Hazard_{biome}");
-                var glow = biome == "Garden" ? HazardGlowBuilder.EnsureGardenGlow() : null;
-                BuildHazard(HazardPrefab(biome, false), $"Hazard_{biome}", sprite, 1f, moving: false, glow);
+                var art = HazardGlowBuilder.TrapArt(biome);
+                BuildHazard(HazardPrefab(biome, false), $"Hazard_{biome}", sprite, 1f, moving: false, art);
                 var movingSprite = biome == "Lava" ? SpriteRoles.RequireAt(roles, "HazardMoving_Lava") : sprite;
-                BuildHazard(HazardPrefab(biome, true), $"MovingHazard_{biome}", movingSprite, biome == "Lava" ? MovingLavaScale : 1f, moving: true, glow);
+                BuildHazard(HazardPrefab(biome, true), $"MovingHazard_{biome}", movingSprite, biome == "Lava" ? MovingLavaScale : 1f, moving: true, art);
             }
         }
 
-        private static void BuildHazard(string path, string name, Sprite sprite, float scale, bool moving, Sprite glowSprite = null)
+        private static void BuildHazard(string path, string name, Sprite sprite, float scale, bool moving, Sprite art)
         {
             var root = new GameObject(name) { layer = LayerSetup.LayerOf(LayerSetup.Hazard) };
             try
@@ -582,10 +582,10 @@ namespace Poinpy.Editor.Build
                 var bounds = sprite.bounds;
                 var visual = new GameObject("Visual");
                 visual.transform.SetParent(root.transform, false);
-                visual.transform.localScale = Vector3.one * scale;
+                visual.transform.localScale = Vector3.one;
                 visual.transform.localPosition = new Vector3(-bounds.center.x * scale, -bounds.min.y * scale, 0f);
                 var sr = visual.AddComponent<SpriteRenderer>();
-                sr.sprite = glowSprite != null ? glowSprite : sprite;
+                sr.sprite = art;
                 sr.sortingOrder = 5;
 
                 var size = (Vector2)bounds.size * scale;

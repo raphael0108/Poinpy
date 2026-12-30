@@ -68,7 +68,7 @@ namespace Poinpy.Tests
         {
             var original = HazardGlowBuilder.GardenOriginal();
             var glow = HazardGlowBuilder.GardenGlow();
-            Assert.IsNotNull(glow, "Chưa có bản viền – chạy Poinpy/Art/Build Hazard Glow.");
+            Assert.IsNotNull(glow, "Chưa có bản viền – khôi phục Hazard_Garden_Glow.png từ Git.");
 
             var originalPath = AssetDatabase.GetAssetPath(original);
             var glowPath = AssetDatabase.GetAssetPath(glow);
@@ -139,6 +139,30 @@ namespace Poinpy.Tests
             {
                 Object.DestroyImmediate(instance);
             }
+        }
+
+        [TestCase("Hazard_Garden", "Garden")]
+        [TestCase("Hazard_Ice", "Ice")]
+        [TestCase("Hazard_Lava", "Lava")]
+        [TestCase("MovingHazard_Garden", "Garden")]
+        [TestCase("MovingHazard_Ice", "Ice")]
+        [TestCase("MovingHazard_Lava", "Lava")]
+        public void Hazard_ShowsTrapArt_CenteredOnCollider(string prefabName, string biome)
+        {
+            var art = HazardGlowBuilder.TrapArt(biome);
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/_Project/Prefabs/Gameplay/{prefabName}.prefab");
+            Assert.IsNotNull(prefab, prefabName);
+
+            var sr = prefab.GetComponentInChildren<SpriteRenderer>(true);
+            var box = prefab.GetComponent<BoxCollider2D>();
+            Assert.AreEqual(art, sr.sprite, $"{prefabName}: sai hình bẫy – chạy Poinpy/Build/Gameplay Prefabs.");
+            Assert.AreEqual(Vector3.one, sr.transform.localScale, $"{prefabName}: hình bẫy bị co giãn");
+
+            var center = (Vector2)sr.transform.localPosition + (Vector2)art.bounds.center;
+            Assert.AreEqual(box.offset.x, center.x, 1e-3f, $"{prefabName}: tâm ngang lệch vùng va chạm");
+            Assert.AreEqual(box.offset.y, center.y, 1e-3f, $"{prefabName}: tâm dọc lệch vùng va chạm");
+            Assert.Less(box.size.x, art.bounds.size.x, $"{prefabName}: vùng va chạm rộng hơn hình");
+            Assert.Less(box.size.y, art.bounds.size.y, $"{prefabName}: vùng va chạm cao hơn hình");
         }
     }
 }
