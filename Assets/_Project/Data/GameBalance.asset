@@ -33,7 +33,7 @@ MonoBehaviour:
   groundLaunchConsumesCharge: 1
   minDragDistance: 0.3
   energyMax: 100
-  energyCostPerLaunch: 20
+  energyCostPerLaunch: 15
   energyPerFruit: 10
   energyPerCheckpoint: 25
   energyRefillOnStageStart: 1
