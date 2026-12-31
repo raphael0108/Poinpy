@@ -94,7 +94,7 @@ MonoBehaviour:
     fruitSkipPercent: 30
   spawnIntervalY: 5
   timedStages: 02000000
-  stageTimeLimitSeconds: 120
+  stageTimeLimitSeconds: 90
   timerReviveBonusSeconds: 15
   checkpointSpacing: 50
   bossWidthRatio: 0.42
