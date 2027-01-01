@@ -34,7 +34,7 @@ namespace Poinpy.Tests
         public void ShippedAsset_KeepsTheTimerValues()
         {
             var balance = Asset;
-            Assert.AreEqual(120f, balance.stageTimeLimitSeconds, "ải 3 cao 300 → 120 giây.");
+            Assert.AreEqual(90f, balance.stageTimeLimitSeconds, "ải 3 cao 250 → 90 giây.");
             Assert.AreEqual(15f, balance.timerReviveBonusSeconds, "hồi sinh hết giờ vẫn +15 giây.");
             Assert.AreEqual(10f, balance.timerWarningSeconds);
         }

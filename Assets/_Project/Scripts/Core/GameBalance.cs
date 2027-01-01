@@ -58,9 +58,9 @@ namespace Poinpy.Core
         [Tooltip("Năng lượng tối đa (thanh HUD).")]
         public int energyMax = 100;
         [Tooltip("Mỗi cú phóng (đất hoặc trên không) tiêu bấy nhiêu năng lượng.")]
-        public int energyCostPerLaunch = 8;
+        public int energyCostPerLaunch = 15;
         [Tooltip("Ăn 1 quả nạp bấy nhiêu năng lượng.")]
-        public int energyPerFruit = 25;
+        public int energyPerFruit = 20;
         [Tooltip("Chạm checkpoint nạp bấy nhiêu năng lượng.")]
         public int energyPerCheckpoint = 25;
         [Tooltip("Đầu mỗi ải nạp đầy năng lượng.")]
@@ -127,7 +127,7 @@ namespace Poinpy.Core
         public StageBalance[] stages =
         {
             new StageBalance(StageType.SpeedRush, 150f, 100f, 0f, 0f, 16f, 45f),
-            new StageBalance(StageType.Survival, 250f, 20f, 52f, 28f, 0f, 30f),
+            new StageBalance(StageType.Survival, 250f, 20f, 52f, 28f, 0f, 30f, true),
             new StageBalance(StageType.Hybrid, 250f, 44f, 31f, 25f, 6f, 30f),
             new StageBalance(StageType.Boss, 150f, 40f, 30f, 30f, 5f, 30f),
         };
@@ -137,7 +137,7 @@ namespace Poinpy.Core
         public StageType[] timedStages = { StageType.Hybrid };
         [Tooltip("Thời gian (giây) của ải có đồng hồ.")]
         [FormerlySerializedAs("speedRushTimeLimit")]
-        public float stageTimeLimitSeconds = 120f;
+        public float stageTimeLimitSeconds = 90f;
         [Tooltip("Hết giờ, xem quảng cáo = +N giây.")]
         [FormerlySerializedAs("speedRushReviveBonusSeconds")]
         public float timerReviveBonusSeconds = 15f;

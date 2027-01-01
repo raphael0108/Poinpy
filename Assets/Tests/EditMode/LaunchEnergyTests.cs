@@ -114,8 +114,8 @@ namespace Poinpy.Tests
         public void Defaults_MatchPlan()
         {
             Assert.AreEqual(100, balance.energyMax);
-            Assert.AreEqual(8, balance.energyCostPerLaunch);
-            Assert.AreEqual(25, balance.energyPerFruit);
+            Assert.AreEqual(15, balance.energyCostPerLaunch);
+            Assert.AreEqual(20, balance.energyPerFruit);
             Assert.AreEqual(25, balance.energyPerCheckpoint);
             Assert.IsTrue(balance.energyRefillOnStageStart);
             Assert.AreEqual(0.5f, balance.energyLowHeightFactor);

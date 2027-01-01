@@ -11,6 +11,7 @@ namespace Poinpy.Run
         private const int ItemSearchRadius = 4;
         private static readonly int FruitTypeCount = Enum.GetValues(typeof(FruitType)).Length;
         private const int FruitSkipSalt = 0x5F;
+        private const int FruitFillSalt = 0x6B;
 
         public static void Resolve(StageLayout layout, GenerationRules rules, SeededRandom rng)
         {
@@ -21,6 +22,7 @@ namespace Poinpy.Run
             var slotOrigins = new List<int>();
             var skippableFruits = new List<LayoutSpawn>();
             var skipRng = rng.Fork(FruitSkipSalt);
+            var fillRng = rng.Fork(FruitFillSalt);
 
             LayoutSpawn AddItem(SpawnKind kind, Vector2Int desired)
             {
@@ -138,6 +140,68 @@ namespace Poinpy.Run
 
             EnemyRules.Assign(layout, rules);
             SkipFruits(layout, skippableFruits, rules.FruitSkipPercent, skipRng, MaxFruitSkip(layout, rules));
+            FillFruits(layout, rules, fillRng);
+        }
+
+        // Thêm quả cho tới khi ExpectedSupply ≥ ExpectedDemand: mỗi lần đặt vào giữa khoảng trống quả lớn nhất theo chiều cao.
+        // Chạy sau cùng, RNG riêng → quái/bẫy/coin và quả sẵn có giữ nguyên. Quả thêm cách đường đi của bẫy và quái ít nhất 1 ô.
+        public static void FillFruits(StageLayout layout, GenerationRules rules, SeededRandom rng)
+        {
+            if (!rules.FruitFillsEnergy || rules.EnergyFloorBalance == null) return;
+            var portal = layout.FirstSpawn(SpawnKind.Portal);
+            var startY = layout.StartY;
+            if (portal == null || float.IsNaN(startY)) return;
+
+            var blocked = new HashSet<Vector2Int>();
+            var rows = new List<int> { Mathf.RoundToInt(startY) + 1, portal.Cell.y };
+            var fruits = 0;
+            var checkpoints = 0;
+            foreach (var spawn in layout.Spawns)
+            {
+                blocked.Add(spawn.Cell);
+                if (spawn.Kind == SpawnKind.Checkpoint) checkpoints++;
+                if (IsDanger(spawn.Kind)) BlockAround(blocked, spawn);
+                if (spawn.Kind != SpawnKind.Fruit) continue;
+                fruits++;
+                rows.Add(spawn.Cell.y);
+            }
+            rows.Sort();
+
+            var missing = EnergyRules.MinFruits(rules.HeightToPortal, checkpoints, layout.TotalHeight, rules.EnergyFloorBalance) - fruits;
+            var closed = new HashSet<int>();
+            while (missing > 0)
+            {
+                var gap = -1;
+                for (var i = 0; i + 1 < rows.Count; i++)
+                {
+                    if (rows[i + 1] - rows[i] < 2 || closed.Contains(rows[i])) continue;
+                    if (gap < 0 || rows[i + 1] - rows[i] > rows[gap + 1] - rows[gap]) gap = i;
+                }
+                if (gap < 0) return;
+
+                var low = rows[gap] + 1;
+                var high = rows[gap + 1];
+                var area = new RectInt(layout.MinX, low, layout.ChunkWidthCells, high - low);
+                var desired = new Vector2Int(rng.Range(layout.MinX + 1, layout.MaxX), low + (high - low) / 2);
+                if (!CellClearance.TryFindNearest(layout.IsSolid, blocked.Contains, desired, rules.ItemClearance, area,
+                        Mathf.Max(layout.ChunkWidthCells, high - low), out var cell))
+                {
+                    closed.Add(rows[gap]);
+                    continue;
+                }
+
+                layout.Spawns.Add(new LayoutSpawn(SpawnKind.Fruit, cell, MarkerAnchor.Air) { Fruit = (FruitType)rng.Range(0, FruitTypeCount) });
+                blocked.Add(cell);
+                rows.Insert(gap + 1, cell.y);
+                missing--;
+            }
+        }
+
+        private static void BlockAround(HashSet<Vector2Int> blocked, LayoutSpawn danger)
+        {
+            for (var dx = -danger.Travel.x - 1; dx <= danger.Travel.x + 1; dx++)
+            for (var dy = -danger.Travel.y - 1; dy <= danger.Travel.y + 1; dy++)
+                blocked.Add(new Vector2Int(danger.Cell.x + dx, danger.Cell.y + dy));
         }
 
         // Số quả được bỏ tối đa để nguồn năng lượng dự kiến vẫn ≥ mức cần; không có EnergyFloorBalance → không giới hạn.

@@ -58,7 +58,7 @@ namespace Poinpy.Tests
         {
             foreach (var type in AllStages)
                 Assert.AreEqual(ExpectedSkip(type), balance.GetStage(type).fruitSkipPercent, type.ToString());
-            Assert.AreEqual(25, balance.energyPerFruit);
+            Assert.AreEqual(20, balance.energyPerFruit);
         }
 
         [Test]
@@ -94,6 +94,10 @@ namespace Poinpy.Tests
         [Test]
         public void FiftySeeds_FruitDropsByStagePercent_DangersAndCoinsUnchanged_SpreadEvenly()
         {
+            // Số năng lượng dư dả để sàn năng lượng không giữ quả lại: chỉ kiểm phần bỏ quả theo %.
+            balance = UnityEngine.Object.Instantiate(balance);
+            balance.energyCostPerLaunch = 8;
+            balance.energyPerFruit = 25;
             var table = new StringBuilder("[FruitSkip] ải | quả tb trước | quả tb sau | giảm\n");
             var failures = new List<string>();
             foreach (var type in AllStages)

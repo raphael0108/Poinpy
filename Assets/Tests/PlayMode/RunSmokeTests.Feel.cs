@@ -385,6 +385,61 @@ namespace Poinpy.Tests.PlayMode
             yield return WaitUntil(() => fly.FlyingCount == 0, "coin dồn không bay hết.");
             AssertNoErrors();
         }
+
+        private static GameObject SpawnBlock(string layer, Vector2 center, Vector2 size)
+        {
+            var go = new GameObject($"Test{layer}") { layer = LayerMask.NameToLayer(layer) };
+            go.transform.position = center;
+            var box = go.AddComponent<BoxCollider2D>();
+            box.size = size;
+            if (layer == "Wall") box.sharedMaterial = new PhysicsMaterial2D("TestWall") { friction = 0f, bounciness = 0f };
+            return go;
+        }
+
+        [UnityTest]
+        public IEnumerator WallBounce_ThenLanding_StopsWithoutSliding()
+        {
+            yield return EnterGameReady();
+            var life = Object.FindObjectOfType<PlayerLife>();
+            var rb = life.GetComponent<Rigidbody2D>();
+            var ground = life.GetComponent<PlayerGroundSensor>();
+            var bounce = life.GetComponent<PlayerWallBounce>();
+            yield return WaitUntil(() => ground.IsGrounded, "player không đứng trên đất.");
+            life.SetInvulnerable(120f);
+
+            var start = rb.position + Vector2.right * 60f;
+            var feet = life.GetComponent<Collider2D>().bounds.min.y;
+            var floor = SpawnBlock("Ground", new Vector2(start.x, feet - 2.5f), new Vector2(30f, 1f));
+            var wall = SpawnBlock("Wall", new Vector2(start.x + 3f, feet), new Vector2(1f, 12f));
+            var bounced = false;
+            var bounceSpeed = 0f;
+            System.Action onBounce = () =>
+            {
+                bounced = true;
+                bounceSpeed = rb.velocity.x;
+            };
+            bounce.Bounced += onBounce;
+            try
+            {
+                Teleport(rb, start);
+                rb.velocity = new Vector2(12f, 0f);
+                yield return WaitUntil(() => bounced, "không nảy vào tường.");
+                Assert.Less(bounceSpeed, -5f, "Nảy xong phải còn bay ngược lại nhanh.");
+                yield return WaitUntil(() => ground.IsGrounded, "nảy xong không rơi xuống đất.");
+
+                var landX = rb.position.x;
+                for (var i = 0; i < 40; i++) yield return new WaitForFixedUpdate();
+                Assert.AreEqual(landX, rb.position.x, 0.2f, "Nảy tường xong chạm đất vẫn bị trượt.");
+                Assert.AreEqual(0f, rb.velocity.x, 0.05f, "Nảy tường xong chạm đất phải đứng lại.");
+            }
+            finally
+            {
+                bounce.Bounced -= onBounce;
+                Object.Destroy(floor);
+                Object.Destroy(wall);
+            }
+            AssertNoErrors();
+        }
     }
 }
 #endif

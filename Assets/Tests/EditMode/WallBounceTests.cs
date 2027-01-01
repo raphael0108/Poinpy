@@ -43,5 +43,51 @@ namespace Poinpy.Tests
         {
             Assert.IsFalse(WallBounce.TryReflect(new Vector2(0f, -6f), -1f, -6f, 0.6f, out _));
         }
+
+        [Test]
+        public void Landing_AfterBounce_StopsHorizontal_KeepsVertical()
+        {
+            var landing = new WallBounceLanding();
+            landing.OnBounced();
+            Assert.IsTrue(landing.TryStop(true, new Vector2(-6f, -0.2f), out var v));
+            Assert.AreEqual(0f, v.x, 0.0001f);
+            Assert.AreEqual(-0.2f, v.y, 0.0001f);
+        }
+
+        [Test]
+        public void Landing_StillInAir_KeepsFlying()
+        {
+            var landing = new WallBounceLanding();
+            landing.OnBounced();
+            Assert.IsFalse(landing.TryStop(false, new Vector2(-6f, 3f), out var v));
+            Assert.AreEqual(-6f, v.x, 0.0001f);
+            Assert.IsTrue(landing.TryStop(true, new Vector2(-6f, 0f), out _), "Chạm đất sau đó vẫn phải dừng.");
+        }
+
+        [Test]
+        public void Landing_WithoutBounce_KeepsSliding()
+        {
+            Assert.IsFalse(new WallBounceLanding().TryStop(true, new Vector2(8f, 0f), out var v));
+            Assert.AreEqual(8f, v.x, 0.0001f);
+        }
+
+        [Test]
+        public void Landing_StopsOnlyOncePerBounce()
+        {
+            var landing = new WallBounceLanding();
+            landing.OnBounced();
+            landing.TryStop(true, new Vector2(-6f, 0f), out _);
+            Assert.IsFalse(landing.TryStop(true, new Vector2(4f, 0f), out _));
+        }
+
+        [Test]
+        public void Landing_RelaunchAfterBounce_ClearsStop()
+        {
+            var landing = new WallBounceLanding();
+            landing.OnBounced();
+            landing.Reset();
+            Assert.IsFalse(landing.TryStop(true, new Vector2(5f, 0f), out var v));
+            Assert.AreEqual(5f, v.x, 0.0001f);
+        }
     }
 }
