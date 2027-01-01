@@ -271,6 +271,7 @@ MonoBehaviour:
   kind: 0
   anchor: 1
   travel: {x: 0, y: 0}
+  tag: 0
 --- !u!1 &6319678571901831831
 GameObject:
   m_ObjectHideFlags: 0
@@ -318,6 +319,7 @@ MonoBehaviour:
   kind: 0
   anchor: 0
   travel: {x: 0, y: 0}
+  tag: 0
 --- !u!1 &6645836156812648863
 GameObject:
   m_ObjectHideFlags: 0
@@ -365,6 +367,7 @@ MonoBehaviour:
   kind: 0
   anchor: 0
   travel: {x: 0, y: 0}
+  tag: 0
 --- !u!1 &7960158110854485157
 GameObject:
   m_ObjectHideFlags: 0
@@ -412,6 +415,7 @@ MonoBehaviour:
   kind: 0
   anchor: 0
   travel: {x: 0, y: 0}
+  tag: 0
 --- !u!1 &8772993000669854462
 GameObject:
   m_ObjectHideFlags: 0
@@ -475,7 +479,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   role: 1
-  stageMask: 15
+  stageMask: -1
   biomeMask: 0
   difficulty: 2
   weight: 1

@@ -482,7 +482,7 @@ namespace Poinpy.Editor.Build
             textBlock.anchorMin = Vector2.zero;
             textBlock.anchorMax = Vector2.one;
             textBlock.offsetMin = new Vector2(BuffTextLeft, 0f);
-            textBlock.offsetMax = new Vector2(-BuffTextRight, -BuffPriceSize.y);
+            textBlock.offsetMax = new Vector2(-BuffTextRight, 0f); // giữa thẻ, ngang với biểu tượng
             var layout = textBlock.gameObject.AddComponent<VerticalLayoutGroup>();
             layout.childAlignment = TextAnchor.MiddleLeft;
             layout.childControlWidth = layout.childControlHeight = true;
