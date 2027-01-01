@@ -143,11 +143,11 @@ namespace Poinpy.Run
             FillFruits(layout, rules, fillRng);
         }
 
-        // Thêm quả cho tới khi ExpectedSupply ≥ ExpectedDemand: mỗi lần đặt vào giữa khoảng trống quả lớn nhất theo chiều cao.
+        // Thêm quả cho tới khi ExpectedSupply ≥ FruitFillPercent % của ExpectedDemand: mỗi lần đặt vào giữa khoảng trống quả lớn nhất theo chiều cao.
         // Chạy sau cùng, RNG riêng → quái/bẫy/coin và quả sẵn có giữ nguyên. Quả thêm cách đường đi của bẫy và quái ít nhất 1 ô.
         public static void FillFruits(StageLayout layout, GenerationRules rules, SeededRandom rng)
         {
-            if (!rules.FruitFillsEnergy || rules.EnergyFloorBalance == null) return;
+            if (rules.FruitFillPercent <= 0f || rules.EnergyFloorBalance == null) return;
             var portal = layout.FirstSpawn(SpawnKind.Portal);
             var startY = layout.StartY;
             if (portal == null || float.IsNaN(startY)) return;
@@ -167,7 +167,8 @@ namespace Poinpy.Run
             }
             rows.Sort();
 
-            var missing = EnergyRules.MinFruits(rules.HeightToPortal, checkpoints, layout.TotalHeight, rules.EnergyFloorBalance) - fruits;
+            var missing = EnergyRules.MinFruits(rules.HeightToPortal, checkpoints, layout.TotalHeight, rules.EnergyFloorBalance,
+                rules.FruitFillPercent / 100f) - fruits;
             var closed = new HashSet<int>();
             while (missing > 0)
             {

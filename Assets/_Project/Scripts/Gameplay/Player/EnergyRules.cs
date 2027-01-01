@@ -30,10 +30,10 @@ namespace Poinpy.Gameplay
             + checkpoints * balance.energyPerCheckpoint
             + fruits * balance.energyExpectedFruitPickupRatio * balance.energyPerFruit;
 
-        // Số quả ít nhất để ExpectedSupply ≥ ExpectedDemand; không đủ dù giữ hết maxFruits thì trả maxFruits + 1.
-        public static int MinFruits(float height, int checkpoints, int maxFruits, GameBalance balance)
+        // Số quả ít nhất để ExpectedSupply ≥ demandRatio × ExpectedDemand; không đủ dù giữ hết maxFruits thì trả maxFruits + 1.
+        public static int MinFruits(float height, int checkpoints, int maxFruits, GameBalance balance, float demandRatio = 1f)
         {
-            var demand = ExpectedDemand(height, balance);
+            var demand = ExpectedDemand(height, balance) * demandRatio;
             for (var fruits = 0; fruits <= maxFruits; fruits++)
                 if (ExpectedSupply(fruits, checkpoints, balance) >= demand) return fruits;
             return maxFruits + 1;

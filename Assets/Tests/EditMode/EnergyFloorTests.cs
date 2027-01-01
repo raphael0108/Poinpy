@@ -58,11 +58,12 @@ namespace Poinpy.Tests
         public void MinFruits_IsSmallestCountMeetingDemand()
         {
             foreach (var type in AllStages)
+            foreach (var ratio in new[] { 0.8f, 1f })
             for (var checkpoints = 0; checkpoints <= 5; checkpoints++)
             {
                 var height = balance.GetStage(type).heightToPortal;
-                var demand = EnergyRules.ExpectedDemand(height, balance);
-                var min = EnergyRules.MinFruits(height, checkpoints, 1000, balance);
+                var demand = EnergyRules.ExpectedDemand(height, balance) * ratio;
+                var min = EnergyRules.MinFruits(height, checkpoints, 1000, balance, ratio);
                 Assert.GreaterOrEqual(EnergyRules.ExpectedSupply(min, checkpoints, balance), demand, $"{type} cp {checkpoints}");
                 if (min > 0)
                     Assert.Less(EnergyRules.ExpectedSupply(min - 1, checkpoints, balance), demand, $"{type} cp {checkpoints}");

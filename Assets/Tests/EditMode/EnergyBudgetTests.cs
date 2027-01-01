@@ -37,7 +37,7 @@ namespace Poinpy.Tests
             var fruitCounts = new int[Seeds];
             var checkpointCounts = new int[Seeds];
             var unskippedCounts = new int[Seeds];
-            var mustCover = balance.GetStage(type).fruitFillsEnergy;
+            var fillTarget = demand * balance.GetStage(type).fruitFillPercent / 100f;
             for (var seed = 0; seed < Seeds; seed++)
             {
                 var biome = catalog.Get(seed % catalog.Count);
@@ -58,21 +58,25 @@ namespace Poinpy.Tests
                 $"quả {fruitCounts.Min()}–{fruitCounts.Max()} (tb {fruitCounts.Average():0.0}), checkpoint {checkpointCounts.Min()}–{checkpointCounts.Max()}");
             for (var seed = 0; seed < Seeds; seed++)
             {
+                Assert.GreaterOrEqual(supplies[seed], fillTarget, $"{type} seed {seed}: chưa đạt mức bù ({supplies[seed]:0} / {fillTarget:0}), {fruitCounts[seed]} quả, {checkpointCounts[seed]} checkpoint");
                 if (supplies[seed] >= demand) continue;
-                Assert.IsFalse(mustCover, $"{type} seed {seed}: thiếu năng lượng ({supplies[seed]:0} / {demand:0}), {fruitCounts[seed]} quả, {checkpointCounts[seed]} checkpoint");
                 Assert.AreEqual(unskippedCounts[seed], fruitCounts[seed], $"{type} seed {seed}: đang thiếu năng lượng thì không được bỏ quả nào");
             }
         }
 
         [Test]
-        public void OnlyStageTwo_FillsFruitForEnergy_InAssetAndDefaults()
+        public void FruitFill_StageTwoFull_StagesThreeFourEighty_InAssetAndDefaults()
         {
             var fresh = UnityEngine.ScriptableObject.CreateInstance<GameBalance>();
             try
             {
                 foreach (var b in new[] { balance, fresh })
-                foreach (var stage in b.stages)
-                    Assert.AreEqual(stage.type == StageType.Survival, stage.fruitFillsEnergy, stage.type.ToString());
+                {
+                    Assert.AreEqual(0f, b.GetStage(StageType.SpeedRush).fruitFillPercent);
+                    Assert.AreEqual(100f, b.GetStage(StageType.Survival).fruitFillPercent);
+                    Assert.AreEqual(80f, b.GetStage(StageType.Hybrid).fruitFillPercent);
+                    Assert.AreEqual(80f, b.GetStage(StageType.Boss).fruitFillPercent);
+                }
             }
             finally
             {
@@ -80,27 +84,31 @@ namespace Poinpy.Tests
             }
         }
 
-        private StageLayout Survival(int seed, bool fill, out GenerationRules rules)
+        private StageLayout Generate(StageType type, int seed, bool fill, out GenerationRules rules)
         {
-            rules = GenerationRules.FromBalance(balance, StageType.Survival);
+            rules = GenerationRules.FromBalance(balance, type);
             rules.EnemyBehaviors = catalog.Get(seed % catalog.Count).EnemyBehaviors();
-            rules.FruitFillsEnergy = fill;
-            return StageGenerator.Generate(pool.chunks, StageType.Survival, seed % catalog.Count, rules, seed);
+            if (!fill) rules.FruitFillPercent = 0f;
+            return StageGenerator.Generate(pool.chunks, type, seed % catalog.Count, rules, seed);
         }
 
         private static string Key(LayoutSpawn s) => $"{s.Kind}@{s.Cell.x},{s.Cell.y}:{s.Fruit}:{s.Travel.x},{s.Travel.y}:{s.Tag}:{s.Behavior}";
 
-        [Test]
-        public void StageTwo_Fill_OnlyAddsFruit_StaysValid_AwayFromDanger_SameSeedSameResult()
+        [TestCase(StageType.Survival)]
+        [TestCase(StageType.Hybrid)]
+        [TestCase(StageType.Boss)]
+        public void Fill_OnlyAddsFruit_StaysValid_AwayFromDanger_SameSeedSameResult(StageType type)
         {
+            var added = 0;
             for (var seed = 0; seed < Seeds; seed++)
             {
-                var plain = Survival(seed, false, out _).Spawns.Select(Key).ToList();
-                var filled = Survival(seed, true, out var rules);
+                var plain = Generate(type, seed, false, out _).Spawns.Select(Key).ToList();
+                var filled = Generate(type, seed, true, out var rules);
                 var keys = filled.Spawns.Select(Key).ToList();
+                added += keys.Count - plain.Count;
 
                 CollectionAssert.AreEqual(plain, keys.Take(plain.Count).ToList(), $"seed {seed}: quái/bẫy/coin/quả cũ phải giữ nguyên");
-                CollectionAssert.AreEqual(keys, Survival(seed, true, out _).Spawns.Select(Key).ToList(), $"seed {seed}: cùng seed phải ra như nhau");
+                CollectionAssert.AreEqual(keys, Generate(type, seed, true, out _).Spawns.Select(Key).ToList(), $"seed {seed}: cùng seed phải ra như nhau");
                 Assert.IsEmpty(StageLayoutValidator.Validate(filled, rules), $"seed {seed}");
 
                 var dangers = filled.Spawns.Where(s => SpawnResolver.IsDanger(s.Kind)).ToList();
@@ -112,6 +120,7 @@ namespace Poinpy.Tests
                             $"seed {seed}: quả thêm {fruit.Cell} sát {d.Kind} {d.Cell}");
                 }
             }
+            Assert.Greater(added, 0, $"{type}: phải có quả được thêm");
         }
 
         [Test]

@@ -71,7 +71,7 @@ MonoBehaviour:
     hazardRate: 0
     coinRate: 16
     fruitSkipPercent: 45
-    fruitFillsEnergy: 0
+    fruitFillPercent: 0
   - type: 1
     heightToPortal: 250
     fruitRate: 20
@@ -79,7 +79,7 @@ MonoBehaviour:
     hazardRate: 28
     coinRate: 0
     fruitSkipPercent: 30
-    fruitFillsEnergy: 1
+    fruitFillPercent: 100
   - type: 2
     heightToPortal: 250
     fruitRate: 44
@@ -87,7 +87,7 @@ MonoBehaviour:
     hazardRate: 25
     coinRate: 6
     fruitSkipPercent: 30
-    fruitFillsEnergy: 0
+    fruitFillPercent: 80
   - type: 3
     heightToPortal: 150
     fruitRate: 40
@@ -95,7 +95,7 @@ MonoBehaviour:
     hazardRate: 30
     coinRate: 5
     fruitSkipPercent: 30
-    fruitFillsEnergy: 0
+    fruitFillPercent: 80
   spawnIntervalY: 5
   timedStages: 02000000
   stageTimeLimitSeconds: 90
