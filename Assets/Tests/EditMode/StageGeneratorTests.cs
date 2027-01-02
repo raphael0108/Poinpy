@@ -122,9 +122,11 @@ namespace Poinpy.Tests
         public void Hybrid_MixesFruitAndDanger()
         {
             int fruit = 0, danger = 0;
+            var rules = GenerationRules.FromBalance(balance, StageType.Hybrid);
+            rules.FruitFillPercent = 0f; // chỉ xét cách chia slot, không đếm quả thêm sau đó để bù năng lượng
             for (var seed = 0; seed < 60; seed++)
             {
-                var layout = Generate(StageType.Hybrid, seed);
+                var layout = Generate(StageType.Hybrid, seed, rules: rules);
                 foreach (var s in layout.Spawns)
                 {
                     if (s.Kind == SpawnKind.Enemy || s.Kind == SpawnKind.StaticHazard || s.Kind == SpawnKind.MovingHazard) danger++;

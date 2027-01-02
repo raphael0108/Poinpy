@@ -128,8 +128,8 @@ namespace Poinpy.Core
         {
             new StageBalance(StageType.SpeedRush, 150f, 100f, 0f, 0f, 16f, 45f),
             new StageBalance(StageType.Survival, 250f, 20f, 52f, 28f, 0f, 30f, 100f),
-            new StageBalance(StageType.Hybrid, 250f, 44f, 31f, 25f, 6f, 30f, 80f),
-            new StageBalance(StageType.Boss, 150f, 40f, 30f, 30f, 5f, 30f, 80f),
+            new StageBalance(StageType.Hybrid, 250f, 44f, 31f, 25f, 6f, 30f, 100f),
+            new StageBalance(StageType.Boss, 150f, 40f, 30f, 30f, 5f, 30f, 100f),
         };
         [Tooltip("Khoảng cách dọc giữa các lần spawn, units (khởi đầu từ code cũ).")]
         public float spawnIntervalY = 5f;

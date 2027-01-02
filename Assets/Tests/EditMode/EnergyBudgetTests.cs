@@ -65,7 +65,7 @@ namespace Poinpy.Tests
         }
 
         [Test]
-        public void FruitFill_StageTwoFull_StagesThreeFourEighty_InAssetAndDefaults()
+        public void FruitFill_StagesTwoThreeFourFull_InAssetAndDefaults()
         {
             var fresh = UnityEngine.ScriptableObject.CreateInstance<GameBalance>();
             try
@@ -74,8 +74,8 @@ namespace Poinpy.Tests
                 {
                     Assert.AreEqual(0f, b.GetStage(StageType.SpeedRush).fruitFillPercent);
                     Assert.AreEqual(100f, b.GetStage(StageType.Survival).fruitFillPercent);
-                    Assert.AreEqual(80f, b.GetStage(StageType.Hybrid).fruitFillPercent);
-                    Assert.AreEqual(80f, b.GetStage(StageType.Boss).fruitFillPercent);
+                    Assert.AreEqual(100f, b.GetStage(StageType.Hybrid).fruitFillPercent);
+                    Assert.AreEqual(100f, b.GetStage(StageType.Boss).fruitFillPercent);
                 }
             }
             finally
